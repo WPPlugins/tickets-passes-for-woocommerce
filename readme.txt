@@ -4,7 +4,7 @@ Tags: woocommerce, tickets, season pass, timeslot, booking
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,7 +37,6 @@ Sell three kinds of admission product straight from your existing WooCommerce ca
 
 * Dedicated dashboards for tickets, timeslot tickets and passes, each with search, manual check-in, resend, reset and cancel actions.
 * An analytics dashboard showing check-in activity over time.
-* An **Event Calendar** block for any page, showing visitors which dates have tickets or timeslots available before they even reach the product page.
 * Full colour and copy customization per product type - accent, text, border, background and hint colours, plus the hint text shown to customers - so each ticket type can match your brand.
 * Everything is gated on the `manage_woocommerce` capability, so Shop Managers can run the door without being handed full Administrator accounts.
 
@@ -111,10 +110,6 @@ Five templates, each with an editable subject (where applicable) and message bod
 * **Resend Ticket** and **Resend Pass** - sent when a customer or admin manually resends a QR code from the order screen or the customer's account dashboard.
 * **Guest Pass Invite - New User** and **Guest Pass Invite - Existing User** - sent to a guest pass recipient, with separate wording depending on whether they already have an account on your site.
 
-= Adding the Event Calendar =
-
-To show visitors which dates have availability before they reach a product page, add the **Event Calendar** block to any page or post through the block editor and search for "Event Calendar". It displays the days that have a Ticket or Timeslot Ticket product available, and how many months ahead to show is configurable per block instance.
-
 == Frequently Asked Questions ==
 
 = Does this require WooCommerce? =
@@ -157,20 +152,21 @@ The QR code identifies the ticket. For passes with a photo, staff also see the c
 
 == Screenshots ==
 
-1. The check-in scanner on a phone, showing a successful pass check-in with the cardholder photo.
-2. The scanner menu with recent check-in history.
-3. The ticket dashboard, with search and per-ticket actions.
-4. The Pass product settings in the WooCommerce product editor.
-5. The analytics screen showing check-in activity.
-6. The Tickets tab in WooCommerce My Account.
+1. A Ticket product single frontend page, just it gets added to the cart.
+2. A Timeslot Ticket product single frontend page, where the customer chooses a date and an available time slot.
+3. A Pass product single frontend page, showing the pass details and the cardholder fields collected at purchase.
+4. The QR code check-in scanner mid-scan, on a mobile Device.
+5. The scanner's check-in history, listing every recent scan.
+6. The Tickets tab in the customer's WooCommerce My Account, where they can view and download their Tickets.
+7. The ticket dashboard in wp-admin, with various actions like - search, manual check-in, resend, reset and cancel.
+8. The analytics screen, charting check-in activity over time - both daily and hourly.
+9. The plugin settings screen.
 
 == Source Code and Third-Party Libraries ==
 
 This plugin ships no compiled or obfuscated code. Every PHP, JavaScript and CSS file
 written for this plugin is included in readable, editable form, and no build step
-(npm, webpack, Composer, etc.) is required to run or modify it. The block in
-inc/blocks/event-calendar/ is plain JavaScript using the global `wp.*` APIs, not a
-bundled build artifact.
+(npm, webpack, Composer, etc.) is required to run or modify it.
 
 The following third-party libraries are bundled unmodified. Each is the upstream
 distribution file, at the version listed:
@@ -195,6 +191,10 @@ published by their projects on npm, and their readable sources live in the linke
 repositories.
 
 == Changelog ==
+
+= 1.0.5 =
+* Removed the Event Calendar block. It did not work reliably, and it will return once it can be rebuilt properly.
+* Updated the readme.txt screenshot to reflect the screenshots currently availble.
 
 = 1.0.4 =
 * The ticket and pass PDF stylesheets are handed to the PDF renderer through its own stylesheet API, so the plugin no longer writes a <style> block into any markup it produces.

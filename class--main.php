@@ -33,7 +33,6 @@ class TPFW_Main
 	protected $oPassSettings;
 	protected $oTicketSettings;
 	protected $oTimeslotTicketSettings;
-	protected $oBlocks;
 
 	protected $oCronjobs;
 
@@ -119,9 +118,6 @@ class TPFW_Main
 
 		require_once dirname( __FILE__ ) . '/inc/emails/class--emails.php';
 		$this->oEmails 					= new TPFW_Emails($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
-		
-		require_once dirname( __FILE__ ) . '/inc/blocks/class--blocks.php';
-		$this->oBlocks 					= new TPFW_Blocks($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
 		
 		
 		$aGeneralSettings = get_option('tpfw_general_settings_options');				
