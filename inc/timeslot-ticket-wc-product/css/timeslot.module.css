@@ -1,0 +1,248 @@
+.timeslot-row-wrapper {
+  padding: 8px 0 4px;
+}
+
+/* Rows read as plain list items inside the existing .tpfw-card - no border,
+   radius or stripe of their own (that duplicated the outer card's box and
+   read as a card nested inside a card). Just a divider between rows and a
+   hover tint.
+   Two columns: .timeslot-row-fields (left, wraps its own fields) and
+   .timeslot-row-actions (right, fixed width) - both start at the same
+   x-position on every row because the actions column is a fixed width
+   regardless of how many buttons it holds, so a child row's action column
+   lines up under the parent row's action column. */
+.timeslot-row,
+.timeslot-row-recurring {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 15px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--tpfw-border, #dcdcde);
+  transition: background-color 0.15s ease;
+}
+
+/* Every row's fields start flush against the row's own left edge, so the
+   parent row's first field and a child row's first field always line up
+   regardless of how many fields either row has. */
+.timeslot-row-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 15px;
+  flex: 1 1 320px;
+  min-width: 320px;
+}
+
+.timeslot-row-wrapper > .timeslot-row:last-child,
+.timeslot-row-wrapper > .timeslot-row-recurring:last-child {
+  border-bottom: none;
+}
+
+.timeslot-row:hover,
+.timeslot-row-recurring:hover {
+  background-color: var(--tpfw-surface-muted, #f6f7f7);
+}
+
+/* The parent rule row is marked by a plain-text caption, not a colour block
+   or border - the "Recurring rule" label alone is enough to read the
+   hierarchy at a glance, coloured with the card's own accent so it visibly
+   ties back to the card's left-border stripe. */
+.timeslot-row-recurring::before {
+  content: "Recurring rule";
+  flex-basis: 100%;
+  order: -1;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--tpfw-timeslot-accent, #3f7d4a);
+}
+
+/* Children render inside the parent row's flex box (appended by JS). No
+   indent, border or fill of their own - just smaller/muted type and a
+   tighter divider, so a child's fields start at the same left edge as the
+   parent row's fields and it never reads as a box of its own. */
+.recurring-timeslot-children-wrapper {
+  flex-basis: 100%;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.recurring-timeslot-children-text {
+  margin: 4px 0 6px;
+  font-size: 12px;
+  font-style: italic;
+  color: #646970;
+}
+
+.recurring-timeslot-row-child {
+  border-bottom: 1px solid var(--tpfw-border, #dcdcde);
+  padding: 6px 0;
+  font-size: 13px;
+}
+
+.recurring-timeslot-row-child:last-child {
+  border-bottom: none;
+}
+
+.timeslot-action-manual-add-timeslot-tickets {
+  margin-left: 4px;
+  padding: 6px 14px;
+  height: auto;
+  background: #fff;
+  color: var(--tpfw-timeslot-accent, #3f7d4a);
+  border: 1px solid var(--tpfw-timeslot-accent, #3f7d4a);
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.timeslot-action-manual-add-timeslot-tickets:hover {
+  background: var(--tpfw-timeslot-accent, #3f7d4a) !important;
+  color: #fff !important;
+}
+
+.timeslot-row-divider {
+  display: none;
+}
+
+.timeslot-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.timeslot-field.timeslot-field label {
+  float: none;
+  width: auto;
+  margin: 0;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: #50575e;
+}
+.timeslot-field input,
+.timeslot-field select {
+  height: 32px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid #8c8f94;
+  text-align: left;
+}
+.timeslot-field select {
+  width: 130px;
+}
+.woocommerce_options_panel .timeslot-field input.timeslot-start-picker, .woocommerce_options_panel .timeslot-field input.timeslot-end-picker {
+  width: 220px;
+  flex-shrink: 0;
+  cursor: pointer;
+  background: #fff;
+}
+.woocommerce_options_panel .timeslot-field input.timeslot-recurring-week-number-start, .woocommerce_options_panel .timeslot-field input.timeslot-recurring-week-number-end, .woocommerce_options_panel .timeslot-field input.timeslot-recurring-qty,
+.timeslot-field .timeslot-recurring-time-start,
+.timeslot-field .timeslot-recurring-time-end {
+  width: 90px;
+  text-align: center;
+}
+
+.timeslot-qty-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.woocommerce_options_panel .timeslot-field .timeslot-qty-row input.timeslot-current-used, .woocommerce_options_panel .timeslot-field .timeslot-qty-row input.timeslot-qty {
+  width: 60px;
+  height: 32px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid #8c8f94;
+  text-align: center;
+}
+.timeslot-qty-row .timeslot-current-used {
+  background: #f0f0f1;
+  color: #50575e;
+}
+
+.timeslot-row-actions {
+  flex: 0 0 260px;
+  width: 260px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: 6px;
+}
+.timeslot-row-actions input[type=button] {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid #8c8f94;
+  border-radius: 4px;
+  background: #fff;
+  color: #2c3338;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.timeslot-row-actions input[type=button]:hover {
+  background: #f0f0f1;
+}
+.timeslot-row-actions input.timeslot-action-force-create,
+.timeslot-row-actions input.timeslot-action-see-children,
+.timeslot-row-actions input.timeslot-action-hide-children {
+  border-color: var(--tpfw-timeslot-accent, #3f7d4a);
+  color: var(--tpfw-timeslot-accent, #3f7d4a);
+  background: #fff;
+}
+.timeslot-row-actions input.timeslot-action-force-create:hover,
+.timeslot-row-actions input.timeslot-action-see-children:hover,
+.timeslot-row-actions input.timeslot-action-hide-children:hover {
+  background: var(--tpfw-timeslot-accent, #3f7d4a);
+  color: #fff;
+}
+.timeslot-row-actions input.timeslot-action-trash {
+  border-color: #d63638;
+  color: #d63638;
+}
+.timeslot-row-actions input.timeslot-action-trash:hover {
+  background: #d63638;
+  color: #fff;
+}
+
+.tpfw-card-header input.timeslot-action-add.button,
+.tpfw-card-header input.timeslot-recurring-action-add.button {
+  margin-left: auto;
+  align-self: center;
+}
+
+.air-datepicker {
+  --adp-border-color: var(--wp-admin-theme-color, #2271b1);
+  --adp-accent-color: var(--tpfw-timeslot-accent, #3f7d4a);
+  --adp-color-current-date: var(--tpfw-timeslot-accent, #3f7d4a);
+  --adp-cell-background-color-selected: var(--tpfw-timeslot-accent, #3f7d4a);
+  --adp-cell-background-color-selected-hover: var(--tpfw-timeslot-accent-hover, #356b3f);
+  --adp-cell-background-color-in-range: var(--tpfw-timeslot-accent-soft, #e7f0e9);
+  --adp-btn-color: var(--tpfw-timeslot-accent, #3f7d4a);
+  border-width: 2px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.air-datepicker-time {
+  background: var(--tpfw-timeslot-accent-soft, #e7f0e9);
+  border-top: 1px solid var(--tpfw-timeslot-accent-soft, #e7f0e9) !important;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.air-datepicker-time--current-hours,
+.air-datepicker-time--current-minutes {
+  color: var(--tpfw-timeslot-accent, #3f7d4a);
+}
+
+.air-datepicker-time--row {
+  --adp-time-track-color: var(--tpfw-timeslot-accent, #3f7d4a);
+  --adp-time-track-color-hover: var(--tpfw-timeslot-accent-hover, #356b3f);
+}

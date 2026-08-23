@@ -1,0 +1,155 @@
+.season-passes {
+    --tpfw-accent: #a8752c;
+    --tpfw-accent-fg: #ffffff;
+    --tpfw-ink: #1d2327;
+    --tpfw-border: #dcdcde;
+    --tpfw-bg: #fff;
+    --tpfw-hint: #646970;
+    --tpfw-error: #c0362c;
+
+    width: 100%;
+    max-width: 620px;
+    margin: 24px 0;
+
+    .season-passes-label {
+        display: block;
+        margin-bottom: 16px;
+
+        label {
+            display: block;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--tpfw-ink);
+        }
+
+        .season-passes-hint {
+            margin: 6px 0 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--tpfw-hint);
+            max-width: 60ch;
+        }
+    }
+
+    .value {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 20px 16px;
+    }
+
+    .season-pass-person {
+        position: relative;
+        background: var(--tpfw-bg);
+        padding: 22px 18px 18px;
+        border: 1px solid var(--tpfw-border);
+        border-radius: 10px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .season-pass-person-number {
+        position: absolute;
+        top: -11px;
+        left: 16px;
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 12px;
+        background: var(--tpfw-accent);
+        color: var(--tpfw-accent-fg);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .05em;
+        border-radius: 999px;
+        line-height: 1.6;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .season-pass-person-names {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .person-box {
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .season-pass-person-names .person-box {
+        flex: 1 1 50%;
+        min-width: 0;
+    }
+
+    .field-error {
+        display: none;
+        margin-top: 5px;
+        font-size: 0.78rem;
+        line-height: 1.4;
+        color: var(--tpfw-error);
+    }
+
+    .person-box.invalid {
+        input[type="text"] {
+            border-color: var(--tpfw-error);
+            background: color-mix(in srgb, var(--tpfw-error) 6%, var(--tpfw-bg));
+
+            &:focus {
+                border-color: var(--tpfw-error);
+                box-shadow: 0 0 0 1px var(--tpfw-error);
+            }
+        }
+
+        .field-error {
+            display: block;
+        }
+    }
+
+    input[type="text"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 10px;
+        font-size: 0.9rem;
+        color: var(--tpfw-ink);
+        background: var(--tpfw-bg);
+        border: 1px solid #8c8f94;
+        border-radius: 5px;
+        transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+
+        &::placeholder {
+            color: var(--tpfw-hint);
+        }
+
+        &:focus {
+            outline: none;
+            border-color: var(--tpfw-accent);
+            box-shadow: 0 0 0 1px var(--tpfw-accent);
+        }
+    }
+
+    .email-checkbox-box {
+        margin-top: 6px;
+    }
+
+    .email-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        color: var(--tpfw-ink);
+        cursor: pointer;
+
+        .season-pass-email-checkbox {
+            flex: 0 0 auto;
+            width: 16px;
+            height: 16px;
+            margin: 0;
+            accent-color: var(--tpfw-accent);
+            cursor: pointer;
+        }
+    }
+
+    .email-box {
+        margin-top: 12px;
+    }
+}

@@ -1,0 +1,207 @@
+.tpfw-timeslot-picker {
+    --tpfw-accent: #3f7d4a;
+    --tpfw-accent-fg: #ffffff;
+    --tpfw-accent-soft: #e7f0e9;
+    --tpfw-ink: #1d2327;
+    --tpfw-border: #c3c4c7;
+    --tpfw-bg: #fff;
+    --tpfw-hint: #646970;
+
+    width: 100%;
+    max-width: 440px;
+    margin: 24px 0;
+    background: var(--tpfw-bg);
+    border: 1px solid var(--tpfw-border);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 16px rgba(0, 0, 0, 0.05);
+}
+
+.tpfw-timeslot-picker-label {
+    display: block;
+    margin-bottom: 16px;
+
+    label {
+        display: block;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--tpfw-ink);
+    }
+
+    .tpfw-timeslot-picker-hint {
+        margin: 4px 0 0;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        color: var(--tpfw-hint);
+    }
+}
+
+.tpfw-timeslot-calendar {
+    // The card border/shadow now lives on .tpfw-timeslot-picker, so the calendar itself
+    // stays borderless and just fills the card's content area.
+    border-radius: 8px;
+    overflow: hidden;
+
+    // AirDatepicker only needs this input as its mount anchor in inline mode - the
+    // calendar itself already highlights the selected date, so showing the raw
+    // "yyyy-mm-dd" text above it too was pure duplication.
+    input {
+        display: none;
+    }
+
+    // The library ships its own border/shadow meant for a floating popup - here it's
+    // rendered inline in the page flow, so the card treatment on the picker replaces
+    // that instead of the two stacking into a double border.
+    .air-datepicker {
+        border: none;
+        box-shadow: none;
+        width: 100%;
+    }
+}
+
+.tpfw-timeslot-times {
+    display: none;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--tpfw-border);
+}
+
+.tpfw-timeslot-times-label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--tpfw-ink);
+}
+
+.tpfw-timeslot-times-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tpfw-timeslot-option {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-width: 84px;
+    padding: 10px 16px;
+    background: var(--tpfw-bg);
+    border: 1px solid var(--tpfw-border);
+    border-radius: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+
+    .tpfw-timeslot-option-time {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--tpfw-ink);
+    }
+
+    .tpfw-timeslot-option-spots {
+        font-size: 0.72rem;
+        color: var(--tpfw-hint);
+    }
+
+    &:hover {
+        border-color: var(--tpfw-accent);
+        background: var(--tpfw-accent-soft);
+    }
+
+    &.selected {
+        background: var(--tpfw-accent);
+        border-color: var(--tpfw-accent);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+
+        .tpfw-timeslot-option-time,
+        .tpfw-timeslot-option-spots {
+            color: var(--tpfw-accent-fg);
+        }
+    }
+
+    // Slots that hit 0 remaining (existing tickets/reservations ate the whole quantity)
+    // used to render identically to a pickable slot - this makes "not actually
+    // available" visible instead of only surfacing as a later add-to-cart failure.
+    &.tpfw-timeslot-option--soldout {
+        cursor: not-allowed;
+        border-color: var(--tpfw-border);
+        background: #f6f7f7;
+        opacity: .6;
+
+        &:hover {
+            border-color: var(--tpfw-border);
+            background: #f6f7f7;
+        }
+    }
+}
+
+@media (max-width: 480px) {
+    .tpfw-timeslot-option {
+        flex: 1 1 calc(50% - 10px);
+    }
+}
+
+// air-datepicker theme - matches the timeslot green used everywhere else this product
+// type appears (admin timeslot rows, QR preview card mockup), same override values as
+// the admin edit-screen copy in timeslot.module.css. Also darkens the library's own
+// defaults for body text, nav arrows and the inline border (#4a4a4a/#9c9c9c/#d7d7d7) -
+// all fairly pale on their own, and with most cells legitimately greyed out as
+// unavailable, the whole calendar otherwise reads as washed out.
+.air-datepicker {
+    --adp-accent-color: var(--tpfw-timeslot-accent, #3f7d4a);
+    --adp-background-color: var(--tpfw-bg, #fff);
+    --adp-color: #1d2327;
+    --adp-color-secondary: #50575e;
+    --adp-nav-arrow-color: #50575e;
+    --adp-nav-color-secondary: #50575e;
+    --adp-day-name-color: var(--tpfw-timeslot-dayname, #b45309);
+    --adp-day-name-color-hover: var(--tpfw-timeslot-dayname-hover, #92400e);
+    --adp-border-color-inline: #c3c4c7;
+    --adp-color-current-date: var(--tpfw-timeslot-accent, #3f7d4a);
+    --adp-cell-background-color-selected: var(--tpfw-timeslot-accent, #3f7d4a);
+    --adp-cell-background-color-selected-hover: var(--tpfw-timeslot-accent-hover, #356b3f);
+    --adp-btn-color: var(--tpfw-timeslot-accent, #3f7d4a);
+
+    // The theme's own body text is a light 300 weight, which the calendar otherwise
+    // inherits (air-datepicker never sets its own font-weight) - at 14px that reads as
+    // faint regardless of color, so every override above needed this too.
+    font-weight: 500;
+}
+
+// The library hardcodes the selected day's text to white (no CSS var exposed for it),
+// which disappears against a light accent color like the site's own pale-yellow test
+// palette. Same contrast-aware foreground already computed server-side for the accent.
+.air-datepicker-cell.-selected- {
+    color: var(--tpfw-timeslot-accent-fg, #fff);
+}
+
+// The weekday header row (MO, TU, ...) is tiny (0.8em) - bolding it on top of the
+// darker orange above keeps it legible at that size.
+.air-datepicker-body--day-name {
+    font-weight: 700;
+}
+
+// The library never sets a color of its own for the month text - it just inherits
+// --adp-color (the calendar's general body text color) - but the year is wrapped in its
+// own <i> with an explicit color: var(--adp-nav-color-secondary), which needs overriding
+// separately or it stays that secondary grey regardless of the rule above.
+.air-datepicker-nav--title {
+    color: var(--tpfw-timeslot-navtitle, #000);
+
+    i {
+        color: var(--tpfw-timeslot-navtitle, #000);
+    }
+}
+
+// AirDatepicker's own disabled state already blocks the click - this adds the visible
+// treatment the plugin never gave it, so a date with no timeslots reads as unavailable
+// at a glance instead of looking identical to one that can actually be picked. Kept to
+// a mid-grey (not the library's own near-white --adp-color-disabled) since most months
+// are mostly unavailable dates in practice - text that pale made the whole calendar
+// read as faded instead of just those specific cells.
+.air-datepicker-cell.disabled-class {
+    color: #8c8f94 !important;
+    text-decoration: line-through;
+}

@@ -1,0 +1,336 @@
+// Tickets tab on WooCommerce My Account.
+//
+// Each ticket renders as a stub, the way a physical ticket splits into a QR/status portion and
+// a details portion joined by a tear line - not a generic bordered row. --tpfw-ticket-accent and
+// --tpfw-ticket-accent-soft are set inline per card from the product's own settings-driven colour
+// (see page-content.php); everything else here is the page's fixed neutral system.
+.tpfw-tickets-page {
+    --tpfw-ink: #1a1d1f;
+    --tpfw-ink-soft: #5c6469;
+    --tpfw-line: #e1e4e5;
+    --tpfw-surface: #fff;
+    --tpfw-sunken: #f7f6f3;
+    --tpfw-shadow: 0 1px 2px rgba(16, 21, 23, 0.04), 0 8px 20px -16px rgba(16, 21, 23, 0.4);
+    --tpfw-ticket-accent: #5b3ea3;
+    --tpfw-ticket-accent-soft: #ece7f6;
+
+    max-width: 760px;
+    margin: 20px 0;
+    color: var(--tpfw-ink);
+}
+
+.tpfw-tickets-header {
+    margin-bottom: 18px;
+
+    h1 {
+        margin: 0;
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        color: var(--tpfw-ink);
+    }
+}
+
+.tpfw-tickets-lede {
+    margin: 6px 0 0;
+    font-size: 0.92rem;
+    color: var(--tpfw-ink-soft);
+}
+
+.tpfw-tickets-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 32px 24px;
+    border: 1px dashed var(--tpfw-line, #dcdcde);
+    border-radius: 10px;
+    color: var(--tpfw-ink-soft, #646970);
+
+    &__icon {
+        color: var(--tpfw-ink-soft, #8c9196);
+    }
+
+    &__text {
+        margin: 0;
+        font-size: 0.95rem;
+    }
+
+    &__cta {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--tpfw-ticket-accent, #5b3ea3);
+        text-decoration: none;
+
+        &:hover,
+        &:focus-visible {
+            text-decoration: underline;
+        }
+    }
+}
+
+.tpfw-tickets-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    // See the matching @container rule below - the My Account sidebar eats a variable
+    // amount of horizontal space depending on theme/screen, so this card can be well
+    // below the 600px @media breakpoint even at a tablet-width viewport.
+    container-type: inline-size;
+}
+
+.ticket-container.tpfw-ticket-card {
+    display: flex;
+    align-items: stretch;
+    border: 1px solid var(--tpfw-line);
+    border-radius: 10px;
+    background-color: var(--tpfw-surface);
+    box-shadow: var(--tpfw-shadow);
+    overflow: hidden;
+
+    .tpfw-ticket-card-stub {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 148px;
+        padding: 18px 14px;
+        background: var(--tpfw-ticket-accent-soft);
+    }
+
+    .tpfw-ticket-card-qr img {
+        display: block;
+        width: 92px;
+        height: 92px;
+        padding: 6px;
+        border-radius: 6px;
+        background: var(--tpfw-surface);
+        box-shadow: 0 1px 3px rgba(16, 21, 23, 0.12);
+    }
+
+    // The perforation: a physical ticket's tear line, not a coloured accent border.
+    .tpfw-ticket-card-divider {
+        flex: 0 0 auto;
+        width: 0;
+        margin: 14px 0;
+        border-left: 1.5px dashed var(--tpfw-line);
+    }
+
+    .tpfw-ticket-card-body {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 16px 20px;
+    }
+
+    .tpfw-ticket-card-top {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        margin-bottom: 6px;
+
+        .tpfw-ticket-card-icon {
+            flex: 0 0 auto;
+            color: var(--tpfw-ticket-accent);
+        }
+
+        .variation-name {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--tpfw-ink);
+        }
+    }
+
+    .price {
+        font-size: 0.9rem;
+        color: var(--tpfw-ink-soft);
+        margin-bottom: 12px;
+    }
+
+    .valid-dates {
+        display: flex;
+        gap: 28px;
+        margin: 0 0 14px;
+
+        .valid-from, .valid-to, .uses-left {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+
+            dt {
+                font-size: 0.7rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: .04em;
+                color: var(--tpfw-ink-soft);
+            }
+
+            dd {
+                font-size: 0.9rem;
+                font-variant-numeric: tabular-nums;
+                color: var(--tpfw-ink);
+                margin: 0;
+            }
+        }
+    }
+
+    .download-ticket-wrapper {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .download-ticket-pdf-btn, .tpfw-add-to-calendar-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background-color: var(--tpfw-surface);
+        color: var(--tpfw-ticket-accent);
+        border: 1px solid var(--tpfw-ticket-accent);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background-color .15s ease, color .15s ease;
+
+        &:hover {
+            background-color: var(--tpfw-ticket-accent);
+            color: #fff;
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--tpfw-ticket-accent);
+            outline-offset: 2px;
+        }
+    }
+}
+
+// Scoped under .tpfw-tickets-page - this stylesheet loads on every frontend page
+// (not just the Tickets page), and the Pass My Account page defines its own
+// ".tpfw-status-pill" with the same modifier names. Without this scope, whichever
+// stylesheet happens to load last on a page silently wins for both, since the
+// selectors would otherwise be identical.
+.tpfw-tickets-page .tpfw-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    white-space: nowrap;
+    background: var(--tpfw-surface);
+
+    &.tpfw-status-pill--active {
+        background: #e6f4ea;
+        color: #1e7e34;
+    }
+
+    &.tpfw-status-pill--expired {
+        background: var(--tpfw-sunken);
+        color: var(--tpfw-ink-soft);
+    }
+
+    // Same neutral tone as Expired - both mean "no longer usable", just for a
+    // different reason (ran out of check-ins vs ran out of time), so it's grouped
+    // with it rather than reusing Active's green (which means "still usable").
+    &.tpfw-status-pill--used {
+        background: var(--tpfw-sunken);
+        color: var(--tpfw-ink-soft);
+    }
+
+    &.tpfw-status-pill--pending {
+        background: var(--tpfw-surface);
+        color: var(--tpfw-ticket-accent);
+    }
+
+    &.tpfw-status-pill--cancelled {
+        background: #fbe7e9;
+        color: #a92323;
+        text-decoration: line-through;
+    }
+}
+
+@media (max-width: 600px) {
+    .ticket-container.tpfw-ticket-card {
+        flex-direction: column;
+
+        .tpfw-ticket-card-stub {
+            flex-direction: row;
+            width: auto;
+            padding: 14px 16px;
+        }
+
+        .tpfw-ticket-card-qr img {
+            width: 64px;
+            height: 64px;
+        }
+
+        .tpfw-ticket-card-divider {
+            width: auto;
+            height: 0;
+            margin: 0;
+            border-left: 0;
+            border-top: 1.5px dashed var(--tpfw-line);
+        }
+    }
+
+    .valid-dates {
+        gap: 20px !important;
+    }
+}
+
+// Mirrors the @media rule above, keyed to this card's own rendered width instead of the
+// viewport - the My Account sidebar eats horizontal space, so this can be well below
+// 600px even at a tablet-width viewport. The @media rule stays as a fallback for
+// browsers without container query support.
+@container (max-width: 600px) {
+    .ticket-container.tpfw-ticket-card {
+        flex-direction: column;
+
+        .tpfw-ticket-card-stub {
+            flex-direction: row;
+            width: auto;
+            padding: 14px 16px;
+        }
+
+        .tpfw-ticket-card-qr img {
+            width: 64px;
+            height: 64px;
+        }
+
+        .tpfw-ticket-card-divider {
+            width: auto;
+            height: 0;
+            margin: 0;
+            border-left: 0;
+            border-top: 1.5px dashed var(--tpfw-line);
+        }
+    }
+
+    .valid-dates {
+        gap: 20px !important;
+    }
+}
+
+// WooCommerce Cart/Checkout blocks render each item-data field (Name, Email, Valid From,
+// Valid To, ...) as an inline span joined to the next by a " / " separator span. Force every
+// field onto its own line and drop the separators instead. Scoped with the ">" child combinator
+// because WC Blocks reuses the same "__name" class for the inner label span of every field
+// (e.g. "Valid From" label) - without it, a field literally named "Name" would collide with
+// that generic label class and the rule would wrongly apply everywhere.
+.wc-block-components-product-details > span {
+    display: block;
+}
+
+.wc-block-components-product-details > span > span[aria-hidden="true"] {
+    display: none;
+}

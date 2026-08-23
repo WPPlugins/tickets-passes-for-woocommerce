@@ -1,0 +1,293 @@
+.tpfw-dashboard .tpfw-dashboard-header {
+  display: flex;
+  align-items: center;
+  margin: 20px 0 16px;
+}
+.tpfw-dashboard .tpfw-dashboard-header h1 {
+  margin: 0;
+  padding: 0;
+  font-size: 23px;
+  font-weight: 600;
+}
+.tpfw-dashboard .tpfw-dashboard-table {
+  background: #fff;
+  border: 1px solid #dcdcde;
+  border-radius: 8px;
+  overflow: hidden;
+  overflow-x: auto;
+}
+.tpfw-dashboard .tpfw-dashboard-table .tablenav {
+  height: auto;
+  margin: 0;
+  padding: 12px 16px;
+  background: #f6f7f7;
+}
+.tpfw-dashboard .tpfw-dashboard-table .tablenav.top {
+  border-bottom: 1px solid #dcdcde;
+}
+.tpfw-dashboard .tpfw-dashboard-table .tablenav.bottom {
+  border-top: 1px solid #dcdcde;
+}
+.tpfw-dashboard .tpfw-dashboard-table .tablenav .alignleft.actions {
+  padding: 0;
+  margin: 0;
+}
+.tpfw-dashboard .tpfw-dashboard-table .tablenav #post-search-input {
+  height: 32px;
+  border-radius: 4px 0 0 4px;
+  border-color: #8c8f94;
+}
+.tpfw-dashboard .tpfw-dashboard-table .tablenav #search-submit {
+  height: 32px;
+  border-radius: 0 4px 4px 0 !important;
+  margin: 0 !important;
+}
+.tpfw-dashboard .tpfw-dashboard-table .tablenav .tablenav-pages {
+  margin: 0;
+  height: auto;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table {
+  width: auto;
+  min-width: 100%;
+  border: none;
+  box-shadow: none;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table thead th,
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tfoot th {
+  padding: 10px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #646970;
+  background: #fff;
+  border-bottom: 1px solid #dcdcde;
+  white-space: nowrap;
+  text-align: center;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tfoot th {
+  border-top: 1px solid #dcdcde;
+  border-bottom: none;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-buyer_user {
+  width: 160px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-profile_image {
+  width: 60px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-pass_holder_name {
+  width: 140px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-nano_id {
+  width: 110px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-status {
+  width: 100px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-valid {
+  width: 100px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-uses {
+  width: 70px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-product_id {
+  width: 120px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-order_id {
+  width: 80px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-created {
+  width: 100px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table .column-actions {
+  width: 340px;
+  text-align: left;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody tr {
+  background: #fff !important;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody tr:hover {
+  background: #f6f7f7 !important;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody tr:not(:last-child) td {
+  border-bottom: 1px solid #f0f0f1;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody td {
+  padding: 12px 16px;
+  vertical-align: middle;
+  text-align: center;
+}
+
+.tpfw-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.tpfw-status-pill.tpfw-status-pill--active {
+  background: #e6f4ea;
+  color: #1e7e34;
+}
+.tpfw-status-pill.tpfw-status-pill--expired {
+  background: #eceef0;
+  color: #50575e;
+}
+.tpfw-status-pill.tpfw-status-pill--pending {
+  background: #f6ead4;
+  color: #a8752c;
+}
+.tpfw-status-pill.tpfw-status-pill--cancelled {
+  background: #fbe7e9;
+  color: #a92323;
+}
+
+.tpfw-nano-id {
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  background: #f6f7f7;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #3c434a;
+  cursor: help;
+}
+
+.tpfw-datetime {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.tpfw-datetime.tpfw-datetime--hint {
+  cursor: help;
+  border-bottom: 1px dotted #8c8f94;
+}
+.tpfw-datetime .tpfw-datetime-date {
+  font-size: 12px;
+  color: #1d2327;
+  white-space: nowrap;
+}
+.tpfw-datetime .tpfw-datetime-time {
+  font-size: 11px;
+  color: #646970;
+  white-space: nowrap;
+}
+
+.tpfw-profile-thumb {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #dcdcde;
+}
+
+.tpfw-product-link {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.tpfw-actions {
+  display: inline-grid;
+  grid-template-columns: repeat(3, max-content);
+  gap: 6px;
+}
+.tpfw-actions .tpfw-btn {
+  font-size: 12px;
+  padding: 0 10px;
+  min-height: 28px;
+  line-height: 26px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.tpfw-actions .tpfw-btn--checkin {
+  border-color: #2e7d32;
+  color: #2e7d32;
+}
+.tpfw-actions .tpfw-btn--checkin:hover {
+  background: #2e7d32;
+  color: #fff;
+}
+.tpfw-actions .tpfw-btn--resend {
+  border-color: #a8752c;
+  color: #a8752c;
+}
+.tpfw-actions .tpfw-btn--resend:hover {
+  background: #a8752c;
+  color: #fff;
+}
+.tpfw-actions .tpfw-btn--reset {
+  border-color: #8c8f94;
+  color: #3c434a;
+}
+.tpfw-actions .tpfw-btn--reset:hover {
+  background: #f0f0f1;
+}
+.tpfw-actions .tpfw-btn--cancel {
+  border-color: #a92323;
+  color: #a92323;
+}
+.tpfw-actions .tpfw-btn--cancel:hover {
+  background: #a92323;
+  color: #fff;
+}
+.tpfw-actions .tpfw-btn--guestpass {
+  border-color: #5b3cc4;
+  color: #5b3cc4;
+}
+.tpfw-actions .tpfw-btn--guestpass:hover {
+  background: #5b3cc4;
+  color: #fff;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row td {
+  background: #fafafb;
+  padding: 0;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row:not(.tpfw-guestpass-row--last) td {
+  border-bottom: none;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-has-guestpass td {
+  border-bottom: none;
+}
+.tpfw-row-inner {
+  display: none;
+  padding: 9px 10px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row td.column-pass_holder_name .tpfw-row-inner {
+  padding-left: 30px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row td.column-pass_holder_name {
+  position: relative;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row td.column-pass_holder_name::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 0;
+  bottom: 0;
+  width: 10px;
+  border-left: 2px solid #9296a1;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row td.column-pass_holder_name::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 10px;
+  border-top: 2px solid #9296a1;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row--last td.column-pass_holder_name::before {
+  bottom: 50%;
+  border-bottom: 2px solid #9296a1;
+  border-bottom-left-radius: 6px;
+}
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row--last td.column-pass_holder_name::after {
+  display: none;
+}
