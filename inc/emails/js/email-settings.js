@@ -111,6 +111,7 @@ jQuery(document).ready(function($)
             action                                 : 'tpfw_ajax_save_tpfw_email_settings',
             security                               : tpfwParamsEmailSettings.aNonces.ajax_save_tpfw_email_settings,
             wc_confirmation_email_message          : tinyMCE.get('email-setting-wc-confirmation-message').getContent(),
+            wc_completed_email_message             : tinyMCE.get('email-setting-wc-completed-message').getContent(),
 
             resend_ticket_email_subject            : $('.email-setting-resend-ticket-subject').val(),
             resend_ticket_email_message            : tinyMCE.get('email-setting-resend-ticket-message').getContent(),

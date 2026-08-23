@@ -299,6 +299,7 @@ class TPFW_Scanner
 		<div id="tpfw-bottom">
 			<div id="tpfw-status"><?php echo esc_html__('Starting camera...', 'tickets-passes-for-woocommerce'); ?></div>
 			<button type="button" id="tpfw-checkin-btn" disabled><?php echo esc_html__('Check In', 'tickets-passes-for-woocommerce'); ?></button>
+			<button type="button" id="tpfw-cancel-btn" hidden><?php echo esc_html__('Cancel', 'tickets-passes-for-woocommerce'); ?></button>
 		</div>
 
 		<div id="tpfw-notice" role="alert" aria-live="assertive">
@@ -343,6 +344,9 @@ class TPFW_Scanner
 				<div class="tpfw-menu-history-head">
 					<button type="button" id="tpfw-menu-back-btn" aria-label="<?php echo esc_attr__('Back', 'tickets-passes-for-woocommerce'); ?>">&larr;</button>
 					<span><?php echo esc_html__('Check-in history', 'tickets-passes-for-woocommerce'); ?></span>
+					<button type="button" id="tpfw-history-refresh-btn" aria-label="<?php echo esc_attr__('Refresh history', 'tickets-passes-for-woocommerce'); ?>" title="<?php echo esc_attr__('Refresh history', 'tickets-passes-for-woocommerce'); ?>">
+						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"></path><polyline points="21 3 21 9 15 9"></polyline></svg>
+					</button>
 				</div>
 				<ul id="tpfw-history-list"></ul>
 			</div>

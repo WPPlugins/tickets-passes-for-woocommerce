@@ -146,6 +146,11 @@ usort($aTicketsMerged, function($a, $b)
                                     </div>
                                 </dl>
 
+                                <?php $sProductNote = $this->oFunctions->get_product_note($oUserTicket->product_id); ?>
+                                <?php if($sProductNote != '') : ?>
+                                    <p class="tpfw-ticket-card-note"><?php echo nl2br(esc_html($sProductNote)); ?></p>
+                                <?php endif; ?>
+
                                 <?php if(extension_loaded('mbstring')) : ?>
                                     <div class="download-ticket-wrapper">
                                         <button type="button" class="download-ticket-pdf-btn">

@@ -236,11 +236,20 @@ class TPFW_Emails
 			return; 
 		}
 	
-		$aQRCodes = array();
-		foreach ($oOrder->get_items() as $iOrderItemKey => $oOrderItem) 
-		{    				            
-			$oOrderItemProduct = wc_get_product($oOrderItem->get_product_id());                        
-			if (is_a($oOrderItemProduct, 'TPFW_Product_Ticket')) 
+		$aQRCodes           = array();
+		// Tracked separately from $aQRCodes: the codes are only issued once the order is
+		// completed, so on every earlier email there is nothing in $aQRCodes even though the
+		// order is full of tickets. Keying the whole block off $aQRCodes meant the order
+		// confirmation text never went out at all.
+		$bHasAdmissionItem  = false;
+		foreach ($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
+		{
+			$oOrderItemProduct = wc_get_product($oOrderItem->get_product_id());
+			if (is_a($oOrderItemProduct, 'TPFW_Product_Ticket') || is_a($oOrderItemProduct, 'TPFW_Product_Timeslot_Ticket') || is_a($oOrderItemProduct, 'TPFW_Product_Pass'))
+			{
+				$bHasAdmissionItem = true;
+			}
+			if (is_a($oOrderItemProduct, 'TPFW_Product_Ticket'))
 			{
 				for ($iLoopValue = 1; $iLoopValue <= $oOrderItem->get_quantity(); $iLoopValue++) 
 				{            						
@@ -293,25 +302,34 @@ class TPFW_Emails
 			}
 		} 
 	
-		ob_start();		
-		if (!empty($aQRCodes)) 
+		if (!$bHasAdmissionItem)
+		{
+			return;
+		}
+
+		// The completed-order email is the first one that can actually carry the QR codes, so
+		// it gets its own template: the earlier emails have to promise the codes rather than
+		// show them, and one text cannot honestly do both.
+		$sTemplateKey = (is_a($email, 'WC_Email') && $email->id === 'customer_completed_order') ? 'wc_completed_email' : 'wc_confirmation_email';
+
+		ob_start();
+		?>
+		<h2><?php echo esc_html__('Purchased Items', 'tickets-passes-for-woocommerce'); ?></h2>
+		<div style="padding-bottom: 10px;">
+			<?php
+			$sEmailMessage = $this->oFunctions->get_email_setting($sTemplateKey, 'message');
+
+			foreach($this->oFunctions->wc_confirmation_email_replacement($oOrder) as $sReplacementKey => $sReplacementText)
+			{
+				$sEmailMessage = str_replace($sReplacementKey, $sReplacementText, $sEmailMessage);
+			}
+			echo wp_kses_post($sEmailMessage);
+			?>
+		</div>
+		<?php
+		if (!empty($aQRCodes))
 		{
 			?>
-			<h2><?php echo esc_html__('Purchased Items', 'tickets-passes-for-woocommerce'); ?></h2>
-			<div style="padding-bottom: 10px;">
-				<?php
-				$aSettingsOptions              = get_option('tpfw_email_settings_options', array());
-				$wc_confirmation_email_message = $aSettingsOptions['wc_confirmation_email_message'] ?? '';
-				if($wc_confirmation_email_message != "")
-				{
-					foreach($this->oFunctions->wc_confirmation_email_replacement($oOrder) as $sReplacementKey => $sReplacementText)
-					{
-						$wc_confirmation_email_message = str_replace($sReplacementKey, $sReplacementText, $wc_confirmation_email_message);
-					}
-					echo wp_kses_post($wc_confirmation_email_message);
-				}
-				?>
-			</div>
 			<table style="width: 100%; border-collapse: collapse; border: 1px solid #e0e0e0;">
 				<thead>
 					<tr>
@@ -386,6 +404,7 @@ class TPFW_Emails
 		);
 		$aMessageKeys = array(
 			'wc_confirmation_email_message',
+			'wc_completed_email_message',
 			'resend_ticket_email_message',
 			'resend_pass_email_message',
 			'gifted_pass_email_new_user_message',

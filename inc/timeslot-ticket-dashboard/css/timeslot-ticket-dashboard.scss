@@ -131,7 +131,11 @@
                 }
             }
 
-            tbody td {
+            // WP_List_Table renders the primary (first) column as a <th>, not a <td>, so a
+            // "tbody td" selector alone silently skips it - that is why User ID sat left
+            // aligned while every other cell was centred.
+            tbody td,
+            tbody th {
                 padding: 12px 16px;
                 vertical-align: middle;
                 text-align: center;

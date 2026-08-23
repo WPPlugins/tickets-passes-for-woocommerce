@@ -7,7 +7,13 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
         'wc_confirmation_email' => array(
             'id_suffix'   => 'wc-confirmation',
             'label'       => __('WooCommerce Order Confirmation', 'tickets-passes-for-woocommerce'),
-            'description' => __('Appended to the standard WooCommerce order confirmation email whenever the order contains a ticket, timeslot ticket or pass.', 'tickets-passes-for-woocommerce'),
+            'description' => __('Appended to the standard WooCommerce order confirmation email whenever the order contains a ticket, timeslot ticket or pass. The QR codes are not issued yet at this point, so this text cannot show them.', 'tickets-passes-for-woocommerce'),
+            'has_subject' => false,
+        ),
+        'wc_completed_email' => array(
+            'id_suffix'   => 'wc-completed',
+            'label'       => __('WooCommerce Completed Order', 'tickets-passes-for-woocommerce'),
+            'description' => __('Appended to the WooCommerce completed order email whenever the order contains a ticket, timeslot ticket or pass. This is the first email that carries the QR codes, which are listed below this text.', 'tickets-passes-for-woocommerce'),
             'has_subject' => false,
         ),
         'resend_ticket_email' => array(
@@ -73,17 +79,10 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                 $sBoxId  = 'tpfw-email-' . $aMeta['id_suffix'];
                 $bClosed = $bHasSavedPostboxState ? in_array($sBoxId, $aClosedPostboxes) : true;
 
-                $sSubjectValue = '';
-                if($aMeta['has_subject'] && isset($settingsOptions[$sKey.'_subject']) && $settingsOptions[$sKey.'_subject'] != '')
-                {
-                    $sSubjectValue = $settingsOptions[$sKey.'_subject'];
-                }
-
-                $sMessageValue = '';
-                if(isset($settingsOptions[$sKey.'_message']) && $settingsOptions[$sKey.'_message'] != '')
-                {
-                    $sMessageValue = $settingsOptions[$sKey.'_message'];
-                }
+                // Untouched templates prefill with the same default text the senders fall back to,
+                // so what the admin sees here is always what actually goes out.
+                $sSubjectValue = $aMeta['has_subject'] ? $this->oFunctions->get_email_setting($sKey, 'subject') : '';
+                $sMessageValue = $this->oFunctions->get_email_setting($sKey, 'message');
             ?>
             <div id="<?php echo esc_attr($sBoxId); ?>" data-attr-key="<?php echo esc_attr($sKey); ?>" class="email-setting-form postbox<?php echo esc_attr($bClosed ? ' closed' : ''); ?>">
                 <div class="postbox-header">

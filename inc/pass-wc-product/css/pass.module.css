@@ -178,6 +178,21 @@
 
 .tpfw-card-body .form-field > input[type="number"] { font-family: var(--tpfw-mono); }
 
+/* Without an order of its own a textarea keeps the default 0 and lands *before* the help
+   tip (order 1), so the note cards read tip-after-field while every other card reads
+   tip-before-field. */
+.tpfw-card-body .form-field > textarea {
+	order: 2;
+	width: 100%;
+	max-width: 420px;
+	flex: 1 1 auto;
+	min-width: 0;
+	box-sizing: border-box;
+	padding: 6px 8px;
+	border: 1px solid #8c8f94;
+	border-radius: 4px;
+}
+
 /* A native multi-select needs to actually show its options, not get squashed to input height. */
 .tpfw-card-body .form-field > select[multiple] {
 	height: auto;
@@ -293,6 +308,7 @@
 	.tpfw-card-body .form-field > input[type="text"],
 	.tpfw-card-body .form-field > input[type="number"],
 	.tpfw-card-body .form-field > input[type="date"],
+	.tpfw-card-body .form-field > textarea,
 	.tpfw-card-body .form-field > select {
 		width: 100%;
 		flex: 1 1 100%;

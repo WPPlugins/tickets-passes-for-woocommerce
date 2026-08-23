@@ -98,6 +98,29 @@ jQuery(document).ready(function()
      *        resubmitting a product that already has past timeslots on it is never blocked.
      * @returns {void}
      */
+    /**
+     * Scrolls a just-opened picker into view.
+     *
+     * air-datepicker only ever opens downwards, so on a Product Data box sitting at the bottom of
+     * the edit screen the popup starts below the fold. It is rendered into <body>, which grows the
+     * document, so bringing it into view is all that is needed.
+     *
+     * @param {AirDatepicker} oPicker   The picker that was just shown.
+     * @param {boolean}        bFinished True once the show transition has completed.
+     * @returns {void}
+     */
+    function tpfwKeepDatepickerOnScreen(oPicker, bFinished)
+    {
+        if(!bFinished || !oPicker || !oPicker.$datepicker) return;
+
+        let oRect = oPicker.$datepicker.getBoundingClientRect();
+        if(oRect.bottom > window.innerHeight || oRect.top < 0)
+        {
+            oPicker.$datepicker.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+        }
+    }
+
+
     function tpfwInitTimeslotDatePicker(elRow, bIsNewRow)
     {
         let elRowJQ       = jQuery(elRow);
@@ -115,6 +138,11 @@ jQuery(document).ready(function()
 
         let oEndPicker = new AirDatepicker(elEndPicker[0],
         {
+            // The Product Data metabox and its panel-wrap are both overflow:hidden, so a picker
+            // rendered next to its input gets clipped whenever the box is the last one on the
+            // page. Rendering into <body> lets it position freely and grow the document instead.
+            container     : document.body,
+            onShow        : function(bFinished) { tpfwKeepDatepickerOnScreen(oEndPicker, bFinished); },
             locale        : oDatepickerLocale,
             timepicker    : true,
             dateFormat    : 'dd MMM yyyy',
@@ -131,6 +159,11 @@ jQuery(document).ready(function()
 
         let oStartPicker = new AirDatepicker(elStartPicker[0],
         {
+            // The Product Data metabox and its panel-wrap are both overflow:hidden, so a picker
+            // rendered next to its input gets clipped whenever the box is the last one on the
+            // page. Rendering into <body> lets it position freely and grow the document instead.
+            container     : document.body,
+            onShow        : function(bFinished) { tpfwKeepDatepickerOnScreen(oStartPicker, bFinished); },
             locale        : oDatepickerLocale,
             timepicker    : true,
             dateFormat    : 'dd MMM yyyy',

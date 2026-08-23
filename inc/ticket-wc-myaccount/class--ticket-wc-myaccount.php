@@ -70,7 +70,7 @@ class TPFW_Ticket_WC_MyAccount
 	 */
 	public function enqueue_css_ticket()
     {
-		if(is_account_page())
+		if(is_account_page() || is_wc_endpoint_url('order-received'))
     	{
 	        wp_enqueue_style($this->sPrefix.'ticket-myaccount', plugins_url('', __FILE__).'/css/ticket-myaccount.css', array(), filemtime(dirname(__FILE__).'/css/ticket-myaccount.css'));
 		}

@@ -110,6 +110,11 @@ $sTPFWQRCodePath       = $this->oFunctions->get_qr_upload_url();
                                 </div>
                             </dl>
 
+                            <?php $sProductNote = $this->oFunctions->get_product_note($oUserUserPass->product_id); ?>
+                            <?php if($sProductNote != '') : ?>
+                                <p class="tpfw-pass-card-note"><?php echo nl2br(esc_html($sProductNote)); ?></p>
+                            <?php endif; ?>
+
                             <div class="tpfw-pass-card-actions">
                                 <?php
                                     if(get_post_meta($oUserUserPass->product_id, '_tpfw_pass_profile_image_upload_enable', true) == 'yes' && empty($profileImageType) && (class_exists('Imagick') || function_exists('imagewebp')))

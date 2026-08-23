@@ -1,166 +1,193 @@
 === Tickets & Passes for WooCommerce ===
 Contributors: macvej
-Tags: woocommerce, tickets, season pass, timeslot, booking
+Tags: event tickets, qr code, booking, season pass, ticketing
 Requires at least: 6.8
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sell tickets, timeslot bookings and passes with WooCommerce, and check visitors in at the door with a built-in QR scanner.
+Sell event tickets, timeslot bookings and season passes in WooCommerce. Every order gets a QR code your staff scan at the door.
 
 == Description ==
 
-**Tickets, Timeslot Tickets & Passes for WooCommerce turns any WooCommerce store into a full ticketing and membership system** for venues, attractions, events and clubs - no separate booking platform, no third-party ticketing subscription, no per-ticket fees.
+Tickets & Passes for WooCommerce adds three product types to your shop: Ticket, Timeslot Ticket and Pass. Customers buy them the same way they buy anything else in your store, and every purchase issues a QR code.
 
-Sell three kinds of admission product straight from your existing WooCommerce catalogue - **Tickets**, **Timeslot Tickets** and **Passes** - and every purchase automatically issues a scannable QR code. What makes it different from most WooCommerce ticketing add-ons is that the whole door operation ships in the box: a phone-friendly **check-in scanner** at a dedicated URL, a restricted **Scanner** role for door staff who shouldn't have full admin access, automatic release of unpaid timeslot reservations so seats are never held indefinitely, and an **analytics dashboard** of check-in activity - all built on top of the WooCommerce you already run, with no external service to configure or pay for.
+The door side is in the box. You get a phone scanner page at `/check-in/`, a Scanner user role for staff who should not see the rest of wp-admin, and admin dashboards where you can search a ticket, check someone in by hand, resend a QR code, reset it or cancel it. There is no external ticketing service to sign up for and no fee per ticket sold.
 
-= Key Features =
+Built for venues, attractions, museums, escape rooms, festivals, clubs and anyone else who sells admission and then has to let people in.
 
-**Three admission product types**
+= The three product types =
 
-* **Ticket** - a simple, non-timed admission product with a validity window and a configurable number of uses.
-* **Timeslot Ticket** - admission tied to a specific date and time. Timeslots can be generated on a recurring schedule automatically, and unpaid reservations are released again on their own so seats are never held indefinitely by an abandoned checkout.
-* **Pass** - a membership valid across a whole period rather than a single visit. Supports optional guest passes so a passholder can share admission with someone else, and an optional cardholder photo that door staff can check against the person presenting the pass.
+**Ticket** is plain admission with a validity window and a set number of uses. Day tickets, entry tickets, gift admission.
 
-**Built-in QR check-in scanner**
+**Timeslot Ticket** is admission for a specific date and time. Slots can be generated on a repeating schedule, so you are not building next month by hand, and unpaid reservations are released again on their own. An abandoned checkout will not sit on a seat.
 
-* A full-screen, phone-friendly scanner at its own `/check-in/` URL - no wp-admin, no theme chrome, no admin bar to distract door staff.
-* Colour-coded scan results: valid, already used, expired, on cooldown or not found, with the colours themselves fully customizable.
-* Works in any modern mobile browser. It uses the device's native barcode detector where available and falls back to in-page decoding elsewhere, so door staff never install an app.
-* Pass scans show the cardholder's photo, so staff can confirm the person at the door matches the pass.
-* A dedicated **Scanner** user role gives door staff check-in access only, without granting them any other access to your site or store.
-* A check-in API sits behind the scanner, so a third-party scanner app can validate tickets too, if you prefer not to use the built-in one.
+**Pass** is valid across a period instead of a single visit: season passes, memberships, annual cards. A pass can include guest passes that the holder gives away, and it can carry a cardholder photo that staff see when they scan it.
 
-**Tools for shop managers**
+= Checking people in =
 
-* Dedicated dashboards for tickets, timeslot tickets and passes, each with search, manual check-in, resend, reset and cancel actions.
-* An analytics dashboard showing check-in activity over time.
-* Full colour and copy customization per product type - accent, text, border, background and hint colours, plus the hint text shown to customers - so each ticket type can match your brand.
-* Everything is gated on the `manage_woocommerce` capability, so Shop Managers can run the door without being handed full Administrator accounts.
+The scanner is a full screen page on its own URL. No admin bar, no theme menu, nothing for door staff to get lost in.
 
-**Tools for customers**
+* Scan results are colour coded: valid, already used, expired, on cooldown, or not found. You pick the colours.
+* It runs in any modern mobile browser. Where the phone has a native barcode detector it uses that, otherwise it decodes in the page. Staff install nothing.
+* Pass scans show the cardholder photo, so staff can see whether the person at the door is the person on the pass.
+* The Scanner role gives someone check-in access and nothing else.
+* The scanner talks to a REST check-in API. If you would rather use a third party scanner app, it can call the same API.
 
-* **Tickets** and **Passes** tabs are added to the standard WooCommerce My Account page.
-* Customers can view their QR codes, download a printable PDF, upload a pass photo where you have enabled it, and hand out any guest passes included with their pass.
+Every check-in decision is made on your server, never on the phone.
 
-**Automated emails**
+= For whoever runs the shop =
 
-Order confirmation emails are automatically extended with ticket, timeslot ticket and pass details, and four further email templates cover resending a ticket, resending a pass, and inviting a guest pass recipient by email (whether or not they already have an account) - every subject line and message body is editable from wp-admin, with merge tags for live order and ticket details.
+Tickets, timeslot tickets and passes each get their own dashboard with search, manual check-in, resend, reset and cancel. An analytics screen charts check-in activity by day and by hour. Colours and hint text are set per product type, so a ticket looks like it belongs to your site rather than to a plugin. Everything is gated on the `manage_woocommerce` capability, which means a Shop Manager can run the whole thing without an Administrator account.
 
-**Runs on autopilot**
+= For your customers =
 
-Two background jobs keep everything current without any manual maintenance: an hourly job generates the next batch of recurring timeslots, and a per-minute job releases timeslot reservations that were never paid for, so availability always reflects real demand.
+Tickets and Passes tabs are added to the normal WooCommerce My Account page. From there a customer can view a QR code, download a printable PDF, upload a pass photo if you have asked for one, and hand out any guest passes their pass came with.
+
+= Emails =
+
+The WooCommerce order emails are extended with the ticket, timeslot ticket or pass details. Four more templates cover resending a ticket, resending a pass, and inviting a guest pass recipient, with separate wording depending on whether that person already has an account. Every subject and message body is edited in wp-admin and supports merge tags for order and ticket details.
+
+= Nothing to maintain =
+
+An hourly job generates the next batch of recurring timeslots. A per minute job releases timeslot reservations that were never paid for. Both run in the background.
 
 = Requirements =
 
-WooCommerce must be installed and active. WordPress will enforce this for you.
+* WooCommerce, installed and active. WordPress will not let the plugin activate without it.
+* PHP 8.1 or newer.
+* HTTPS on the site, because phone browsers only give camera access to secure pages.
 
 == Installation ==
 
-This is a step-by-step guide to get tickets, timeslots or passes selling on your store.
+**1. Install the plugin**
 
-1. **Install and activate WooCommerce**, if it isn't already. Tickets & Passes for WooCommerce adds product types to WooCommerce and will refuse to activate without it.
-2. **Install this plugin.** Either upload the plugin's zip file under **Plugins > Add New > Upload Plugin**, or upload the extracted folder to `/wp-content/plugins/` over FTP/SFTP.
-3. **Activate the plugin** from the **Plugins** screen. Activation creates the database tables the plugin needs and flushes your site's rewrite rules, so the new My Account tabs and the `/check-in/` scanner URL work immediately - no manual "Save Permalinks" step required.
-4. **Open Ticket & Passes > Settings** in the wp-admin menu and work through the tabs described in *Configuration* below, starting with **General** and then **Ticket**, **Timeslot Ticket** and/or **Pass**, depending on which product types you plan to sell.
-5. **Create a product** the normal WooCommerce way (**Products > Add New**), and choose **Ticket**, **Timeslot Ticket** or **Pass** from the **Product data** type dropdown. Fill in the type-specific fields that appear (validity, capacity, recurring schedule, etc.) and publish.
-6. **Give door staff access.** Assign the built-in **Scanner** role to a user for check-in-only access, or use an existing role that already has the `manage_woocommerce` capability (Administrator, Shop Manager). Send that person to `/check-in/` on their phone.
-7. **Place a test order** for one of your new products and scan its QR code at `/check-in/` to confirm the whole flow - purchase, email, My Account view and door scan - works end to end before going live.
+In wp-admin, go to **Plugins > Add New > Upload Plugin**, choose the zip file and click **Install Now**. Or unzip it and upload the folder to `/wp-content/plugins/` over FTP.
+
+**2. Activate it**
+
+Activate from the **Plugins** screen. WooCommerce has to be active first. Activation creates the plugin's database tables and refreshes your permalinks, so the new My Account tabs and the scanner URL work straight away.
+
+**3. Turn on the product types you need**
+
+Go to **Ticket & Passes > Settings**. Each product type has its own tab: **Ticket**, **Timeslot Ticket** and **Pass**. Tick **Enable** on the tabs you want. Anything you leave off stays out of your way.
+
+**4. Turn on the scanner**
+
+On the **Scanner / API** tab, enable the API and the built-in scanner. The tab then shows you the scanner URL, which is `/check-in/` on your own domain.
+
+**5. Where to find the new product types**
+
+Go to **Products > Add New** and pick **Ticket**, **Timeslot Ticket** or **Pass** from the **Product data** dropdown, the same dropdown that holds Simple and Variable. The fields for that type appear below it: validity, uses, capacity, recurring schedule and so on.
+
+**6. Where to find the scanner and the Scanner role**
+
+The scanner lives at `/check-in/`, and there is a **Scanner** link in the **Ticket & Passes** menu that opens it. Open it on a phone and log in.
+
+To give a door person access without giving them the rest of your site, edit their user under **Users** and set their role to **Scanner**. Administrators and Shop Managers can already use the scanner.
 
 == Configuration ==
 
-Settings live under **Ticket & Passes > Settings** in wp-admin, split across six tabs. Each tab only needs to be configured for the product types you actually plan to sell.
+Settings live under **Ticket & Passes > Settings**, in six tabs. Only the tabs for the product types you actually sell need configuring.
 
 = General =
 
-* **Display Date Format** - controls how dates and times are shown across the plugin's dashboards and customer-facing pages.
-* **Enable Analytics Dashboard** - adds a dashboard showing check-in and sales statistics for tickets, timeslot tickets and passes.
+* **Display Date Format** sets how dates and times are printed across the dashboards and the customer facing pages.
+* **Enable Analytics Dashboard** adds the check-in and sales statistics screen.
 
 = Ticket =
 
-* **Enable Ticket Product** - turns the simple, non-timed Ticket product type on, so it appears in the WooCommerce product type dropdown.
-* **Accent Color** - the card border and button colour used for regular tickets on the customer's My Account > Tickets page.
+* **Enable Ticket Product** adds Ticket to the WooCommerce product type dropdown.
+* **Accent Color** is the card border and button colour used for tickets on My Account > Tickets.
 
 = Timeslot Ticket =
 
-* **Enable Timeslot Ticket Product** - turns the date-and-time-based Timeslot Ticket product type on.
-* **Date Picker Hint Text** - the text shown above the date picker on the product page, guiding customers to pick a date and then a time.
-* Seven colour settings (accent, text, border, background, hint, day name and month/year title) - control the look of the date and timeslot picker to match your site's design.
+* **Enable Timeslot Ticket Product** adds Timeslot Ticket to the product type dropdown.
+* **Date Picker Hint Text** is the line above the date picker telling customers to pick a date and then a time.
+* Seven colour settings (accent, text, border, background, hint, day name and month/year title) style the date and timeslot picker.
 
 = Pass =
 
-* **Enable Pass Product** - turns the long-validity Pass product type on.
-* **Persons Section Hint Text** - the text shown above the person fields on the pass product page, explaining what a customer should fill in for each person the pass covers.
-* Five colour settings (accent, text, border, background and hint) - style the per-person cards on the pass product page.
-* **Profile Photo Upload Path** - where pass profile photos are stored on disk, relative to `wp-content/uploads`. For security, keep this folder outside any publicly executable location and without execution permissions.
+* **Enable Pass Product** adds Pass to the product type dropdown.
+* **Persons Section Hint Text** is the line above the person fields, explaining what to fill in for each person the pass covers.
+* Five colour settings (accent, text, border, background and hint) style the per person cards.
+* **Profile Photo Upload Path** is where pass photos are stored, relative to `wp-content/uploads`. Keep that folder out of any publicly executable location and without execute permissions.
 
 = Scanner / API =
 
-* **Enable API** - turns the check-in REST endpoints on or off. These are what any scanner app, including the built-in one, uses to validate a ticket. Turn this off only if you don't use any scanner at all; the endpoints won't be registered.
-* **Enable built-in scanner** - turns the `/check-in/` phone scanner page on or off. Leave this off if you check people in with a third-party scanner app instead - the API above still works either way. The scanner URL is shown on this screen once enabled.
-* **Successful Check-in / Not Valid or Already Used / Invalid Request colours** - the three colours the scanner shows for a successful scan, a scan outside its valid window (or already used, expired or on cooldown), and a request that doesn't match any known ticket, timeslot ticket or pass.
+* **Enable API** registers the check-in REST endpoints. Every scanner, built in or third party, goes through them. Switch this off only if you do not check anyone in at all.
+* **Enable built-in scanner** switches the `/check-in/` page on. Leave it off if you use a third party scanner app instead, the API keeps working either way. The scanner URL is shown here once it is on.
+* Three scanner colours: one for a successful check-in, one for a code that is outside its valid window or already used, expired or on cooldown, and one for a request that matches no ticket, timeslot ticket or pass at all.
 
 = Email =
 
-Five templates, each with an editable subject (where applicable) and message body using WordPress's normal rich text editor, with merge tags available for order and ticket details:
+Five templates, each with an editable subject where one applies and a message body in the normal WordPress editor. Merge tags are available for order and ticket details.
 
-* **WooCommerce Order Confirmation** - text appended to the normal WooCommerce order confirmation email whenever the order contains a ticket, timeslot ticket or pass.
-* **Resend Ticket** and **Resend Pass** - sent when a customer or admin manually resends a QR code from the order screen or the customer's account dashboard.
-* **Guest Pass Invite - New User** and **Guest Pass Invite - Existing User** - sent to a guest pass recipient, with separate wording depending on whether they already have an account on your site.
+* **WooCommerce Order Confirmation** and **WooCommerce Completed Order** add your own text to the WooCommerce order emails when the order contains a ticket, timeslot ticket or pass.
+* **Resend Ticket** and **Resend Pass** go out when you or the customer resends a QR code from the order screen or the account page.
+* **Guest Pass Invite - New User** and **Guest Pass Invite - Existing User** go to a guest pass recipient, worded for whether they already have an account.
 
 == Frequently Asked Questions ==
 
-= Does this require WooCommerce? =
+= Does it need WooCommerce? =
 
-Yes. The plugin adds WooCommerce product types and will not activate without it.
+Yes. The plugin adds WooCommerce product types and will not activate without WooCommerce active.
 
-= Who can check people in? =
+= Can I sell tickets and passes in the same shop? =
 
-Users with the **Scanner** role, and users with the `manage_woocommerce` capability (which includes Administrators and WooCommerce Shop Managers). The scanner page rejects everyone else.
+Yes. All three product types can be on at once, and they can sit in the same cart and the same order as your normal products.
 
-= Do door staff need to install an app? =
+= Who is allowed to check people in? =
 
-No. The scanner is a web page that uses the phone's camera. It needs a browser and an HTTPS connection, which the camera API requires.
+Users with the Scanner role, and users with the `manage_woocommerce` capability, which covers Administrators and Shop Managers. The scanner page turns everyone else away.
 
-= Does the scanner work without an internet connection? =
+= Do door staff have to install an app? =
 
-No. Each scan is verified against the site in real time, so the device needs a connection at the door. Check-in decisions are made on the server, never on the phone.
+No. The scanner is a web page that uses the phone camera. It needs a browser and HTTPS, which is what the camera API requires.
 
-= Can a ticket be checked in more than once? =
+= Does the scanner work offline? =
 
-That depends on the product. Each ticket and pass has a maximum number of uses, and passes can have a cooldown so the same code cannot be reused immediately.
+No. Every scan is checked against your site as it happens, so the phone needs a connection at the door. That is also why nobody gets a cancelled ticket through by putting the phone in airplane mode.
+
+= Can the same ticket be used twice? =
+
+That is up to the product. Each ticket and pass has a maximum number of uses, and passes can have a cooldown so the same code cannot be scanned again immediately.
+
+= Can I check people in without a phone? =
+
+Yes. Each dashboard in wp-admin has a manual check-in action, so you can find the ticket and let someone in from a computer.
 
 = What happens to my data if I delete the plugin? =
 
-Deleting the plugin removes its settings, its scheduled tasks and the Scanner role. Your tickets, passes and check-in records are **kept**, so deleting the plugin to troubleshoot a conflict cannot destroy a season's admission history.
+Settings, scheduled tasks and the Scanner role are removed. Your tickets, passes and check-in records are kept, so removing the plugin to test a conflict cannot wipe a season of admission history.
 
-If you genuinely want everything gone, add this to `wp-config.php` before deleting the plugin:
+If you do want all of it gone, add this to `wp-config.php` before you delete the plugin:
 
 `define( 'TPFW_REMOVE_ALL_DATA', true );`
 
-That drops the plugin's database tables and deletes the generated QR codes, guest passes, PDFs and pass photos. It cannot be undone, so take a backup first.
+That drops the plugin's database tables and deletes the generated QR codes, guest passes, PDFs and pass photos. It cannot be undone. Take a backup first.
 
-= Does deactivating the plugin remove anything? =
+= Does deactivating remove anything? =
 
-No. Deactivating only stops the plugin running and clears its scheduled tasks. All settings and records are left untouched, and reactivating picks up where you left off.
+No. Deactivating stops the plugin and clears its scheduled tasks. Settings and records are left alone, and reactivating picks up where you left off.
 
-= Is the QR code enough to get someone in? =
+= Is the QR code on its own enough to let someone in? =
 
-The QR code identifies the ticket. For passes with a photo, staff also see the cardholder's photo at check-in so they can confirm the person presenting the pass.
+The QR code identifies the ticket. On passes that carry a photo, staff also see the cardholder photo at check-in and can compare it with the person in front of them.
 
 == Screenshots ==
 
-1. A Ticket product single frontend page, just it gets added to the cart.
-2. A Timeslot Ticket product single frontend page, where the customer chooses a date and an available time slot.
-3. A Pass product single frontend page, showing the pass details and the cardholder fields collected at purchase.
-4. The QR code check-in scanner mid-scan, on a mobile Device.
-5. The scanner's check-in history, listing every recent scan.
-6. The Tickets tab in the customer's WooCommerce My Account, where they can view and download their Tickets.
-7. The ticket dashboard in wp-admin, with various actions like - search, manual check-in, resend, reset and cancel.
-8. The analytics screen, charting check-in activity over time - both daily and hourly.
-9. The plugin settings screen.
+1. A Ticket product page on the frontend, as the customer sees it before adding it to the cart.
+2. A Timeslot Ticket product page, where the customer picks a date and then an available time.
+3. A Pass product page, showing the pass details and the cardholder fields collected at purchase.
+4. The QR check-in scanner mid scan on a phone.
+5. The scanner's check-in history, listing recent scans.
+6. The Tickets tab in My Account, where customers view and download their tickets.
+7. The ticket dashboard in wp-admin, with search, manual check-in, resend, reset and cancel.
+8. The analytics screen, charting check-in activity by day and by hour.
+9. The settings screen.
 
 == Source Code and Third-Party Libraries ==
 
@@ -192,9 +219,25 @@ repositories.
 
 == Changelog ==
 
+= 1.0.6 =
+* Added a per-product note for tickets, timeslot tickets and passes. The note is set on the product's settings tab and follows the purchase through to the order emails, the resend emails, the PDF, the order details on the frontend and the My Account tickets and passes tabs.
+* Added an editor for the WooCommerce completed order email, so the text that goes out beside the QR codes can be written from the email settings screen like the order confirmation text. It supports the same tags: {{site_name}}, {{site_login}}, {{site_url}}, {{myaccount_url}}, {{customer_name}} and {{product_note}}.
+* All email types now ship with default text and placeholders. Resend and gifted pass emails previously sent nothing at all until the templates were filled in by hand.
+* The email settings screen now shows the default template when a field has not been customised, instead of an empty box.
+* Reworded the default order confirmation text so it no longer says the QR codes are below it. The codes are not issued until the order is completed, so that email has nothing to show yet.
+* Added cancel and refresh buttons to the QR check-in scanner.
+* Added navigation icons to the My Account tickets and passes tabs.
+* Renamed "Customer Note" to "Product Note" on the ticket, timeslot ticket and pass settings tabs, and moved the help tip in front of the field so the note card lines up with every other card.
+* Fixed the order confirmation text never being sent: the whole block was skipped whenever the order had no QR codes yet, which is every order that has not been completed.
+* Fixed "Valid From" and "Valid To" sharing a line in the mini cart.
+* Fixed the ticket, timeslot ticket and pass dashboards printing an empty "0 items" line above the page title, by no longer registering pagination before the item count is known.
+* Fixed the first dashboard column ("User ID") losing its centring. WordPress renders that column as a table header cell, which the centring rule did not cover.
+* Fixed the date picker being cut off inside the product settings boxes in wp-admin, and made it scroll itself into view when opened.
+* Rewrote readme.txt. The description now explains the three product types, the scanner and the Scanner role in plain language, the installation guide is cut down to installing the plugin, enabling the product types and the scanner, and finding both afterwards, and the email settings section now mentions the completed order template added in this release.
+
 = 1.0.5 =
 * Removed the Event Calendar block. It did not work reliably, and it will return once it can be rebuilt properly.
-* Updated the readme.txt screenshot to reflect the screenshots currently availble.
+* Updated the readme.txt screenshot list to match the screenshots currently available.
 
 = 1.0.4 =
 * The ticket and pass PDF stylesheets are handed to the PDF renderer through its own stylesheet API, so the plugin no longer writes a <style> block into any markup it produces.
@@ -215,7 +258,7 @@ repositories.
 * Documented bundled third-party libraries and their sources in the readme.
 
 = 1.0.1 =
-* All backend pages added by this plugin is now prefixed with tpfw, to make sure no naming collision will happen with other plugins.
+* All backend pages added by this plugin are now prefixed with tpfw, so they cannot collide with pages added by other plugins.
 
 = 1.0.0 =
 * Initial release.

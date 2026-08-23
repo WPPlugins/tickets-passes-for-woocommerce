@@ -212,14 +212,14 @@ class TPFW_Ticket_Dashboard
 		}
 		$sProductName 					= $oTicketProduct->get_name();
 		$aSettingsOptions   			= get_option('tpfw_email_settings_options', array());		
-		$resend_ticket_email_message 	= $aSettingsOptions['resend_ticket_email_message'] ?? '';		
-		$resend_ticket_email_subject 	= $aSettingsOptions['resend_ticket_email_subject'] ?? '';				
+		$resend_ticket_email_message 	= $this->oFunctions->get_email_setting('resend_ticket_email', 'message');		
+		$resend_ticket_email_subject 	= $this->oFunctions->get_email_setting('resend_ticket_email', 'subject');				
 
 		$sMessage = '';
 		ob_start();
 		if($resend_ticket_email_message != "" && $resend_ticket_email_subject)
 		{
-			foreach($this->oFunctions->resend_ticket_email_replacement($oOrder, $sNanoID, $sProductName) as $sReplacementKey => $sReplacementText)
+			foreach($this->oFunctions->resend_ticket_email_replacement($oOrder, $sNanoID, $sProductName, $order_line_row->product_id) as $sReplacementKey => $sReplacementText)
 			{
 				$resend_ticket_email_message  = str_replace($sReplacementKey, $sReplacementText, $resend_ticket_email_message);
 				$resend_ticket_email_subject = str_replace($sReplacementKey, $sReplacementText, $resend_ticket_email_subject);
@@ -343,7 +343,6 @@ class TPFW_Tickets_Table_Dashboard extends WP_List_Table
 
 		$this->sTextDomain		= $sTextDomain;
 		$this->oFunctions		= $oFunctions;
-        $this->pagination('bottom');
     }
 
 

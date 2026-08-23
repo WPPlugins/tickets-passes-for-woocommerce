@@ -32,6 +32,8 @@
 	var elHistoryBtn   = document.getElementById('tpfw-menu-history-btn');
 	var elHistoryBack  = document.getElementById('tpfw-menu-back-btn');
 	var elHistoryList  = document.getElementById('tpfw-history-list');
+	var elCancel          = document.getElementById('tpfw-cancel-btn');
+	var elHistoryRefresh  = document.getElementById('tpfw-history-refresh-btn');
 
 	// Small inline glyphs so the notification reads at a glance without a bare status number
 	// doing all the work. No icon library - two paths is not worth a dependency.
@@ -154,6 +156,7 @@
 		oPending = null;
 		elReticle.style.display = bDummyMode ? 'none' : '';
 		setButtonEnabled(bDummyMode);
+		elCancel.hidden = true;
 		status(bDummyMode ? S.sDummyReady : S.sReady);
 	}
 
@@ -168,6 +171,7 @@
 		oPending = oTarget;
 		elReticle.style.display = 'none';
 		setButtonEnabled(true);
+		elCancel.hidden = false;
 		status(S.sLocked);
 	}
 
@@ -207,6 +211,7 @@
 
 		sState = STATE_CHECKING;
 		setButtonEnabled(false);
+		elCancel.hidden = true;
 		status(S.sChecking);
 
 		var sURL = cfg.sCheckinBase + oPending.sNanoID + (oPending.bGuest ? '/guest' : '');
@@ -542,6 +547,9 @@
 	 */
 	function init() {
 		elCheckin.addEventListener('click', fireCheckin);
+		// Dropping the locked code is the only way back out of LOCKED without checking someone in.
+		elCancel.addEventListener('click', toScanning);
+		elHistoryRefresh.addEventListener('click', loadHistory);
 		elMenuBtn.addEventListener('click', openMenu);
 		elMenuScrim.addEventListener('click', dismissMenuLevel);
 		elHistoryBtn.addEventListener('click', openHistory);

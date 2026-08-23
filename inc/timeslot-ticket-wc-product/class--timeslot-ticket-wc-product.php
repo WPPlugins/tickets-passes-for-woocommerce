@@ -611,6 +611,28 @@ class TPFW_Timeslot_Ticket_WC_Product
         ?>
             <div id='timeslot-ticket_product_settings_general' class='panel woocommerce_options_panel'>
                 <div class="tpfw-cards">
+                    <div class="tpfw-card tpfw-card--timeslot">
+                        <div class="tpfw-card-header">
+                            <h3 class="tpfw-card-title"><?php echo esc_html__('Product Note', 'tickets-passes-for-woocommerce'); ?></h3>
+                        </div>
+                        <div class="tpfw-card-body">
+                            <?php
+                                woocommerce_wp_textarea_input(
+                                    array(
+                                        'id'                => '_tpfw_timeslot_ticket_note',
+                                        'label'             => __('Note', 'tickets-passes-for-woocommerce'),
+                                        'value'             => get_post_meta($post->ID, '_tpfw_timeslot_ticket_note', true),
+                                        'desc_tip'          => 'true',
+                                        'description'       => __('A short note shown on the ticket PDF, in the customer emails, on the order view and in My Account. Max 350 characters.', 'tickets-passes-for-woocommerce'),
+                                        'custom_attributes' => array(
+                                                            'maxlength' => '350',
+                                        )
+                                    )
+                                );
+                            ?>
+                        </div>
+                    </div>
+
                     <?php
                         $_timeslot_ticket_max_usage = get_post_meta($post->ID, '_tpfw_timeslot_ticket_max_usage', true);
                         if(empty($_timeslot_ticket_max_usage))
@@ -1184,7 +1206,18 @@ class TPFW_Timeslot_Ticket_WC_Product
     public function tpfw_wc_timeslot_settings_tab_save($post_id)
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_timeslots                          = map_deep(wp_unslash($_POST['timeslots'] ?? array()), 'sanitize_text_field');        
+        $_timeslots                          = map_deep(wp_unslash($_POST['timeslots'] ?? array()), 'sanitize_text_field');
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
+        $_timeslot_ticket_note               = mb_substr(sanitize_textarea_field(wp_unslash($_POST['_tpfw_timeslot_ticket_note'] ?? '')), 0, 350);
+        if($_timeslot_ticket_note != '')
+        {
+            update_post_meta($post_id, '_tpfw_timeslot_ticket_note', $_timeslot_ticket_note);
+        }
+        else
+        {
+            delete_post_meta($post_id, '_tpfw_timeslot_ticket_note');
+        }
+
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
         $_timeslot_ticket_recurring_enable   = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_ticket_recurring_enable'] ?? ''));        
         

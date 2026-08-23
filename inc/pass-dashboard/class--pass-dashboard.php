@@ -312,8 +312,8 @@ class TPFW_Pass_Dashboard
 		}
 		$sProductName 				= $oPassProduct->get_name();
 		$aSettingsOptions     		= get_option('tpfw_email_settings_options', array());		
-		$resend_pass_email_subject 	= esc_html($aSettingsOptions['resend_pass_email_subject'] ?? '');				
-		$resend_pass_email_message 	= $aSettingsOptions['resend_pass_email_message'] ?? '';		
+		$resend_pass_email_subject 	= esc_html($this->oFunctions->get_email_setting('resend_pass_email', 'subject'));				
+		$resend_pass_email_message 	= $this->oFunctions->get_email_setting('resend_pass_email', 'message');		
 
 		$sMessage = '';
 		ob_start();
@@ -453,7 +453,6 @@ class TPFW_Pass_Table_Dashboard extends WP_List_Table
             'ajax'     => false
         ));
 
-        $this->pagination('bottom');        
     }
 
 

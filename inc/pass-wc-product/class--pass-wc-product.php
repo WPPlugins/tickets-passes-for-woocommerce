@@ -677,6 +677,28 @@ class TPFW_Pass_WC_Product
         ?>
         <div id='pass_product_settings_general' class='panel woocommerce_options_panel'>
             <div class="tpfw-cards">
+                    <div class="tpfw-card tpfw-card--annual">
+                        <div class="tpfw-card-header">
+                            <h3 class="tpfw-card-title"><?php echo esc_html__('Product Note', 'tickets-passes-for-woocommerce'); ?></h3>
+                        </div>
+                        <div class="tpfw-card-body">
+                            <?php
+                                woocommerce_wp_textarea_input(
+                                    array(
+                                        'id'                => '_tpfw_pass_note',
+                                        'label'             => __('Note', 'tickets-passes-for-woocommerce'),
+                                        'value'             => get_post_meta($post->ID, '_tpfw_pass_note', true),
+                                        'desc_tip'          => 'true',
+                                        'description'       => __('A short note shown on the pass PDF, in the customer emails, on the order view and in My Account. Max 350 characters.', 'tickets-passes-for-woocommerce'),
+                                        'custom_attributes' => array(
+                                                            'maxlength' => '350',
+                                        )
+                                    )
+                                );
+                            ?>
+                        </div>
+                    </div>
+
                 <?php
                     $_pass_max_uses = get_post_meta($post->ID, '_tpfw_pass_max_uses', true);
                     if(empty($_pass_max_uses))
@@ -1228,7 +1250,18 @@ class TPFW_Pass_WC_Product
      * @return void
      */
     public function tpfw_wc_pass_settings_tab_save($post_id)
-    {	
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
+        $_pass_note = mb_substr(sanitize_textarea_field(wp_unslash($_POST['_tpfw_pass_note'] ?? '')), 0, 350);
+        if($_pass_note != '')
+        {
+            update_post_meta($post_id, '_tpfw_pass_note', $_pass_note);
+        }
+        else
+        {
+            delete_post_meta($post_id, '_tpfw_pass_note');
+        }
+
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
         $_pass_max_uses = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_max_uses'] ?? ''));
         if(!empty($_pass_max_uses)) 
@@ -1406,8 +1439,8 @@ class TPFW_Pass_WC_Product
                 {			                    
                     $aReplacementText                   = $this->oFunctions->gifted_pass_email_new_user_replacement(wc_get_order($iOrderID), $sGeneratedNanoID, $oOrderItem->get_name(), $oOrderItem, $oOrderItem->get_meta('tpfw_email'), $oUser['sNewUserPassword']);
                     $aSettingsOptions                   = get_option('tpfw_email_settings_options', array());
-                    $gifted_pass_email_new_user_message = $aSettingsOptions['gifted_pass_email_new_user_message'] ?? '';
-                    $gifted_pass_email_new_user_subject = $aSettingsOptions['gifted_pass_email_new_user_subject'] ?? '';
+                    $gifted_pass_email_new_user_message = $this->oFunctions->get_email_setting('gifted_pass_email_new_user', 'message');
+                    $gifted_pass_email_new_user_subject = $this->oFunctions->get_email_setting('gifted_pass_email_new_user', 'subject');
                     $sEmail                             = $oOrderItem->get_meta('tpfw_email');
                     $sMessage                           = '';
     
@@ -1442,8 +1475,8 @@ class TPFW_Pass_WC_Product
                 {                    
                     $aReplacementText                        = $this->oFunctions->gifted_pass_email_existing_user_replacement(wc_get_order($iOrderID), $sGeneratedNanoID, $oOrderItem->get_name(), $oOrderItem);
                     $aSettingsOptions                        = get_option('tpfw_email_settings_options', array());
-                    $gifted_pass_email_existing_user_message = $aSettingsOptions['gifted_pass_email_existing_user_message'] ?? '';
-                    $gifted_pass_email_existing_user_subject = $aSettingsOptions['gifted_pass_email_existing_user_subject'] ?? '';
+                    $gifted_pass_email_existing_user_message = $this->oFunctions->get_email_setting('gifted_pass_email_existing_user', 'message');
+                    $gifted_pass_email_existing_user_subject = $this->oFunctions->get_email_setting('gifted_pass_email_existing_user', 'subject');
                     $sEmail                                  = $oOrderItem->get_meta('tpfw_email');                    
                     $sMessage                                = '';
     

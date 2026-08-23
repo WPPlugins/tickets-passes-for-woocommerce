@@ -151,7 +151,72 @@ class TPFW_Functions
 		//CLASS ENQUEUE JS
 		add_action('admin_enqueue_scripts', array($this, 'enqueue_script_admin'));
 
+		add_action('woocommerce_order_item_meta_end', array($this, 'render_order_item_product_note'), 10, 3);
+
+		add_action('wp_enqueue_scripts', array($this, 'enqueue_front_inline_styles'));
+
 		$this->maybe_register_scanner_role();
+	}
+
+
+	/**
+	 * Stacks the Mini Cart block's line item data one row per line.
+	 *
+	 * The block prints every row of a line's item data as one inline run separated by a
+	 * class-less " / " span, so a ticket's "Valid From" and "Valid To" ran together on a single
+	 * line inside a drawer only a few hundred pixels wide. Laying the rows out as a column gives
+	 * each its own line, and the separator has nothing left to separate once they stack.
+	 *
+	 * Scoped to the Mini Cart on purpose: the Cart and Checkout blocks already render the same
+	 * data as a real list, one row per line.
+	 *
+	 * Inline rather than a stylesheet of its own - two rules do not warrant a file and a request.
+	 *
+	 * @return void
+	 */
+	public function enqueue_front_inline_styles()
+	{
+		wp_register_style($this->sPrefix.'front', false, array(), TPFW_VERSION);
+		wp_enqueue_style($this->sPrefix.'front');
+		wp_add_inline_style(
+			$this->sPrefix.'front',
+			'.wc-block-mini-cart-items .wc-block-components-product-details{display:flex;flex-direction:column;}'
+			.'.wc-block-mini-cart-items .wc-block-components-product-details > span > span:not([class]){display:none;}'
+		);
+	}
+
+
+	/**
+	 * Prints the product's customer note under its line on a viewable order.
+	 *
+	 * woocommerce_order_item_meta_end also fires while building the order emails, which already
+	 * carry the note through the {{product_note}} placeholder, so this is limited to the two
+	 * front-end order screens to avoid printing it twice.
+	 *
+	 * @param int           $iItemID    Order item id.
+	 * @param WC_Order_Item $oOrderLine The order line being rendered.
+	 * @param WC_Order      $oOrder     Order the line belongs to.
+	 * @return void
+	 */
+	public function render_order_item_product_note($iItemID, $oOrderLine, $oOrder)
+	{
+		if(!is_wc_endpoint_url('view-order') && !is_wc_endpoint_url('order-received'))
+		{
+			return;
+		}
+
+		if(!$oOrderLine instanceof WC_Order_Item_Product)
+		{
+			return;
+		}
+
+		$sNote = $this->get_product_note($oOrderLine->get_product_id());
+		if($sNote == '')
+		{
+			return;
+		}
+
+		echo '<div class="tpfw-order-item-note">' . nl2br(esc_html($sNote)) . '</div>';
 	}
 	/**
 	 * Creates the 'scanner' role the check-in permission test has always been written against.
@@ -264,6 +329,34 @@ class TPFW_Functions
 		}
 
 		return $oDomPDF;
+	}
+
+
+	/**
+	 * Returns the admin-written customer note for a product, whatever tpfw product type it is.
+	 *
+	 * A product is only ever one of the three types, so the first non-empty meta wins.
+	 *
+	 * @param int $iProductID Product id.
+	 * @return string The note, or an empty string when none is set.
+	 */
+	public function get_product_note($iProductID)
+	{
+		if(empty($iProductID))
+		{
+			return '';
+		}
+
+		foreach(array('_tpfw_ticket_note', '_tpfw_timeslot_ticket_note', '_tpfw_pass_note') as $sMetaKey)
+		{
+			$sNote = get_post_meta($iProductID, $sMetaKey, true);
+			if(!empty($sNote))
+			{
+				return $sNote;
+			}
+		}
+
+		return '';
 	}
 
 
@@ -394,6 +487,11 @@ class TPFW_Functions
 									</td>
 								</tr>
 							</table>
+
+							<?php $sProductNote = $this->get_product_note($oTicketOrTimeslotResult->product_id); ?>
+							<?php if($sProductNote != '') { ?>
+								<div class="product-note"><?php echo esc_html($sProductNote); ?></div>
+							<?php } ?>
 						</td>
 
 						<td class="ticket-stub">
@@ -652,6 +750,11 @@ class TPFW_Functions
 									</td>
 								</tr>
 							</table>
+
+							<?php $sProductNote = $this->get_product_note($oPassExistResult->product_id); ?>
+							<?php if($sProductNote != '') { ?>
+								<div class="product-note"><?php echo esc_html($sProductNote); ?></div>
+							<?php } ?>
 						</td>
 
 						<td class="ticket-stub">
@@ -755,14 +858,70 @@ class TPFW_Functions
 	}
 
 	/**
+	 * Wraps a customer note in the markup used wherever a note is shown in an email.
+	 *
+	 * @param string $sNote Raw note text.
+	 * @return string Escaped markup, or an empty string for an empty note.
+	 */
+	public function render_product_note_html($sNote)
+	{
+		if($sNote == '')
+		{
+			return '';
+		}
+
+		return '<p class="tpfw-product-note" style="margin: 20px 0; padding: 12px; background: #f7f7f7; border-left: 3px solid #cccccc; font-size: 14px;">' . nl2br(esc_html($sNote)) . '</p>';
+	}
+
+
+	/**
+	 * The customer notes of every tpfw product on an order, one block per product.
+	 *
+	 * Used by the order-wide emails, where a single order can carry several products - each note
+	 * is rendered once, under the product name it belongs to.
+	 *
+	 * @param WC_Order $oOrder Order to collect notes from.
+	 * @return string Escaped markup, or an empty string when no product on the order has a note.
+	 */
+	public function get_order_product_notes($oOrder)
+	{
+		if(!$oOrder instanceof WC_Order)
+		{
+			return '';
+		}
+
+		$aNotes = array();
+		foreach($oOrder->get_items() as $oOrderLine)
+		{
+			$iProductID = $oOrderLine->get_product_id();
+			if(isset($aNotes[$iProductID]))
+			{
+				continue;
+			}
+
+			$sNote = $this->get_product_note($iProductID);
+			if($sNote == '')
+			{
+				continue;
+			}
+
+			$aNotes[$iProductID] = '<strong>' . esc_html($oOrderLine->get_name()) . '</strong>' . $this->render_product_note_html($sNote);
+		}
+
+		return implode('', $aNotes);
+	}
+
+
+	/**
 	 * Placeholder map for the order confirmation email.
 	 *
 	 * @param WC_Order $oOrder Order the email belongs to.
 	 * @return array Placeholder => replacement value.
 	 */
 	public function wc_confirmation_email_replacement($oOrder)
-	{		
+	{
 		return array(
+			'{{product_note}}'  => $this->get_order_product_notes($oOrder),
 			'{{site_name}}'     => get_bloginfo('name'),
 			'{{site_url}}'      => get_site_url(),
 			'{{site_login}}'    => wp_login_url(),
@@ -779,10 +938,11 @@ class TPFW_Functions
 	 * @param WC_Order $oOrder       Order the ticket belongs to.
 	 * @param string   $sNanoID      Ticket nano id.
 	 * @param string   $sProductName Product name shown above the QR code.
+	 * @param int      $iProductID   Product the ticket belongs to, for its customer note.
 	 * @return array Placeholder => replacement value.
 	 */
-	public function resend_ticket_email_replacement($oOrder, $sNanoID, $sProductName)
-	{	
+	public function resend_ticket_email_replacement($oOrder, $sNanoID, $sProductName, $iProductID = 0)
+	{
 		ob_start();
 			echo '<div style="text-align: center; margin: 20px auto;">';
 			echo '<h2 style="margin-bottom: 20px; text-align: center;">' . esc_html($sProductName) . '</h2>';
@@ -801,6 +961,7 @@ class TPFW_Functions
 			'{{qr_code_image}}' => $sImageHtml,
 			'{{qr_code_link}}' 	=> $this->get_qr_upload_url() . $sNanoID . '.webp',
 			'{{order_id}}' 		=> $oOrder->get_id(),
+			'{{product_note}}'  => $this->render_product_note_html($this->get_product_note($iProductID)),
 		);
 	}
 
@@ -860,9 +1021,105 @@ class TPFW_Functions
 			'{{qr_code_image}}' => $sImageHtml,
 			'{{qr_code_link}}' 	=> $sQrBaseUrl . $sNanoID . '.webp',
 			'{{order_id}}' 		=> $oOrder->get_id(),
+			'{{product_note}}'  => $this->render_product_note_html($this->get_product_note($oOrderLine->get_product_id())),
 		);
 	}
 
+
+
+	/**
+	 * The email text every template falls back to until an admin saves their own.
+	 *
+	 * Written entirely out of the placeholders each template supports, so a site that never opens
+	 * the Email settings screen still sends a complete, on-brand email - and so the resend and
+	 * guest-pass emails, which used to send nothing at all while their template was empty, always
+	 * have something to send.
+	 *
+	 * @return array Email key => (subject, message). The confirmation email has no subject of its own.
+	 */
+	public function get_default_email_texts()
+	{
+		return array(
+			// No mention of the QR codes here: this text rides along on the order emails sent
+			// before the order is completed, and the codes are only issued once it is, so the
+			// email that carries this has nothing to show yet. The completed-order text below
+			// is the one that goes out beside the codes themselves.
+			'wc_confirmation_email' => array(
+				'subject' => '',
+				'message' => "<p>" . __('Hi {{customer_name}},', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "<p>" . __('Thanks for your order at {{site_name}}. We will email your QR codes as soon as the order is completed - until then there is nothing you need to do.', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "{{product_note}}\n"
+						   . "<p>" . __('Your tickets and passes will also appear under <a href="{{myaccount_url}}">My Account</a>.', 'tickets-passes-for-woocommerce') . "</p>",
+			),
+			'wc_completed_email' => array(
+				'subject' => '',
+				'message' => "<p>" . __('Hi {{customer_name}},', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "<p>" . __('Your order at {{site_name}} is complete. Your QR codes are below - have them ready at the door.', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "{{product_note}}\n"
+						   . "<p>" . __('You can find them again at any time under <a href="{{myaccount_url}}">My Account</a>.', 'tickets-passes-for-woocommerce') . "</p>",
+			),
+			'resend_ticket_email' => array(
+				'subject' => __('Your ticket for {{site_name}} (order #{{order_id}})', 'tickets-passes-for-woocommerce'),
+				'message' => "<p>" . __('Hi {{customer_name}},', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "<p>" . __('Here is your ticket again - show the QR code below at the door.', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "{{qr_code_image}}\n"
+						   . "{{product_note}}\n"
+						   . "<p>" . __('Ticket ID: {{nano_id}}', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "<p>" . __('You can also find it under <a href="{{myaccount_url}}">My Account</a>.', 'tickets-passes-for-woocommerce') . "</p>",
+			),
+			'resend_pass_email' => array(
+				'subject' => __('Your pass for {{site_name}} (order #{{order_id}})', 'tickets-passes-for-woocommerce'),
+				'message' => "<p>" . __('Hi {{customer_name}},', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "<p>" . __('Here is your pass again - show the QR code below at the door.', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "{{qr_code_image}}\n"
+						   . "{{product_note}}\n"
+						   . "<p>" . __('Pass ID: {{nano_id}}', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "<p>" . __('You can also find it under <a href="{{myaccount_url}}">My Account</a>.', 'tickets-passes-for-woocommerce') . "</p>",
+			),
+			'gifted_pass_email_new_user' => array(
+				'subject' => __('{{buyer_name}} has sent you a pass for {{site_name}}', 'tickets-passes-for-woocommerce'),
+				'message' => "<p>" . __('Hi {{customer_name}},', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "<p>" . __('{{buyer_name}} has bought you a pass for {{site_name}}. Show the QR code below at the door.', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "{{qr_code_image}}\n"
+						   . "{{product_note}}\n"
+						   . "<p>" . __('We have created an account for you so you can find your pass again at any time:', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "{{new_user_login_details}}\n"
+						   . "<p>" . __('Sign in at <a href="{{site_login}}">{{site_login}}</a> and open <a href="{{myaccount_url}}">My Account</a>.', 'tickets-passes-for-woocommerce') . "</p>",
+			),
+			'gifted_pass_email_existing_user' => array(
+				'subject' => __('{{buyer_name}} has sent you a pass for {{site_name}}', 'tickets-passes-for-woocommerce'),
+				'message' => "<p>" . __('Hi {{customer_name}},', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "<p>" . __('{{buyer_name}} has bought you a pass for {{site_name}}. Show the QR code below at the door.', 'tickets-passes-for-woocommerce') . "</p>\n"
+						   . "{{qr_code_image}}\n"
+						   . "{{product_note}}\n"
+						   . "<p>" . __('It is also waiting for you under <a href="{{myaccount_url}}">My Account</a>.', 'tickets-passes-for-woocommerce') . "</p>",
+			),
+		);
+	}
+
+
+	/**
+	 * One email template field, falling back to the shipped default while the admin has saved none.
+	 *
+	 * Every place that sends one of these emails reads its text through here, so the settings
+	 * screen and the senders can never disagree about what an untouched template contains.
+	 *
+	 * @param string $sKey   Email key, e.g. 'resend_ticket_email'.
+	 * @param string $sField 'subject' or 'message'.
+	 * @return string The saved text, or the default when nothing is saved.
+	 */
+	public function get_email_setting($sKey, $sField)
+	{
+		$aSettingsOptions = get_option('tpfw_email_settings_options', array());
+		if(isset($aSettingsOptions[$sKey.'_'.$sField]) && $aSettingsOptions[$sKey.'_'.$sField] != '')
+		{
+			return $aSettingsOptions[$sKey.'_'.$sField];
+		}
+
+		$aDefaults = $this->get_default_email_texts();
+
+		return $aDefaults[$sKey][$sField] ?? '';
+	}
 
 
     /**
@@ -883,8 +1140,18 @@ class TPFW_Functions
 											'{{site_url}}'      => __('Site URL', 'tickets-passes-for-woocommerce'),
                                             '{{myaccount_url}}' => __('Direct URL to \'My Account\'', 'tickets-passes-for-woocommerce'),
                                             '{{customer_name}}' => __('Name of the customer', 'tickets-passes-for-woocommerce'),
+                                            '{{product_note}}'  => __('The product note written on the product, if any', 'tickets-passes-for-woocommerce'),
                                         ),
-			'resend_ticket_email'  => 
+            'wc_completed_email'  =>
+                                        array(
+                                            '{{site_name}}'     => __('Name of your site', 'tickets-passes-for-woocommerce'),
+                                            '{{site_login}}'    => __('Login URL, to your site', 'tickets-passes-for-woocommerce'),
+											'{{site_url}}'      => __('Site URL', 'tickets-passes-for-woocommerce'),
+                                            '{{myaccount_url}}' => __('Direct URL to \'My Account\'', 'tickets-passes-for-woocommerce'),
+                                            '{{customer_name}}' => __('Name of the customer', 'tickets-passes-for-woocommerce'),
+                                            '{{product_note}}'  => __('The product note written on the product, if any', 'tickets-passes-for-woocommerce'),
+                                        ),
+			'resend_ticket_email'  =>
                                         array(
                                             '{{site_name}}'     => __('Name of your site', 'tickets-passes-for-woocommerce'),
                                             '{{site_login}}'    => __('Login URL, to your site', 'tickets-passes-for-woocommerce'),
@@ -895,6 +1162,7 @@ class TPFW_Functions
                                             '{{qr_code_image}}' => __('Ticket QR Image', 'tickets-passes-for-woocommerce'),
                                             '{{qr_code_link}}' 	=> __('Direct URL link to the QR code', 'tickets-passes-for-woocommerce'),
                                             '{{order_id}}' 		=> __('The ID of the connected Order', 'tickets-passes-for-woocommerce'),
+                                            '{{product_note}}'  => __('The product note written on the product, if any', 'tickets-passes-for-woocommerce'),
                                         ),
 			'resend_pass_email'  	=> 
                                         array(
@@ -907,6 +1175,7 @@ class TPFW_Functions
                                             '{{qr_code_image}}' => __('Pass QR Image', 'tickets-passes-for-woocommerce'),
                                             '{{qr_code_link}}' 	=> __('Direct URL link to the QR code', 'tickets-passes-for-woocommerce'),
                                             '{{order_id}}' 		=> __('The ID of the connected Order', 'tickets-passes-for-woocommerce'),
+                                            '{{product_note}}'  => __('The product note written on the product, if any', 'tickets-passes-for-woocommerce'),
                                         ),
 			'gifted_pass_email_new_user'  	=> 
 										array(
@@ -921,6 +1190,7 @@ class TPFW_Functions
 											'{{qr_code_image}}'          => __('Pass QR Image', 'tickets-passes-for-woocommerce'),
 											'{{qr_code_link}}'           => __('Direct URL link to the QR code', 'tickets-passes-for-woocommerce'),
 											'{{order_id}}'               => __('The ID of the connected Order', 'tickets-passes-for-woocommerce'),
+											'{{product_note}}'           => __('The product note written on the product, if any', 'tickets-passes-for-woocommerce'),
 										),
 			'gifted_pass_email_existing_user'  	=> 
 										array(
@@ -934,6 +1204,7 @@ class TPFW_Functions
 											'{{qr_code_image}}'          => __('Pass QR Image', 'tickets-passes-for-woocommerce'),
 											'{{qr_code_link}}'           => __('Direct URL link to the QR code', 'tickets-passes-for-woocommerce'),
 											'{{order_id}}'               => __('The ID of the connected Order', 'tickets-passes-for-woocommerce'),
+											'{{product_note}}'           => __('The product note written on the product, if any', 'tickets-passes-for-woocommerce'),
 										),										
         );        
         return $aReplacements;    
@@ -992,6 +1263,7 @@ class TPFW_Functions
 			'{{qr_code_image}}'          => $sImageHtml,
 			'{{qr_code_link}}'           => $this->get_qr_upload_url() . $sNanoID . '.webp',
 			'{{order_id}}'               => $oOrder->get_id(),
+			'{{product_note}}'  => $this->render_product_note_html($this->get_product_note($oOrderLine->get_product_id())),
 		);
 	}
 
@@ -1087,6 +1359,7 @@ class TPFW_Functions
 			'{{qr_code_image}}'          => $sImageHtml,
 			'{{qr_code_link}}'           => $this->get_qr_upload_url() . $sNanoID . '.webp',
 			'{{order_id}}'               => $oOrder->get_id(),
+			'{{product_note}}'  => $this->render_product_note_html($this->get_product_note($oOrderLine->get_product_id())),
 		);
 	}
 
@@ -1760,6 +2033,7 @@ class TPFW_Functions
 			'gifted_pass_email_new_user_subject'      => 'text',
 			'gifted_pass_email_existing_user_subject' => 'text',
 			'wc_confirmation_email_message'           => 'html',
+			'wc_completed_email_message'              => 'html',
 			'resend_ticket_email_message'             => 'html',
 			'resend_pass_email_message'               => 'html',
 			'gifted_pass_email_new_user_message'      => 'html',
