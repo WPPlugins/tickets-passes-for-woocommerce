@@ -214,15 +214,35 @@ class TPFW_Ticket_Settings
 			$bEnableTicketProduct = 1;
 		}
 
-		$sColorAccent = '#000000';
-		if(isset($_POST['sTicketColorAccent']) && sanitize_text_field(wp_unslash($_POST['sTicketColorAccent'] ?? '')) != '')
+		$sTicketHintText = __('Pick the date this ticket should be valid from.', 'tickets-passes-for-woocommerce');
+		if(isset($_POST['sTicketHintText']) && trim(sanitize_text_field(wp_unslash($_POST['sTicketHintText'] ?? ''))) != '')
 		{
-			$sColorAccent = '#'.preg_replace('/[^a-z0-9]/i', '', sanitize_text_field(wp_unslash($_POST['sTicketColorAccent'] ?? '')));
-			if(!preg_match('/^#[a-f0-9]{6}$/i', $sColorAccent))
+			$sTicketHintText = sanitize_textarea_field(wp_unslash($_POST['sTicketHintText'] ?? ''));
+		}
+
+		$aColorDefaults = array(
+			'sTicketColorAccent'     => '#000000',
+			'sTicketColorText'       => '#000000',
+			'sTicketColorBorder'     => '#c3c4c7',
+			'sTicketColorBackground' => '#ffffff',
+			'sTicketColorHint'       => '#646970',
+			'sTicketColorDayName'    => '#646970',
+			'sTicketColorNavTitle'   => '#000000',
+		);
+		$aColors = array();
+		foreach($aColorDefaults as $sColorKey => $sDefaultHex)
+		{
+			$sColorHex = $sDefaultHex;
+			if(isset($_POST[$sColorKey]) && sanitize_text_field(wp_unslash($_POST[$sColorKey] ?? '')) != '')
 			{
-				$response['sMessage'] = __('The ticket accent color is not a valid HEX format color', 'tickets-passes-for-woocommerce');
-				wp_send_json_error($response);
+				$sColorHex = '#'.preg_replace('/[^a-z0-9]/i', '', sanitize_text_field(wp_unslash($_POST[$sColorKey] ?? '')));
+				if(!preg_match('/^#[a-f0-9]{6}$/i', $sColorHex))
+				{
+					$response['sMessage'] = __('One of the ticket colors is not a valid HEX format color', 'tickets-passes-for-woocommerce');
+					wp_send_json_error($response);
+				}
 			}
+			$aColors[$sColorKey] = $sColorHex;
 		}
 
 		// Merge with the existing option instead of overwriting it outright - the other
@@ -231,8 +251,8 @@ class TPFW_Ticket_Settings
 		$aExistingOptions = get_option('tpfw_general_settings_options', array());
 		$aTPFWSettings = array_merge($aExistingOptions, array(
 			'bEnableTicketProduct'  => $bEnableTicketProduct,
-			'sTicketColorAccent'    => $sColorAccent,
-		));
+			'sTicketHintText'       => $sTicketHintText,
+		), $aColors);
 		update_option('tpfw_general_settings_options', $aTPFWSettings);
 
 		$response['sMessage']              = __('Ticket settings have successfully been updated', 'tickets-passes-for-woocommerce');

@@ -30,6 +30,9 @@ class TPFW_Timeslot_Ticket_WC_Product
 	/** @var string Datepicker init JS built by the add-to-cart template, attached on 'wp_footer'. */
 	protected $sTimeslotDatepickerJS = '';
 
+	/** Remaining places at or below which a timeslot is flagged as nearly full on the product page. */
+	const LOW_SPOTS_THRESHOLD = 3;
+
 	/**
 	 * Wires up the Timeslot Ticket product type.
 	 *
@@ -182,6 +185,33 @@ class TPFW_Timeslot_Ticket_WC_Product
                     // some paths and the shop owner had no reason to check.
                     'sActionFailed'                   => __('The action could not be completed. Please try again.', 'tickets-passes-for-woocommerce'),
                     'sPreviewFailed'                  => __('The preview could not be generated. Please try again.', 'tickets-passes-for-woocommerce'),
+                    // The timeslot list rewrites its own labels as rows are added, dated and filtered,
+                    // so the sentences it builds have to come from PHP to stay translatable.
+                    'sOnSale'                         => __('On sale', 'tickets-passes-for-woocommerce'),
+                    'sSoldOut'                        => __('Sold out', 'tickets-passes-for-woocommerce'),
+                    'sPast'                           => __('Past', 'tickets-passes-for-woocommerce'),
+                    /* translators: %d: number of places still available. */
+                    'sPlacesLeft'                     => __('%d left', 'tickets-passes-for-woocommerce'),
+                    /* translators: %d: number of timeslots. */
+                    'sTimeslotCount'                  => __('%d timeslot', 'tickets-passes-for-woocommerce'),
+                    /* translators: %d: number of timeslots. */
+                    'sTimeslotCountPlural'            => __('%d timeslots', 'tickets-passes-for-woocommerce'),
+                    /* translators: %d: number of recurring rules. */
+                    'sSeriesCount'                    => __('%d recurring timeslot', 'tickets-passes-for-woocommerce'),
+                    /* translators: %d: number of recurring rules. */
+                    'sSeriesCountPlural'              => __('%d recurring timeslots', 'tickets-passes-for-woocommerce'),
+                    'sNewTimeslot'                    => __('No date yet', 'tickets-passes-for-woocommerce'),
+                    /* translators: %d: number of timeslots the current filter is hiding. */
+                    'sHiddenByFilter'                 => __('%d hidden by filter', 'tickets-passes-for-woocommerce'),
+                    /* translators: 1: tickets sold. 2: total places. */
+                    /* translators: 1: "3 timeslots". 2: tickets sold that day. 3: total places that day. */
+                    'sDayMeta'                        => __('%1$s · %2$d of %3$d sold', 'tickets-passes-for-woocommerce'),
+                    'sSoldSummary'                    => __('%1$d of %2$d places sold', 'tickets-passes-for-woocommerce'),
+                    /* translators: 1: weekday name. 2: start time. 3: end time. 4: first week number. 5: last week number. 6: places per timeslot. */
+                    /* translators: 1: weekday. 2: start time. 3: end time. */
+                    'sSeriesRule'                     => __('Every %1$s, %2$s–%3$s', 'tickets-passes-for-woocommerce'),
+                    /* translators: 1: first week number. 2: last week number. 3: places per timeslot. */
+                    'sSeriesRuleMeta'                 => __('· weeks %1$s–%2$s · %3$s places each', 'tickets-passes-for-woocommerce'),
                 ),
             );
             
@@ -330,7 +360,7 @@ class TPFW_Timeslot_Ticket_WC_Product
      *
      * @param string $sId          Field id and POST name; also the hidden input carrying raw seconds.
      * @param string $sLabel       Visible label.
-     * @param string $sDescription Optional help tip text.
+     * @param string $sDescription Optional inline description shown under the label.
      * @param int    $iSeconds     Current value in seconds.
      * @param string $sExtraClass  Extra class on the wrapping row, used by the toggle JS.
      * @return void
@@ -352,7 +382,7 @@ class TPFW_Timeslot_Ticket_WC_Product
             </span>
             <input type="hidden" class="tpfw-duration-seconds" id="<?php echo esc_attr($sId); ?>" name="<?php echo esc_attr($sId); ?>" value="<?php echo esc_attr($iSeconds); ?>" />
             <?php if(!empty($sDescription)) : ?>
-            <span class="woocommerce-help-tip" data-tip="<?php echo esc_attr($sDescription); ?>" tabindex="0"></span>
+            <span class="description"><?php echo esc_html($sDescription); ?></span>
             <?php endif; ?>
         </p>
         <?php
@@ -370,9 +400,12 @@ class TPFW_Timeslot_Ticket_WC_Product
     public function tpfw_wc_timeslot_ticket_settings_qr_tab_content()
     {
         global $post;        
-        $sTimeslotQRBackgroundHexColor = '#FFFFFF';
-        $sTimeslotQRForegroundHexColor = '#000000';
-        $sTimeslotQRLabelHexColor      = '#000000';
+        $aQRColorDefaults = array('label' => '#000000', 'background' => '#FFFFFF', 'foreground' => '#000000');
+        // Named rather than repeated as literals: the reset buttons on these three rows hand the
+        // same values back, so the shipped default has one place to change.
+        $sTimeslotQRBackgroundHexColor = $aQRColorDefaults['background'];
+        $sTimeslotQRForegroundHexColor = $aQRColorDefaults['foreground'];
+        $sTimeslotQRLabelHexColor      = $aQRColorDefaults['label'];
         $sTimeslotQRText               = '';
         $sTimeslotQRPlaceholderLogo    = TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp';
         $sTimeslotQRLogo               = TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp';
@@ -416,6 +449,7 @@ class TPFW_Timeslot_Ticket_WC_Product
             <div class="tpfw-qr-layout">
                 <div class="tpfw-card tpfw-card--timeslot tpfw-qr-fields-card">
                     <div class="tpfw-card-header">
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg>
                         <h3 class="tpfw-card-title"><?php echo esc_html__('QR Appearance', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body">
@@ -429,6 +463,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                             <span class="tpfw-color-control">
                                 <input type="text" id="tpfw-label-color" name="_tpfw_timeslot_qr_label_color" class="tpfw-timeslot-qr-label-hexcolor" value="<?php echo esc_attr($sTimeslotQRLabelHexColor); ?>">
                                 <input type="color" class="tpfw-timeslot-qr-label-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sTimeslotQRLabelHexColor); ?>">
+                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['label']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                             </span>
                         </p>
 
@@ -437,6 +472,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                             <span class="tpfw-color-control">
                                 <input type="text" id="tpfw-background-color" name="_tpfw_timeslot_qr_background_color" class="tpfw-timeslot-qr-background-hexcolor" value="<?php echo esc_attr($sTimeslotQRBackgroundHexColor); ?>">
                                 <input type="color" class="tpfw-timeslot-qr-background-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sTimeslotQRBackgroundHexColor); ?>">
+                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['background']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                             </span>
                         </p>
 
@@ -445,6 +481,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                             <span class="tpfw-color-control">
                                 <input type="text" id="tpfw-foreground-color" name="_tpfw_timeslot_qr_foreground_color" class="tpfw-timeslot-qr-foreground-hexcolor" value="<?php echo esc_attr($sTimeslotQRForegroundHexColor); ?>">
                                 <input type="color" class="tpfw-timeslot-qr-foreground-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sTimeslotQRForegroundHexColor); ?>">
+                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['foreground']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                             </span>
                         </p>
                     </div>
@@ -452,6 +489,7 @@ class TPFW_Timeslot_Ticket_WC_Product
 
                 <div class="tpfw-card tpfw-card--timeslot tpfw-qr-preview-card">
                     <div class="tpfw-card-header">
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
                         <h3 class="tpfw-card-title"><?php echo esc_html__('Preview', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body tpfw-card-body--preview">
@@ -557,6 +595,7 @@ class TPFW_Timeslot_Ticket_WC_Product
             $_timeslot_sales_timespan_start       = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_sales_timespan_start'] ?? ''));
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
             $_timeslot_sales_timespan_end         = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_sales_timespan_end'] ?? ''));            
+            $_timeslot_sales_timespan_end = $this->oFunctions->clamp_sales_timespan_end($_timeslot_sales_timespan_start, $_timeslot_sales_timespan_end);
             update_post_meta($post_id, '_tpfw_timeslot_sales_timespan_start', sanitize_text_field(esc_attr($_timeslot_sales_timespan_start)));
             update_post_meta($post_id, '_tpfw_timeslot_sales_timespan_end', sanitize_text_field(esc_attr($_timeslot_sales_timespan_end)));            
             update_post_meta($post_id, '_tpfw_timeslot_sales_timespan_enable', sanitize_text_field(esc_attr($_timeslot_sales_timespan_enable)));
@@ -567,6 +606,10 @@ class TPFW_Timeslot_Ticket_WC_Product
             delete_post_meta($post_id, '_tpfw_timeslot_sales_timespan_end');            
             delete_post_meta($post_id, '_tpfw_timeslot_sales_timespan_enable');
         }
+
+        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_timeslot_show_max_uses');
+        // Without a sales window there are no dates to publish.
+        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_timeslot_show_sales_window', $_timeslot_sales_timespan_enable == 'yes');
 
         $sTimeslotLogoImageDir = null;
 		if($_timeslot_qr_logo_id != null && $_timeslot_qr_logo_id != "" && $_timeslot_qr_logo_id > 0)
@@ -597,6 +640,194 @@ class TPFW_Timeslot_Ticket_WC_Product
 
 
     /**
+     * Markup the capacity sentence is allowed to carry.
+     *
+     * "3 of [8] sold" is one translatable sentence with an editable field inside it, so the
+     * placeholders are markup rather than plain text and the result has to go through wp_kses()
+     * instead of esc_html().
+     *
+     * @return array Tag and attribute allowlist for wp_kses().
+     */
+    private function get_timeslot_capacity_kses()
+    {
+        return array
+        (
+            'span'  => array('class' => array()),
+            'input' => array('type' => array(), 'class' => array(), 'name' => array(), 'value' => array(), 'min' => array(), 'disabled' => array(), 'aria-label' => array()),
+        );
+    }
+
+    /**
+     * Renders one timeslot row of the Timeslots card.
+     *
+     * The hidden row template, the saved rows on the product screen and the rows the "expand a
+     * series" AJAX returns were three near-identical copies of this markup, kept in step by hand.
+     * They now differ only in what they pass in.
+     *
+     * The row leads with its own data - when it runs, how full it is, whether it has already been -
+     * rather than with a labelled field per value: the date is carried by the day heading the admin
+     * script groups these under, and the times are edited in place.
+     *
+     * @param array $aArgs {
+     *     @type int    $index        1-based position, which is what the posted field names key on.
+     *     @type string $id           Timeslot id. Empty for a row that has never been saved.
+     *     @type string $start        Stored 'Y-m-d H:i:s' start, or an empty string.
+     *     @type string $end          Stored 'Y-m-d H:i:s' end, or an empty string.
+     *     @type int    $qty          Places on the timeslot.
+     *     @type int    $used         Tickets already issued against it.
+     *     @type string $recurring_id Series the row belongs to. Empty for a standalone timeslot.
+     *     @type string $parent_id    Series id, as the data attribute the delete handler matches on.
+     *     @type string $classes      Classes after "row". The hidden template deliberately drops
+     *                                "timeslot-row" so the live-row selectors never reach it.
+     *     @type bool   $disabled     True for the hidden template, whose fields must not post.
+     * }
+     * @return void Echoes the row.
+     */
+    private function render_timeslot_row($aArgs)
+    {
+        $aArgs = array_merge(array('index' => 1, 'id' => '', 'start' => '', 'end' => '', 'qty' => 1, 'used' => 0, 'recurring_id' => '', 'parent_id' => '', 'classes' => 'timeslot-row', 'disabled' => false), $aArgs);
+
+        $sName     = 'timeslots[' . (int)$aArgs['index'] . ']';
+        $sDisabled = $aArgs['disabled'] ? ' disabled' : '';
+        // Escaped once here rather than at each of the four places it is interpolated below.
+        $sUsedHTML = '<span class="timeslot-current-used">' . esc_html((string)(int)$aArgs['used']) . '</span>';
+        $sQtyHTML  = '<input type="number" class="timeslot-qty" name="' . esc_attr($sName . '[qty]') . '" value="' . esc_attr((string)(int)$aArgs['qty']) . '" min="1" aria-label="' . esc_attr__('Places', 'tickets-passes-for-woocommerce') . '"' . $sDisabled . '/>';
+        ?>
+        <div class="row <?php echo esc_attr($aArgs['classes']); ?>"<?php if($aArgs['parent_id'] !== '') { echo ' data-attr-reccuring-parent-id="' . esc_attr($aArgs['parent_id']) . '"'; } ?>>
+            <span class="timeslot-flag" aria-hidden="true"></span>
+
+            <div class="timeslot-when">
+                <input readonly type="text" class="timeslot-start-picker" aria-label="<?php echo esc_attr__('Start', 'tickets-passes-for-woocommerce'); ?>" placeholder="<?php echo esc_attr__('Start', 'tickets-passes-for-woocommerce'); ?>"<?php echo esc_attr($sDisabled); ?>/>
+                <span class="timeslot-when-dash" aria-hidden="true">&ndash;</span>
+                <input readonly type="text" class="timeslot-end-picker" aria-label="<?php echo esc_attr__('End', 'tickets-passes-for-woocommerce'); ?>" placeholder="<?php echo esc_attr__('End', 'tickets-passes-for-woocommerce'); ?>"<?php echo esc_attr($sDisabled); ?>/>
+                <span class="timeslot-duration"></span>
+                <input<?php echo esc_attr($sDisabled); ?> type="hidden" class="timeslot-start" name="<?php echo esc_attr($sName . '[start]'); ?>" value="<?php echo esc_attr($aArgs['start']); ?>"/>
+                <input<?php echo esc_attr($sDisabled); ?> type="hidden" class="timeslot-end" name="<?php echo esc_attr($sName . '[end]'); ?>" value="<?php echo esc_attr($aArgs['end']); ?>"/>
+            </div>
+
+            <div class="timeslot-cap">
+                <span class="timeslot-cap-line">
+                    <?php
+                        /* translators: 1: number of places already sold. 2: input field holding the total number of places. */
+                        echo wp_kses(sprintf(__('%1$s of %2$s sold', 'tickets-passes-for-woocommerce'), $sUsedHTML, $sQtyHTML), $this->get_timeslot_capacity_kses());
+                    ?>
+                </span>
+                <span class="timeslot-meter" aria-hidden="true"><i></i></span>
+            </div>
+
+            <div class="timeslot-state"><b></b><span></span></div>
+
+            <input<?php echo esc_attr($sDisabled); ?> type="hidden" class="timeslot-id" name="<?php echo esc_attr($sName . '[id]'); ?>" value="<?php echo esc_attr($aArgs['id']); ?>"/>
+            <input disabled type="hidden" class="timeslot-recurring-id" name="<?php echo esc_attr($sName . '[recurring-id]'); ?>" value="<?php echo esc_attr($aArgs['recurring_id']); ?>"/>
+
+            <div class="timeslot-row-actions">
+                <button type="button" class="timeslot-action-see-tickets<?php echo esc_attr($aArgs['id'] === '' ? ' hide' : ''); ?>" title="<?php echo esc_attr__('See timeslot tickets', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('See timeslot tickets', 'tickets-passes-for-woocommerce'); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+                <button type="button" class="timeslot-action-trash" title="<?php echo esc_attr__('Cancel timeslot', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Cancel timeslot', 'tickets-passes-for-woocommerce'); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg></button>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * Renders one recurring series of the Timeslots card.
+     *
+     * A series is a single decision - "every Monday at ten" - so the row leads with that decision
+     * written out (the admin script keeps the sentence in step with the fields) and folds the six
+     * fields encoding it into a native <details> disclosure, which is also what loads and shows the
+     * slots the series has generated.
+     *
+     * @param array $aArgs {
+     *     @type int    $index      1-based position, which is what the posted field names key on.
+     *     @type string $id         Series id. Empty for a series that has never been saved.
+     *     @type int    $weekday    1 (Monday) to 7 (Sunday).
+     *     @type int    $week_start First week number of the run.
+     *     @type int    $week_end   Last week number of the run.
+     *     @type string $time_start 'HH:MM' each slot starts at.
+     *     @type string $time_end   'HH:MM' each slot ends at.
+     *     @type int    $qty        Places on each generated slot.
+     *     @type int    $slots      Slots generated so far. -1 when not counted (the template).
+     *     @type int    $places     Places across those slots.
+     *     @type int    $used       Tickets issued across those slots.
+     *     @type string $classes    Classes after "row". The hidden template deliberately drops
+     *                              "timeslot-row-recurring" so the live-row selectors miss it.
+     *     @type bool   $disabled   True for the hidden template, whose fields must not post.
+     * }
+     * @return void Echoes the series.
+     */
+    private function render_timeslot_series_row($aArgs)
+    {
+        $aArgs = array_merge(array('index' => 1, 'id' => '', 'weekday' => 1, 'week_start' => (int)gmdate('W', current_time('timestamp')), 'week_end' => (int)gmdate('W', strtotime('+5 weeks', current_time('timestamp'))), 'time_start' => '00:00', 'time_end' => '01:00', 'qty' => 1, 'slots' => -1, 'places' => 0, 'used' => 0, 'classes' => 'timeslot-row-recurring parent', 'disabled' => false), $aArgs);
+
+        $sName     = 'timeslots[' . (int)$aArgs['index'] . ']';
+        $sDisabled = $aArgs['disabled'] ? ' disabled' : '';
+        $aWeekdays = array
+        (
+            1 => __('Monday', 'tickets-passes-for-woocommerce'),
+            2 => __('Tuesday', 'tickets-passes-for-woocommerce'),
+            3 => __('Wednesday', 'tickets-passes-for-woocommerce'),
+            4 => __('Thursday', 'tickets-passes-for-woocommerce'),
+            5 => __('Friday', 'tickets-passes-for-woocommerce'),
+            6 => __('Saturday', 'tickets-passes-for-woocommerce'),
+            7 => __('Sunday', 'tickets-passes-for-woocommerce'),
+        );
+        ?>
+        <details class="row <?php echo esc_attr($aArgs['classes']); ?>">
+            <summary class="timeslot-series-head">
+                <span class="timeslot-flag" aria-hidden="true"></span>
+                <span class="timeslot-series-toggle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+                <span class="timeslot-series-rule"></span>
+                <span class="timeslot-series-count">
+                    <?php
+                        if((int)$aArgs['slots'] >= 0)
+                        {
+                            /* translators: 1: how many timeslots the series has generated. 2: tickets sold across them. 3: total places across them. */
+                            echo esc_html(sprintf(_n('%1$d timeslot · %2$d of %3$d sold', '%1$d timeslots · %2$d of %3$d sold', (int)$aArgs['slots'], 'tickets-passes-for-woocommerce'), (int)$aArgs['slots'], (int)$aArgs['used'], (int)$aArgs['places']));
+                        }
+                    ?>
+                </span>
+                <span class="timeslot-row-actions timeslot-series-actions">
+                    <button type="button" class="timeslot-action-force-create<?php echo esc_attr($aArgs['id'] === '' ? ' hide' : ''); ?>" title="<?php echo esc_attr__('Force create timeslots', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Force create timeslots', 'tickets-passes-for-woocommerce'); ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4"/></svg></button>
+                    <button type="button" class="timeslot-action-trash timeslot-action-trash--text" title="<?php echo esc_attr__('Cancel recurring timeslot', 'tickets-passes-for-woocommerce'); ?>"><?php echo esc_html__('Cancel Series', 'tickets-passes-for-woocommerce'); ?></button>
+                </span>
+            </summary>
+
+            <div class="timeslot-row-fields">
+                <div class="timeslot-field">
+                    <label><?php echo esc_html__('Weekday', 'tickets-passes-for-woocommerce'); ?></label>
+                    <select<?php echo esc_attr($sDisabled); ?> class="timeslot-recurring-weekday" name="<?php echo esc_attr($sName . '[weekday]'); ?>">
+                        <?php foreach($aWeekdays as $iWeekday => $sWeekday) { ?>
+                            <option <?php selected((int)$aArgs['weekday'], $iWeekday); ?> value="<?php echo esc_attr((string)$iWeekday); ?>"><?php echo esc_html($sWeekday); ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="timeslot-field">
+                    <label><?php echo esc_html__('Week Start', 'tickets-passes-for-woocommerce'); ?></label>
+                    <input<?php echo esc_attr($sDisabled); ?> type="number" class="timeslot-recurring-week-number-start" name="<?php echo esc_attr($sName . '[week-number-start]'); ?>" value="<?php echo esc_attr((string)(int)$aArgs['week_start']); ?>" min="1" max="52"/>
+                </div>
+                <div class="timeslot-field">
+                    <label><?php echo esc_html__('Week End', 'tickets-passes-for-woocommerce'); ?></label>
+                    <input<?php echo esc_attr($sDisabled); ?> type="number" class="timeslot-recurring-week-number-end" name="<?php echo esc_attr($sName . '[week-number-end]'); ?>" value="<?php echo esc_attr((string)(int)$aArgs['week_end']); ?>" min="1" max="52"/>
+                </div>
+                <div class="timeslot-field">
+                    <label><?php echo esc_html__('Time Start', 'tickets-passes-for-woocommerce'); ?></label>
+                    <input<?php echo esc_attr($sDisabled); ?> type="time" class="timeslot-recurring-time-start" name="<?php echo esc_attr($sName . '[time-start]'); ?>" value="<?php echo esc_attr($aArgs['time_start']); ?>"/>
+                </div>
+                <div class="timeslot-field">
+                    <label><?php echo esc_html__('Time End', 'tickets-passes-for-woocommerce'); ?></label>
+                    <input<?php echo esc_attr($sDisabled); ?> type="time" class="timeslot-recurring-time-end" name="<?php echo esc_attr($sName . '[time-end]'); ?>" value="<?php echo esc_attr($aArgs['time_end']); ?>"/>
+                </div>
+                <div class="timeslot-field">
+                    <label><?php echo esc_html__('Quantity', 'tickets-passes-for-woocommerce'); ?></label>
+                    <input<?php echo esc_attr($sDisabled); ?> type="number" class="timeslot-recurring-qty" name="<?php echo esc_attr($sName . '[qty]'); ?>" value="<?php echo esc_attr((string)(int)$aArgs['qty']); ?>" min="1"/>
+                </div>
+            </div>
+
+            <input<?php echo esc_attr($sDisabled); ?> type="hidden" class="timeslot-recurring-id" name="<?php echo esc_attr($sName . '[id]'); ?>" value="<?php echo esc_attr($aArgs['id']); ?>"/>
+        </details>
+        <?php
+    }
+
+    /**
      * Renders the "Timeslot Settings" panel.
      *
      * Covers the per-ticket rules (max uses, how long before the slot a ticket may be scanned,
@@ -610,10 +841,12 @@ class TPFW_Timeslot_Ticket_WC_Product
         global $post;
         ?>
             <div id='timeslot-ticket_product_settings_general' class='panel woocommerce_options_panel'>
-                <div class="tpfw-cards">
-                    <div class="tpfw-card tpfw-card--timeslot">
+                <div class="tpfw-cards tpfw-cards--grid">
+                    <div class="tpfw-card tpfw-card--timeslot tpfw-card--wide">
                         <div class="tpfw-card-header">
+                            <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h5"/></svg>
                             <h3 class="tpfw-card-title"><?php echo esc_html__('Product Note', 'tickets-passes-for-woocommerce'); ?></h3>
+                            <span class="tpfw-card-tag"><?php echo esc_html__('Max 350 characters', 'tickets-passes-for-woocommerce'); ?></span>
                         </div>
                         <div class="tpfw-card-body">
                             <?php
@@ -622,7 +855,6 @@ class TPFW_Timeslot_Ticket_WC_Product
                                         'id'                => '_tpfw_timeslot_ticket_note',
                                         'label'             => __('Note', 'tickets-passes-for-woocommerce'),
                                         'value'             => get_post_meta($post->ID, '_tpfw_timeslot_ticket_note', true),
-                                        'desc_tip'          => 'true',
                                         'description'       => __('A short note shown on the ticket PDF, in the customer emails, on the order view and in My Account. Max 350 characters.', 'tickets-passes-for-woocommerce'),
                                         'custom_attributes' => array(
                                                             'maxlength' => '350',
@@ -646,6 +878,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                     ?>
                     <div class="tpfw-card tpfw-card--timeslot">
                         <div class="tpfw-card-header">
+                            <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v6c0 4-3.4 7.2-8 8-4.6-.8-8-4-8-8V7z"/><path d="M9 12l2 2 4-4"/></svg>
                             <h3 class="tpfw-card-title"><?php echo esc_html__('Access & Usage', 'tickets-passes-for-woocommerce'); ?></h3>
                         </div>
                         <div class="tpfw-card-body">
@@ -653,10 +886,9 @@ class TPFW_Timeslot_Ticket_WC_Product
                                 woocommerce_wp_text_input(
                                     array(
                                         'id'                => '_tpfw_timeslot_ticket_max_usage',
-                                        'label'             => __('Max uses', 'tickets-passes-for-woocommerce'),
+                                        'label'             => __('Max Uses', 'tickets-passes-for-woocommerce'),
                                         'type'              => 'number',
                                         'value'             => $value,
-                                        'desc_tip'          => 'true',
                                         'description'       => __('The maximum number of times a timeslot ticket can be checked in before further check-ins are rejected.', 'tickets-passes-for-woocommerce'),
                                         'custom_attributes' => array(
                                                             'step' => 'any',
@@ -665,6 +897,13 @@ class TPFW_Timeslot_Ticket_WC_Product
                                         )
                                     )
                                 );
+
+                                woocommerce_wp_checkbox( array(
+                                    'id'          => '_tpfw_timeslot_show_max_uses',
+                                    'label'       => __('Show On Product Page', 'tickets-passes-for-woocommerce'),
+                                    'description' => __('Enable this to list the maximum number of uses in the details table on the product page.', 'tickets-passes-for-woocommerce'),
+                                    'value'       => get_post_meta($post->ID, '_tpfw_timeslot_show_max_uses', true),
+                                ));
                             ?>
                         </div>
                     </div>
@@ -692,6 +931,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                     ?>
                     <div class="tpfw-card tpfw-card--timeslot">
                         <div class="tpfw-card-header">
+                            <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
                             <h3 class="tpfw-card-title"><?php echo esc_html__('Check-in Rules', 'tickets-passes-for-woocommerce'); ?></h3>
                         </div>
                         <div class="tpfw-card-body">
@@ -733,10 +973,15 @@ class TPFW_Timeslot_Ticket_WC_Product
                         else
                         {
                             $sEndValue = $_timeslot_sales_timespan_end;
+                    }
+                    if($sEndValue < $sStartValue)
+                    {
+                        $sEndValue = $sStartValue;
                         }
                     ?>
                     <div class="tpfw-card tpfw-card--timeslot">
                         <div class="tpfw-card-header">
+                            <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l2-4h12l2 4"/><path d="M4 8h16v12H4z"/><path d="M9 12h6"/></svg>
                             <h3 class="tpfw-card-title"><?php echo esc_html__('Sales Window', 'tickets-passes-for-woocommerce'); ?></h3>
                         </div>
                         <div class="tpfw-card-body">
@@ -744,7 +989,6 @@ class TPFW_Timeslot_Ticket_WC_Product
                                 woocommerce_wp_checkbox( array(
                                     'id'          => '_tpfw_timeslot_sales_timespan_enable',
                                     'label'       => __('Sales Timespan', 'tickets-passes-for-woocommerce'),
-                                    'desc_tip'    => 'true',
                                     'description' => __('Enable this to restrict purchasing to a specific date range - the product can only be bought while today\'s date falls within it.', 'tickets-passes-for-woocommerce'),
                                     'value'       => $_timeslot_sales_timespan_enable,
                                 ));
@@ -753,7 +997,6 @@ class TPFW_Timeslot_Ticket_WC_Product
                                     array(
                                             'id'            => '_tpfw_timeslot_sales_timespan_start',
                                             'label'         => __('Sales Timespan, Start Date', 'tickets-passes-for-woocommerce'),
-                                            'desc_tip'      => 'true',
                                             'description'   => __('The date from which this product can be purchased.', 'tickets-passes-for-woocommerce'),
                                             'value'         => $sStartValue,
                                             'wrapper_class' => ($_timeslot_sales_timespan_enable == 'yes' ) ? '' : 'hide',
@@ -765,13 +1008,21 @@ class TPFW_Timeslot_Ticket_WC_Product
                                     array(
                                             'id'            => '_tpfw_timeslot_sales_timespan_end',
                                             'label'         => __('Sales Timespan, End Date', 'tickets-passes-for-woocommerce'),
-                                            'desc_tip'      => 'true',
                                             'description'   => __('The date after which this product can no longer be purchased.', 'tickets-passes-for-woocommerce'),
                                             'value'         => $sEndValue,
                                             'wrapper_class' => ($_timeslot_sales_timespan_enable == 'yes' ) ? '' : 'hide',
                                             'type'          => 'date',
+                                            'custom_attributes' => array('min' => $sStartValue),
                                     )
                                 );
+
+                                    woocommerce_wp_checkbox( array(
+                                        'id'            => '_tpfw_timeslot_show_sales_window',
+                                        'label'         => __('Show On Product Page', 'tickets-passes-for-woocommerce'),
+                                        'description'   => __('Enable this to list the dates between which the ticket can be bought in the details table on the product page.', 'tickets-passes-for-woocommerce'),
+                                        'value'         => get_post_meta($post->ID, '_tpfw_timeslot_show_sales_window', true),
+                                        'wrapper_class' => ($_timeslot_sales_timespan_enable == 'yes' ) ? '' : 'hide',
+                                    ));
                             ?>
                         </div>
                     </div>
@@ -842,6 +1093,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                     ?>
                     <div class="tpfw-card tpfw-card--timeslot">
                         <div class="tpfw-card-header">
+                            <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>
                             <h3 class="tpfw-card-title"><?php echo esc_html__('Reservations', 'tickets-passes-for-woocommerce'); ?></h3>
                         </div>
                         <div class="tpfw-card-body">
@@ -849,7 +1101,6 @@ class TPFW_Timeslot_Ticket_WC_Product
                                 woocommerce_wp_checkbox( array(
                                     'id'          => '_tpfw_timeslot_ticket_reservation_enable',
                                     'label'       => __('Enable Timeslot Ticket Reservations', 'tickets-passes-for-woocommerce'),
-                                    'desc_tip'    => 'true',
                                     'description' => __('Enabling this will temporarily reserve a timeslot\'s available spot for a customer once added to their cart, so it can\'t be sold to someone else while they checkout.', 'tickets-passes-for-woocommerce'),
                                     'value'       => $_timeslot_ticket_reservation_enable,
                                 ));
@@ -875,7 +1126,6 @@ class TPFW_Timeslot_Ticket_WC_Product
                                         'id'                => '_tpfw_timeslot_ticket_reservation_status_delete',
                                         'name'              => '_tpfw_timeslot_ticket_reservation_status_delete[]',
                                         'label'             => __('Delete Reservation, WC Statuses', 'tickets-passes-for-woocommerce'),
-                                        'desc_tip'          => 'true',
                                         'description'       => __('Which order statuses cause the reservation to be deleted once its reservation time has passed.', 'tickets-passes-for-woocommerce'),
                                         'value'             => $aReservationStatusValue,
                                         'options'           => $aReservationStatusDelete,
@@ -889,7 +1139,6 @@ class TPFW_Timeslot_Ticket_WC_Product
                                         'id'                => '_tpfw_timeslot_ticket_orderline_status_delete',
                                         'name'              => '_tpfw_timeslot_ticket_orderline_status_delete[]',
                                         'label'             => __('Delete Orderline, WC Statuses', 'tickets-passes-for-woocommerce'),
-                                        'desc_tip'          => 'true',
                                         'description'       => __('Which order statuses cause the timeslot ticket to be removed from the order once its reservation time has passed.', 'tickets-passes-for-woocommerce'),
                                         'value'             => $aOrderlineStatusValue,
                                         'options'           => $aOrderlineStatusDelete,
@@ -916,6 +1165,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                     ?>
                     <div class="tpfw-card tpfw-card--timeslot">
                         <div class="tpfw-card-header">
+                            <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.6-5.7L20 8"/><path d="M20 4v4h-4"/><path d="M20 12a8 8 0 0 1-13.6 5.7L4 16"/><path d="M4 20v-4h4"/></svg>
                             <h3 class="tpfw-card-title"><?php echo esc_html__('Recurring', 'tickets-passes-for-woocommerce'); ?></h3>
                         </div>
                         <div class="tpfw-card-body">
@@ -923,7 +1173,6 @@ class TPFW_Timeslot_Ticket_WC_Product
                                 woocommerce_wp_checkbox( array(
                                     'id'            => '_tpfw_timeslot_ticket_recurring_enable',
                                     'label'         => __('Enable Recurring Timeslot Tickets', 'tickets-passes-for-woocommerce'),
-                                    'desc_tip'      => 'true',
                                     'description'   => __('Enabling this lets you define a weekly recurring pattern instead of adding individual timeslots one by one - future timeslots are then generated automatically from that pattern.', 'tickets-passes-for-woocommerce'),
                                     'value'         => $_timeslot_ticket_recurring_enable,
                                 ));
@@ -933,7 +1182,6 @@ class TPFW_Timeslot_Ticket_WC_Product
                                         'id'                => '_tpfw_timeslot_ticket_recurring_future',
                                         'label'             => __('Recurring Future', 'tickets-passes-for-woocommerce'),
                                         'type'              => 'number',
-                                        'desc_tip'          => 'true',
                                         'description'       => __('How many weeks ahead of today timeslots should automatically be generated for.', 'tickets-passes-for-woocommerce'),
                                         'value'             => $value,
                                         'wrapper_class'     => ($_timeslot_ticket_recurring_enable == 'yes' ) ? '' : 'hide',
@@ -955,234 +1203,175 @@ class TPFW_Timeslot_Ticket_WC_Product
                         $sTimeslotCSS       = ($_timeslot_ticket_recurring_enable == 'yes') ? 'display: none;' : 'display: flex;';
                         $sTimeslotRecurrCSS = ($_timeslot_ticket_recurring_enable == 'yes') ? 'display: flex;' : 'display: none;';
                     ?>
-                    <div class="tpfw-card tpfw-card--timeslot">
+                    <div class="tpfw-card tpfw-card--timeslot tpfw-card--wide">
                         <div class="tpfw-card-header">
+                            <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="17" r="3.5"/><path d="M18 15.3V17l1.2.8"/></svg>
                             <h3 class="tpfw-card-title"><?php echo esc_html__('Timeslots', 'tickets-passes-for-woocommerce'); ?></h3>
+                            <span class="tpfw-card-tag timeslot-card-tag" hidden></span>
                             <input type="button" class="timeslot-action-add button button-primary" style="<?php echo esc_attr($sTimeslotCSS); ?>" value="<?php echo esc_attr__('Add Timeslot', 'tickets-passes-for-woocommerce'); ?>">
                             <input type="button" class="timeslot-recurring-action-add button button-primary" style="<?php echo esc_attr($sTimeslotRecurrCSS); ?>" value="<?php echo esc_attr__('Add Recurring Timeslot', 'tickets-passes-for-woocommerce'); ?>">
                         </div>
-                        <div class="tpfw-card-body">
-                    <div class="timeslot-template-row-wrapper hide">
-                        <div class="row timeslot-row-template recurring-timeslot-row-child template">
-                            <div class="timeslot-row-fields">
-                                <div class="timeslot-field">
-                                    <label><?php echo esc_html__('Start', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <input disabled readonly type="text" class="timeslot-start-picker" placeholder="<?php echo esc_attr__('Select date & time', 'tickets-passes-for-woocommerce'); ?>"/>
-                                    <input disabled type="hidden" class="timeslot-start" name="timeslots[1][start]" value=""/>
-                                </div>
-                                <div class="timeslot-field">
-                                    <label><?php echo esc_html__('End', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <input disabled readonly type="text" class="timeslot-end-picker" placeholder="<?php echo esc_attr__('Select date & time', 'tickets-passes-for-woocommerce'); ?>"/>
-                                    <input disabled type="hidden" class="timeslot-end" name="timeslots[1][end]" value=""/>
-                                </div>
-                                <div class="timeslot-field timeslot-field-qty">
-                                    <label><?php echo esc_html__('Used / Slots', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <div class="timeslot-qty-row">
-                                        <input disabled type="number" class="timeslot-current-used" value="0"/>
-                                        <span>/</span>
-                                        <input disabled type="number" class="timeslot-qty" name="timeslots[1][qty]" value="1" min="1"/>
-                                    </div>
-                                </div>
+
+                        <?php
+                            // Only the one-off list is a schedule long enough to need filtering: a
+                            // recurring product holds a handful of rules, not a season of dates.
+                            if($_timeslot_ticket_recurring_enable != 'yes')
+                            {
+                        ?>
+                            <div class="timeslot-toolbar">
+                                <span class="timeslot-filter">
+                                    <button type="button" class="timeslot-filter-btn" data-timeslot-filter="past" aria-pressed="false"><?php echo esc_html__('Past', 'tickets-passes-for-woocommerce'); ?></button>
+                                    <button type="button" class="timeslot-filter-btn" data-timeslot-filter="upcoming" aria-pressed="true"><?php echo esc_html__('Upcoming', 'tickets-passes-for-woocommerce'); ?></button>
+                                    <button type="button" class="timeslot-filter-btn" data-timeslot-filter="all" aria-pressed="false"><?php echo esc_html__('All', 'tickets-passes-for-woocommerce'); ?></button>
+                                </span>
+                                <span class="timeslot-toolbar-count"></span>
                             </div>
-                            <input disabled type="hidden" class="timeslot-id" name="timeslots[1][id]" value=""/>
-                            <input disabled type="hidden" class="timeslot-recurring-id" name="timeslots[1][recurring-id]" value=""/>
-                            <div class="timeslot-row-actions">
-                                <input disabled type="button" title="<?php echo esc_attr__('See timeslot tickets', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-see-tickets hide" value="<?php echo esc_attr__('View Tickets', 'tickets-passes-for-woocommerce'); ?>">
-                                <input disabled type="button" title="<?php echo esc_attr__('Cancel timeslot', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-trash" value="<?php echo esc_attr__('Delete', 'tickets-passes-for-woocommerce'); ?>">
-                            </div>
+                        <?php
+                            }
+                        ?>
+
+                        <div class="timeslot-template-row-wrapper hide">
+                            <?php
+                                $this->render_timeslot_row(array('classes' => 'timeslot-row-template recurring-timeslot-row-child template', 'disabled' => true));
+                                $this->render_timeslot_series_row(array('classes' => 'timeslot-row-recurring-template template parent', 'disabled' => true));
+                            ?>
                         </div>
 
-                        <div class="row timeslot-row-recurring-template template parent">
-                            <div class="timeslot-row-fields">
-                                <div class="timeslot-field">
-                                    <label><?php echo esc_html__('Weekday', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <select disabled class="timeslot-recurring-weekday" name="timeslots[1][weekday]">
-                                        <option selected value="1"><?php echo esc_html__('Monday', 'tickets-passes-for-woocommerce'); ?></option>
-                                        <option value="2"><?php echo esc_html__('Tuesday', 'tickets-passes-for-woocommerce'); ?></option>
-                                        <option value="3"><?php echo esc_html__('Wednesday', 'tickets-passes-for-woocommerce'); ?></option>
-                                        <option value="4"><?php echo esc_html__('Thursday', 'tickets-passes-for-woocommerce'); ?></option>
-                                        <option value="5"><?php echo esc_html__('Friday', 'tickets-passes-for-woocommerce'); ?></option>
-                                        <option value="6"><?php echo esc_html__('Saturday', 'tickets-passes-for-woocommerce'); ?></option>
-                                        <option value="7"><?php echo esc_html__('Sunday', 'tickets-passes-for-woocommerce'); ?></option>
-                                    </select>
-                                </div>
-                                <div class="timeslot-field">
-                                    <label><?php echo esc_html__('Week Start', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <input disabled type="number" class="timeslot-recurring-week-number-start" name="timeslots[1][week-number-start]" value="<?php echo esc_attr((int)gmdate('W', current_time('timestamp'))); ?>" min="1" max="52"/>
-                                </div>
-                                <div class="timeslot-field">
-                                    <label><?php echo esc_html__('Week End', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <input disabled type="number" class="timeslot-recurring-week-number-end" name="timeslots[1][week-number-end]" value="<?php echo esc_attr((int)gmdate('W', strtotime('+5 weeks', current_time('timestamp')))); ?>" min="1" max="52"/>
-                                </div>
-                                <div class="timeslot-field">
-                                    <label><?php echo esc_html__('Time Start', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <input disabled type="time" class="timeslot-recurring-time-start" name="timeslots[1][time-start]" value="00:00"/>
-                                </div>
-                                <div class="timeslot-field">
-                                    <label><?php echo esc_html__('Time End', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <input disabled type="time" class="timeslot-recurring-time-end" name="timeslots[1][time-end]" value="01:00"/>
-                                </div>
-                                <div class="timeslot-field">
-                                    <label><?php echo esc_html__('Quantity', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <input disabled type="number" class="timeslot-recurring-qty" name="timeslots[1][qty]" value="1" min="1"/>
-                                </div>
-                            </div>
+                        <div class="timeslot-row-wrapper">
+                        <?php
+                            global $wpdb;
+                            if($_timeslot_ticket_recurring_enable == 'yes')
+                            {
+                                $sRecurringTimeslotsTableName = $wpdb->prefix.'tpfw_timeslots_recurring';
+                                $sRecurringTimeslotsPrepared  = $wpdb->prepare(
+                                    'SELECT * FROM %i WHERE product_id = %s AND deleted is NULL ORDER BY start ASC;', $sRecurringTimeslotsTableName,
+                                    $post->ID
+                                );
+                                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sRecurringTimeslotsPrepared is the return value of $wpdb->prepare() above.
+                                $aRecurringTimeslots = $wpdb->get_results($sRecurringTimeslotsPrepared);
 
-                            <input disabled type="hidden" class="timeslot-recurring-id" name="timeslots[1][id]" value=""/>
-                            <div class="timeslot-row-actions">
-                                <input disabled type="button" title="<?php echo esc_attr__('See connected timeslots', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-see-children" value="<?php echo esc_attr__('Show Timeslots', 'tickets-passes-for-woocommerce'); ?>" style="display:none;">
-                                <input disabled type="button" title="<?php echo esc_attr__('Hide connected timeslots', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-hide-children" value="<?php echo esc_attr__('Hide Timeslots', 'tickets-passes-for-woocommerce'); ?>" style="display:none;">
-                                <input disabled type="button" title="<?php echo esc_attr__('Cancel recurring timeslot', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-trash" value="<?php echo esc_attr__('Cancel Series', 'tickets-passes-for-woocommerce'); ?>">
-                            </div>
+                                if(isset($aRecurringTimeslots) && !empty($aRecurringTimeslots) && is_array($aRecurringTimeslots))
+                                {
+                                    // Each series' header reads back what it has produced so far, which is the
+                                    // one thing the six fields cannot tell the shop owner. Batched into two
+                                    // grouped queries rather than two per series.
+                                    $aRecurringIds     = wp_list_pluck($aRecurringTimeslots, 'id');
+                                    $aSeriesSlotCounts = array();
+                                    $aSeriesUsedCounts = array();
+                                    if(!empty($aRecurringIds))
+                                    {
+                                        $sRecurringIdsPlaceholders = implode(', ', array_fill(0, count($aRecurringIds), '%s'));
+
+                                        $sSeriesSlotsPrepared = $wpdb->prepare(
+                                            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sRecurringIdsPlaceholders is a "%s, %s, ..." scaffold, not user data; every value is bound via the array_merge() below.
+                                            "SELECT timeslot_recurring_id_fk, COUNT(*) as slot_count, SUM(available_slots) as place_count FROM %i WHERE deleted is NULL AND timeslot_recurring_id_fk IN ($sRecurringIdsPlaceholders) GROUP BY timeslot_recurring_id_fk;",
+                                            array_merge(array($wpdb->prefix . 'tpfw_timeslots'), $aRecurringIds)
+                                        );
+                                        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sSeriesSlotsPrepared is the return value of $wpdb->prepare() above.
+                                        $aSeriesSlotCounts = $wpdb->get_results($sSeriesSlotsPrepared, OBJECT_K);
+
+                                        // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- the replacements are one array_merge() call, which the sniff cannot count through, so it only sees the two %i and none of the ids; the count is right at runtime.
+                                        $sSeriesUsedPrepared = $wpdb->prepare(
+                                            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sRecurringIdsPlaceholders is a "%s, %s, ..." scaffold, not user data; every value is bound via the array_merge() below.
+                                            "SELECT s.timeslot_recurring_id_fk as rid, COUNT(*) as used_count FROM %i t INNER JOIN %i s ON s.id = t.timeslot_id WHERE t.deleted is NULL AND s.deleted is NULL AND s.timeslot_recurring_id_fk IN ($sRecurringIdsPlaceholders) GROUP BY s.timeslot_recurring_id_fk;",
+                                            array_merge(array($wpdb->prefix . 'tpfw_timeslot_tickets', $wpdb->prefix . 'tpfw_timeslots'), $aRecurringIds)
+                                        );
+                                        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sSeriesUsedPrepared is the return value of $wpdb->prepare() above.
+                                        $aSeriesUsedCounts = wp_list_pluck($wpdb->get_results($sSeriesUsedPrepared), 'used_count', 'rid');
+                                    }
+
+                                    foreach($aRecurringTimeslots as $iRecTimeslotKey => $oRecTimeslot)
+                                    {
+                                        if(!isset($oRecTimeslot->id) || empty($oRecTimeslot->id) || $oRecTimeslot->id == "") continue;
+
+                                        $oSeriesSlots = isset($aSeriesSlotCounts[$oRecTimeslot->id]) ? $aSeriesSlotCounts[$oRecTimeslot->id] : null;
+
+                                        $this->render_timeslot_series_row(array
+                                        (
+                                            'index'      => (int)$iRecTimeslotKey + 1,
+                                            'id'         => $oRecTimeslot->id,
+                                            'weekday'    => (int)$oRecTimeslot->weekday,
+                                            'week_start' => (int)$oRecTimeslot->week_number_start,
+                                            'week_end'   => (int)$oRecTimeslot->week_number_end,
+                                            'time_start' => $oRecTimeslot->slot_start,
+                                            'time_end'   => $oRecTimeslot->slot_end,
+                                            'qty'        => (int)$oRecTimeslot->available_slots,
+                                            'slots'      => ($oSeriesSlots !== null) ? (int)$oSeriesSlots->slot_count : 0,
+                                            'places'     => ($oSeriesSlots !== null) ? (int)$oSeriesSlots->place_count : 0,
+                                            'used'       => isset($aSeriesUsedCounts[$oRecTimeslot->id]) ? (int)$aSeriesUsedCounts[$oRecTimeslot->id] : 0,
+                                        ));
+                                    }
+                                }
+                            }
+                            else
+                            {
+                                $sTimeslotsPrepared = $wpdb->prepare(
+                                    'SELECT * FROM %i WHERE product_id = %s AND deleted is NULL AND timeslot_recurring_id_fk IS NULL ORDER BY start ASC;', $wpdb->prefix . 'tpfw_timeslots',
+                                    $post->ID
+                                );
+
+                                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTimeslotsPrepared is the return value of $wpdb->prepare() above.
+                                $aTimeslots         = $wpdb->get_results($sTimeslotsPrepared);
+                                if(isset($aTimeslots) && !empty($aTimeslots) && is_array($aTimeslots))
+                                {
+                                    // Batch the per-timeslot "used" count into one grouped query instead of
+                                    // one SELECT per row - avoids N+1 queries on product-edit pages with many timeslots.
+                                    $aTimeslotIds       = wp_list_pluck($aTimeslots, 'id');
+                                    $aTimeslotUsedCounts = array();
+                                    if(!empty($aTimeslotIds))
+                                    {
+                                        $sTimeslotIdsPlaceholders = implode(', ', array_fill(0, count($aTimeslotIds), '%s'));
+                                        $sTimeslotUsedCountsPrepared = $wpdb->prepare(
+                                            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sTimeslotIdsPlaceholders is a "%s, %s, ..." scaffold, not user data; every value is bound via the array_merge() below.
+                                            "SELECT timeslot_id, COUNT(*) as used_count FROM %i WHERE deleted is NULL AND timeslot_id IN ($sTimeslotIdsPlaceholders) GROUP BY timeslot_id;",
+                                            array_merge(array($wpdb->prefix . 'tpfw_timeslot_tickets'), $aTimeslotIds)
+                                        );
+                                        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTimeslotUsedCountsPrepared is the return value of $wpdb->prepare() above.
+                                        $aTimeslotUsedCounts = wp_list_pluck($wpdb->get_results($sTimeslotUsedCountsPrepared), 'used_count', 'timeslot_id');
+                                    }
+
+                                    foreach($aTimeslots as $iTimeslotKey => $oTimeslot)
+                                    {
+                                        if(!isset($oTimeslot->id) || empty($oTimeslot->id) || $oTimeslot->id == "") continue;
+
+                                        $this->render_timeslot_row(array
+                                        (
+                                            'index' => (int)$iTimeslotKey + 1,
+                                            'id'    => $oTimeslot->id,
+                                            'start' => $oTimeslot->start,
+                                            'end'   => $oTimeslot->end,
+                                            'qty'   => (int)$oTimeslot->available_slots,
+                                            'used'  => isset($aTimeslotUsedCounts[$oTimeslot->id]) ? (int)$aTimeslotUsedCounts[$oTimeslot->id] : 0,
+                                        ));
+                                    }
+                                }
+                            }
+                        ?>
                         </div>
-                    </div>
 
-                    <div class="timeslot-row-wrapper">
-                    <?php
-                        global $wpdb;                          
-                        if($_timeslot_ticket_recurring_enable == 'yes')
-                        {
-                            $sRecurringTimeslotsTableName = $wpdb->prefix.'tpfw_timeslots_recurring';
-                            $sRecurringTimeslotsPrepared  = $wpdb->prepare(
-                                'SELECT * FROM %i WHERE product_id = %s AND deleted is NULL ORDER BY start ASC;', $sRecurringTimeslotsTableName,
-                                $post->ID
-                            );
-                            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sRecurringTimeslotsPrepared is the return value of $wpdb->prepare() above.
-                            $aRecurringTimeslots = $wpdb->get_results($sRecurringTimeslotsPrepared);
+                        <?php
+                            // Shown and hidden by the admin script, which is the only side that knows
+                            // whether a row has just been added or the filter has emptied the list.
+                        ?>
+                        <div class="timeslot-empty" hidden>
+                            <p class="timeslot-empty-title"><?php echo esc_html__('No timeslots yet', 'tickets-passes-for-woocommerce'); ?></p>
+                            <p class="timeslot-empty-text">
+                                <?php
+                                    if($_timeslot_ticket_recurring_enable == 'yes')
+                                    {
+                                        echo esc_html__('Add a recurring timeslot to generate a weekly pattern of timeslots.', 'tickets-passes-for-woocommerce');
+                                    }
+                                    else
+                                    {
+                                        echo esc_html__('Add a timeslot, or turn on "Enable Recurring Timeslot Tickets" above to generate a weekly pattern instead.', 'tickets-passes-for-woocommerce');
+                                    }
+                                ?>
+                            </p>
+                        </div>
 
-                            if(isset($aRecurringTimeslots) && !empty($aRecurringTimeslots) && is_array($aRecurringTimeslots))
-                            {
-                                foreach($aRecurringTimeslots as $iRecTimeslotKey => $oRecTimeslot)
-                                {
-                                    if(!isset($oRecTimeslot->id) || empty($oRecTimeslot->id) || $oRecTimeslot->id == "") continue;
-                                    ?>
-                                        <div class="row timeslot-row-recurring parent">
-                                            <div class="timeslot-row-fields">
-                                                <div class="timeslot-field">
-                                                    <label><?php echo esc_html__('Weekday', 'tickets-passes-for-woocommerce'); ?></label>
-                                                    <select class="timeslot-recurring-weekday" name="timeslots[<?php echo esc_attr((int)$iRecTimeslotKey+1); ?>][weekday]">
-                                                        <option <?php if($oRecTimeslot->weekday == 1) { echo 'selected'; } ?> value="1"><?php echo esc_html__('Monday', 'tickets-passes-for-woocommerce'); ?></option>
-                                                        <option <?php if($oRecTimeslot->weekday == 2) { echo 'selected'; } ?> value="2"><?php echo esc_html__('Tuesday', 'tickets-passes-for-woocommerce'); ?></option>
-                                                        <option <?php if($oRecTimeslot->weekday == 3) { echo 'selected'; } ?> value="3"><?php echo esc_html__('Wednesday', 'tickets-passes-for-woocommerce'); ?></option>
-                                                        <option <?php if($oRecTimeslot->weekday == 4) { echo 'selected'; } ?> value="4"><?php echo esc_html__('Thursday', 'tickets-passes-for-woocommerce'); ?></option>
-                                                        <option <?php if($oRecTimeslot->weekday == 5) { echo 'selected'; } ?> value="5"><?php echo esc_html__('Friday', 'tickets-passes-for-woocommerce'); ?></option>
-                                                        <option <?php if($oRecTimeslot->weekday == 6) { echo 'selected'; } ?> value="6"><?php echo esc_html__('Saturday', 'tickets-passes-for-woocommerce'); ?></option>
-                                                        <option <?php if($oRecTimeslot->weekday == 7) { echo 'selected'; } ?> value="7"><?php echo esc_html__('Sunday', 'tickets-passes-for-woocommerce'); ?></option>
-                                                    </select>
-                                                </div>
-
-                                                <div class="timeslot-field">
-                                                    <label><?php echo esc_html__('Week Start', 'tickets-passes-for-woocommerce'); ?></label>
-                                                    <input type="number" class="timeslot-recurring-week-number-start" name="timeslots[<?php echo esc_attr((int)$iRecTimeslotKey+1); ?>][week-number-start]"
-                                                    value="<?php echo esc_attr((int)$oRecTimeslot->week_number_start); ?>" min="1" max="52"/>
-                                                </div>
-
-                                                <div class="timeslot-field">
-                                                    <label><?php echo esc_html__('Week End', 'tickets-passes-for-woocommerce'); ?></label>
-                                                    <input type="number" class="timeslot-recurring-week-number-end" name="timeslots[<?php echo esc_attr((int)$iRecTimeslotKey+1); ?>][week-number-end]"
-                                                    value="<?php echo esc_attr((int)$oRecTimeslot->week_number_end); ?>" min="1" max="52"/>
-                                                </div>
-                                                <div class="timeslot-field">
-                                                    <label><?php echo esc_html__('Time Start', 'tickets-passes-for-woocommerce'); ?></label>
-                                                    <input type="time" class="timeslot-recurring-time-start" name="timeslots[<?php echo esc_attr((int)$iRecTimeslotKey+1); ?>][time-start]"
-                                                    value="<?php echo esc_attr($oRecTimeslot->slot_start); ?>"/>
-                                                </div>
-                                                <div class="timeslot-field">
-                                                    <label><?php echo esc_html__('Time End', 'tickets-passes-for-woocommerce'); ?></label>
-                                                    <input type="time" class="timeslot-recurring-time-end" name="timeslots[<?php echo esc_attr((int)$iRecTimeslotKey+1); ?>][time-end]"
-                                                    value="<?php echo esc_attr($oRecTimeslot->slot_end); ?>"/>
-                                                </div>
-                                                <div class="timeslot-field">
-                                                    <label><?php echo esc_html__('Quantity', 'tickets-passes-for-woocommerce'); ?></label>
-                                                    <input type="number" class="timeslot-recurring-qty" name="timeslots[<?php echo esc_attr((int)$iRecTimeslotKey+1); ?>][qty]"
-                                                    value="<?php echo esc_attr($oRecTimeslot->available_slots); ?>" min="1"/>
-                                                </div>
-                                            </div>
-
-                                            <input type="hidden" class="timeslot-recurring-id" name="timeslots[<?php echo esc_attr((int)$iRecTimeslotKey+1); ?>][id]"
-                                            value="<?php echo esc_attr($oRecTimeslot->id); ?>"/>
-
-                                            <div class="timeslot-row-actions">
-                                                <input type="button" title="<?php echo esc_attr__('Force create timeslots', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-force-create" value="<?php echo esc_attr__('Force Create', 'tickets-passes-for-woocommerce'); ?>"/>
-                                                <input type="button" title="<?php echo esc_attr__('See connected timeslots', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-see-children" value="<?php echo esc_attr__('Show Timeslots', 'tickets-passes-for-woocommerce'); ?>"/>
-                                                <input type="button" title="<?php echo esc_attr__('Hide connected timeslots', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-hide-children" value="<?php echo esc_attr__('Hide Timeslots', 'tickets-passes-for-woocommerce'); ?>" style="display:none;"/>
-                                                <input type="button" title="<?php echo esc_attr__('Cancel recurring timeslot', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-trash" value="<?php echo esc_attr__('Cancel Series', 'tickets-passes-for-woocommerce'); ?>"/>
-                                            </div>
-                                        </div>
-
-                                        <div class="timeslot-row-divider"></div>
-
-                                    <?php
-                                }
-                            }
-                        }
-                        else
-                        {
-                            $sTimeslotsPrepared = $wpdb->prepare(
-                                'SELECT * FROM %i WHERE product_id = %s AND deleted is NULL AND timeslot_recurring_id_fk IS NULL ORDER BY start ASC;', $wpdb->prefix . 'tpfw_timeslots',
-                                $post->ID
-                            );
-
-                            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTimeslotsPrepared is the return value of $wpdb->prepare() above.
-                            $aTimeslots         = $wpdb->get_results($sTimeslotsPrepared);
-                            if(isset($aTimeslots) && !empty($aTimeslots) && is_array($aTimeslots))
-                            {
-                                // Batch the per-timeslot "used" count into one grouped query instead of
-                                // one SELECT per row - avoids N+1 queries on product-edit pages with many timeslots.
-                                $aTimeslotIds       = wp_list_pluck($aTimeslots, 'id');
-                                $aTimeslotUsedCounts = array();
-                                if(!empty($aTimeslotIds))
-                                {
-                                    $sTimeslotIdsPlaceholders = implode(', ', array_fill(0, count($aTimeslotIds), '%s'));
-                                    $sTimeslotUsedCountsPrepared = $wpdb->prepare(
-                                        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sTimeslotIdsPlaceholders is a "%s, %s, ..." scaffold, not user data; every value is bound via the array_merge() below.
-                                        "SELECT timeslot_id, COUNT(*) as used_count FROM %i WHERE deleted is NULL AND timeslot_id IN ($sTimeslotIdsPlaceholders) GROUP BY timeslot_id;",
-                                        array_merge(array($wpdb->prefix . 'tpfw_timeslot_tickets'), $aTimeslotIds)
-                                    );
-                                    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTimeslotUsedCountsPrepared is the return value of $wpdb->prepare() above.
-                                    $aTimeslotUsedCounts = wp_list_pluck($wpdb->get_results($sTimeslotUsedCountsPrepared), 'used_count', 'timeslot_id');
-                                }
-
-                                foreach($aTimeslots as $iTimeslotKey => $oTimeslot)
-                                {
-                                    if(!isset($oTimeslot->id) || empty($oTimeslot->id) || $oTimeslot->id == "") continue;
-
-                                    $iTimeslotUsedCount = isset($aTimeslotUsedCounts[$oTimeslot->id]) ? (int)$aTimeslotUsedCounts[$oTimeslot->id] : 0;
-                                    ?>
-                                        <div class="row timeslot-row">
-                                            <div class="timeslot-row-fields">
-                                                <div class="timeslot-field">
-                                                    <label><?php echo esc_html__('Start', 'tickets-passes-for-woocommerce'); ?></label>
-                                                    <input readonly type="text" class="timeslot-start-picker" placeholder="<?php echo esc_attr__('Select date & time', 'tickets-passes-for-woocommerce'); ?>"/>
-                                                    <input type="hidden" class="timeslot-start" name="timeslots[<?php echo esc_attr((int)$iTimeslotKey+1); ?>][start]" value="<?php echo esc_attr($oTimeslot->start); ?>"/>
-                                                </div>
-                                                <div class="timeslot-field">
-                                                    <label><?php echo esc_html__('End', 'tickets-passes-for-woocommerce'); ?></label>
-                                                    <input readonly type="text" class="timeslot-end-picker" placeholder="<?php echo esc_attr__('Select date & time', 'tickets-passes-for-woocommerce'); ?>"/>
-                                                    <input type="hidden" class="timeslot-end" name="timeslots[<?php echo esc_attr((int)$iTimeslotKey+1); ?>][end]" value="<?php echo esc_attr($oTimeslot->end); ?>"/>
-                                                </div>
-                                                <div class="timeslot-field timeslot-field-qty">
-                                                    <label><?php echo esc_html__('Used / Slots', 'tickets-passes-for-woocommerce'); ?></label>
-                                                    <div class="timeslot-qty-row">
-                                                        <input disabled type="number" class="timeslot-current-used" value="<?php echo esc_attr($iTimeslotUsedCount); ?>"/>
-                                                        <span>/</span>
-                                                        <input type="number" class="timeslot-qty" name="timeslots[<?php echo esc_attr((int)$iTimeslotKey+1); ?>][qty]" value="<?php echo esc_attr($oTimeslot->available_slots); ?>" min="1"/>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <input type="hidden" class="timeslot-recurring-id" name="timeslots[<?php echo esc_attr((int)$iTimeslotKey+1); ?>][recurring-id]" value=""/>
-                                            <input type="hidden" class="timeslot-id" name="timeslots[<?php echo esc_attr((int)$iTimeslotKey+1); ?>][id]" value="<?php echo esc_attr($oTimeslot->id); ?>"/>
-                                            <div class="timeslot-row-actions">
-                                                <input type="button" title="<?php echo esc_attr__('See timeslot tickets', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-see-tickets" value="<?php echo esc_attr__('View Tickets', 'tickets-passes-for-woocommerce'); ?>">
-                                                <input type="button" title="<?php echo esc_attr__('Cancel timeslot', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-trash" value="<?php echo esc_attr__('Delete', 'tickets-passes-for-woocommerce'); ?>">
-                                            </div>
-                                        </div>
-                                    <?php
-                                }
-                            }
-                        }
-                    ?>
-                    </div>
+                        <div class="timeslot-foot" hidden>
+                            <span class="timeslot-foot-summary"></span>
+                            <span class="timeslot-foot-note"></span>
                         </div>
                     </div>
                 </div>
@@ -1246,16 +1435,24 @@ class TPFW_Timeslot_Ticket_WC_Product
                     $iWeekDay              = $oTimeslot['weekday'];
                     // Week number is relative to the current year, not "N weeks from today" -
                     // adding $iRecTimeslotWeekStart weeks to now (as this used to do) overshot
-                    // into next year for any week number close to the current one. Only roll
-                    // over to next year if that week has already passed this year.
+                    // into next year for any week number close to the current one.
+                    $fnWeekdayOfWeek       = function($iWeekNumber, $sYear) use ($iWeekDay)
+                    {
+                        return gmdate('Y-m-d', strtotime($sYear.'-01-01 + '. ($iWeekNumber*7+$iWeekDay-3).' days'));
+                    };
+
                     $sCurrentYear          = gmdate('Y', current_time('timestamp'));
-                    $sRecStart             = gmdate('Y-m-d', strtotime($sCurrentYear.'-01-01 + '. ($iRecTimeslotWeekStart*7+$iWeekDay-3).' days')) . ' ' . $oTimeslot['time-start'];
-                    if(strtotime($sRecStart) < strtotime(current_time('mysql')))
+                    $sRecStart             = $fnWeekdayOfWeek($iRecTimeslotWeekStart, $sCurrentYear) . ' ' . $oTimeslot['time-start'];
+                    $sRecEnd               = $fnWeekdayOfWeek($iRecTimeslotWeekEnd, $sCurrentYear) . ' ' . $oTimeslot['time-start'];
+                    // A run is only stale once its LAST week has gone. Rolling as soon as the
+                    // first week had passed threw a series that began earlier this month a full
+                    // year forward, so every week of it still to come vanished off the calendar.
+                    if(strtotime($sRecEnd) < strtotime(current_time('mysql')))
                     {
                         $sCurrentYear = (string)((int)$sCurrentYear + 1);
-                        $sRecStart    = gmdate('Y-m-d', strtotime($sCurrentYear.'-01-01 + '. ($iRecTimeslotWeekStart*7+$iWeekDay-3).' days')) . ' ' . $oTimeslot['time-start'];
+                        $sRecStart    = $fnWeekdayOfWeek($iRecTimeslotWeekStart, $sCurrentYear) . ' ' . $oTimeslot['time-start'];
+                        $sRecEnd      = $fnWeekdayOfWeek($iRecTimeslotWeekEnd, $sCurrentYear) . ' ' . $oTimeslot['time-start'];
                     }
-                    $sRecEnd               = gmdate('Y-m-d', strtotime($sCurrentYear.'-01-01 + '. ($iRecTimeslotWeekEnd*7+$iWeekDay-3).' days')) . ' ' . $oTimeslot['time-start'];
                     $sTimeStart            = $oTimeslot['time-start'];
                     $sTimeEnd              = $oTimeslot['time-end'];
 
@@ -1557,9 +1754,23 @@ class TPFW_Timeslot_Ticket_WC_Product
                 ?>
 
                 <div class="tpfw-timeslot-picker" style="<?php echo esc_attr($sColorStyle); ?>">
-                    <div class="tpfw-timeslot-picker-label">
-                        <label for="timeslot-date-picker"><?php echo esc_html__('Select a Date', 'tickets-passes-for-woocommerce'); ?></label>
-                        <p class="tpfw-timeslot-picker-hint"><?php echo esc_html($sTimeslotHintText); ?></p>
+                    <div class="tpfw-timeslot-picker-head">
+                        <div class="tpfw-timeslot-picker-label">
+                            <label for="timeslot-date-picker"><?php echo esc_html__('Select a Date', 'tickets-passes-for-woocommerce'); ?></label>
+                            <p class="tpfw-timeslot-picker-hint"><?php echo esc_html($sTimeslotHintText); ?></p>
+                        </div>
+                        <?php
+                        // Mirrors WooCommerce's own quantity input rather than replacing it - that field
+                        // is still what add-to-cart posts, this just puts a control where the customer is
+                        // already looking. Starts hidden and the frontend script only reveals it once it
+                        // has found a quantity field to drive, so a "sold individually" product or a theme
+                        // without that field never shows a stepper that does nothing.
+                        ?>
+                        <div class="tpfw-timeslot-stepper" hidden>
+                            <button type="button" data-tpfw-step="-1" aria-label="<?php echo esc_attr__('One fewer ticket', 'tickets-passes-for-woocommerce'); ?>">&minus;</button>
+                            <span class="tpfw-timeslot-stepper-value" aria-live="polite" data-tpfw-one="<?php echo esc_attr__('%d ticket', 'tickets-passes-for-woocommerce'); ?>" data-tpfw-many="<?php echo esc_attr__('%d tickets', 'tickets-passes-for-woocommerce'); ?>"></span>
+                            <button type="button" data-tpfw-step="1" aria-label="<?php echo esc_attr__('One more ticket', 'tickets-passes-for-woocommerce'); ?>">+</button>
+                        </div>
                     </div>
 
                     <div class="tpfw-timeslot-calendar">
@@ -1567,9 +1778,48 @@ class TPFW_Timeslot_Ticket_WC_Product
                     </div>
 
                     <div class="tpfw-timeslot-times timeslot-wrapper">
-                        <span class="tpfw-timeslot-times-label"><?php echo esc_html__('Available Times', 'tickets-passes-for-woocommerce') ?></span>
+                        <div class="tpfw-timeslot-times-seam">
+                            <span class="tpfw-timeslot-times-label"><?php echo esc_html__('Available Times', 'tickets-passes-for-woocommerce') ?></span>
+                            <span class="tpfw-timeslot-times-day is-empty"><?php echo esc_html__('No date selected', 'tickets-passes-for-woocommerce'); ?></span>
+                        </div>
                         <div class="tpfw-timeslot-times-grid" id="timeslot-container">
                         <?php
+                        // These used to be two queries per timeslot, run while rendering the
+                        // grid - a product with a season's worth of slots opened hundreds of
+                        // them on every page view, and read every ticket row back just to count
+                        // it. One grouped count and one grouped sum answer the whole grid.
+                        $aTimeslotIds     = array_filter(wp_list_pluck($aValidTimeslots, 'id'));
+                        $aSoldPerTimeslot = array();
+                        $aHeldPerTimeslot = array();
+
+                        $_timeslot_ticket_reservation_enable   = get_post_meta($oProduct->get_id(), '_tpfw_timeslot_ticket_reservation_enable', true);
+                        $_timeslot_ticket_reservation_duration = (int)get_post_meta($oProduct->get_id(), '_tpfw_timeslot_ticket_reservation_duration', true);
+                        $bReservationsOn                       = ($_timeslot_ticket_reservation_enable == "yes" && $_timeslot_ticket_reservation_duration > 0);
+
+                        if(!empty($aTimeslotIds))
+                        {
+                            $sTimeslotIdsPlaceholders = implode(', ', array_fill(0, count($aTimeslotIds), '%s'));
+
+                            $sSoldSQL = $wpdb->prepare(
+                                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sTimeslotIdsPlaceholders is a "%s, %s, ..." scaffold, not user data; every value is bound via the array_merge() below.
+                                "SELECT timeslot_id, COUNT(*) AS used_count FROM %i WHERE deleted IS NULL AND timeslot_id IN ($sTimeslotIdsPlaceholders) GROUP BY timeslot_id;",
+                                array_merge(array($wpdb->prefix . 'tpfw_timeslot_tickets'), $aTimeslotIds)
+                            );
+                            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sSoldSQL is the return value of $wpdb->prepare() above.
+                            $aSoldPerTimeslot = wp_list_pluck($wpdb->get_results($sSoldSQL), 'used_count', 'timeslot_id');
+
+                            if($bReservationsOn)
+                            {
+                                $sHeldSQL = $wpdb->prepare(
+                                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sTimeslotIdsPlaceholders is a "%s, %s, ..." scaffold, not user data; every value is bound via the array_merge() below.
+                                    "SELECT timeslot_id, SUM(quantity) AS held FROM %i WHERE deleted IS NULL AND valid_to > %s AND timeslot_id IN ($sTimeslotIdsPlaceholders) GROUP BY timeslot_id;",
+                                    array_merge(array($wpdb->prefix . 'tpfw_timeslot_reservations', current_time('mysql')), $aTimeslotIds)
+                                );
+                                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sHeldSQL is the return value of $wpdb->prepare() above.
+                                $aHeldPerTimeslot = wp_list_pluck($wpdb->get_results($sHeldSQL), 'held', 'timeslot_id');
+                            }
+                        }
+
                         foreach ($aValidTimeslots as $oTimeslot)
                         {
                             if (!isset($oTimeslot->start) || empty($oTimeslot->start))  continue;
@@ -1591,51 +1841,38 @@ class TPFW_Timeslot_Ticket_WC_Product
                             $sEndDate    = gmdate('Y-m-d',        strtotime($oTimeslot->end));
                             $sEndTime    = gmdate('H:i',          strtotime($oTimeslot->end));                            
 
-                            $aTimeslotUsedPrepared = $wpdb->prepare(
-                                'SELECT * FROM %i WHERE timeslot_id = %s AND deleted is NULL;', $wpdb->prefix . 'tpfw_timeslot_tickets',
-                                $oTimeslot->id
-                            );
-                            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $aTimeslotUsedPrepared is the return value of $wpdb->prepare() above.
-                            $aExistsResult = $wpdb->get_results($aTimeslotUsedPrepared);
-
-                            if(!empty($aExistsResult))
+                            $iSold = isset($aSoldPerTimeslot[$oTimeslot->id]) ? (int)$aSoldPerTimeslot[$oTimeslot->id] : 0;
+                            if($iSold > 0)
                             {
-                                $iQuantity = max(0, $iQuantity-count($aExistsResult));
+                                $iQuantity = max(0, $iQuantity-$iSold);
                             }
 
-                            $_timeslot_ticket_reservation_enable   = get_post_meta($oProduct->get_id(), '_tpfw_timeslot_ticket_reservation_enable', true);
-                            $_timeslot_ticket_reservation_duration = (int)get_post_meta($oProduct->get_id(), '_tpfw_timeslot_ticket_reservation_duration', true);
-                            if($_timeslot_ticket_reservation_enable == "yes" && $_timeslot_ticket_reservation_duration > 0)
+                            if($bReservationsOn)
                             {
-                                $sReservationTableName  = $wpdb->prefix . "tpfw_timeslot_reservations";
-                                $sGetReservationSQL     = $wpdb->prepare('	SELECT * FROM %i
-                                                                            WHERE deleted IS NULL AND valid_to > %s AND timeslot_id = %s', $sReservationTableName, current_time('mysql'), $oTimeslot->id);
-                                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sGetReservationSQL is the return value of $wpdb->prepare() above.
-                                $aReservationResult     = $wpdb->get_results($sGetReservationSQL);
-
-                                if(!empty($aReservationResult) )
-                                {
-                                    $iReservationQty = 0;
-                                    foreach($aReservationResult as $iReservationResultKey => $oReservation)
-                                    {
-                                        $iReservationQty = $oReservation->quantity+$iReservationQty;
-                                    }
-
-                                    if(($iQuantity-$iReservationQty) <= 0)
-                                    {
-                                        $iQuantity = 0;
-                                    }
-                                    else
-                                    {
-                                        $iQuantity = $iQuantity-$iReservationQty;                                                                                                                    
-                                    }
-                                }
+                                $iHeld = isset($aHeldPerTimeslot[$oTimeslot->id]) ? (int)$aHeldPerTimeslot[$oTimeslot->id] : 0;
+                                $iQuantity = max(0, $iQuantity-$iHeld);
                             }
-
                             $bSoldOut = ($iQuantity <= 0);
                             if (!$bSoldOut)
                             {
                                 $availableDates[] = gmdate('Y-m-d', strtotime($oTimeslot->start));
+                            }
+
+                            // "3 spots left" reads exactly like "30 spots left" in a list of otherwise
+                            // identical rows - the low marker is what makes a nearly-full slot stand out
+                            // while there is still time to pick a different one.
+                            $bLowOnSpots   = (!$bSoldOut && $iQuantity <= self::LOW_SPOTS_THRESHOLD);
+                            $iDurationMins = (int)round((strtotime($oTimeslot->end) - strtotime($oTimeslot->start)) / 60);
+
+                            if ($sEndDate === $sStartDate)
+                            {
+                                /* translators: 1: time the timeslot ends, e.g. 14:45. 2: how long it lasts, in minutes. */
+                                $sTimeslotSubline = sprintf(__('until %1$s · %2$d min', 'tickets-passes-for-woocommerce'), $sEndTime, $iDurationMins);
+                            }
+                            else
+                            {
+                                /* translators: 1: date the timeslot ends. 2: time it ends, e.g. 14:45. */
+                                $sTimeslotSubline = sprintf(__('until %1$s at %2$s', 'tickets-passes-for-woocommerce'), gmdate($sDateTimeFormat, strtotime($sEndDate)), $sEndTime);
                             }
                             ?>
                             <div class="tpfw-timeslot-option single-product-timeslot<?php echo esc_attr($bSoldOut ? ' tpfw-timeslot-option--soldout' : ''); ?>"
@@ -1646,8 +1883,14 @@ class TPFW_Timeslot_Ticket_WC_Product
                                 data-end-time="<?php echo esc_attr($sEndTime); ?>"
                                 data-timeslot-id="<?php echo esc_attr($oTimeslot->id); ?>"
                                 data-timeslot-qty="<?php echo esc_attr($iQuantity); ?>">
-                                <span class="tpfw-timeslot-option-time"><?php echo esc_html($sStartTime); ?></span>
-                                <span class="tpfw-timeslot-option-spots">
+                                <span class="tpfw-timeslot-option-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
+                                </span>
+                                <span class="tpfw-timeslot-option-lines">
+                                    <span class="tpfw-timeslot-option-time"><?php echo esc_html($sStartTime); ?></span>
+                                    <span class="tpfw-timeslot-option-sub"><?php echo esc_html($sTimeslotSubline); ?></span>
+                                </span>
+                                <span class="tpfw-timeslot-option-spots<?php echo esc_attr($bLowOnSpots ? ' tpfw-timeslot-option-spots--low' : ''); ?>">
                                     <?php
                                         if($bSoldOut)
                                         {
@@ -1665,6 +1908,11 @@ class TPFW_Timeslot_Ticket_WC_Product
                         }
                         ?>
                         </div>
+                    </div>
+
+                    <div class="tpfw-timeslot-picker-foot">
+                        <span class="tpfw-timeslot-picker-summary"><?php echo esc_html__('Pick a date to see available times', 'tickets-passes-for-woocommerce'); ?></span>
+                        <span class="tpfw-timeslot-picker-meter"><i></i></span>
                     </div>
                 </div>
 
@@ -1768,10 +2016,11 @@ class TPFW_Timeslot_Ticket_WC_Product
                             let _date = new Date(date);
                             _date.setDate(_date.getDate() + 1);                            
                             // .show()/.hide() would restore the browser's default "block" display for
-                            // a <div>, not the "flex" the card layout needs to lay time/spots-left out
-                            // in a column - set the display explicitly instead.
+                            // a <div>, not the "grid" the row layout needs to line icon, time and
+                            // spots-left up into columns - set the display explicitly instead.
                             jQuery('.single-product-timeslot').css('display', 'none');
-                            jQuery('.single-product-timeslot[data-date="'+_date.toISOString().split('T')[0]+'"]').css('display', 'flex');
+                            jQuery('.single-product-timeslot[data-date="'+_date.toISOString().split('T')[0]+'"]').css('display', 'grid');
+                            jQuery('.tpfw-timeslot-times-day').removeClass('is-empty').text(formattedDate);
                             if(jQuery('.single-product-timeslot[data-date="'+_date.toISOString().split('T')[0]+'"]').length >= 1)
                             {
                                 jQuery(".timeslot-wrapper").show();   
@@ -1799,8 +2048,17 @@ class TPFW_Timeslot_Ticket_WC_Product
                     if(strtotime(get_post_meta($post->ID, '_tpfw_timeslot_sales_timespan_start', true)) > current_time('timestamp')) $bShowAddToCart = false;
                     if(strtotime(get_post_meta($post->ID, '_tpfw_timeslot_sales_timespan_end', true)) < current_time('timestamp')) $bShowAddToCart = false;            
                 }
-                if ($bShowAddToCart) 
+                                if ($bShowAddToCart)
                 {
+                    $this->oFunctions->render_product_info_table($post->ID, array(
+                        'show_max_uses' => '_tpfw_timeslot_show_max_uses',
+                        'max_uses'      => '_tpfw_timeslot_ticket_max_usage',
+                        'show_sales'    => '_tpfw_timeslot_show_sales_window',
+                        'sales_enable'  => '_tpfw_timeslot_sales_timespan_enable',
+                        'sales_start'   => '_tpfw_timeslot_sales_timespan_start',
+                        'sales_end'     => '_tpfw_timeslot_sales_timespan_end',
+                    ));
+
                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook, fired here so the stock add-to-cart template renders for this product type.
                     do_action('woocommerce_simple_add_to_cart');
                 }
@@ -1884,14 +2142,16 @@ class TPFW_Timeslot_Ticket_WC_Product
         }
         
         global $wpdb;
+        // Counted in the database rather than by reading every ticket sold for the slot back
+        // into PHP just to call count() on it - this runs on every add to cart.
         $aTimeslotTicketsPrepared = $wpdb->prepare(
-            'SELECT * FROM %i WHERE timeslot_id = %s AND deleted is NULL;', $wpdb->prefix . 'tpfw_timeslot_tickets',
+            'SELECT COUNT(*) FROM %i WHERE timeslot_id = %s AND deleted is NULL;', $wpdb->prefix . 'tpfw_timeslot_tickets',
             $sTimeslotID
         );
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $aTimeslotTicketsPrepared is the return value of $wpdb->prepare() above.
-        $aTimeslotTicketsResult = $wpdb->get_results($aTimeslotTicketsPrepared);
+        $iTimeslotTicketsSold = (int)$wpdb->get_var($aTimeslotTicketsPrepared);
 
-        if(count($aTimeslotTicketsResult) >= $oCurrentTimeslot->available_slots)
+        if($iTimeslotTicketsSold >= $oCurrentTimeslot->available_slots)
         {
             return array(
                 'sMessage' => __('Seems like the maximum number of tickets already created for the following timeslot', 'tickets-passes-for-woocommerce') .': ' . $sTimeslotID,
@@ -2810,15 +3070,17 @@ class TPFW_Timeslot_Ticket_WC_Product
 			wp_send_json_error($response);
 		}
 		$sTimeslotStatisticTableName = $wpdb->prefix . "tpfw_timeslot_tickets_stats";
-		$sStatisticSQL               = $wpdb->prepare('SELECT * FROM %i WHERE nano_id_fk = %s AND deleted is NULL', $sTimeslotStatisticTableName, $nano_id);
+		// COUNT(*), not SELECT *: this only ever needed the number, and the rows it used to
+		// pull back grow with every scan of a high max_uses ticket or pass.
+		$sStatisticSQL               = $wpdb->prepare('SELECT COUNT(*) FROM %i WHERE nano_id_fk = %s AND deleted IS NULL', $sTimeslotStatisticTableName, $nano_id);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sStatisticSQL is the return value of $wpdb->prepare() above.
-		$aStatisticResults           = $wpdb->get_results($sStatisticSQL);
-        if(count($aStatisticResults) >= $max_uses)
+		$iUsedCount           = (int)$wpdb->get_var($sStatisticSQL);
+        if($iUsedCount >= $max_uses)
         {
             $sStatus 			= __('Used', 'tickets-passes-for-woocommerce');
             $bMaxUsesReached    = true;
         }
-        else if(count($aStatisticResults) < $max_uses && count($aStatisticResults) >= 1)
+        else if($iUsedCount < $max_uses && $iUsedCount >= 1)
         {
             $sStatus 			= __('Partial', 'tickets-passes-for-woocommerce');
             $bMaxUsesReached    = false;
@@ -2831,7 +3093,7 @@ class TPFW_Timeslot_Ticket_WC_Product
 		
 		$response['sMessage']        = __('Timeslot ticket successfully checked in', 'tickets-passes-for-woocommerce');
 		$response['sNewStatus']      = $this->oFunctions->get_status_pill_html($sStatus);
-		$response['sNewUses']        = count($aStatisticResults) . ' / ' . $max_uses;
+		$response['sNewUses']        = $iUsedCount . ' / ' . $max_uses;
 		$response['bMaxUsesReached'] = $bMaxUsesReached;
 		wp_send_json_success($response);
     }
@@ -3084,45 +3346,38 @@ class TPFW_Timeslot_Ticket_WC_Product
             echo '<div class="recurring-timeslot-children-wrapper">';        
             if(!empty($sRecurringChildTimeslotsResult))
             {
+                // One grouped count for the whole series rather than one query per child row.
+                $aChildIds   = wp_list_pluck($sRecurringChildTimeslotsResult, 'id');
+                $aUsedCounts = array();
+                if(!empty($aChildIds))
+                {
+                    $sChildIdsPlaceholders = implode(', ', array_fill(0, count($aChildIds), '%s'));
+                    $sChildUsedPrepared    = $wpdb->prepare(
+                        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sChildIdsPlaceholders is a "%s, %s, ..." scaffold, not user data; every value is bound via the array_merge() below.
+                        "SELECT timeslot_id, COUNT(*) as used_count FROM %i WHERE deleted is NULL AND timeslot_id IN ($sChildIdsPlaceholders) GROUP BY timeslot_id;",
+                        array_merge(array($wpdb->prefix . 'tpfw_timeslot_tickets'), $aChildIds)
+                    );
+                    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sChildUsedPrepared is the return value of $wpdb->prepare() above.
+                    $aUsedCounts = wp_list_pluck($wpdb->get_results($sChildUsedPrepared), 'used_count', 'timeslot_id');
+
+                    // Caption over the occurrences, so an open rule reads as rule-then-output.
+                    echo '<div class="recurring-timeslot-children-head">' . esc_html__('Generated timeslots', 'tickets-passes-for-woocommerce') . '</div>';
+                }
+
                 foreach($sRecurringChildTimeslotsResult as $iRecurringChildKey => $oRecurringChild)
                 {
-                    $sTimeslotUsedPrepared = $wpdb->prepare(
-                        'SELECT * FROM %i WHERE timeslot_id = %s AND deleted is NULL;', $wpdb->prefix . 'tpfw_timeslot_tickets',
-                        $oRecurringChild->id
-                    );
-                    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTimeslotUsedPrepared is the return value of $wpdb->prepare() above.
-                    $aTimeslotResult = $wpdb->get_results($sTimeslotUsedPrepared);  
-                    ?>
-                        <div data-attr-reccuring-parent-id="<?php echo esc_attr($sReccuringTimeslotID); ?>" class="row timeslot-row recurring-timeslot-row-child">
-                            <div class="timeslot-row-fields">
-                                <div class="timeslot-field">
-                                    <label><?php echo esc_html__('Start', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <input readonly type="text" class="timeslot-start-picker" placeholder="<?php echo esc_attr__('Select date & time', 'tickets-passes-for-woocommerce'); ?>"/>
-                                    <input type="hidden" class="timeslot-start" name="timeslots[<?php echo esc_attr($iRecurringChildKey+1) ?>][start]" value="<?php echo esc_attr($oRecurringChild->start); ?>" />
-                                </div>
-                                <div class="timeslot-field">
-                                    <label><?php echo esc_html__('End', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <input readonly type="text" class="timeslot-end-picker" placeholder="<?php echo esc_attr__('Select date & time', 'tickets-passes-for-woocommerce'); ?>"/>
-                                    <input type="hidden" class="timeslot-end" name="timeslots[<?php echo esc_attr($iRecurringChildKey+1) ?>][end]" value="<?php echo esc_attr($oRecurringChild->end); ?>" />
-                                </div>
-                                <div class="timeslot-field timeslot-field-qty">
-                                    <label><?php echo esc_html__('Used / Slots', 'tickets-passes-for-woocommerce'); ?></label>
-                                    <div class="timeslot-qty-row">
-                                        <input disabled type="number" readonly class="timeslot-current-used" value="<?php echo esc_attr(count($aTimeslotResult)); ?>" />
-                                        <span>/</span>
-                                        <input type="number" class="timeslot-qty" name="timeslots[<?php echo esc_attr($iRecurringChildKey+1) ?>][qty]" value="<?php echo esc_attr($oRecurringChild->available_slots); ?>" min="1" />
-                                    </div>
-                                </div>
-                            </div>
-                            <input type="hidden" class="timeslot-id" name="timeslots[<?php echo esc_attr($iRecurringChildKey+1) ?>][id]" value="<?php echo esc_attr($oRecurringChild->id); ?>"/>
-                            <input disabled type="hidden" class="timeslot-recurring-id" name="timeslots[<?php echo esc_attr($iRecurringChildKey+1) ?>][recurring-id]" value="<?php echo esc_attr($sReccuringTimeslotID); ?>"/>
-                            <div class="timeslot-row-actions">
-                                <input type="button" title="<?php echo esc_attr__('See timeslot tickets', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-see-tickets" value="<?php echo esc_attr__('View Tickets', 'tickets-passes-for-woocommerce'); ?>">
-                                <input type="button" title="<?php echo esc_attr__('Cancel timeslot', 'tickets-passes-for-woocommerce'); ?>" class="timeslot-action-trash" value="<?php echo esc_attr__('Delete', 'tickets-passes-for-woocommerce'); ?>">
-                            </div>
-                        </div>
-
-                    <?php
+                    $this->render_timeslot_row(array
+                    (
+                        'index'        => (int)$iRecurringChildKey + 1,
+                        'id'           => $oRecurringChild->id,
+                        'start'        => $oRecurringChild->start,
+                        'end'          => $oRecurringChild->end,
+                        'qty'          => (int)$oRecurringChild->available_slots,
+                        'used'         => isset($aUsedCounts[$oRecurringChild->id]) ? (int)$aUsedCounts[$oRecurringChild->id] : 0,
+                        'recurring_id' => $sReccuringTimeslotID,
+                        'parent_id'    => $sReccuringTimeslotID,
+                        'classes'      => 'timeslot-row recurring-timeslot-row-child',
+                    ));
                 }
             }
             else

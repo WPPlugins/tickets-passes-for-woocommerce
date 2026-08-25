@@ -399,58 +399,12 @@ class TPFW_Pass_WC_MyAccount
 		}
 
 		$iProductID            = $oPassResult->product_id;
-		$sGuestpassLogoImageDir = null;
-		$_guestpass_qr_logo_id  = get_post_meta($iProductID, '_tpfw_guestpass_qr_logo_id', true);
-		if($_guestpass_qr_logo_id != null && $_guestpass_qr_logo_id != "" && $_guestpass_qr_logo_id > 0)
-		{
-			$sGuestpassLogoImageDir = get_attached_file($_guestpass_qr_logo_id, 'medium');	                
-			if(!file_exists($sGuestpassLogoImageDir))
-			{
-				$sGuestpassLogoImageDir = null;
-			}
-		}          
-
-		$sGuestpassQRBackgroundHexColor = '#000000';
-		if(get_post_meta($iProductID, '_tpfw_guestpass_qr_background_color', true) != NULL && get_post_meta($iProductID, '_tpfw_guestpass_qr_background_color', true) != "")
-		{
-			$sGuestpassQRBackgroundHexColor = get_post_meta($iProductID, '_tpfw_guestpass_qr_background_color', true);    
-		}
-		
-		$sGuestpassQRForegroundHexColor = '#FFFFFF';
-		if(get_post_meta($iProductID, '_tpfw_guestpass_qr_foreground_color', true) != NULL && get_post_meta($iProductID, '_tpfw_guestpass_qr_foreground_color', true) != "")
-		{
-			$sGuestpassQRForegroundHexColor = get_post_meta($iProductID, '_tpfw_guestpass_qr_foreground_color', true);    
-		}
-		
-		$sGuestpassQRLabelHexColor      = '#000000';
-		if(get_post_meta($iProductID, '_tpfw_guestpass_qr_label_color', true) != NULL && get_post_meta($iProductID, '_tpfw_guestpass_qr_label_color', true) != "")
-		{
-			$sGuestpassQRLabelHexColor = get_post_meta($iProductID, '_tpfw_guestpass_qr_label_color', true);    
-		}
-		
-		$sGuestpassQRText               = "";
-		if(get_post_meta($iProductID, '_tpfw_guestpass_qr_label_text', true) != NULL && get_post_meta($iProductID, '_tpfw_guestpass_qr_label_text', true) != "")
-		{
-			$sGuestpassQRText = get_post_meta($iProductID, '_tpfw_guestpass_qr_label_text', true);    
-		}
-
 		$aGuestPassURL = array();
 		foreach($aTempNanoID as $iGuestPassNanoKey => $sGuestPassNanoID)
 		{
 			if(!file_exists($this->oFunctions->get_guest_upload_dir().''.$sGuestPassNanoID.'.webp'))
 			{			
-				$this->oFunctions->create_qr_code(
-					get_rest_url().'tpfw/v1/scanner/checkin/'.$sGuestPassNanoID.'/guest',                
-					300, 
-					10, 
-					$sGuestpassQRText, 
-					$sGuestpassLogoImageDir, 
-					$this->oFunctions->hex_to_color($sGuestpassQRBackgroundHexColor), 
-					$this->oFunctions->hex_to_color($sGuestpassQRForegroundHexColor), 
-					$this->oFunctions->hex_to_color($sGuestpassQRLabelHexColor),
-					'guest',
-					$sGuestPassNanoID,			
-				);			
+				$this->oFunctions->write_scanner_qr($iProductID, 'guestpass', $sGuestPassNanoID);
 			}
 			$aGuestPassURL[] = $this->oFunctions->get_guest_upload_url().''.$sGuestPassNanoID.'.webp';
 		}

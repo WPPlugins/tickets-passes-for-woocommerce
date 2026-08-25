@@ -26,31 +26,41 @@ if(isset($settingsOptions['sProfileUploadPath']) && $settingsOptions['sProfileUp
     $sProfileUploadPath = $settingsOptions['sProfileUploadPath'];
 }
 
-$sColorAccent = '#000000';
+// One place for the shipped defaults: the fallbacks below and the reset button on each
+// colour row read the same array, so a default can never drift between the two.
+$aColorDefaults = array(
+    'accent' => '#000000',
+    'text' => '#000000',
+    'border' => '#000000',
+    'background' => '#ffffff',
+    'hint' => '#646970',
+);
+
+$sColorAccent = $aColorDefaults['accent'];
 if(isset($settingsOptions['sPassColorAccent']) && $settingsOptions['sPassColorAccent'] != "")
 {
     $sColorAccent = $settingsOptions['sPassColorAccent'];
 }
 
-$sColorText = '#000000';
+$sColorText = $aColorDefaults['text'];
 if(isset($settingsOptions['sPassColorText']) && $settingsOptions['sPassColorText'] != "")
 {
     $sColorText = $settingsOptions['sPassColorText'];
 }
 
-$sColorBorder = '#000000';
+$sColorBorder = $aColorDefaults['border'];
 if(isset($settingsOptions['sPassColorBorder']) && $settingsOptions['sPassColorBorder'] != "")
 {
     $sColorBorder = $settingsOptions['sPassColorBorder'];
 }
 
-$sColorBackground = '#ffffff';
+$sColorBackground = $aColorDefaults['background'];
 if(isset($settingsOptions['sPassColorBackground']) && $settingsOptions['sPassColorBackground'] != "")
 {
     $sColorBackground = $settingsOptions['sPassColorBackground'];
 }
 
-$sColorHint = '#646970';
+$sColorHint = $aColorDefaults['hint'];
 if(isset($settingsOptions['sPassColorHint']) && $settingsOptions['sPassColorHint'] != "")
 {
     $sColorHint = $settingsOptions['sPassColorHint'];
@@ -88,6 +98,7 @@ if(isset($settingsOptions['sPassColorHint']) && $settingsOptions['sPassColorHint
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-pass-color-accent-hexcolor regular-text" value="<?php echo esc_attr($sColorAccent); ?>">
                     <input type="color" class="tpfw-pass-color-accent-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorAccent); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['accent']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
@@ -97,6 +108,7 @@ if(isset($settingsOptions['sPassColorHint']) && $settingsOptions['sPassColorHint
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-pass-color-text-hexcolor regular-text" value="<?php echo esc_attr($sColorText); ?>">
                     <input type="color" class="tpfw-pass-color-text-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorText); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['text']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
@@ -106,6 +118,7 @@ if(isset($settingsOptions['sPassColorHint']) && $settingsOptions['sPassColorHint
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-pass-color-border-hexcolor regular-text" value="<?php echo esc_attr($sColorBorder); ?>">
                     <input type="color" class="tpfw-pass-color-border-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorBorder); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['border']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
@@ -115,6 +128,7 @@ if(isset($settingsOptions['sPassColorHint']) && $settingsOptions['sPassColorHint
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-pass-color-background-hexcolor regular-text" value="<?php echo esc_attr($sColorBackground); ?>">
                     <input type="color" class="tpfw-pass-color-background-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorBackground); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['background']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
@@ -124,6 +138,7 @@ if(isset($settingsOptions['sPassColorHint']) && $settingsOptions['sPassColorHint
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-pass-color-hint-hexcolor regular-text" value="<?php echo esc_attr($sColorHint); ?>">
                     <input type="color" class="tpfw-pass-color-hint-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorHint); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['hint']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>

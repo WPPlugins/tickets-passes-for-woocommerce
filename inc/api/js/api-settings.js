@@ -21,16 +21,25 @@ jQuery(document).ready(function()
         jQuery(sHex).on('change', function() { jQuery(sPicker).val(jQuery(this).val()); });
     });
 
+    // The two toggles are independent - the scanner authenticates with its own login session,
+    // not through the API - but both outcomes are painted with the colors below, so the color
+    // rows show while either one is on.
+    function toggleStatusRows()
+    {
+        var bEither = jQuery('.tpfw-api-enable-api').is(':checked') || jQuery('.tpfw-api-enable-scanner').is(':checked');
+        jQuery('.tpfw-status-row').toggleClass('hide', !bEither);
+    }
+
     jQuery('.tpfw-api-enable-api').on('change', function()
     {
-        // The scanner page is only a client of the API's check-in endpoint, so with the API
-        // off there is nothing for it to call - its row hides along with the color rows.
-        jQuery('.tpfw-api-dependent-row').toggleClass('hide', !jQuery(this).is(':checked'));
-    })
+        jQuery('.tpfw-api-docs-row').toggleClass('hide', !jQuery(this).is(':checked'));
+        toggleStatusRows();
+    });
 
     jQuery('.tpfw-api-enable-scanner').on('change', function()
     {
         jQuery('.tpfw-scanner-url').toggleClass('hide', !jQuery(this).is(':checked'));
+        toggleStatusRows();
     })
 
     jQuery('.tpfw-admin-api-settings-save').on('click', function()

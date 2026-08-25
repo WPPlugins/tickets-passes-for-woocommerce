@@ -30,6 +30,10 @@ class TPFW_Functions
 	protected $sTextDomain;
 	protected $sPrefix;
 
+	// Inline JS built while the product template renders, attached in the footer - see
+	// stash_front_inline_script() for why it cannot be attached at render time.
+	protected $sFrontInlineJS = '';
+
 	// Bumped only if the scanner role's capabilities change, to re-run add_role() once.
 	// 2: the role slug gained the plugin prefix ('scanner' -> 'tpfw_scanner'). Bumping this is
 	// what gets the renamed role created on sites that already had version 1 registered.
@@ -154,6 +158,7 @@ class TPFW_Functions
 		add_action('woocommerce_order_item_meta_end', array($this, 'render_order_item_product_note'), 10, 3);
 
 		add_action('wp_enqueue_scripts', array($this, 'enqueue_front_inline_styles'));
+		add_action('wp_enqueue_scripts', array($this, 'enqueue_front_product_assets'));
 
 		$this->maybe_register_scanner_role();
 	}
@@ -802,7 +807,11 @@ class TPFW_Functions
 
 
 	/**
-	 * Loads the shared settings-screen script, but only on this plugin's own settings pages.
+	 * Loads the shared admin script on this plugin's own settings pages and on the product
+	 * edit screen.
+	 *
+	 * The product screen needs it for the colour reset buttons on the QR tabs, which reuse the
+	 * same delegated handler as the settings screens.
 	 *
 	 * @return void
 	 */
@@ -813,9 +822,13 @@ class TPFW_Functions
         (
 
         );
+
+		$oScreen            = function_exists('get_current_screen') ? get_current_screen() : null;
+		$bProductEditScreen = ($oScreen !== null && $oScreen->base === 'post' && $oScreen->post_type === 'product');
+
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if(isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && in_array(sanitize_text_field(wp_unslash($_GET['page'] ?? '')), array('tpfw-settings', 'tpfw-ticket-settings', 'tpfw-timeslot-ticket-settings', 'tpfw-pass-settings', 'tpfw-api-settings', 'tpfw-email-settings')))
-    	{			
+		if($bProductEditScreen || (isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && in_array(sanitize_text_field(wp_unslash($_GET['page'] ?? '')), array('tpfw-settings', 'tpfw-ticket-settings', 'tpfw-timeslot-ticket-settings', 'tpfw-pass-settings', 'tpfw-api-settings', 'tpfw-email-settings'))))
+    	{
 	        wp_register_script($this->sPrefix.'functions-admin', plugins_url('', __FILE__).'/js/functions-admin.js', array('jquery'), filemtime(dirname(__FILE__).'/js/functions-admin.js'), true);
 	        wp_enqueue_script($this->sPrefix.'functions-admin');
 	        wp_localize_script($this->sPrefix.'functions-admin', 'tpfwParamsFunctionsAdmin', $aParams);
@@ -1552,6 +1565,73 @@ class TPFW_Functions
 	 * @param string $sFileName        Filename without extension (the nano id).
 	 * @return bool True on success, false when generation threw.
 	 */
+	/**
+	 * Where each product type keeps its QR appearance settings.
+	 *
+	 * @var array<string,string> Check-in type => the meta key prefix its settings share.
+	 */
+	const QR_META_PREFIXES = array(
+		'ticket'    => '_tpfw_ticket_qr_',
+		'timeslot'  => '_tpfw_timeslot_qr_',
+		'pass'      => '_tpfw_pass_qr_',
+		'guestpass' => '_tpfw_guestpass_qr_',
+	);
+
+
+
+	/**
+	 * (Re)writes the scanner QR image for one ticket, timeslot ticket or pass.
+	 *
+	 * Every caller wants the same code - the check-in URL for that nano id, at the size the
+	 * scanner reads, in the colours and with the logo and caption chosen on the product's own
+	 * edit screen - so the settings are read here rather than spelled out again per type.
+	 *
+	 * A logo whose attachment has since been deleted is dropped rather than passed on as a path
+	 * that does not exist, and an unset colour falls back to a fixed default: hex_to_color()
+	 * answers an empty string with a random colour, which would repaint the code on every reset.
+	 *
+	 * @param int    $iProductID Product the QR settings belong to.
+	 * @param string $sType      Check-in type; a key of QR_META_PREFIXES.
+	 * @param string $sNanoID    Nano id, used both as the payload and as the file name.
+	 * @return bool False when generation failed; the caller carries on either way.
+	 */
+	public function write_scanner_qr($iProductID, $sType, $sNanoID)
+	{
+		$sPrefix = self::QR_META_PREFIXES[$sType] ?? '';
+		if($sPrefix === '') { return false; }
+
+		$sLogoPath = null;
+		$iLogoID   = (int)get_post_meta($iProductID, $sPrefix . 'logo_id', true);
+		if($iLogoID > 0)
+		{
+			$sLogoPath = get_attached_file($iLogoID, 'medium');
+			if(!$sLogoPath || !file_exists($sLogoPath)) { $sLogoPath = null; }
+		}
+
+		$sBackground = get_post_meta($iProductID, $sPrefix . 'background_color', true);
+		$sForeground = get_post_meta($iProductID, $sPrefix . 'foreground_color', true);
+		$sLabelColor = get_post_meta($iProductID, $sPrefix . 'label_color', true);
+
+		// A guest pass is checked in at its own route and its image lives in its own folder -
+		// the scanner reads the URL out of the code, so the two have to agree.
+		$bGuestPass = ($sType === 'guestpass');
+
+		return $this->create_qr_code(
+			get_rest_url() . 'tpfw/v1/scanner/checkin/' . $sNanoID . ($bGuestPass ? '/guest' : ''),
+			300,
+			10,
+			(string)get_post_meta($iProductID, $sPrefix . 'label_text', true),
+			$sLogoPath,
+			$this->hex_to_color($sBackground !== '' ? $sBackground : '#000000'),
+			$this->hex_to_color($sForeground !== '' ? $sForeground : '#FFFFFF'),
+			$this->hex_to_color($sLabelColor !== '' ? $sLabelColor : '#000000'),
+			$bGuestPass ? 'guest' : 'qr',
+			$sNanoID
+		);
+	}
+
+
+
 	public function create_qr_code($sQRData, $iSize, $iMargin, $sLabelText, $sFullLogoPath, $oBackgroundColor, $oForegroundColor, $oLabelColor, $sType, $sFileName)
 	{
 		try
@@ -1647,6 +1727,61 @@ class TPFW_Functions
 
 		return sprintf('#%02x%02x%02x', $iR, $iG, $iB);
 	}
+
+	/**
+	 * Picks black or white - whichever reads better as text on top of $sHex - using a simple
+	 * perceived-luminance check, so text sitting on an admin-picked accent colour stays legible.
+	 *
+	 * @param string $sHex '#rrggbb'.
+	 * @return string '#1d2327' or '#ffffff'.
+	 */
+	public function get_contrast_text_color($sHex)
+	{
+		$aRgb = sscanf($sHex, '#%02x%02x%02x');
+		if($aRgb === null || count($aRgb) < 3 || in_array(null, $aRgb, true))
+		{
+			return '#ffffff';
+		}
+		list($iRed, $iGreen, $iBlue) = $aRgb;
+		$fLuminance = (0.299 * $iRed + 0.587 * $iGreen + 0.114 * $iBlue) / 255;
+		return $fLuminance > 0.6 ? '#1d2327' : '#ffffff';
+	}
+
+	/**
+	 * Builds the inline custom-property style the front end blocks are themed with.
+	 *
+	 * Each product type stores its own palette under its own prefix ('sTicketColor',
+	 * 'sPassColor', 'sTimeslotColor'), but the properties they feed are the same, so the
+	 * lookup lives here rather than being repeated per product type.
+	 *
+	 * @param string $sSettingPrefix General settings key prefix, e.g. 'sTicketColor'.
+	 * @return string Ready for a style attribute.
+	 */
+	public function get_front_color_style($sSettingPrefix)
+	{
+		$aGeneralSettings = get_option('tpfw_general_settings_options');
+		$sColorAccent     = !empty($aGeneralSettings[$sSettingPrefix.'Accent'])     ? $aGeneralSettings[$sSettingPrefix.'Accent']     : '#000000';
+		$sColorText       = !empty($aGeneralSettings[$sSettingPrefix.'Text'])       ? $aGeneralSettings[$sSettingPrefix.'Text']       : '#000000';
+		$sColorBorder     = !empty($aGeneralSettings[$sSettingPrefix.'Border'])     ? $aGeneralSettings[$sSettingPrefix.'Border']     : '#c3c4c7';
+		$sColorBackground = !empty($aGeneralSettings[$sSettingPrefix.'Background']) ? $aGeneralSettings[$sSettingPrefix.'Background'] : '#ffffff';
+		$sColorHint       = !empty($aGeneralSettings[$sSettingPrefix.'Hint'])       ? $aGeneralSettings[$sSettingPrefix.'Hint']       : '#646970';
+		// Calendar-only, and only the Ticket tab exposes them so far; a prefix without them
+		// falls back to the neutral pair the card design was drawn with.
+		$sColorDayName    = !empty($aGeneralSettings[$sSettingPrefix.'DayName'])    ? $aGeneralSettings[$sSettingPrefix.'DayName']    : '#646970';
+		$sColorNavTitle   = !empty($aGeneralSettings[$sSettingPrefix.'NavTitle'])   ? $aGeneralSettings[$sSettingPrefix.'NavTitle']   : '#000000';
+
+		return sprintf(
+			'--tpfw-accent:%s;--tpfw-accent-fg:%s;--tpfw-ink:%s;--tpfw-border:%s;--tpfw-bg:%s;--tpfw-hint:%s;--tpfw-dayname:%s;--tpfw-navtitle:%s;',
+			esc_attr($sColorAccent),
+			esc_attr($this->get_contrast_text_color($sColorAccent)),
+			esc_attr($sColorText),
+			esc_attr($sColorBorder),
+			esc_attr($sColorBackground),
+			esc_attr($sColorHint),
+			esc_attr($sColorDayName),
+			esc_attr($sColorNavTitle)
+		);
+	}
 	/**
 	 * Reads the Scanner / API settings.
 	 *
@@ -1671,11 +1806,15 @@ class TPFW_Functions
 	/**
 	 * Whether the built-in scanner page should be served.
 	 *
-	 * The built-in scanner page used to come and go with the API toggle alone. Sites that saved
-	 * their API settings before the scanner had its own switch have no bEnableScanner key at all,
-	 * and for them the scanner was on - so a missing key has to keep meaning on, or their door
-	 * would go dark on update. It still needs the API, which serves the check-in endpoint the
-	 * scanner page calls.
+	 * Sites that saved their API settings before the scanner had its own switch have no
+	 * bEnableScanner key at all, and for them the scanner was on - so a missing key has to keep
+	 * meaning on, or their door would go dark on update.
+	 *
+	 * This used to return false whenever the API toggle was off, which made the two switches one
+	 * switch: an admin who only wanted the built-in scanner had to expose the endpoints to
+	 * external callers as well. The scanner page still calls the check-in endpoint, so the routes
+	 * are registered for either toggle - what the API toggle controls is whether an outside
+	 * caller may authenticate against them (see get_basic_auth_user()).
 	 *
 	 * @return bool
 	 */
@@ -1683,12 +1822,23 @@ class TPFW_Functions
 	{
 		$aSettings = $this->get_api_settings_options();
 
-		if(isset($aSettings['bEnableAPI']) && !$aSettings['bEnableAPI'])
-		{
-			return false;
-		}
-
 		return !isset($aSettings['bEnableScanner']) || (bool)$aSettings['bEnableScanner'];
+	}
+
+
+	/**
+	 * Whether external callers may use the check-in API.
+	 *
+	 * A missing key means on: only a site that has never saved this screen can be missing it, and
+	 * the endpoints were unconditional before the toggle existed.
+	 *
+	 * @return bool
+	 */
+	public function is_api_enabled()
+	{
+		$aSettings = $this->get_api_settings_options();
+
+		return !isset($aSettings['bEnableAPI']) || (bool)$aSettings['bEnableAPI'];
 	}
 	/**
 	 * Loads WooCommerce's tooltip script and styles on this plugin's settings screens.
@@ -1737,6 +1887,12 @@ class TPFW_Functions
 			$oUser = wp_get_current_user();
 			return $this->user_can_scan($oUser) ? $oUser : false;
 		}
+
+		// A Basic Auth header is by definition an outside caller - the built-in scanner page is
+		// same-origin and comes in on the cookie path above. This is the single gate the "Enable
+		// API" toggle closes, and it lives here rather than in the permission callbacks so every
+		// route resolving a user through this method is covered by it.
+		if(!$this->is_api_enabled()) return false;
 
 		$sBase64AuthDecoded = base64_decode(str_replace('Basic ', '', $sBasicAuth));
 		if($sBase64AuthDecoded === false || strpos($sBase64AuthDecoded, ':') === false) return false;
@@ -1819,6 +1975,12 @@ class TPFW_Functions
 				$wpdb->prefix . 'tpfw_pass_stats',
 				$wpdb->prefix . 'tpfw_pass',$iUserID, $iLimit)
 		));
+
+		// Ticket and timeslot rows carry only the holder's user id, so each one used to cost a
+		// get_user_by() query of its own - up to 100 queries to draw one 50-row list. cache_users()
+		// fetches them all in one, and get_user_by() then reads them straight out of the cache.
+		$aHolderIDs = array_column(array_merge($aTicketRows, $aTimeslotRows), 'holder_user_id');
+		if(!empty($aHolderIDs)) { cache_users(array_unique($aHolderIDs)); }
 
 		$aHistory = array();
 		foreach($aTicketRows as $oRow)     { $aHistory[] = $this->format_checkin_history_row('ticket', $oRow); }
@@ -1993,7 +2155,14 @@ class TPFW_Functions
 			'sDateTimeformat'          => 'text',
 			// Ticket tab.
 			'bEnableTicketProduct'     => 'bool',
+			'sTicketHintText'          => 'textarea',
 			'sTicketColorAccent'       => 'hex',
+			'sTicketColorText'         => 'hex',
+			'sTicketColorBorder'       => 'hex',
+			'sTicketColorBackground'   => 'hex',
+			'sTicketColorHint'         => 'hex',
+			'sTicketColorDayName'      => 'hex',
+			'sTicketColorNavTitle'     => 'hex',
 			// Timeslot Ticket tab.
 			'bEnableTimeslotProduct'   => 'bool',
 			'sTimeslotHintText'        => 'textarea',
@@ -2312,7 +2481,7 @@ class TPFW_Functions
 	 *
 	 * @param wpdb     $wpdb      Database handle the check-in will use.
 	 * @param string   $sNanoID   Code being checked in; the lock is keyed on it.
-	 * @param callable $fnCheckin The *_locked() method to run while holding the lock.
+	 * @param callable $fnCheckin The check-in body to run while holding the lock.
 	 * @return WP_REST_Response|array The check-in result, or a 202 when another scanner has it.
 	 */
 	public function with_checkin_lock($wpdb, $sNanoID, $fnCheckin)
@@ -2350,372 +2519,245 @@ class TPFW_Functions
 
 
 	/**
-	 * Checks a timeslot ticket in, serialised against concurrent scans.
+	 * Everything the four check-in flows do NOT have in common.
 	 *
-	 * @param wpdb   $wpdb                  Database handle.
-	 * @param object $oTimeslotTicketResult Row from the timeslot_tickets table.
-	 * @param int    $iUserID               Scanner/admin performing the check-in.
-	 * @param bool   $bManual               True to skip the validity-window check (admin screens).
-	 * @return WP_REST_Response|array
+	 * Ticket, timeslot ticket, pass and guest pass each carried their own copy of the same
+	 * read-check-insert - which is how the same cooldown bug came to be fixed three times and
+	 * how their HTTP statuses drifted apart. They differ only in the four values below, so this
+	 * table is the difference and checkin_row() is the single implementation.
+	 *
+	 * @param string $sType One of ticket, timeslot, pass, guestpass.
+	 * @return array sStatsTable, sProductClass (null skips the check), sCooldownMeta, sNoun.
 	 */
-	public function checkin_timeslot_ticket($wpdb, $oTimeslotTicketResult, $iUserID, $bManual = false)
+	private function get_checkin_rules($sType)
 	{
-		$oSelf = $this;
-		return $this->with_checkin_lock($wpdb, $oTimeslotTicketResult->nano_id, function() use ($oSelf, $wpdb, $oTimeslotTicketResult, $iUserID, $bManual) {
-			return $oSelf->checkin_timeslot_ticket_locked($wpdb, $oTimeslotTicketResult, $iUserID, $bManual);
-		});
+		$aRules = array(
+			'ticket' => array(
+				'sStatsTable'   => 'tpfw_tickets_stats',
+				'sProductClass' => 'TPFW_Product_Ticket',
+				'sCooldownMeta' => '_tpfw_ticket_cooldown_sec',
+				'sNoun'         => __('Ticket', 'tickets-passes-for-woocommerce'),
+			),
+			'timeslot' => array(
+				'sStatsTable'   => 'tpfw_timeslot_tickets_stats',
+				'sProductClass' => 'TPFW_Product_Timeslot_Ticket',
+				'sCooldownMeta' => '_tpfw_timeslot_ticket_cooldown_sec',
+				'sNoun'         => __('Timeslot ticket', 'tickets-passes-for-woocommerce'),
+			),
+			'pass' => array(
+				'sStatsTable'   => 'tpfw_pass_stats',
+				'sProductClass' => 'TPFW_Product_Pass',
+				'sCooldownMeta' => '_tpfw_pass_cooldown_sec',
+				'sNoun'         => __('Pass', 'tickets-passes-for-woocommerce'),
+			),
+			// A guest pass hangs off a parent pass rather than being a product of its own, so
+			// there is no product class to insist on: product_id points at the parent's product,
+			// which was already the right type when the parent was issued.
+			'guestpass' => array(
+				'sStatsTable'   => 'tpfw_pass_stats',
+				'sProductClass' => null,
+				'sCooldownMeta' => '_tpfw_guestpass_cooldown_sec',
+				'sNoun'         => __('Guest pass', 'tickets-passes-for-woocommerce'),
+			),
+		);
+
+		return $aRules[$sType];
 	}
 
 
-	/**
-	 * The actual timeslot ticket check-in; call checkin_timeslot_ticket() instead.
-	 *
-	 * Validates the time window, the product type, the usage count against max_uses and the
-	 * cooldown since the previous scan, then records a row in timeslot_tickets_stats. Public only
-	 * so with_checkin_lock()'s closure can reach it.
-	 *
-	 * @param wpdb   $wpdb                  Database handle.
-	 * @param object $oTimeslotTicketResult Row from the timeslot_tickets table.
-	 * @param int    $iUserID               Scanner/admin performing the check-in.
-	 * @param bool   $bManual               True to skip the validity-window check.
-	 * @return WP_REST_Response|array Rejections are WP_REST_Response, success is a data array.
-	 */
-	public function checkin_timeslot_ticket_locked($wpdb, $oTimeslotTicketResult, $iUserID, $bManual = false)
-	{
-		$aSettingsOptions = $this->get_api_settings_options();
-		if(!$bManual && (strtotime($oTimeslotTicketResult->valid_from) > current_time('timestamp') || current_time('timestamp') > strtotime($oTimeslotTicketResult->valid_to)))
-		{
-			$aData = array(
-				'sMessage' => __('Timeslot Ticket is no longer valid. Ticket valid from', 'tickets-passes-for-woocommerce') . ': ' . $oTimeslotTicketResult->valid_from . ' -> ' . $oTimeslotTicketResult->valid_to,                        
-				'sHexColor' => $aSettingsOptions['status_202'],
-			);
-			$response = new WP_REST_Response($aData, 401);        
-			return $response;
-		}
-		
-		
-		$oProduct = wc_get_product($oTimeslotTicketResult->product_id);		
-		if(!is_a($oProduct, 'TPFW_Product_Timeslot_Ticket'))
-		{			
-			$aData = array(
-				'sMessage' => __('The scanned QR code, does not seem to be a ticket product', 'tickets-passes-for-woocommerce'),            
-				'sHexColor' => $aSettingsOptions['status_406'],
-			);
-			$response = new WP_REST_Response($aData, 401);        
-			return $response;
-		}
-
-		$oTimeslotTickeStatsPrepared = $wpdb->prepare(
-			'SELECT * FROM %i WHERE nano_id_fk = %s AND deleted IS NULL ORDER BY id DESC;',
-			array(
-				$wpdb->prefix . 'tpfw_timeslot_tickets_stats',
-				$oTimeslotTicketResult->nano_id,
-			)
-		);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oTimeslotTickeStatsPrepared is the return value of $wpdb->prepare() above.
-		$aTimeslotTicketStatsResult = $wpdb->get_results($oTimeslotTickeStatsPrepared);
-		if(!empty($aTimeslotTicketStatsResult) && count($aTimeslotTicketStatsResult) != 0 &&  count($aTimeslotTicketStatsResult) >= (int)$oTimeslotTicketResult->max_uses)
-		{			
-			$aData = array(
-				'sMessage' => __('Ticket already reached the maximum uses', 'tickets-passes-for-woocommerce') . '('.$oTimeslotTicketResult->max_uses.')',            
-				'sHexColor' => $aSettingsOptions['status_202'],
-			);
-			$response = new WP_REST_Response($aData, 401);        
-			return $response;
-		}
-
-		// post meta always comes back as a string, so the old is_int() guard here was never
-		// true and the cooldown simply never applied. The stats are ordered id DESC, so the
-		// most recent check-in is [0] - array_slice(-1) took the OLDEST row instead.
-		$_timeslot_ticket_cooldown_sec = (int)get_post_meta($oTimeslotTicketResult->product_id, '_tpfw_timeslot_ticket_cooldown_sec', true);
-		if(!empty($aTimeslotTicketStatsResult) && $_timeslot_ticket_cooldown_sec > 0)
-		{
-			$iCooldownOver = strtotime($aTimeslotTicketStatsResult[0]->created) + $_timeslot_ticket_cooldown_sec;
-			if($iCooldownOver > current_time('timestamp'))
-			{
-				$sDateTimeFormat = $this->get_datetime_format('datetime');
-				$aData = array(
-					'iCooldown' => $_timeslot_ticket_cooldown_sec,
-					'iCooldownOver' => gmdate($sDateTimeFormat, $iCooldownOver),
-					'sMessage' => __('Ticket currently on cooldown, after being used', 'tickets-passes-for-woocommerce'),
-					'sHexColor' => $aSettingsOptions['status_202'],
-				);
-				$response = new WP_REST_Response($aData, 401);
-				return $response;
-			}
-		}
-
-		$oAddUsagePrepared = $wpdb->prepare(
-			'INSERT INTO %i (nano_id_fk, user_id, created, updated)
-			VALUES (%s, %d, %s, %s);',
-			array(
-				$wpdb->prefix . 'tpfw_timeslot_tickets_stats',             
-				$oTimeslotTicketResult->nano_id,
-				$iUserID,
-				current_time('mysql'),
-				current_time('mysql'),                
-			)            
-		);
-		
-		// $wpdb->insert_id keeps the id of the previous successful insert in this request, so
-		// on failure it can still look valid - query() returning false is the real signal.
-		// The message also indexed $oTimeslotTicketResult as an array, which is an object.
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oAddUsagePrepared is the return value of $wpdb->prepare() above.
-		if($wpdb->query($oAddUsagePrepared) === false)
-		{
-			$aData = array(
-				'sMessage' => __('Unable to correctly checkin/adjust the usage', 'tickets-passes-for-woocommerce') . ' ('.$oTimeslotTicketResult->max_uses.')',
-				'sHexColor' => $aSettingsOptions['status_406'],
-			);
-			$response = new WP_REST_Response($aData, 401);
-			return $response;
-		}
-			
-		return $aData = array(									
-			'sMessage'      => __('Ticket Valid and checked in', 'tickets-passes-for-woocommerce'),
-			'ticket'        => $oTimeslotTicketResult,
-			'max_uses'      => $oTimeslotTicketResult->max_uses,
-			'valid_from'    => $oTimeslotTicketResult->valid_from,
-			'valid_to'      => $oTimeslotTicketResult->valid_to,
-			'sHexColor'     => $aSettingsOptions['status_200'],
-		);
-	}
 
 	/**
-	 * Checks a pass (or guest pass) in, serialised against concurrent scans.
+	 * How many times a code has been used, and when it was last used.
 	 *
-	 * @param wpdb   $wpdb       Database handle.
-	 * @param object $oPassResult Row from the pass table.
-	 * @param int    $iUserID     Scanner/admin performing the check-in.
-	 * @param bool   $bManual     True to skip the validity-window check (admin screens).
-	 * @return WP_REST_Response|array
-	 */
-	public function checkin_pass($wpdb, $oPassResult, $iUserID, $bManual = false)
-	{
-		$oSelf = $this;
-		return $this->with_checkin_lock($wpdb, $oPassResult->nano_id, function() use ($oSelf, $wpdb, $oPassResult, $iUserID, $bManual) {
-			return $oSelf->checkin_pass_locked($wpdb, $oPassResult, $iUserID, $bManual);
-		});
-	}
-
-
-	/**
-	 * The actual pass check-in; call checkin_pass() instead.
+	 * COUNT + MAX rather than fetching the rows: every scan at the door used to pull the code's
+	 * entire scan history across the wire only to count it and read one timestamp off the top,
+	 * which on a pass with a high max_uses is a season's worth of rows per scan.
 	 *
-	 * Validates the time window, the product type, the usage count against max_uses and the
-	 * cooldown since the previous scan, then records a row in pass_stats. Public only so
-	 * with_checkin_lock()'s closure can reach it.
+	 * MAX(created) rather than the newest row by id - created is written at insert time, so the
+	 * two agree, and this way one aggregate answers both questions.
 	 *
 	 * @param wpdb   $wpdb        Database handle.
-	 * @param object $oPassResult Row from the pass table.
-	 * @param int    $iUserID     Scanner/admin performing the check-in.
-	 * @param bool   $bManual     True to skip the validity-window check.
-	 * @return WP_REST_Response|array Rejections are WP_REST_Response, success is a data array.
+	 * @param string $sStatsTable Stats table name, without the site's table prefix.
+	 * @param string $sNanoID     Code to count uses for.
+	 * @return array iUses and sLastUsed (null when never used).
 	 */
-	public function checkin_pass_locked($wpdb, $oPassResult, $iUserID, $bManual = false)
+	private function get_checkin_usage($wpdb, $sStatsTable, $sNanoID)
 	{
-		$aSettingsOptions = $this->get_api_settings_options();
-		if(!$bManual && (strtotime($oPassResult->valid_from) > current_time('timestamp') || current_time('timestamp') > strtotime($oPassResult->valid_to)))
-		{
-			$aData = array(
-				'sMessage' => __('The pass is no longer valid. The pass is valid from', 'tickets-passes-for-woocommerce') . ': ' . $oPassResult->valid_from . ' -> ' . $oPassResult->valid_to,
-				'sHexColor'    => $aSettingsOptions['status_202'],
-			);
-			$response = new WP_REST_Response($aData, 202);        
-			return $response;
-		}
-
-		$oPassStatsPrepared = $wpdb->prepare(
-			'SELECT * FROM %i WHERE nano_id_fk = %s AND deleted IS NULL ORDER BY id DESC;',
+		$oPrepared = $wpdb->prepare(
+			'SELECT COUNT(*) AS iUses, MAX(created) AS sLastUsed FROM %i WHERE nano_id_fk = %s AND deleted IS NULL;',
 			array(
-				$wpdb->prefix . 'tpfw_pass_stats',
-				$oPassResult->nano_id,
+				$wpdb->prefix . $sStatsTable,
+				$sNanoID,
 			)
 		);
 
-		$oProduct = wc_get_product($oPassResult->product_id);		
-		if(!is_a($oProduct, 'TPFW_Product_Pass'))
-		{			
-			$aData = array(
-				'sMessage' => __('The scanned QR code, does not seem to be a pass product', 'tickets-passes-for-woocommerce'),            
-				'sHexColor'    => $aSettingsOptions['status_406'],
-			);
-			$response = new WP_REST_Response($aData, 401);        
-			return $response;
-		}
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
+		$oRow = $wpdb->get_row($oPrepared);
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPassStatsPrepared is the return value of $wpdb->prepare() above.
-		$aPassStatsResult = $wpdb->get_results($oPassStatsPrepared);
-		if(!empty($aPassStatsResult) && count($aPassStatsResult) != 0 &&  count($aPassStatsResult) >= (int)$oPassResult->max_uses)
-		{			
-			$aData = array(
-				'sMessage' => __('Pass already reached the maximum uses', 'tickets-passes-for-woocommerce') . '('.$oPassResult->max_uses.')',            
-				'sHexColor'    => $aSettingsOptions['status_202'],
-			);
-			$response = new WP_REST_Response($aData, 202);        
-			return $response;
-		}
-
-		// See checkin_timeslot_ticket() - same string-vs-int and oldest-vs-newest fixes.
-		$_pass_cooldown_sec = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_cooldown_sec', true);
-		if(!empty($aPassStatsResult) && $_pass_cooldown_sec > 0)
-		{
-			$iCooldownOver = strtotime($aPassStatsResult[0]->created) + $_pass_cooldown_sec;
-			if($iCooldownOver > current_time('timestamp'))
-			{
-				$sDateTimeFormat = $this->get_datetime_format('datetime');
-				$aData = array(
-					'iCooldown'     => $_pass_cooldown_sec,
-					'iCooldownOver' => gmdate($sDateTimeFormat, $iCooldownOver),
-					'sMessage'      => __('Pass currently on cooldown, after being used', 'tickets-passes-for-woocommerce'),
-					'sHexColor'    => $aSettingsOptions['status_202'],
-				);
-				$response = new WP_REST_Response($aData, 202);
-				return $response;
-			}
-		}
-
-
-		$oAddUsagePrepared = $wpdb->prepare(
-			'INSERT INTO %i (nano_id_fk, user_id, created, updated)
-			VALUES (%s, %d, %s, %s);',
-			array(
-				$wpdb->prefix . 'tpfw_pass_stats',             
-				$oPassResult->nano_id,
-				$iUserID,
-				current_time('mysql'),
-				current_time('mysql'),                
-			)            
-		);
-		
-		// See checkin_timeslot_ticket() - $aTicketResult does not even exist in this scope.
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oAddUsagePrepared is the return value of $wpdb->prepare() above.
-		if($wpdb->query($oAddUsagePrepared) === false)
-		{
-			$aData = array(
-				'sMessage' => __('Unable to correctly checkin/adjust the usage', 'tickets-passes-for-woocommerce') . ' ('.$oPassResult->max_uses.')',
-				'sHexColor'    => $aSettingsOptions['status_406'],
-			);
-			$response = new WP_REST_Response($aData, 401);
-			return $response;
-		}
-
-		$_pass_guest_pass_enable         = get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_enable', true);
-		$_pass_guest_pass_valid_duration = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_valid_duration', true);
-		
-		if($_pass_guest_pass_enable == 'yes' && !empty($_pass_guest_pass_valid_duration) && $_pass_guest_pass_valid_duration != "")
-		{
-			$sGuestPassStatisticUpdateSQL 		= $wpdb->prepare('	UPDATE %i
-																SET valid_from = %s, valid_to = %s, updated = %s
-																WHERE deleted IS NULL AND parent_nano_id_fk = %s', $wpdb->prefix . 'tpfw_pass', current_time('mysql'), gmdate('Y-m-d H:i:s', (current_time('timestamp')+$_pass_guest_pass_valid_duration)), current_time('mysql'), $oPassResult->nano_id);
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sGuestPassStatisticUpdateSQL is the return value of $wpdb->prepare() above.
-			$wpdb->get_results($sGuestPassStatisticUpdateSQL);			
-		}		
-			
-		return $aData = array(
-			'sMessage'      => __('Pass Valid and checked in', 'tickets-passes-for-woocommerce'),
-			'ticket'        => $oPassResult,
-			'valid_from'    => $oPassResult->valid_from,
-			'valid_to'      => $oPassResult->valid_to,
-			'sPhotoURL'     => $this->get_profile_photo_url($oPassResult->nano_id, $oPassResult->profile_image_type),
-			'sHexColor'     => $aSettingsOptions['status_200'],
+		return array(
+			'iUses'     => $oRow ? (int)$oRow->iUses : 0,
+			'sLastUsed' => ($oRow && $oRow->sLastUsed !== null) ? $oRow->sLastUsed : null,
 		);
 	}
 
 
 
 	/**
-	 * Checks a ticket in, serialised against concurrent scans.
+	 * Checks a code in, serialised against concurrent scans of the same code.
 	 *
-	 * @param wpdb   $wpdb          Database handle.
-	 * @param object $oTicketResult Row from the tickets table.
-	 * @param int    $iUserID       Scanner/admin performing the check-in.
-	 * @param bool   $bManual       True to skip the validity-window check (admin screens).
-	 * @return WP_REST_Response|array
+	 * This is the entry point for every check-in - the door scanner, the REST API and the three
+	 * admin dashboards all arrive here.
+	 *
+	 * @param wpdb   $wpdb    Database handle.
+	 * @param string $sType   One of ticket, timeslot, pass, guestpass.
+	 * @param object $oRow    Row from the matching table; needs nano_id, product_id, max_uses
+	 *                        and the valid_from/valid_to window.
+	 * @param int    $iUserID Scanner/admin performing the check-in.
+	 * @param bool   $bManual True to skip the validity-window check (admin screens).
+	 * @return WP_REST_Response|array Refusals are a response, success is a data array.
 	 */
-	public function checkin_ticket($wpdb, $oTicketResult, $iUserID, $bManual = false)
+	public function checkin($wpdb, $sType, $oRow, $iUserID, $bManual = false)
 	{
 		$oSelf = $this;
-		return $this->with_checkin_lock($wpdb, $oTicketResult->nano_id, function() use ($oSelf, $wpdb, $oTicketResult, $iUserID, $bManual) {
-			return $oSelf->checkin_ticket_locked($wpdb, $oTicketResult, $iUserID, $bManual);
+		return $this->with_checkin_lock($wpdb, $oRow->nano_id, function() use ($oSelf, $wpdb, $sType, $oRow, $iUserID, $bManual) {
+			return $oSelf->checkin_row($wpdb, $sType, $oRow, $iUserID, $bManual);
 		});
 	}
 
 
 	/**
-	 * The actual ticket check-in; call checkin_ticket() instead.
-	 *
-	 * Validates the time window, the product type, the usage count against max_uses and the
-	 * cooldown since the previous scan, then records a row in tickets_stats. Public only so
-	 * with_checkin_lock()'s closure can reach it.
+	 * @see checkin() - kept as a named entry point because the dashboards and the REST route
+	 *      read better calling the type they mean.
 	 *
 	 * @param wpdb   $wpdb          Database handle.
 	 * @param object $oTicketResult Row from the tickets table.
 	 * @param int    $iUserID       Scanner/admin performing the check-in.
 	 * @param bool   $bManual       True to skip the validity-window check.
-	 * @return WP_REST_Response|array Rejections are WP_REST_Response, success is a data array.
+	 * @return WP_REST_Response|array
 	 */
-	public function checkin_ticket_locked($wpdb, $oTicketResult, $iUserID, $bManual = false)
+	public function checkin_ticket($wpdb, $oTicketResult, $iUserID, $bManual = false)
 	{
-		$aSettingsOptions = $this->get_api_settings_options();
-		if(!$bManual && (strtotime($oTicketResult->valid_from) > current_time('timestamp') || current_time('timestamp') > strtotime($oTicketResult->valid_to)))
+		return $this->checkin($wpdb, 'ticket', $oTicketResult, $iUserID, $bManual);
+	}
+
+
+	/**
+	 * @see checkin()
+	 *
+	 * @param wpdb   $wpdb                  Database handle.
+	 * @param object $oTimeslotTicketResult Row from the timeslot_tickets table.
+	 * @param int    $iUserID               Scanner/admin performing the check-in.
+	 * @param bool   $bManual               True to skip the validity-window check.
+	 * @return WP_REST_Response|array
+	 */
+	public function checkin_timeslot_ticket($wpdb, $oTimeslotTicketResult, $iUserID, $bManual = false)
+	{
+		return $this->checkin($wpdb, 'timeslot', $oTimeslotTicketResult, $iUserID, $bManual);
+	}
+
+
+	/**
+	 * @see checkin()
+	 *
+	 * @param wpdb   $wpdb        Database handle.
+	 * @param object $oPassResult Row from the pass table.
+	 * @param int    $iUserID     Scanner/admin performing the check-in.
+	 * @param bool   $bManual     True to skip the validity-window check.
+	 * @return WP_REST_Response|array
+	 */
+	public function checkin_pass($wpdb, $oPassResult, $iUserID, $bManual = false)
+	{
+		return $this->checkin($wpdb, 'pass', $oPassResult, $iUserID, $bManual);
+	}
+
+
+	/**
+	 * @see checkin()
+	 *
+	 * @param wpdb   $wpdb             Database handle.
+	 * @param object $oGuestPassResult Row from the pass table carrying a parent_nano_id_fk.
+	 * @param int    $iUserID          Scanner/admin performing the check-in.
+	 * @param bool   $bManual          True to skip the validity-window check.
+	 * @return WP_REST_Response|array
+	 */
+	public function checkin_guest_pass($wpdb, $oGuestPassResult, $iUserID, $bManual = false)
+	{
+		return $this->checkin($wpdb, 'guestpass', $oGuestPassResult, $iUserID, $bManual);
+	}
+
+
+
+	/**
+	 * The check-in itself, run while holding the per-code lock; call checkin() instead.
+	 *
+	 * Validity window, product type, max uses and cooldown, then one row in the stats table.
+	 * Nothing here writes until every check has passed, so a refusal never consumes a use.
+	 *
+	 * Refusals answer 202 - "refused for a reason the door staff needs to read", which is what
+	 * the API reference on the settings screen has always documented. Tickets and timeslot
+	 * tickets used to answer 401 for the very cases a pass answered 202 for, so an app written
+	 * against that reference read a used-up ticket as an authentication failure.
+	 *
+	 * @param wpdb   $wpdb    Database handle.
+	 * @param string $sType   One of ticket, timeslot, pass, guestpass.
+	 * @param object $oRow    Row being checked in.
+	 * @param int    $iUserID Scanner/admin performing the check-in.
+	 * @param bool   $bManual True to skip the validity-window check.
+	 * @return WP_REST_Response|array
+	 */
+	private function checkin_row($wpdb, $sType, $oRow, $iUserID, $bManual)
+	{
+		$aRules    = $this->get_checkin_rules($sType);
+		$aSettings = $this->get_api_settings_options();
+		$sNoun     = $aRules['sNoun'];
+
+		if(!$bManual && (strtotime($oRow->valid_from) > current_time('timestamp') || current_time('timestamp') > strtotime($oRow->valid_to)))
 		{
-			$aData = array(
-				'sMessage' => __('Ticket is no longer valid. Ticket valid from', 'tickets-passes-for-woocommerce') . ': ' . $oTicketResult->valid_from . ' -> ' . $oTicketResult->valid_to,                        
-				'sHexColor' => $aSettingsOptions['status_202'],
-			);
-			$response = new WP_REST_Response($aData, 401);        
-			return $response;
-		}
-		
-		$oTickeStatsPrepared = $wpdb->prepare(
-			'SELECT * FROM %i WHERE nano_id_fk = %s AND deleted IS NULL ORDER BY id DESC;',
-			array(
-				$wpdb->prefix . 'tpfw_tickets_stats',
-				$oTicketResult->nano_id,
-			)
-		);
-
-		$oProduct = wc_get_product($oTicketResult->product_id);		
-		if(!is_a($oProduct, 'TPFW_Product_Ticket'))
-		{			
-			$aData = array(
-				'sMessage' => __('The scanned QR code, does not seem to be a ticket product', 'tickets-passes-for-woocommerce'),            
-				'sHexColor' => $aSettingsOptions['status_406'],
-			);
-			$response = new WP_REST_Response($aData, 401);        
-			return $response;
+			return new WP_REST_Response(array(
+				/* translators: 1: ticket, timeslot ticket, pass or guest pass. 2: start of the validity window. 3: end of it. */
+				'sMessage'  => sprintf(__('%1$s is outside its validity window (%2$s - %3$s)', 'tickets-passes-for-woocommerce'), $sNoun, $oRow->valid_from, $oRow->valid_to),
+				'sHexColor' => $aSettings['status_202'],
+			), 202);
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oTickeStatsPrepared is the return value of $wpdb->prepare() above.
-		$aTicketStatsResult = $wpdb->get_results($oTickeStatsPrepared);
-		if(!empty($aTicketStatsResult) && count($aTicketStatsResult) != 0 &&  count($aTicketStatsResult) >= (int)$oTicketResult->max_uses)
-		{			
-			$aData = array(
-				'sMessage' => __('Ticket already reached the maximum uses', 'tickets-passes-for-woocommerce') . '('.$oTicketResult->max_uses.')',            
-				'sHexColor' => $aSettingsOptions['status_202'],
-			);
-			$response = new WP_REST_Response($aData, 401);        
-			return $response;
-		}
-
-		// See checkin_timeslot_ticket() - same string-vs-int and oldest-vs-newest fixes.
-		$_ticket_cooldown_sec = (int)get_post_meta($oTicketResult->product_id, '_tpfw_ticket_cooldown_sec', true);
-		if(!empty($aTicketStatsResult) && $_ticket_cooldown_sec > 0)
+		// 401 rather than 202: a code whose product is the wrong type is not something staff can
+		// act on at the door, it is the same class of problem as a code that does not exist.
+		if($aRules['sProductClass'] !== null && !is_a(wc_get_product($oRow->product_id), $aRules['sProductClass']))
 		{
-			$iCooldownOver = strtotime($aTicketStatsResult[0]->created) + $_ticket_cooldown_sec;
+			return new WP_REST_Response(array(
+				'sMessage'  => __('The scanned code does not belong to a ticket or pass product', 'tickets-passes-for-woocommerce'),
+				'sHexColor' => $aSettings['status_406'],
+			), 401);
+		}
+
+		$aUsage = $this->get_checkin_usage($wpdb, $aRules['sStatsTable'], $oRow->nano_id);
+
+		if($aUsage['iUses'] >= (int)$oRow->max_uses)
+		{
+			return new WP_REST_Response(array(
+				/* translators: 1: ticket, timeslot ticket, pass or guest pass. 2: the maximum number of uses. */
+				'sMessage'  => sprintf(__('%1$s has already reached its maximum uses (%2$d)', 'tickets-passes-for-woocommerce'), $sNoun, (int)$oRow->max_uses),
+				'sHexColor' => $aSettings['status_202'],
+			), 202);
+		}
+
+		// (int) on the meta, not is_int(): post meta always comes back as a string, so the
+		// is_int() guard this replaced was never true and the cooldown simply never applied.
+		$iCooldownSec = (int)get_post_meta($oRow->product_id, $aRules['sCooldownMeta'], true);
+		if($iCooldownSec > 0 && $aUsage['sLastUsed'] !== null)
+		{
+			// When the cooldown ends, not when the last scan was - the scanner used to show
+			// staff a moment that had already passed.
+			$iCooldownOver = strtotime($aUsage['sLastUsed']) + $iCooldownSec;
 			if($iCooldownOver > current_time('timestamp'))
 			{
-				$sDateTimeFormat = $this->get_datetime_format('datetime');
-				$aData = array(
-					'iCooldown' => $_ticket_cooldown_sec,
-					'iCooldownOver' => gmdate($sDateTimeFormat, $iCooldownOver),
-					'sMessage' => __('Ticket currently on cooldown, after being used', 'tickets-passes-for-woocommerce'),
-					'sHexColor' => $aSettingsOptions['status_202'],
-				);
-				$response = new WP_REST_Response($aData, 401);
-				return $response;
+				return new WP_REST_Response(array(
+					'iCooldown'     => $iCooldownSec,
+					'iCooldownOver' => gmdate($this->get_datetime_format('datetime'), $iCooldownOver),
+					/* translators: %s: ticket, timeslot ticket, pass or guest pass. */
+					'sMessage'      => sprintf(__('%s is on cooldown after a previous check-in', 'tickets-passes-for-woocommerce'), $sNoun),
+					'sHexColor'     => $aSettings['status_202'],
+				), 202);
 			}
 		}
 
@@ -2723,34 +2765,85 @@ class TPFW_Functions
 			'INSERT INTO %i (nano_id_fk, user_id, created, updated)
 			VALUES (%s, %d, %s, %s);',
 			array(
-				$wpdb->prefix . 'tpfw_tickets_stats',             
-				$oTicketResult->nano_id,
+				$wpdb->prefix . $aRules['sStatsTable'],
+				$oRow->nano_id,
 				$iUserID,
 				current_time('mysql'),
-				current_time('mysql'),                
-			)            
+				current_time('mysql'),
+			)
 		);
-		
-		// See checkin_timeslot_ticket() - $aTicketResult is the stats array, not the ticket.
+
+		// $wpdb->insert_id still holds the id of an earlier successful insert in the same
+		// request, so it is not a failure signal - query() returning false is.
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oAddUsagePrepared is the return value of $wpdb->prepare() above.
 		if($wpdb->query($oAddUsagePrepared) === false)
 		{
-			$aData = array(
-				'sMessage' => __('Unable to correctly checkin/adjust the usage', 'tickets-passes-for-woocommerce') . ' ('.$oTicketResult->max_uses.')',
-				'sHexColor' => $aSettingsOptions['status_406'],
-			);
-			$response = new WP_REST_Response($aData, 401);
-			return $response;
+			return new WP_REST_Response(array(
+				'sMessage'  => __('The check-in could not be recorded - nobody was let through, try again', 'tickets-passes-for-woocommerce'),
+				'sHexColor' => $aSettings['status_406'],
+			), 401);
 		}
-			
-		return $aData = array(									
-			'sMessage'      => __('Ticket Valid and checked in', 'tickets-passes-for-woocommerce'),
-			'ticket'        => $oTicketResult,
-			'max_uses'      => $oTicketResult->max_uses,
-			'valid_from'    => $oTicketResult->valid_from,
-			'valid_to'      => $oTicketResult->valid_to,
-			'sHexColor'     => $aSettingsOptions['status_200'],
+
+		if($sType === 'pass')
+		{
+			$this->activate_guest_passes($wpdb, $oRow);
+		}
+
+		$aData = array(
+			/* translators: %s: ticket, timeslot ticket, pass or guest pass. */
+			'sMessage'   => sprintf(__('%s is valid and checked in', 'tickets-passes-for-woocommerce'), $sNoun),
+			'ticket'     => $oRow,
+			'max_uses'   => $oRow->max_uses,
+			'valid_from' => $oRow->valid_from,
+			'valid_to'   => $oRow->valid_to,
+			'sHexColor'  => $aSettings['status_200'],
 		);
+
+		// The scanner shows the holder's photo instead of the tick, so staff can check the face
+		// against the pass. Only passes carry one.
+		if($sType === 'pass' || $sType === 'guestpass')
+		{
+			$aData['sPhotoURL'] = $this->get_profile_photo_url($oRow->nano_id, $oRow->profile_image_type);
+		}
+
+		return $aData;
+	}
+
+
+
+	/**
+	 * Opens the validity window of every guest pass issued under a pass, at the moment the pass
+	 * itself is checked in - so a guest pass cannot be walked in ahead of its holder.
+	 *
+	 * Does nothing unless the product both enables guest passes and gives them a duration.
+	 *
+	 * @param wpdb   $wpdb        Database handle.
+	 * @param object $oPassResult The parent pass row that was just checked in.
+	 * @return void
+	 */
+	private function activate_guest_passes($wpdb, $oPassResult)
+	{
+		if(get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_enable', true) !== 'yes') return;
+
+		$iValidDuration = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_valid_duration', true);
+		if($iValidDuration <= 0) return;
+
+		$oPrepared = $wpdb->prepare(
+			'UPDATE %i SET valid_from = %s, valid_to = %s, updated = %s
+			WHERE deleted IS NULL AND parent_nano_id_fk = %s;',
+			array(
+				$wpdb->prefix . 'tpfw_pass',
+				current_time('mysql'),
+				gmdate('Y-m-d H:i:s', current_time('timestamp') + $iValidDuration),
+				current_time('mysql'),
+				$oPassResult->nano_id,
+			)
+		);
+
+		// query(), not get_results(): this is an UPDATE, and asking a result set back from one
+		// only throws away the affected-row count that would say whether it did anything.
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
+		$wpdb->query($oPrepared);
 	}
 
 	/**
@@ -2781,11 +2874,13 @@ class TPFW_Functions
 		else
 		{
 			// This is the "force create children for THIS recurring timeslot" path - "id <= %s"
-			// silently rebuilt every recurring timeslot with a lower id as well.
+			// silently rebuilt every recurring timeslot with a lower id as well. The id is a
+			// nano id, so it has to be matched as the string it is: %d cast it to 0 and the
+			// button quietly matched nothing at all.
 			$sRecurringTimeslotsSQL       = $wpdb->prepare('	SELECT * FROM %i
-																WHERE deleted IS NULL AND end >= %s AND id = %d;', $sRecurringTimeslotsTableName,
+																WHERE deleted IS NULL AND end >= %s AND id = %s;', $sRecurringTimeslotsTableName,
 															current_time('Y-m-d'),
-															(int)$sRecurringTimeslotID
+															$sRecurringTimeslotID
 			);
 		}
 		                                            
@@ -2811,11 +2906,29 @@ class TPFW_Functions
 				$sRecurringEndDate   = gmdate('Y-m-d', strtotime($oRecurringTimeslot->end));
 				$iSlotDurationSec    = strtotime($sRecurringStartDate . ' ' . $oRecurringTimeslot->slot_end) - strtotime($sRecurringStartDate . ' ' . $oRecurringTimeslot->slot_start);
 
+				// Editing a rule's weeks moves its window, but the slots the old window generated
+				// stay behind - and they still count towards the "how many future slots exist"
+				// total below, so the slots the new window covers never get generated at all.
+				// Strays are retired first, though never one that has already sold a ticket.
+				$sRetireStrayTimeslotsSQL = $wpdb->prepare('	UPDATE %i SET deleted = %s, updated = %s
+															WHERE deleted IS NULL AND manual = 0 AND timeslot_recurring_id_fk = %s
+															AND (start < %s OR start >= %s)
+															AND id NOT IN (SELECT timeslot_id FROM %i WHERE deleted IS NULL)', $sTimeslotTableName,
+						$sCurrentDatetime,
+						$sCurrentDatetime,
+						$oRecurringTimeslot->id,
+						$sRecurringStartDate . ' 00:00:00',
+						$sRecurringEndDate . ' 00:00:00',
+						$wpdb->prefix . 'tpfw_timeslot_tickets'
+				);
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sRetireStrayTimeslotsSQL is the return value of $wpdb->prepare() above.
+				$wpdb->query($sRetireStrayTimeslotsSQL);
+
 				$sRecurringChildTimeslotsSQL = $wpdb->prepare('	SELECT * FROM %i
 															WHERE deleted IS NULL AND manual = 0 AND timeslot_recurring_id_fk = %s
-															ORDER BY start DESC', $sTimeslotTableName, 
+															ORDER BY start DESC', $sTimeslotTableName,
 						$oRecurringTimeslot->id
-				);       
+				);
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sRecurringChildTimeslotsSQL is the return value of $wpdb->prepare() above.
 				$aRecurringChildTimeslotsResult = $wpdb->get_results($sRecurringChildTimeslotsSQL);				
 				if(empty($aRecurringChildTimeslotsResult) || !isset($aRecurringChildTimeslotsResult))
@@ -2966,53 +3079,7 @@ class TPFW_Functions
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketStatisticDeleteSQL is the return value of $wpdb->prepare() above.
 		$wpdb->get_results($sTicketStatisticDeleteSQL);
 
-        $sTimeslotLogoImageDir = null;
-		$_timeslot_qr_logo_id  = get_post_meta($iProductID, '_tpfw_timeslot_qr_logo_id', true);
-		if($_timeslot_qr_logo_id != null && $_timeslot_qr_logo_id != "" && $_timeslot_qr_logo_id > 0)
-		{
-			$sTimeslotLogoImageDir = get_attached_file($_timeslot_qr_logo_id, 'medium');	                
-			if(!file_exists($sTimeslotLogoImageDir))
-			{
-				$sTimeslotLogoImageDir = null;
-			}
-		}          
-
-		$sTimeslotQRBackgroundHexColor = '#000000';
-        if(get_post_meta($iProductID, '_tpfw_timeslot_qr_background_color', true) != NULL && get_post_meta($iProductID, '_tpfw_timeslot_qr_background_color', true) != "")
-        {
-			$sTimeslotQRBackgroundHexColor = get_post_meta($iProductID, '_tpfw_timeslot_qr_background_color', true);    
-        }
-		
-		$sTimeslotQRForegroundHexColor = '#FFFFFF';
-        if(get_post_meta($iProductID, '_tpfw_timeslot_qr_foreground_color', true) != NULL && get_post_meta($iProductID, '_tpfw_timeslot_qr_foreground_color', true) != "")
-        {
-			$sTimeslotQRForegroundHexColor = get_post_meta($iProductID, '_tpfw_timeslot_qr_foreground_color', true);    
-        }
-		
-		$sTimeslotQRLabelHexColor      = '#000000';
-        if(get_post_meta($iProductID, '_tpfw_timeslot_qr_label_color', true) != NULL && get_post_meta($iProductID, '_tpfw_timeslot_qr_label_color', true) != "")
-        {
-			$sTimeslotQRLabelHexColor = get_post_meta($iProductID, '_tpfw_timeslot_qr_label_color', true);    
-        }
-		
-		$sTimeslotQRText               = "";
-        if(get_post_meta($iProductID, '_tpfw_timeslot_qr_label_text', true) != NULL && get_post_meta($iProductID, '_tpfw_timeslot_qr_label_text', true) != "")
-        {
-            $sTimeslotQRText = get_post_meta($iProductID, '_tpfw_timeslot_qr_label_text', true);    
-        }
-						
-		$this->create_qr_code(
-			get_rest_url().'tpfw/v1/scanner/checkin/'.$sNanoID, 
-			300, 
-			10, 
-			$sTimeslotQRText, 
-			$sTimeslotLogoImageDir, 
-			$this->hex_to_color($sTimeslotQRBackgroundHexColor), 
-			$this->hex_to_color($sTimeslotQRForegroundHexColor), 
-			$this->hex_to_color($sTimeslotQRLabelHexColor), 
-			'qr',
-			$sNanoID,
-		);
+		$this->write_scanner_qr($iProductID, 'timeslot', $sNanoID);
 
 		return array(
 			'bSuccess'  => true,
@@ -3196,53 +3263,7 @@ class TPFW_Functions
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketStatisticDeleteSQL is the return value of $wpdb->prepare() above.
 		$wpdb->get_results($sTicketStatisticDeleteSQL);
 
-        $sTicketLogoImageDir 	 = null;
-		$_ticket_qr_logo_id  = get_post_meta($iProductID, '_tpfw_ticket_qr_logo_id', true);
-		if($_ticket_qr_logo_id != null && $_ticket_qr_logo_id != "" && $_ticket_qr_logo_id > 0)
-		{
-			$sTicketLogoImageDir = get_attached_file($_ticket_qr_logo_id, 'medium');	                
-			if(!file_exists($sTicketLogoImageDir))
-			{
-				$sTicketLogoImageDir = null;
-			}
-		}          
-
-		$sTicketQRBackgroundHexColor = '#000000';
-        if(get_post_meta($iProductID, '_tpfw_ticket_qr_background_color', true) != NULL && get_post_meta($iProductID, '_tpfw_ticket_qr_background_color', true) != "")
-        {
-			$sTicketQRBackgroundHexColor = get_post_meta($iProductID, '_tpfw_ticket_qr_background_color', true);    
-        }
-		
-		$sTicketQRForegroundHexColor = '#FFFFFF';
-        if(get_post_meta($iProductID, '_tpfw_ticket_qr_foreground_color', true) != NULL && get_post_meta($iProductID, '_tpfw_ticket_qr_foreground_color', true) != "")
-        {
-			$sTicketQRForegroundHexColor = get_post_meta($iProductID, '_tpfw_ticket_qr_foreground_color', true);    
-        }
-		
-		$sTicketQRLabelHexColor      = '#000000';
-        if(get_post_meta($iProductID, '_tpfw_ticket_qr_label_color', true) != NULL && get_post_meta($iProductID, '_tpfw_ticket_qr_label_color', true) != "")
-        {
-			$sTicketQRLabelHexColor = get_post_meta($iProductID, '_tpfw_ticket_qr_label_color', true);    
-        }
-		
-		$sTicketQRText               = "";
-        if(get_post_meta($iProductID, '_tpfw_ticket_qr_label_text', true) != NULL && get_post_meta($iProductID, '_tpfw_ticket_qr_label_text', true) != "")
-        {
-            $sTicketQRText = get_post_meta($iProductID, '_tpfw_ticket_qr_label_text', true);    
-        }
-
-		$this->create_qr_code(
-			get_rest_url().'tpfw/v1/scanner/checkin/'.$sNanoID,                
-			300, 
-			10, 
-			$sTicketQRText, 
-			$sTicketLogoImageDir, 
-			$this->hex_to_color($sTicketQRBackgroundHexColor), 
-			$this->hex_to_color($sTicketQRForegroundHexColor), 
-			$this->hex_to_color($sTicketQRLabelHexColor),
-			'qr',
-			$sNanoID
-		);
+		$this->write_scanner_qr($iProductID, 'ticket', $sNanoID);
 
 		return array(
 			'bSuccess'  => true,
@@ -3410,53 +3431,7 @@ class TPFW_Functions
 			}
 		}
 		
-        $sPassLogoImageDir = null;
-		$_pass_qr_logo_id  = get_post_meta($iProductID, '_tpfw_pass_qr_logo_id', true);
-		if($_pass_qr_logo_id != null && $_pass_qr_logo_id != "" && $_pass_qr_logo_id > 0)
-		{
-			$sPassLogoImageDir = get_attached_file($_pass_qr_logo_id, 'medium');	                
-			if(!file_exists($sPassLogoImageDir))
-			{
-				$sPassLogoImageDir = null;
-			}
-		}          
-
-		$sPassQRBackgroundHexColor = '#000000';
-        if(get_post_meta($iProductID, '_tpfw_pass_qr_background_color', true) != NULL && get_post_meta($iProductID, '_tpfw_pass_qr_background_color', true) != "")
-        {
-			$sPassQRBackgroundHexColor = get_post_meta($iProductID, '_tpfw_pass_qr_background_color', true);    
-        }
-		
-		$sPassQRForegroundHexColor = '#FFFFFF';
-        if(get_post_meta($iProductID, '_tpfw_pass_qr_foreground_color', true) != NULL && get_post_meta($iProductID, '_tpfw_pass_qr_foreground_color', true) != "")
-        {
-			$sPassQRForegroundHexColor = get_post_meta($iProductID, '_tpfw_pass_qr_foreground_color', true);    
-        }
-		
-		$sPassQRLabelHexColor      = '#000000';
-        if(get_post_meta($iProductID, '_tpfw_pass_qr_label_color', true) != NULL && get_post_meta($iProductID, '_tpfw_pass_qr_label_color', true) != "")
-        {
-			$sPassQRLabelHexColor = get_post_meta($iProductID, '_tpfw_pass_qr_label_color', true);    
-        }
-		
-		$sPassQRText               = "";
-        if(get_post_meta($iProductID, '_tpfw_pass_qr_label_text', true) != NULL && get_post_meta($iProductID, '_tpfw_pass_qr_label_text', true) != "")
-        {
-            $sPassQRText = get_post_meta($iProductID, '_tpfw_pass_qr_label_text', true);    
-        }
-
-		$this->create_qr_code(
-			get_rest_url().'tpfw/v1/scanner/checkin/'.$sNanoID,                
-			300, 
-			10, 
-			$sPassQRText, 
-			$sPassLogoImageDir, 
-			$this->hex_to_color($sPassQRBackgroundHexColor), 
-			$this->hex_to_color($sPassQRForegroundHexColor), 
-			$this->hex_to_color($sPassQRLabelHexColor),
-			'qr',
-			$sNanoID
-		);
+		$this->write_scanner_qr($iProductID, 'pass', $sNanoID);
 
 		if($oOrder)
 		{
@@ -3606,6 +3581,431 @@ class TPFW_Functions
 		$sFormat = strtolower($this->get_datetime_format('date'));
 		return str_replace(array('d', 'm', 'y'), array('dd', 'MM', 'yyyy'), $sFormat);
 	}
+
+	/**
+	 * The AirDatepicker "locale" object as a JS literal, translated through the plugin text domain.
+	 *
+	 * Every front end picker needs the same block of month and weekday names. It used to be pasted
+	 * into each picker's inline script, so a fix to one copy never reached the others.
+	 *
+	 * @return string A JS object literal, safe to interpolate into an inline script.
+	 */
+	public function get_datepicker_locale_js()
+	{
+		return wp_json_encode(array(
+			'days' => array(
+				__('Sunday', 'tickets-passes-for-woocommerce'),
+				__('Monday', 'tickets-passes-for-woocommerce'),
+				__('Tuesday', 'tickets-passes-for-woocommerce'),
+				__('Wednesday', 'tickets-passes-for-woocommerce'),
+				__('Thursday', 'tickets-passes-for-woocommerce'),
+				__('Friday', 'tickets-passes-for-woocommerce'),
+				__('Saturday', 'tickets-passes-for-woocommerce'),
+			),
+			'daysShort' => array(
+				__('Sun', 'tickets-passes-for-woocommerce'),
+				__('Mon', 'tickets-passes-for-woocommerce'),
+				__('Tue', 'tickets-passes-for-woocommerce'),
+				__('Wed', 'tickets-passes-for-woocommerce'),
+				__('Thu', 'tickets-passes-for-woocommerce'),
+				__('Fri', 'tickets-passes-for-woocommerce'),
+				__('Sat', 'tickets-passes-for-woocommerce'),
+			),
+			'daysMin' => array(
+				__('Su', 'tickets-passes-for-woocommerce'),
+				__('Mo', 'tickets-passes-for-woocommerce'),
+				__('Tu', 'tickets-passes-for-woocommerce'),
+				__('We', 'tickets-passes-for-woocommerce'),
+				__('Th', 'tickets-passes-for-woocommerce'),
+				__('Fr', 'tickets-passes-for-woocommerce'),
+				__('Sa', 'tickets-passes-for-woocommerce'),
+			),
+			'months' => array(
+				__('January', 'tickets-passes-for-woocommerce'),
+				__('February', 'tickets-passes-for-woocommerce'),
+				__('March', 'tickets-passes-for-woocommerce'),
+				__('April', 'tickets-passes-for-woocommerce'),
+				__('May', 'tickets-passes-for-woocommerce'),
+				__('June', 'tickets-passes-for-woocommerce'),
+				__('July', 'tickets-passes-for-woocommerce'),
+				__('August', 'tickets-passes-for-woocommerce'),
+				__('September', 'tickets-passes-for-woocommerce'),
+				__('October', 'tickets-passes-for-woocommerce'),
+				__('November', 'tickets-passes-for-woocommerce'),
+				__('December', 'tickets-passes-for-woocommerce'),
+			),
+			'monthsShort' => array(
+				__('Jan', 'tickets-passes-for-woocommerce'),
+				__('Feb', 'tickets-passes-for-woocommerce'),
+				__('Mar', 'tickets-passes-for-woocommerce'),
+				__('Apr', 'tickets-passes-for-woocommerce'),
+				__('May', 'tickets-passes-for-woocommerce'),
+				__('Jun', 'tickets-passes-for-woocommerce'),
+				__('Jul', 'tickets-passes-for-woocommerce'),
+				__('Aug', 'tickets-passes-for-woocommerce'),
+				__('Sep', 'tickets-passes-for-woocommerce'),
+				__('Oct', 'tickets-passes-for-woocommerce'),
+				__('Nov', 'tickets-passes-for-woocommerce'),
+				__('Dec', 'tickets-passes-for-woocommerce'),
+			),
+			'today' => __('Today', 'tickets-passes-for-woocommerce'),
+			'clear' => __('Clear', 'tickets-passes-for-woocommerce'),
+		));
+	}
+
+	/**
+	 * Loads the shared front end product page assets, and the date picker where one is needed.
+	 *
+	 * The stylesheet is cheap and always wanted on a plugin product page (it carries the product
+	 * info table). The picker library is only pulled in for a Ticket/Pass whose start date the
+	 * customer picks themselves, so a product without that option costs nothing extra.
+	 *
+	 * @return void
+	 */
+	public function enqueue_front_product_assets()
+	{
+		global $post;
+		if(!is_product() || !is_singular('product') || empty($post)) return;
+
+		$oProduct = wc_get_product($post->ID);
+		if(empty($oProduct)) return;
+		if(!is_a($oProduct, 'TPFW_Product_Ticket') && !is_a($oProduct, 'TPFW_Product_Pass') && !is_a($oProduct, 'TPFW_Product_Timeslot_Ticket')) return;
+
+		wp_enqueue_style($this->sPrefix.'front-product', plugins_url('css/front-product.css', __FILE__), array(), filemtime(dirname(__FILE__).'/css/front-product.css'));
+
+		$sMetaPrefix = $this->get_customer_start_date_meta_prefix($oProduct);
+		if($sMetaPrefix === '') return;
+		if(get_post_meta($post->ID, $sMetaPrefix.'_user_start_date_enable', true) != 'yes') return;
+
+		wp_enqueue_style($this->sPrefix.'air-datepicker', TPFW_PLUGIN_URL.'lib/air-datepicker/css/air-datepicker.min.css', array(), filemtime(TPFW_PLUGIN_DIR.'lib/air-datepicker/css/air-datepicker.min.css'));
+		wp_register_script($this->sPrefix.'air-datepicker', TPFW_PLUGIN_URL.'lib/air-datepicker/js/air-datepicker.min.js', array(), filemtime(TPFW_PLUGIN_DIR.'lib/air-datepicker/js/air-datepicker.min.js'), true);
+		// src = false: this handle exists only to carry the init that
+		// render_customer_start_date_picker() builds, which needs jQuery and the library first.
+		wp_register_script($this->sPrefix.'front-datepicker', false, array('jquery', $this->sPrefix.'air-datepicker'), TPFW_VERSION, true);
+		wp_enqueue_script($this->sPrefix.'front-datepicker');
+	}
+
+	/**
+	 * The meta key prefix of the product type's customer-chosen start date option.
+	 *
+	 * @param WC_Product $oProduct Product being viewed.
+	 * @return string '_tpfw_ticket', '_tpfw_pass', or '' for a type that has no such option.
+	 */
+	public function get_customer_start_date_meta_prefix($oProduct)
+	{
+		if(is_a($oProduct, 'TPFW_Product_Ticket')) return '_tpfw_ticket';
+		if(is_a($oProduct, 'TPFW_Product_Pass'))   return '_tpfw_pass';
+		return '';
+	}
+
+	/**
+	 * Renders the customer-chosen start date picker shown above the add-to-cart button.
+	 *
+	 * Ticket and Pass both offer it, with identical markup, calendar options and locale, so it
+	 * lives here rather than being written twice. The visible calendar is the same air-datepicker
+	 * the Timeslot Ticket product uses, so the two read as one picker across the shop.
+	 *
+	 * The card also answers back: a pill next to the label repeats the chosen date. The details
+	 * list above can only ever show the shop's own dates, so without it nothing on the page
+	 * confirms what the customer just picked.
+	 *
+	 * @param string $sColorStyle      Inline CSS custom properties for the card, built by the caller
+	 *                                 from the product type's colours in the plugin's general settings.
+	 * @param string $sLabel           Field label.
+	 * @param string $sHint            Short explanation shown under the label.
+	 * @param string $sMinDate         Earliest selectable date as Y-m-d. Empty falls back to today.
+	 * @param string $sMaxDate         Latest selectable date as Y-m-d. Empty leaves the far end open.
+	 * @return void
+	 */
+	public function render_customer_start_date_picker($sColorStyle, $sLabel, $sHint, $sMinDate = '', $sMaxDate = '')
+	{
+		// Clamped to today so a product whose range was set last season does not offer dates the
+		// add-to-cart validation would then refuse. Matches the same clamp on the server side.
+		$sToday = gmdate('Y-m-d', current_time('timestamp'));
+		if($sMinDate === '' || $sMinDate < $sToday) $sMinDate = $sToday;
+		?>
+		<div class="tpfw-startdate-picker" style="<?php echo esc_attr($sColorStyle); ?>">
+			<div class="tpfw-startdate-picker-label">
+				<div>
+					<label for="tpfw-start-date-picker"><?php echo esc_html($sLabel); ?></label>
+					<p class="tpfw-startdate-picker-hint"><?php echo esc_html($sHint); ?></p>
+				</div>
+				<span class="tpfw-startdate-chosen"><?php echo esc_html__('No date yet', 'tickets-passes-for-woocommerce'); ?></span>
+			</div>
+			<div class="tpfw-startdate-calendar">
+				<input type="text" id="tpfw-start-date-picker" readonly placeholder="<?php echo esc_attr__('Select a date', 'tickets-passes-for-woocommerce'); ?>">
+			</div>
+			<p class="tpfw-startdate-error" role="alert"><?php echo esc_html__('Pick a start date before adding this to the cart.', 'tickets-passes-for-woocommerce'); ?></p>
+			<input type="hidden" name="tpfw-start-date" class="tpfw-start-date-value" value="">
+		</div>
+		<?php
+		ob_start();
+		?>
+		jQuery(document).ready(function()
+		{
+			var sFormat   = "<?php echo esc_js($this->get_datepicker_format()); ?>";
+			var $oCard    = jQuery('.tpfw-startdate-picker');
+
+			new AirDatepicker('#tpfw-start-date-picker', {
+				dateFormat: sFormat,
+				inline    : true,
+				locale    : <?php echo $this->get_datepicker_locale_js(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- wp_json_encode() output is already a safe JS literal; escaping it would break the syntax. ?>,
+				timepicker: false,
+				// Parsed from the parts rather than new Date('Y-m-d'), which the browser reads as
+				// UTC midnight and so lands on the previous day anywhere west of it.
+				minDate   : new Date(<?php echo (int)substr($sMinDate, 0, 4).', '.((int)substr($sMinDate, 5, 2) - 1).', '.(int)substr($sMinDate, 8, 2); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- integer-cast date parts only. ?>),
+				<?php if($sMaxDate !== '') : ?>
+				maxDate   : new Date(<?php echo (int)substr($sMaxDate, 0, 4).', '.((int)substr($sMaxDate, 5, 2) - 1).', '.(int)substr($sMaxDate, 8, 2); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- integer-cast date parts only. ?>),
+				<?php endif; ?>
+				onSelect({ date, formattedDate })
+				{
+					// Built from the local date parts rather than toISOString(), which converts to
+					// UTC first and so hands back the previous day for anyone west of it.
+					var sMonth = ('0' + (date.getMonth() + 1)).slice(-2);
+					var sDay   = ('0' + date.getDate()).slice(-2);
+					jQuery('.tpfw-start-date-value').val(date.getFullYear() + '-' + sMonth + '-' + sDay);
+
+					jQuery('.tpfw-startdate-chosen').text(formattedDate);
+
+					$oCard.addClass('is-chosen').removeClass('is-invalid');
+				},
+			});
+
+			// Add-to-cart with no date is already refused server side, but that costs a page load
+			// to say so. Saying it here keeps the answer next to the calendar that has to give it.
+			jQuery('.tpfw-start-date-value').closest('form').on('submit', function(oEvent)
+			{
+				if(jQuery('.tpfw-start-date-value').val() !== '') return;
+
+				oEvent.preventDefault();
+				$oCard.addClass('is-invalid');
+				$oCard[0].scrollIntoView({ block: 'center' });
+			});
+		});
+		<?php
+		$this->stash_front_inline_script(ob_get_clean());
+	}
+
+	/**
+	 * Keeps a "Sales Timespan" window pointing forwards.
+	 *
+	 * Y-m-d sorts lexically, so the later of the two strings is always the end of the window.
+	 * Unlike the customer date range there is no clamp to today - a sales window that opened
+	 * last month is perfectly normal, it just may not close before it opened.
+	 *
+	 * @param string $sStart Posted start date.
+	 * @param string $sEnd   Posted end date.
+	 * @return string The end date as it may be stored.
+	 */
+	public function clamp_sales_timespan_end($sStart, $sEnd)
+	{
+		return ($sEnd < $sStart) ? $sStart : $sEnd;
+	}
+
+	/**
+	 * Stores the "Selectable From"/"Selectable To" pair a customer-picked date is chosen within.
+	 *
+	 * The pair is only kept while the customer owns the date, and only as a range that can
+	 * actually be picked in: a near end behind today is pulled forward to today, and a far end
+	 * behind the near end is pushed out to meet it rather than saved as a window nothing fits in.
+	 * Ticket and Pass store the same pair under their own key names, hence the parameters.
+	 *
+	 * @param int    $iPostID        Product id being saved.
+	 * @param bool   $bUserStartDate Whether the customer picks the date on this product.
+	 * @param string $sMinKey        Meta key for the near end, which is also its field name.
+	 * @param string $sMaxKey        Meta key for the far end, which is also its field name.
+	 * @return void
+	 */
+	public function save_customer_date_range($iPostID, $bUserStartDate, $sMinKey, $sMaxKey)
+	{
+		if(!$bUserStartDate)
+		{
+			delete_post_meta($iPostID, $sMinKey);
+			delete_post_meta($iPostID, $sMaxKey);
+			return;
+		}
+
+		$sToday = gmdate('Y-m-d', current_time('timestamp'));
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
+		$sMin = sanitize_text_field(wp_unslash($_POST[$sMinKey] ?? ''));
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
+		$sMax = sanitize_text_field(wp_unslash($_POST[$sMaxKey] ?? ''));
+
+		if($sMin === '' || $sMin < $sToday) $sMin = $sToday;
+		if($sMax === '' || $sMax < $sMin)   $sMax = gmdate('Y-m-d', strtotime('+1 year', strtotime($sMin)));
+
+		update_post_meta($iPostID, $sMinKey, $sMin);
+		update_post_meta($iPostID, $sMaxKey, $sMax);
+	}
+
+	/**
+	 * Stores the far end of an order line's validity window, so the order can show it as a window.
+	 *
+	 * The line only ever carries the date it starts from; the duration lives on the product and
+	 * could be re-set afterwards, so the end date is worked out once, here, and kept with the line.
+	 *
+	 * @param WC_Order_Item_Product $oItem         Order line being built.
+	 * @param string                $sStartDate    Start date, in whatever format the line stores it.
+	 * @param string                $sDurationKey  Product meta key holding the duration in seconds.
+	 * @return void
+	 */
+	public function add_valid_to_order_item_meta($oItem, $sStartDate, $sDurationKey)
+	{
+		$iDuration = (int)get_post_meta($oItem->get_product_id(), $sDurationKey, true);
+		$oItem->update_meta_data(
+			'tpfw_valid_to',
+			gmdate($this->get_datetime_format('date'), strtotime($sStartDate) + $iDuration)
+		);
+	}
+
+	/**
+	 * Queues an inline script to be attached to the shared front end handle in the footer.
+	 *
+	 * Not attached straight away: with a block theme WordPress renders the product template before
+	 * 'wp_enqueue_scripts' fires, so the handle is not registered yet and wp_add_inline_script()
+	 * would silently drop the script.
+	 *
+	 * @param string $sJS Script body.
+	 * @return void
+	 */
+	private function stash_front_inline_script($sJS)
+	{
+		$this->sFrontInlineJS .= $sJS;
+		add_action('wp_footer', array($this, 'print_front_inline_script'), 5);
+	}
+
+	/**
+	 * Attaches whatever render_customer_start_date_picker() queued, before the footer prints it.
+	 *
+	 * @return void
+	 */
+	public function print_front_inline_script()
+	{
+		if($this->sFrontInlineJS === '') return;
+		wp_add_inline_script($this->sPrefix.'front-datepicker', $this->sFrontInlineJS);
+		$this->sFrontInlineJS = '';
+	}
+
+	/**
+	 * Renders the optional "product details" list shown just above the add-to-cart button.
+	 *
+	 * Rows rather than a table: these are label and value pairs with no column headers, so
+	 * a table was announcing tabular data that is not there.
+	 *
+	 * Every row is opt-in per product through its own toggle on the product edit screen, so a shop
+	 * that would rather not publish its max-uses or sales window simply leaves them off, and a
+	 * product with every toggle off renders nothing at all. Ticket, Timeslot Ticket and Pass all
+	 * show the same table and only their meta key names differ, so the names are passed in rather
+	 * than the renderer being written out three times.
+	 *
+	 * @param int   $iProductID Product being viewed.
+	 * @param array $aKeys      Meta key names. A key left out of the array drops the row it belongs
+	 *                          to - a Timeslot Ticket has no validity window of its own, because
+	 *                          the slot it is booked for is the window.
+	 * @return void
+	 */
+	public function render_product_info_table($iProductID, $aKeys)
+	{
+		$aRows       = array();
+		$sDateFormat = $this->get_datetime_format('date');
+
+		if(!empty($aKeys['show_max_uses']) && get_post_meta($iProductID, $aKeys['show_max_uses'], true) == 'yes')
+		{
+			$iMaxUses = (int)get_post_meta($iProductID, $aKeys['max_uses'], true);
+			if($iMaxUses > 0)
+			{
+				$aRows[] = array(__('Maximum uses', 'tickets-passes-for-woocommerce'), number_format_i18n($iMaxUses));
+			}
+		}
+
+		// A fixed start date is the event date, so it is published under its own name instead of
+		// as the near end of a validity window. Only meaningful while that date exists.
+		if(!empty($aKeys['show_date'])
+			&& get_post_meta($iProductID, $aKeys['show_date'], true) == 'yes'
+			&& get_post_meta($iProductID, $aKeys['start_enable'], true) == 'yes')
+		{
+			$aRows[] = array(
+				__('Date', 'tickets-passes-for-woocommerce'),
+				gmdate($sDateFormat, strtotime(get_post_meta($iProductID, $aKeys['start_date'], true)))
+			);
+		}
+
+		// Mirrors what the cart line already shows for the same product: a fixed start date where
+		// the shop set one, otherwise today, since no fixed date means "valid from purchase".
+		$bShowFrom = !empty($aKeys['show_valid_from']) && get_post_meta($iProductID, $aKeys['show_valid_from'], true) == 'yes';
+		$bShowTo   = !empty($aKeys['show_valid_to'])   && get_post_meta($iProductID, $aKeys['show_valid_to'], true) == 'yes';
+		if($bShowFrom || $bShowTo)
+		{
+			$iStart = current_time('timestamp');
+			if(get_post_meta($iProductID, $aKeys['start_enable'], true) == 'yes')
+			{
+				$iStart = strtotime(get_post_meta($iProductID, $aKeys['start_date'], true));
+			}
+
+			if($bShowFrom)
+			{
+				$aRows[] = array(__('Valid from', 'tickets-passes-for-woocommerce'), gmdate($sDateFormat, $iStart));
+			}
+			if($bShowTo)
+			{
+				$aRows[] = array(__('Valid to', 'tickets-passes-for-woocommerce'), gmdate($sDateFormat, $iStart + (int)get_post_meta($iProductID, $aKeys['duration'], true)));
+			}
+		}
+
+		if(!empty($aKeys['show_sales'])
+			&& get_post_meta($iProductID, $aKeys['show_sales'], true) == 'yes'
+			&& get_post_meta($iProductID, $aKeys['sales_enable'], true) == 'yes')
+		{
+			$aRows[] = array(
+				// Not "On sale" - in a WooCommerce shop that reads as a discount, not a window.
+				__('Purchasable between', 'tickets-passes-for-woocommerce'),
+				sprintf(
+					/* translators: 1: first date the product can be bought. 2: last date it can be bought. */
+					__('%1$s - %2$s', 'tickets-passes-for-woocommerce'),
+					gmdate($sDateFormat, strtotime(get_post_meta($iProductID, $aKeys['sales_start'], true))),
+					gmdate($sDateFormat, strtotime(get_post_meta($iProductID, $aKeys['sales_end'], true)))
+				)
+			);
+		}
+
+		if(empty($aRows)) return;
+		?>
+		<div class="tpfw-product-info">
+			<?php foreach($aRows as $aRow) : ?>
+			<div class="tpfw-product-info-row">
+				<span class="tpfw-product-info-label"><?php echo esc_html($aRow[0]); ?></span>
+				<span class="tpfw-product-info-value"><?php echo esc_html($aRow[1]); ?></span>
+			</div>
+			<?php endforeach; ?>
+		</div>
+		<?php
+	}
+	/**
+	 * Stores a product settings checkbox, or clears it.
+	 *
+	 * An unticked checkbox is simply absent from the POST, so there is nothing to store and
+	 * the meta has to be deleted instead - the same six lines every one of these toggles
+	 * would otherwise repeat. $bAllowed lets a caller force a toggle off when another
+	 * setting rules it out, so a stale POST cannot store a combination the UI forbids.
+	 *
+	 * @param int    $iPostID  Product id being saved.
+	 * @param string $sKey     Meta key, which is also the checkbox's field name.
+	 * @param bool   $bAllowed False to clear the meta regardless of what was posted.
+	 * @return bool Whether the toggle ended up enabled.
+	 */
+	public function save_checkbox_meta($iPostID, $sKey, $bAllowed = true)
+	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
+		if($bAllowed && sanitize_text_field(wp_unslash($_POST[$sKey] ?? '')) == 'yes')
+		{
+			update_post_meta($iPostID, $sKey, 'yes');
+			return true;
+		}
+
+		delete_post_meta($iPostID, $sKey);
+		return false;
+	}
+
 	/**
 	 * Shared status-pill markup for the admin dashboard tables (Tickets, Timeslot Tickets, Pass).
 	 *

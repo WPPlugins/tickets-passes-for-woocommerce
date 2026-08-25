@@ -52,6 +52,342 @@ jQuery(document).ready(function()
     }
 
     /**
+     * Fills in a %1$s-style translated string.
+     *
+     * @param {string} sTemplate Translated string carrying %1$s .. %9$s placeholders.
+     * @param {Array} aValues    Values, in placeholder order.
+     * @returns {string}
+     */
+    function tpfwFormat(sTemplate, aValues)
+    {
+        return String(sTemplate || '').replace(/%(\d)\$[sd]/g, function(sMatch, sIndex)
+        {
+            let mValue = aValues[parseInt(sIndex) - 1];
+            return (mValue === undefined || mValue === null) ? '' : mValue;
+        }).replace(/%[sd]/, aValues[0]);
+    }
+
+    /**
+     * The day heading a timeslot belongs under, in the browser's own locale.
+     *
+     * @param {Date} oDate Start of the timeslot.
+     * @returns {string}
+     */
+    function tpfwTimeslotDayLabel(oDate)
+    {
+        return oDate.toLocaleDateString(undefined, {weekday: 'long', day: 'numeric', month: 'long'});
+    }
+
+    /**
+     * Rereads one timeslot row and rewrites everything the row reports about itself: how long it
+     * runs, how full it is and whether it is still sellable.
+     *
+     * The row is the unit of meaning in this card, so the numbers live on it rather than in a
+     * column header - a shop owner scanning the list is looking for the nearly-full and the
+     * sold-out ones, not for a field layout.
+     *
+     * @param {Element|jQuery} elRow The timeslot row.
+     * @returns {void}
+     */
+    function tpfwRefreshTimeslotRow(elRow)
+    {
+        let oRow   = jQuery(elRow);
+        let oStart = tpfwParseTimeslotStorageValue(oRow.find('.timeslot-start').val());
+        let oEnd   = tpfwParseTimeslotStorageValue(oRow.find('.timeslot-end').val());
+        let iQty   = parseInt(oRow.find('.timeslot-qty').val()) || 0;
+        let iUsed  = parseInt(oRow.find('.timeslot-current-used').text()) || 0;
+        let bPast  = oStart ? (oStart.getTime() < Date.now()) : false;
+        let bFull  = iQty > 0 && iUsed >= iQty;
+
+        let sDuration = '';
+        if(oStart && oEnd && oEnd > oStart)
+        {
+            let iMinutes = Math.round((oEnd - oStart) / 60000);
+            sDuration    = (iMinutes >= 60 ? Math.floor(iMinutes / 60) + 'h ' : '') + ((iMinutes % 60) || iMinutes < 60 ? (iMinutes % 60) + 'm' : '');
+        }
+        oRow.find('.timeslot-duration').text(sDuration.trim());
+
+        oRow.find('.timeslot-meter i').css('width', (iQty > 0 ? Math.min(100, Math.round((iUsed / iQty) * 100)) : 0) + '%');
+
+        let sState = bPast ? aTranslations.sPast : (bFull ? aTranslations.sSoldOut : aTranslations.sOnSale);
+        let sNote  = (!bPast && !bFull && iQty > 0) ? tpfwFormat(aTranslations.sPlacesLeft, [iQty - iUsed]) : '';
+        oRow.find('.timeslot-state > b').text(sState);
+        oRow.find('.timeslot-state > span').text(sNote);
+
+        oRow.toggleClass('is-past', bPast).toggleClass('is-full', !bPast && bFull);
+        oRow.attr('data-timeslot-when', bPast ? 'past' : 'upcoming');
+    }
+
+    /**
+     * Regroups the one-off rows under a heading per day.
+     *
+     * A date repeated on every row is noise: the same day is normally sold in several slots, so the
+     * date is lifted into a heading and the rows underneath carry only their times. Rows are moved,
+     * never re-created, so their pickers survive the regrouping.
+     *
+     * @returns {void}
+     */
+    function tpfwGroupTimeslotRows()
+    {
+        let elWrapper = jQuery('.timeslot-row-wrapper');
+        if(elWrapper.length < 1) return;
+
+        let aRows = elWrapper.find('.timeslot-row').not('.recurring-timeslot-row-child').detach().get();
+        elWrapper.children('.timeslot-day').remove();
+        if(aRows.length < 1) return;
+
+        // Undated rows are the ones just added, and belong at the top where they were dropped.
+        aRows.sort(function(elA, elB)
+        {
+            let oA = tpfwParseTimeslotStorageValue(jQuery(elA).find('.timeslot-start').val());
+            let oB = tpfwParseTimeslotStorageValue(jQuery(elB).find('.timeslot-start').val());
+            if(!oA) return -1;
+            if(!oB) return 1;
+            return oA - oB;
+        });
+
+        let sCurrentKey = null;
+        let elGroup     = null;
+        aRows.forEach(function(elRow)
+        {
+            let oDate = tpfwParseTimeslotStorageValue(jQuery(elRow).find('.timeslot-start').val());
+            let sKey  = oDate ? oDate.toDateString() : 'new';
+            if(sKey !== sCurrentKey)
+            {
+                sCurrentKey = sKey;
+                elGroup     = jQuery('<div class="timeslot-day"><div class="timeslot-day-head"><span class="timeslot-day-label"></span><span class="timeslot-day-count"></span></div></div>').appendTo(elWrapper);
+                elGroup.find('.timeslot-day-label').text(oDate ? tpfwTimeslotDayLabel(oDate) : aTranslations.sNewTimeslot);
+            }
+            elGroup.append(elRow);
+        });
+    }
+
+    /**
+     * Applies the Upcoming/Past/All filter and rewrites every count the card shows.
+     *
+     * @returns {void}
+     */
+    function tpfwRefreshTimeslotCard()
+    {
+        let sFilter    = jQuery('.timeslot-filter-btn[aria-pressed="true"]').attr('data-timeslot-filter') || 'all';
+        let elSeries   = jQuery('.timeslot-row-wrapper .timeslot-row-recurring');
+        let bRecurring = elSeries.length > 0;
+        let iShown     = 0;
+        let iHidden    = 0;
+        let iUsed      = 0;
+        let iPlaces    = 0;
+
+        jQuery('.timeslot-row-wrapper').find('.timeslot-row').not('.recurring-timeslot-row-child').each(function()
+        {
+            let oRow     = jQuery(this);
+            let sWhen    = oRow.attr('data-timeslot-when') || 'upcoming';
+            // A row with no date yet is the one being added right now, so no filter hides it.
+            let bVisible = (sFilter === 'all') || (sFilter === sWhen) || !oRow.find('.timeslot-start').val();
+            oRow.toggleClass('hide', !bVisible);
+            if(bVisible)
+            {
+                iShown++;
+                iUsed   += parseInt(oRow.find('.timeslot-current-used').text()) || 0;
+                iPlaces += parseInt(oRow.find('.timeslot-qty').val()) || 0;
+            }
+            else
+            {
+                iHidden++;
+            }
+        });
+
+        jQuery('.timeslot-day').each(function()
+        {
+            let elRowsInDay = jQuery(this).children('.timeslot-row').not('.hide');
+            let iInDay      = elRowsInDay.length;
+            let iDayUsed    = 0;
+            let iDayPlaces  = 0;
+
+            elRowsInDay.each(function()
+            {
+                iDayUsed   += parseInt(jQuery(this).find('.timeslot-current-used').text()) || 0;
+                iDayPlaces += parseInt(jQuery(this).find('.timeslot-qty').val()) || 0;
+            });
+
+            jQuery(this).toggleClass('hide', iInDay < 1);
+            jQuery(this).find('.timeslot-day-count').text(tpfwFormat(aTranslations.sDayMeta, [
+                tpfwFormat(iInDay === 1 ? aTranslations.sTimeslotCount : aTranslations.sTimeslotCountPlural, [iInDay]),
+                iDayUsed,
+                iDayPlaces
+            ]));
+        });
+
+        let iTotal = bRecurring ? elSeries.length : iShown;
+        jQuery('.timeslot-card-tag').text(bRecurring
+            ? tpfwFormat(elSeries.length === 1 ? aTranslations.sSeriesCount : aTranslations.sSeriesCountPlural, [elSeries.length])
+            : tpfwFormat(iShown === 1 ? aTranslations.sTimeslotCount : aTranslations.sTimeslotCountPlural, [iShown])
+        ).prop('hidden', iTotal < 1);
+
+        jQuery('.timeslot-toolbar-count').text(iHidden > 0 ? tpfwFormat(aTranslations.sHiddenByFilter, [iHidden]) : '');
+
+        jQuery('.timeslot-foot').prop('hidden', bRecurring || iShown < 1);
+        jQuery('.timeslot-foot-summary').text(tpfwFormat(aTranslations.sSoldSummary, [iUsed, iPlaces]));
+        jQuery('.timeslot-foot-note').text(iPlaces > iUsed ? tpfwFormat(aTranslations.sPlacesLeft, [iPlaces - iUsed]) : '');
+
+        jQuery('.timeslot-empty').prop('hidden', jQuery('.timeslot-row-wrapper').find('.timeslot-row, .timeslot-row-recurring').length > 0);
+    }
+
+    /**
+     * Refreshes every one-off row, regroups them by day and rewrites the counts.
+     *
+     * @returns {void}
+     */
+    function tpfwRefreshTimeslots()
+    {
+        jQuery('.timeslot-row-wrapper .timeslot-row').each(function() { tpfwRefreshTimeslotRow(this); });
+        tpfwGroupTimeslotRows();
+        tpfwRefreshTimeslotCard();
+    }
+
+    /**
+     * Writes a recurring rule back out as the sentence it actually means.
+     *
+     * The six fields are the storage format, not the decision - the decision is "every Monday at
+     * ten" - so the sentence leads the row and the fields sit behind the disclosure.
+     *
+     * @param {Element|jQuery} elRow The series row.
+     * @returns {void}
+     */
+    function tpfwRefreshSeriesRow(elRow)
+    {
+        let oRow = jQuery(elRow);
+        // Weekday and time lead the sentence; the range and size it runs at are detail, so they
+        // are appended in their own muted span rather than said in the same voice.
+        oRow.find('.timeslot-series-rule').text(tpfwFormat(aTranslations.sSeriesRule,
+        [
+            oRow.find('.timeslot-recurring-weekday option:selected').text(),
+            oRow.find('.timeslot-recurring-time-start').val(),
+            oRow.find('.timeslot-recurring-time-end').val(),
+        ])).append(jQuery('<span class="timeslot-series-rule-muted"></span>').text(' ' + tpfwFormat(aTranslations.sSeriesRuleMeta,
+        [
+            oRow.find('.timeslot-recurring-week-number-start').val(),
+            oRow.find('.timeslot-recurring-week-number-end').val(),
+            oRow.find('.timeslot-recurring-qty').val(),
+        ])));
+    }
+
+    /**
+     * Loads the timeslots a recurring rule has generated, on demand.
+     *
+     * A rule running weekly for a year is several hundred rows nobody wants rendered with the page,
+     * so they are fetched the first time the disclosure is opened.
+     *
+     * @param {jQuery} oThisRow The series row.
+     * @param {boolean} bForce  True to refetch a list that is already on screen.
+     * @returns {void}
+     */
+    function tpfwLoadSeriesChildren(oThisRow, bForce)
+    {
+        // .children(), not .find(): once a series is expanded its child rows carry hidden
+        // recurring-id fields of their own, and .find() would read the first of those instead.
+        let sSeriesID = oThisRow.children('.timeslot-recurring-id').val();
+
+        // An unsaved rule has generated nothing yet.
+        if(sSeriesID == "" || sSeriesID == undefined) return;
+        if(!bForce && oThisRow.find('.recurring-timeslot-children-wrapper').length > 0) return;
+
+        let data = {
+            action: 'tpfw_ajax_get_recurring_timeslot_children',
+            security: tpfwParamsTimeslotTicketWcProduct.aNonces.ajax_get_recurring_timeslot_children,
+            recurring_timeslot_id: sSeriesID,
+        }
+
+        oThisRow.addClass('is-loading');
+
+        jQuery.ajax({
+            url: ajaxurl,
+            data: data,
+            dataType: 'JSON',
+            method: 'POST',
+        })
+        .done(function(oResult)
+        {
+            if(oResult.success == true)
+            {
+                oThisRow.find('.recurring-timeslot-children-wrapper').remove();
+                let elChildrenWrapper = jQuery(oResult.data.sHTMLContent).appendTo(oThisRow);
+                jQuery(elChildrenWrapper).find('.timeslot-row').each(function()
+                {
+                    tpfwInitTimeslotDatePicker(this, false);
+                    tpfwRefreshTimeslotRow(this);
+                })
+                relabel_timeslot_rows()
+            }
+            else
+            {
+                alert(oResult.data.sMessage || aTranslations.sActionFailed);
+            }
+        })
+        .fail(function()
+        {
+            alert(aTranslations.sActionFailed);
+        })
+        .always(function()
+        {
+            oThisRow.removeClass('is-loading');
+        });
+    }
+
+    /**
+     * Wires one series row: its sentence follows its fields, and opening it loads its timeslots.
+     *
+     * @param {Element|jQuery} elRow The series row.
+     * @returns {void}
+     */
+    function tpfwBindSeriesRow(elRow)
+    {
+        let oRow = jQuery(elRow);
+        if(oRow.data('tpfwSeriesBound')) return;
+        oRow.data('tpfwSeriesBound', true);
+
+        // 'toggle' does not bubble, so it is bound per row rather than delegated.
+        oRow.on('toggle', function()
+        {
+            if(oRow.prop('open')) tpfwLoadSeriesChildren(oRow, false);
+        });
+        tpfwRefreshSeriesRow(oRow);
+    }
+
+    // The summary is the disclosure control, so a click on a button inside it would also open or
+    // close the row. preventDefault cancels only that toggle - the click still reaches the
+    // delegated handlers further down.
+    jQuery(document).on('click', '.timeslot-series-head .timeslot-row-actions', function(oEvent)
+    {
+        oEvent.preventDefault();
+    })
+
+    jQuery(document).on('change input', '.timeslot-row-recurring .timeslot-row-fields', function()
+    {
+        tpfwRefreshSeriesRow(jQuery(this).closest('.timeslot-row-recurring'));
+    })
+
+    jQuery(document).on('change input', '.timeslot-qty', function()
+    {
+        tpfwRefreshTimeslotRow(jQuery(this).closest('.row'));
+        tpfwRefreshTimeslotCard();
+    })
+
+    // A start date decides which day heading the row lives under, so picking one regroups the list.
+    jQuery(document).on('change', '.timeslot-start, .timeslot-end', function()
+    {
+        let oRow = jQuery(this).closest('.row');
+        tpfwRefreshTimeslotRow(oRow);
+        if(!oRow.hasClass('recurring-timeslot-row-child')) tpfwRefreshTimeslots();
+    })
+
+    jQuery(document).on('click', '.timeslot-filter-btn', function()
+    {
+        jQuery('.timeslot-filter-btn').attr('aria-pressed', 'false');
+        jQuery(this).attr('aria-pressed', 'true');
+        tpfwRefreshTimeslotCard();
+    })
+
+    /**
      * Formats a Date as the 'Y-m-d H:i:s' string the hidden field submits and MySQL stores.
      *
      * Built by hand from the local getters rather than through toISOString(), which would
@@ -62,6 +398,7 @@ jQuery(document).ready(function()
      */
     function tpfwFormatTimeslotStorageValue(oDate)
     {
+        // Zero-pads to two digits.
         let fnPad = function(iNum) { return (iNum < 10 ? '0' : '') + iNum; }
         return oDate.getFullYear() + '-' + fnPad(oDate.getMonth() + 1) + '-' + fnPad(oDate.getDate()) + ' ' + fnPad(oDate.getHours()) + ':' + fnPad(oDate.getMinutes()) + ':00';
     }
@@ -121,9 +458,29 @@ jQuery(document).ready(function()
     }
 
 
+    /**
+     * Attaches the linked start/end AirDatepicker pair to one timeslot row.
+     *
+     * Idempotent: rows are re-scanned after every add and after a recurring rule's children
+     * load, so a row already carrying a picker is skipped. Picking a start date pushes the
+     * end picker's minimum forward so an end before the start cannot be chosen.
+     *
+     * @param {HTMLElement} elRow     The .timeslot-row (or recurring child row) to wire up.
+     * @param {boolean}     bIsNewRow True for a row just added, which opens with no dates set.
+     * @returns {void}
+     */
     function tpfwInitTimeslotDatePicker(elRow, bIsNewRow)
     {
         let elRowJQ       = jQuery(elRow);
+        let bDatedRow     = elRowJQ.hasClass('recurring-timeslot-row-child');
+        // Visible-input label: time only for a plain row, date + time for the dated child of a recurring rule.
+        let fnLabel       = function(oDate)
+        {
+            // Zero-pads to two digits.
+            let fnPad = function(iNum) { return (iNum < 10 ? '0' : '') + iNum; }
+            let sTime = fnPad(oDate.getHours()) + ':' + fnPad(oDate.getMinutes());
+            return bDatedRow ? (oDate.toLocaleDateString(undefined, {day: 'numeric', month: 'short'}) + ' ' + sTime) : sTime;
+        };
         let elStartPicker = elRowJQ.find('.timeslot-start-picker');
         let elStartHidden = elRowJQ.find('.timeslot-start');
         let elEndPicker   = elRowJQ.find('.timeslot-end-picker');
@@ -145,7 +502,7 @@ jQuery(document).ready(function()
             onShow        : function(bFinished) { tpfwKeepDatepickerOnScreen(oEndPicker, bFinished); },
             locale        : oDatepickerLocale,
             timepicker    : true,
-            dateFormat    : 'dd MMM yyyy',
+            dateFormat    : fnLabel,
             timeFormat    : 'HH:mm',
             selectedDates : oEndDate ? [oEndDate] : undefined,
             minDate       : oStartDate || undefined,
@@ -166,7 +523,7 @@ jQuery(document).ready(function()
             onShow        : function(bFinished) { tpfwKeepDatepickerOnScreen(oStartPicker, bFinished); },
             locale        : oDatepickerLocale,
             timepicker    : true,
-            dateFormat    : 'dd MMM yyyy',
+            dateFormat    : fnLabel,
             timeFormat    : 'HH:mm',
             selectedDates : oStartDate ? [oStartDate] : undefined,
             minDate       : bIsNewRow ? new Date() : undefined,
@@ -196,6 +553,13 @@ jQuery(document).ready(function()
         tpfwInitTimeslotDatePicker(this, false);
     })
 
+    jQuery('.timeslot-row-wrapper .timeslot-row-recurring').each(function()
+    {
+        tpfwBindSeriesRow(this);
+    })
+
+    tpfwRefreshTimeslots();
+
     // Adds an extra one-off timeslot underneath a recurring rule, for the case where the rule
     // covers most of the schedule but one date needs a slot it would not have generated.
     jQuery(document).on('click', '.timeslot-action-manual-add-timeslot-tickets', function()
@@ -208,9 +572,8 @@ jQuery(document).ready(function()
         jQuery(elTemplateClonedRow).find('.timeslot-recurring-id').val(jQuery(this).attr('data-attr-reccuring-parent-id')).trigger('change');
         jQuery(elTemplateClonedRow).insertBefore(jQuery(elChildWrapper).find('.timeslot-action-manual-add-timeslot-tickets'));
         jQuery(elChildWrapper).find('input').attr('disabled', false);
-        // "Used" is a running count the server maintains - shown, never edited.
-        jQuery(elChildWrapper).find('.timeslot-current-used').attr('disabled', true);
         tpfwInitTimeslotDatePicker(elTemplateClonedRow, true);
+        tpfwRefreshTimeslotRow(elTemplateClonedRow);
         relabel_timeslot_rows()
     })
     
@@ -225,7 +588,8 @@ jQuery(document).ready(function()
         var oThisRow    = jQuery(oThis).closest('.row');
 
         // An unsaved rule has no id yet, so there is nothing for the server to expand.
-        if(jQuery(oThisRow).find('.timeslot-recurring-id').val() == "" || jQuery(oThisRow).find('.timeslot-recurring-id').val() == undefined)
+        // .children(), not .find(): an expanded series also holds its child rows' own hidden ids.
+        if(jQuery(oThisRow).children('.timeslot-recurring-id').val() == "" || jQuery(oThisRow).children('.timeslot-recurring-id').val() == undefined)
         {
             return;
         }
@@ -233,7 +597,7 @@ jQuery(document).ready(function()
         var data = {
             action: 'tpfw_ajax_force_recurring_timeslot_children',
             security: tpfwParamsTimeslotTicketWcProduct.aNonces.ajax_force_recurring_timeslot_children,
-            recurring_timeslot_id: jQuery(oThisRow).find('.timeslot-recurring-id').val(),
+            recurring_timeslot_id: jQuery(oThisRow).children('.timeslot-recurring-id').val(),
         }
 
         jQuery(oThisRow).css('pointer-events', 'none');
@@ -249,10 +613,10 @@ jQuery(document).ready(function()
         {
             if(oResult.success == true)
             {
-                // Drop whatever list was on screen and re-open it, so the newly created
-                // timeslots are shown rather than the pre-expansion state.
-                jQuery('.recurring-timeslot-children-wrapper').remove();
-                jQuery(oThisRow).find('.timeslot-action-see-children').trigger('click');
+                // Refetch, so the newly created timeslots are shown rather than the
+                // pre-expansion state.
+                jQuery(oThisRow).prop('open', true);
+                tpfwLoadSeriesChildren(jQuery(oThisRow), true);
             }
             else
             {
@@ -277,10 +641,15 @@ jQuery(document).ready(function()
     // so whichever id it carries is the one to search on.
     jQuery(document).on('click', '.timeslot-action-see-tickets',function()
     {
+        let oRow        = jQuery(this).closest('.row');
         let sTimeslotID = "";
-        if(jQuery(this).closest('.row').find('.timeslot-id').val() != "" && jQuery(this).closest('.row').find('.timeslot-id').val() != undefined)
+        if(oRow.children('.timeslot-id').val() != "" && oRow.children('.timeslot-id').val() != undefined)
         {
-            sTimeslotID = jQuery(this).closest('.row').find('.timeslot-id').val();
+            sTimeslotID = oRow.children('.timeslot-id').val();
+        }
+        else if(oRow.children('.timeslot-recurring-id').val() != "" && oRow.children('.timeslot-recurring-id').val() != undefined)
+        {
+            sTimeslotID = oRow.children('.timeslot-recurring-id').val();
         }
         else if(jQuery(this).closest('.row').find('.timeslot-recurring-id').val() != "" && jQuery(this).closest('.row').find('.timeslot-recurring-id').val() != undefined)
         {
@@ -295,96 +664,6 @@ jQuery(document).ready(function()
     
 
         
-    // Expands a recurring rule into the timeslots it has generated, fetched on demand - a rule
-    // running weekly for a year is several hundred rows nobody wants rendered with the page.
-    // Only one rule is ever expanded at a time, so opening one collapses any other.
-    jQuery(document).on('click', '.timeslot-action-see-children', function()
-    {
-        var oThis       = jQuery(this);
-        var oThisRow    = jQuery(oThis).closest('.row');
-
-        // An unsaved rule has generated nothing yet.
-        if(jQuery(oThisRow).find('.timeslot-recurring-id').val() == "" || jQuery(oThisRow).find('.timeslot-recurring-id').val() == undefined)
-        {
-            return;
-        }
-
-        var data = {
-            action: 'tpfw_ajax_get_recurring_timeslot_children',
-            security: tpfwParamsTimeslotTicketWcProduct.aNonces.ajax_get_recurring_timeslot_children,
-            recurring_timeslot_id: jQuery(oThisRow).find('.timeslot-recurring-id').val(),
-        }
-                                                            
-        jQuery(oThisRow).css('pointer-events', 'none');
-        jQuery(oThisRow).fadeTo('fast', 0.2);
-        
-        jQuery.ajax({
-            url: ajaxurl,
-            data: data,
-            dataType: 'JSON',
-            method: 'POST',
-        })
-        .done(function(oResult)
-        {                      
-            jQuery('.timeslot-action-hide-children').hide();       
-            jQuery('.timeslot-action-see-children').show();       
-            jQuery(oThisRow).find('.timeslot-action-see-children').hide();
-            jQuery(oThisRow).find('.timeslot-action-hide-children').show();
-            if(oResult.success == true)
-            {
-                jQuery('.recurring-timeslot-children-wrapper').remove();
-                // Nested inside the recurring row (its parent, flex-wrapped) rather than
-                // inserted as a sibling after it - these timeslots are children of that
-                // recurring rule, not unrelated rows next to it.
-                let elChildrenWrapper = jQuery(oResult.data.sHTMLContent).hide().appendTo(oThisRow);
-                jQuery(elChildrenWrapper).find('.timeslot-row').each(function()
-                {
-                    tpfwInitTimeslotDatePicker(this, false);
-                })
-                relabel_timeslot_rows()
-                jQuery(elChildrenWrapper).slideDown(300);
-            }
-            else
-            {
-                // Put the button back, or the row is left offering to hide a list that never
-                // opened.
-                jQuery(oThisRow).find('.timeslot-action-see-children').show();
-                jQuery(oThisRow).find('.timeslot-action-hide-children').hide();
-                alert(oResult.data.sMessage || aTranslations.sActionFailed);
-            }
-        })
-        .fail(function()
-        {
-            jQuery(oThisRow).find('.timeslot-action-see-children').show();
-            jQuery(oThisRow).find('.timeslot-action-hide-children').hide();
-            alert(aTranslations.sActionFailed);
-        })
-        .always(function()
-        {
-            jQuery(oThisRow).css('pointer-events', 'auto');
-            jQuery(oThisRow).fadeTo('450', 1);
-        });
-    })
-                
-
-
-    // Collapses the expanded rule. The rows are removed, not just hidden, so they are re-fetched
-    // fresh next time rather than showing a stale copy.
-    if(jQuery('.timeslot-action-hide-children').length >= 1)
-    {
-        jQuery('.timeslot-action-hide-children').on('click', function()
-        {
-            jQuery('.recurring-timeslot-children-wrapper').slideUp(300, function()
-            {
-                jQuery(this).remove();
-            });
-            jQuery('.timeslot-action-see-children').show();
-            jQuery('.timeslot-action-hide-children').hide();
-        })
-    }
-    
-    
-
     // Recurring and one-off timeslots are edited with different rows, so the two Add buttons are
     // mutually exclusive - the product is either on a schedule or it is a list of fixed dates.
     jQuery('#_tpfw_timeslot_ticket_recurring_enable').on('change', function()
@@ -405,17 +684,29 @@ jQuery(document).ready(function()
 
 
     // Both ends of the sales window are hidden until it is switched on.
+
+    // The sales window may not close before it opens. The value is dragged along rather than
+    // just floored, so the field never holds a date its own min forbids - an invalid control
+    // that the toggle above then hides would block the whole product save.
+    jQuery('#_tpfw_timeslot_sales_timespan_start').on('change', function()
+    {
+        let elEnd = jQuery('#_tpfw_timeslot_sales_timespan_end')
+        elEnd.attr('min', jQuery(this).val())
+        if(elEnd.val() < jQuery(this).val()) elEnd.val(jQuery(this).val())
+    })
     jQuery('#_tpfw_timeslot_sales_timespan_enable').on('change', function()
     {
         if(jQuery('#_tpfw_timeslot_sales_timespan_enable').is(':checked'))
         {                                                                     
             jQuery('#_tpfw_timeslot_sales_timespan_start').closest('p').removeClass('hide')                                    
-            jQuery('#_tpfw_timeslot_sales_timespan_end').closest('p').removeClass('hide')                                                                      
+            jQuery('#_tpfw_timeslot_sales_timespan_end').closest('p').removeClass('hide')
+            jQuery('#_tpfw_timeslot_show_sales_window').closest('p').removeClass('hide')                                                                      
         }
         else
         {                                                                    
             jQuery('#_tpfw_timeslot_sales_timespan_start').closest('p').addClass('hide')                                                                                
-            jQuery('#_tpfw_timeslot_sales_timespan_end').closest('p').addClass('hide')                                                                                                                                                            
+            jQuery('#_tpfw_timeslot_sales_timespan_end').closest('p').addClass('hide')
+            jQuery('#_tpfw_timeslot_show_sales_window').prop('checked', false).closest('p').addClass('hide')                                                                                                                                                            
         }
     })
 
@@ -459,7 +750,7 @@ jQuery(document).ready(function()
 
             let oThis                = jQuery(this);
             let oThisRow             = jQuery(oThis).closest('.row');
-            let sRecurringTimeslotID = jQuery(this).closest('.row').find('.timeslot-recurring-id').val();
+            let sRecurringTimeslotID = jQuery(this).closest('.row').children('.timeslot-recurring-id').val();
 
             if(sRecurringTimeslotID == "" || sRecurringTimeslotID == undefined || sRecurringTimeslotID == null)
             {
@@ -495,6 +786,7 @@ jQuery(document).ready(function()
                     jQuery(oThisRow).remove();
                     jQuery(oThisRowChildren).remove();
                     relabel_timeslot_rows();
+                    tpfwRefreshTimeslots();
                 }
                 else
                 {
@@ -525,7 +817,7 @@ jQuery(document).ready(function()
 
             let oThis       = jQuery(this);
             let oThisRow    = jQuery(oThis).closest('.row');
-            let sTimeslotID = jQuery(this).closest('.row').find('.timeslot-id').val();
+            let sTimeslotID = jQuery(this).closest('.row').children('.timeslot-id').val();
             
             if(sTimeslotID == "" || sTimeslotID == undefined || sTimeslotID == null)
             {
@@ -558,6 +850,7 @@ jQuery(document).ready(function()
                 {
                     jQuery(oThisRow).remove();
                     relabel_timeslot_rows();
+                    tpfwRefreshTimeslots();
                 }
                 else
                 {
@@ -589,9 +882,11 @@ jQuery(document).ready(function()
         jQuery(elTimeslotWrapper).append(elClonedRow);                        
         jQuery('.timeslot-row-recurring').last().find('input').attr('disabled', false);                        
         jQuery('.timeslot-row-recurring').last().find('select').attr('disabled', false);                                                
-        jQuery('.timeslot-row-recurring').last().find('.timeslot-recurring-current-used').attr('disabled', true);                   
-        
+        tpfwBindSeriesRow(elClonedRow);
+        jQuery(elClonedRow).prop('open', true);
+
         relabel_timeslot_rows();
+        tpfwRefreshTimeslotCard();
     })
 
 
@@ -607,10 +902,10 @@ jQuery(document).ready(function()
         jQuery(elClonedRow).removeClass('timeslot-row-template').removeClass('template').removeClass('recurring-timeslot-row-child').addClass('timeslot-row')
         let elTimeslotWrapper = jQuery('.timeslot-row-wrapper');
         jQuery(elTimeslotWrapper).append(elClonedRow);
-        jQuery('.timeslot-row').last().find('input').attr('disabled', false);
-        jQuery('.timeslot-row').last().find('.timeslot-current-used').attr('disabled', true);
-        tpfwInitTimeslotDatePicker(jQuery('.timeslot-row').last(), true);
+        jQuery(elClonedRow).find('input').attr('disabled', false);
+        tpfwInitTimeslotDatePicker(elClonedRow, true);
         relabel_timeslot_rows()
+        tpfwRefreshTimeslots();
     })
 
     /**
@@ -653,6 +948,7 @@ jQuery(document).ready(function()
             elUnit.val(iChosenUnit);
             elNumber.val(iSeconds > 0 ? (iSeconds / iChosenUnit) : '');
 
+            // Writes number x unit back into the hidden seconds field that actually submits.
             let fnRecompute = function()
             {
                 let iNumberVal = parseFloat(elNumber.val()) || 0;

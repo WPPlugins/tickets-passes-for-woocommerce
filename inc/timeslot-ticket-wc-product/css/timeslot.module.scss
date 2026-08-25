@@ -1,267 +1,578 @@
-// Rows now live inside the "Timeslots" .tpfw-card (see markup) instead of floating
-// loose below the settings cards, so this only needs its own top/bottom breathing
-// room - .tpfw-card-body already supplies the card's side padding.
-.timeslot-row-wrapper {
-    padding: 8px 0 4px;
+// The Timeslots card is a schedule, not a form: a row leads with when it runs and how full it
+// is, the date is lifted into a heading over the rows that share it, and a recurring rule leads
+// with the sentence it means while its six fields sit behind a disclosure.
+//
+// Values below are the ones in docs/mockup-timeslots-card.html, panes 3 and 4. Toolbar, day
+// heading and footer are inset 18px; rows are inset on the right only, so the state flag sits
+// flush against the card edge and reads as an edge rather than as a bullet.
+
+// Not in the shared token block on .woocommerce_options_panel - only this card needs them.
+$tpfw-hint: #646970;
+$tpfw-warn: #b45309;
+$tpfw-danger: #b32d2e;
+
+.timeslot-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    background: var(--tpfw-surface, #fff);
+    border-bottom: 1px solid var(--tpfw-border, #dcdcde);
 }
 
-// Rows read as plain list items inside the existing .tpfw-card - no border, radius or
-// stripe of their own (that duplicated the outer card's box and read as a card nested
-// inside a card). Just a divider between rows and a hover tint.
-// Two columns: .timeslot-row-fields (left, wraps its own fields) and .timeslot-row-actions
-// (right, fixed width) - both start at the same x-position on every row because the
-// actions column is a fixed width regardless of how many buttons it holds, so a child
-// row's action column lines up under the parent row's action column.
-.timeslot-row,
-.timeslot-row-recurring {
+// A segmented pill, not three buttons: this is one setting with three positions.
+.timeslot-filter {
     display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 12px 15px;
-    padding: 10px 0;
-    border-bottom: 1px solid var(--tpfw-border, #dcdcde);
-    transition: background-color .15s ease;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--tpfw-border, #dcdcde);
+    border-radius: 999px;
+    background: var(--tpfw-surface-muted, #f6f7f7);
+}
 
-    &:hover {
-        background-color: var(--tpfw-surface-muted, #f6f7f7);
+.woocommerce_options_panel .timeslot-filter button.timeslot-filter-btn {
+    height: 24px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    line-height: 24px;
+    color: $tpfw-hint;
+    cursor: pointer;
+    box-shadow: none;
+
+    &[aria-pressed="true"] {
+        background: var(--tpfw-surface, #fff);
+        color: var(--tpfw-ink, #1d2327);
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, .12);
     }
 }
 
-// Every row's fields start flush against the row's own left edge, so the parent row's
-// first field and a child row's first field always line up regardless of how many
-// fields either row has.
-.timeslot-row-fields {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 12px 15px;
-    flex: 1 1 320px;
-    min-width: 320px;
-}
-
-.timeslot-row-wrapper > .timeslot-row:last-child,
-.timeslot-row-wrapper > .timeslot-row-recurring:last-child {
-    border-bottom: none;
-}
-
-// The parent rule row is marked by a plain-text caption, not a colour block or border -
-// the "Recurring rule" label alone is enough to read the hierarchy at a glance, coloured
-// with the card's own accent so it visibly ties back to the card's left-border stripe.
-.timeslot-row-recurring::before {
-    content: "Recurring rule";
-    flex-basis: 100%;
-    order: -1;
-    font-size: 10px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    color: var(--tpfw-timeslot-accent, #3f7d4a);
-}
-
-// Generated occurrences render inside the parent rule row's flex box (appended by JS).
-// No indent, border or fill of their own - just smaller/muted type and a tighter
-// divider, so a child's fields start at the same left edge as the parent row's fields
-// and it never reads as a box of its own.
-.recurring-timeslot-children-wrapper {
-    flex-basis: 100%;
-    width: 100%;
-    margin-top: 2px;
-}
-
-.recurring-timeslot-children-text {
-    margin: 4px 0 6px;
+.timeslot-toolbar-count {
+    margin-left: auto;
     font-size: 12px;
-    font-style: italic;
-    color: #646970;
+    color: $tpfw-hint;
 }
 
-.recurring-timeslot-row-child {
+.timeslot-row-wrapper {
+    padding: 0;
+}
+
+// The date is said once per group instead of once per row - in a month of slots that is the
+// single biggest source of repeated text on the screen.
+.timeslot-day-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px 18px 6px;
+    background: var(--tpfw-surface-muted, #f6f7f7);
+    border-top: 1px solid var(--tpfw-border, #dcdcde);
     border-bottom: 1px solid var(--tpfw-border, #dcdcde);
-    padding: 6px 0;
-    font-size: 13px;
+}
+
+.timeslot-day-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: var(--tpfw-ink, #1d2327);
+}
+
+.timeslot-day-count {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: $tpfw-hint;
+    font-variant-numeric: tabular-nums;
+}
+
+.timeslot-row {
+    display: grid;
+    grid-template-columns: 9px minmax(0, 1fr) 132px 128px auto;
+    gap: 14px;
+    align-items: center;
+    padding: 9px 18px 9px 0;
+    border-bottom: 1px solid var(--tpfw-border, #dcdcde);
 
     &:last-child {
         border-bottom: none;
     }
-}
-
-.timeslot-action-manual-add-timeslot-tickets {
-    margin-left: 4px;
-    padding: 6px 14px;
-    height: auto;
-    background: #fff;
-    color: var(--tpfw-timeslot-accent, #3f7d4a);
-    border: 1px solid var(--tpfw-timeslot-accent, #3f7d4a);
-    border-radius: 4px;
-    font-size: 12px;
-    cursor: pointer;
-    transition: background .15s ease, color .15s ease;
 
     &:hover {
-        background: var(--tpfw-timeslot-accent, #3f7d4a);
-        color: #fff;
+        background: var(--tpfw-surface-muted, #f6f7f7);
     }
+}
+
+// A 9px edge rather than a badge: state is worth a glance, not a word, on every single row. The
+// word is still there in the state column and in the button titles.
+.timeslot-flag {
+    align-self: stretch;
+    background: var(--tpfw-timeslot-accent, #3f7d4a);
+}
+
+.timeslot-row.is-full .timeslot-flag {
+    background: $tpfw-warn;
+}
+
+.timeslot-row.is-past .timeslot-flag {
+    background: var(--tpfw-border, #dcdcde);
+}
+
+.timeslot-when {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+// The pickers are readonly text fields opening the air-datepicker popup - a native
+// datetime-local control can't be restyled. They read as text until touched: the values are
+// usually being read, not edited, since a saved timeslot is changed once and looked at many
+// times. The day heading already carries the date, so these show a time only; a row expanded out
+// of a recurring rule keeps its date, since those span days.
+// WooCommerce core ships ".woocommerce_options_panel input[type='text']" rules at a specificity
+// a plain class selector can't beat, hence the panel prefix here and on the quantity field.
+.woocommerce_options_panel .timeslot-when input.timeslot-start-picker,
+.woocommerce_options_panel .timeslot-when input.timeslot-end-picker {
+    flex: 0 1 78px;
+    width: 78px;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    font-size: 13.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--tpfw-ink, #1d2327);
+    text-align: center;
+    cursor: pointer;
+
+    &:hover {
+        border-color: var(--tpfw-border, #dcdcde);
+        background: #fff;
+    }
+
+    &:focus {
+        border-color: var(--tpfw-timeslot-accent, #3f7d4a);
+        background: #fff;
+        outline: none;
+        box-shadow: 0 0 0 1px var(--tpfw-timeslot-accent, #3f7d4a);
+    }
+}
+
+.timeslot-row.is-past {
+    .woocommerce_options_panel & input.timeslot-start-picker,
+    .woocommerce_options_panel & input.timeslot-end-picker {
+        color: $tpfw-hint;
+    }
+}
+
+.recurring-timeslot-row-child {
+    .woocommerce_options_panel & input.timeslot-start-picker,
+    .woocommerce_options_panel & input.timeslot-end-picker {
+        flex: 0 1 128px;
+        width: 128px;
+    }
+}
+
+.timeslot-when-dash {
+    color: $tpfw-hint;
+}
+
+.timeslot-duration {
+    font-size: 11.5px;
+    color: $tpfw-hint;
+    white-space: nowrap;
+}
+
+.timeslot-cap {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.timeslot-cap-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: $tpfw-hint;
+    font-variant-numeric: tabular-nums;
+}
+
+// The number of places is the one editable value on the line, so it sits inside the sentence it
+// belongs to. Core's panel rules float number inputs and give them a 40px block height; the
+// doubled class is what it takes to keep this one inline.
+.woocommerce_options_panel .timeslot-cap-line input.timeslot-qty.timeslot-qty {
+    display: inline-block;
+    float: none;
+    width: 52px;
+    min-height: 0;
+    height: 26px;
+    margin: 0;
+    padding: 0 6px;
+    border: 1px solid var(--tpfw-border, #dcdcde);
+    border-radius: 4px;
+    background: #fff;
+    font-size: 12.5px;
+    line-height: 24px;
+    text-align: center;
+}
+
+.timeslot-meter {
+    height: 4px;
+    border-radius: 999px;
+    background: var(--tpfw-border, #dcdcde);
+    overflow: hidden;
+
+    i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--tpfw-timeslot-accent, #3f7d4a);
+        transition: width .2s ease;
+    }
+}
+
+.timeslot-row.is-full .timeslot-meter i {
+    background: $tpfw-warn;
+}
+
+.timeslot-state {
+    font-size: 12px;
+    color: $tpfw-hint;
+    font-variant-numeric: tabular-nums;
+
+    b {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--tpfw-ink, #1d2327);
+    }
+}
+
+.timeslot-row.is-past .timeslot-state b {
+    color: $tpfw-hint;
+    font-weight: 500;
+}
+
+// Actions stay out of the way until the row is under the cursor - two buttons on every row is
+// what makes a long list feel like a control panel. Focus-within keeps them reachable by
+// keyboard, and opacity rather than display keeps the column width stable.
+// A row that has never been saved has no "see tickets" button yet, so a column sized to its
+// own contents comes out one button narrower than every saved row's and drags the whole row's
+// columns out of line. The pair of buttons is reserved whether or not both are there.
+.timeslot-row-actions {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 64px;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity .12s ease;
+}
+
+.timeslot-row:hover .timeslot-row-actions,
+.timeslot-row:focus-within .timeslot-row-actions,
+.timeslot-series-head:hover .timeslot-row-actions,
+.timeslot-series-head:focus-within .timeslot-row-actions {
+    opacity: 1;
+}
+
+// A rule is cancelled, not deleted row by row, so its own action stays visible.
+.timeslot-series-actions {
+    opacity: 1;
+}
+
+.woocommerce_options_panel .timeslot-row-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--wp-admin-theme-color, #2271b1);
+    border-radius: 3px;
+    background: var(--tpfw-surface-muted, #f6f7f7);
+    color: var(--wp-admin-theme-color, #2271b1);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: none;
+
+    svg {
+        width: 15px;
+        height: 15px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    &.timeslot-action-trash {
+        border-color: $tpfw-danger;
+        color: $tpfw-danger;
+    }
+
+    // "Cancel Series" carries its word: it ends a rule and every timeslot under it, which is not
+    // something to leave to a bin glyph.
+    &.timeslot-action-trash--text {
+        width: auto;
+        padding: 0 12px;
+    }
+
+    &:hover {
+        background: #fff;
+    }
+
+    &.hide {
+        display: none;
+    }
+}
+
+// A series is one thing the shop owner decided ("every Monday at 10"), so it gets one row that
+// says it in those words, with the six fields that encode it folded away underneath.
+.timeslot-row-recurring {
+    border-bottom: 1px solid var(--tpfw-border, #dcdcde);
+
+    &.is-loading {
+        opacity: .5;
+        pointer-events: none;
+    }
+}
+
+.timeslot-series-head {
+    display: grid;
+    grid-template-columns: 9px 20px minmax(0, 1fr) auto auto;
+    gap: 14px;
+    align-items: center;
+    padding: 11px 18px 11px 0;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+        display: none;
+    }
+
+    &:hover {
+        background: var(--tpfw-surface-muted, #f6f7f7);
+    }
+}
+
+.timeslot-row-recurring .timeslot-flag {
+    align-self: stretch;
+    background: var(--tpfw-timeslot-accent, #3f7d4a);
+}
+
+.timeslot-series-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    color: $tpfw-hint;
+
+    svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        transition: transform .15s ease;
+    }
+}
+
+.timeslot-row-recurring[open] .timeslot-series-toggle svg {
+    transform: rotate(90deg);
+}
+
+.timeslot-series-rule {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--tpfw-ink, #1d2327);
+
+    // The weeks-and-places half of the sentence is detail, not headline.
+    .timeslot-series-rule-muted {
+        font-weight: 400;
+        color: $tpfw-hint;
+    }
+}
+
+.timeslot-series-count {
+    font-size: 11.5px;
+    color: $tpfw-hint;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.timeslot-row-fields {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+    padding: 4px 18px 16px 23px;
+    background: var(--tpfw-surface-muted, #f6f7f7);
+    border-top: 1px dashed var(--tpfw-border, #dcdcde);
+}
+
+.timeslot-field {
+    min-width: 0;
+
+    // Overrides WooCommerce core's ".woocommerce_options_panel label" float/negative-margin
+    // layout technique, which otherwise shifts each label into the previous grid column.
+    &.timeslot-field label {
+        display: block;
+        float: none;
+        width: auto;
+        margin: 0 0 3px;
+        font-size: 11px;
+        line-height: 14px;
+        font-weight: 600;
+        color: $tpfw-hint;
+    }
+
+    // Core ships ".woocommerce_options_panel input[type='number']{width:50%}" at a specificity a
+    // two-class selector can't beat, so these need the panel prefix to fill their column.
+    .woocommerce_options_panel & input,
+    .woocommerce_options_panel & select {
+        width: 100%;
+        min-height: 0;
+        height: 30px;
+        margin: 0;
+        padding: 0 8px;
+        border: 1px solid #8c8f94;
+        border-radius: 4px;
+        background: #fff;
+        font-size: 13px;
+        text-align: left;
+    }
+}
+
+// The occurrences a rule has generated, fetched when the disclosure opens - listed under the
+// sentence they belong to, indented past where the flag column ends.
+.recurring-timeslot-children-wrapper {
+    background: var(--tpfw-surface, #fff);
+}
+
+.recurring-timeslot-children-head {
+    padding: 8px 18px 8px 41px;
+    border-top: 1px solid var(--tpfw-border, #dcdcde);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: $tpfw-hint;
+}
+
+// No flag of their own: the rule above already carries the state of the series.
+.timeslot-row.recurring-timeslot-row-child {
+    grid-template-columns: minmax(0, 1fr) 132px 128px auto;
+    padding: 7px 18px 7px 41px;
+    border-bottom: none;
+    border-top: 1px solid var(--tpfw-border, #dcdcde);
+
+    .timeslot-flag {
+        display: none;
+    }
+}
+
+.recurring-timeslot-children-text {
+    padding: 10px 18px 4px 41px;
+    font-size: 12px;
+    color: $tpfw-hint;
+
+    h2 {
+        margin: 0 0 4px;
+        font-size: 13px;
+        color: var(--tpfw-ink, #1d2327);
+    }
+
+    p {
+        margin: 2px 0;
+    }
+}
+
+.woocommerce_options_panel input.timeslot-action-manual-add-timeslot-tickets {
+    height: 30px;
+    margin: 8px 18px 12px 41px;
+    padding: 0 12px;
+    border: 1px solid var(--wp-admin-theme-color, #2271b1);
+    border-radius: 3px;
+    background: var(--tpfw-surface-muted, #f6f7f7);
+    color: var(--wp-admin-theme-color, #2271b1);
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: none;
+
+    &:hover {
+        background: #fff;
+    }
+}
+
+.timeslot-empty {
+    padding: 34px 18px;
+    text-align: center;
+    font-size: 13px;
+    color: $tpfw-hint;
+}
+
+.timeslot-empty-title {
+    margin: 0 0 12px;
+    font-weight: 600;
+    color: var(--tpfw-ink, #1d2327);
+}
+
+.timeslot-empty-text {
+    margin: 0;
+}
+
+.timeslot-foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    border-top: 1px solid var(--tpfw-border, #dcdcde);
+    background: var(--tpfw-surface-muted, #f6f7f7);
+    font-size: 12px;
+    color: $tpfw-hint;
+    font-variant-numeric: tabular-nums;
+
+    strong {
+        color: var(--tpfw-ink, #1d2327);
+    }
+}
+
+.timeslot-foot-note {
+    margin-left: auto;
 }
 
 .timeslot-row-divider {
     display: none;
 }
 
-.timeslot-field {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-
-    // Overrides WooCommerce core's ".woocommerce_options_panel label" float/negative-margin
-    // layout technique, which otherwise shifts each label into the previous flex column.
-    &.timeslot-field label {
-        float: none;
-        width: auto;
-        margin: 0;
-        font-size: 11px;
-        line-height: 14px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: .02em;
-        color: #50575e;
-    }
-
-    input,
-    select {
-        height: 32px;
-        padding: 4px 8px;
-        border-radius: 4px;
-        border: 1px solid #8c8f94;
-        text-align: left;
-    }
-
-    select {
-        width: 130px;
-    }
-
-    // The readonly text field that opens the air-datepicker popup (see below) - wide
-    // enough that its rendered "dd MMM yyyy, HH:mm" text is never clipped, and styled to
-    // look clickable even though it can't be typed into. It's type="text", so it's caught
-    // by the same WooCommerce-core-vs-two-class-selector width:50% problem as the qty
-    // fields above and needs the same third-class escalation.
-    .woocommerce_options_panel & input.timeslot-start-picker,
-    .woocommerce_options_panel & input.timeslot-end-picker {
-        width: 220px;
-        flex-shrink: 0;
-        cursor: pointer;
-        background: #fff;
-    }
-
-    // WooCommerce core ships ".woocommerce_options_panel input[type='number']{width:50%}"
-    // at a higher specificity (class+attribute+element) than a plain two-class selector can
-    // beat - these need the same ".woocommerce_options_panel ... input.class" escalation as
-    // the Add-timeslot button margin fix below, or the 50% wins and blows the row width out
-    // wide enough to wrap the action buttons onto their own line.
-    .woocommerce_options_panel & input.timeslot-recurring-week-number-start,
-    .woocommerce_options_panel & input.timeslot-recurring-week-number-end,
-    .woocommerce_options_panel & input.timeslot-recurring-qty,
-    .timeslot-recurring-time-start,
-    .timeslot-recurring-time-end {
-        width: 90px;
-        text-align: center;
-    }
-}
-
-.timeslot-qty-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-
-    // Same WooCommerce-core-vs-two-class-selector specificity problem as the recurring
-    // number fields above - ".woocommerce_options_panel input[type='number']{width:50%}"
-    // ties a two-class selector, so this needs a third class to reliably win regardless
-    // of stylesheet load order, or these balloon out to ~half the row's width.
-    .woocommerce_options_panel .timeslot-field & input.timeslot-current-used,
-    .woocommerce_options_panel .timeslot-field & input.timeslot-qty {
-        width: 60px;
-        height: 32px;
-        padding: 4px 8px;
-        border-radius: 4px;
-        border: 1px solid #8c8f94;
-        text-align: center;
-    }
-
-    .timeslot-current-used {
-        background: #f0f0f1;
-        color: #50575e;
-    }
-}
-
-.timeslot-row-actions {
-    // A fixed-width column (not a full-width line below the fields) so actions always
-    // read as a separate column beside the fields - fixed width regardless of button
-    // count means the leftmost button's left edge lines up on every row. Buttons wrap
-    // within that fixed width (row-major, up to ~3 per line) rather than stacking one
-    // per line, so a row's own button group reads as a compact block, not a tall list.
-    flex: 0 0 260px;
-    width: 260px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    align-content: flex-start;
-    gap: 6px;
-
-    // Text-labeled buttons (not icon glyphs) so every action reads the same way as the
-    // rest of the plugin's admin buttons ("Upload Logo", "Preview QR", ...).
-    input[type="button"] {
-        height: 32px;
-        padding: 0 12px;
-        border: 1px solid #8c8f94;
-        border-radius: 4px;
-        background: #fff;
-        color: #2c3338;
-        cursor: pointer;
-        font-size: 12px;
-        white-space: nowrap;
-
-        &:hover {
-            background: #f0f0f1;
-        }
-    }
-
-    input.timeslot-action-force-create,
-    input.timeslot-action-see-children,
-    input.timeslot-action-hide-children {
-        border-color: var(--tpfw-timeslot-accent, #3f7d4a);
-        color: var(--tpfw-timeslot-accent, #3f7d4a);
-        background: #fff;
-
-        &:hover {
-            background: var(--tpfw-timeslot-accent, #3f7d4a);
-            color: #fff;
-        }
-    }
-
-    // Destructive action styled the same outline-then-fill-on-hover way the admin
-    // dashboards style Cancel, so "delete" reads the same everywhere in the plugin.
-    // Selector must match the specificity of the input[type="button"] rule above
-    // (class+attribute+element) or the gray base border wins despite source order.
-    input.timeslot-action-trash {
-        border-color: #d63638;
-        color: #d63638;
-
-        &:hover {
-            background: #d63638;
-            color: #fff;
-        }
-    }
-}
-
-// Lives in the "Timeslots" card header now (see markup), next to the title, instead
-// of as a loose button below the row list - pushed to the header's far right so it
-// still reads clearly as "add a row to *this* card" rather than a generic action.
+// Lives in the "Timeslots" card header (see markup), next to the title, instead of as a loose
+// button below the row list - pushed to the header's far right so it still reads clearly as
+// "add a row to *this* card" rather than a generic action.
 // Selector needs to out-specificity WooCommerce core's own
 // ".woocommerce_options_panel input.button { margin-left: 8px }" (class+element+class),
 // or that wins regardless of source order and the auto-margin never applies.
 .tpfw-card-header input.timeslot-action-add.button,
 .tpfw-card-header input.timeslot-recurring-action-add.button {
-    margin-left: auto;
     align-self: center;
+}
+
+.tpfw-card-header .timeslot-card-tag + input.timeslot-action-add.button,
+.tpfw-card-header .tpfw-card-title + input.timeslot-action-add.button,
+.tpfw-card-header .timeslot-card-tag + input.timeslot-recurring-action-add.button {
+    margin-left: auto;
 }
 
 // air-datepicker popup for the Start/End pickers above. It already ships a 1px border by

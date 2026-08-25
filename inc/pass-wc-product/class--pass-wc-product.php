@@ -58,6 +58,7 @@ class TPFW_Pass_WC_Product
 		// Front end purchase flow: the per-person fields on the product page are turned into one
 		// cart line per person, then carried onto the order line as item meta.
 		add_filter('woocommerce_before_add_to_cart_button',         array($this, 'tpfw_pass_product_html'));
+		add_filter('woocommerce_add_to_cart_validation',            array($this, 'tpfw_pass_add_to_cart_validation'),                    10, 3);
 		add_action('woocommerce_add_to_cart',                       array($this, 'tpfw_annual_pass_add_to_cart_action'),         10, 6);
 		add_filter('woocommerce_get_item_data',                     array($this, 'tpfw_cart_display_meta_data'),                 10, 2);
 		add_action('woocommerce_checkout_create_order_line_item',   array($this, 'tpfw_add_pass_meta_to_order_line'),            10, 4);
@@ -227,7 +228,23 @@ class TPFW_Pass_WC_Product
             if(strtotime(get_post_meta($post->ID, '_tpfw_pass_sales_timespan_start', true)) > current_time('timestamp')) return;
             if(strtotime(get_post_meta($post->ID, '_tpfw_pass_sales_timespan_end', true)) < current_time('timestamp')) return;            
         }
-        // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook, fired here so the stock add-to-cart template renders for this product type.
+        
+        $this->oFunctions->render_product_info_table($post->ID, array(
+            'show_max_uses'   => '_tpfw_pass_show_max_uses',
+            'max_uses'        => '_tpfw_pass_max_uses',
+            'show_date'       => '_tpfw_pass_show_predefined_date',
+            'show_valid_from' => '_tpfw_pass_show_valid_from',
+            'show_valid_to'   => '_tpfw_pass_show_valid_to',
+            'start_enable'    => '_tpfw_pass_predefined_start_date_enable',
+            'start_date'      => '_tpfw_pass_predefined_start_date',
+            'duration'        => '_tpfw_pass_valid_duration',
+            'show_sales'      => '_tpfw_pass_show_sales_window',
+            'sales_enable'    => '_tpfw_pass_sales_timespan_enable',
+            'sales_start'     => '_tpfw_pass_sales_timespan_start',
+            'sales_end'       => '_tpfw_pass_sales_timespan_end',
+        ));
+
+// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook, fired here so the stock add-to-cart template renders for this product type.
         do_action( 'woocommerce_simple_add_to_cart' );
     }
 
@@ -318,7 +335,7 @@ class TPFW_Pass_WC_Product
             </span>
             <input type="hidden" class="tpfw-duration-seconds" id="<?php echo esc_attr($sId); ?>" name="<?php echo esc_attr($sId); ?>" value="<?php echo esc_attr($iSeconds); ?>" />
             <?php if(!empty($sDescription)) : ?>
-            <span class="woocommerce-help-tip" data-tip="<?php echo esc_attr($sDescription); ?>" tabindex="0"></span>
+            <span class="description"><?php echo wp_kses_post($sDescription); ?></span>
             <?php endif; ?>
         </p>
         <?php
@@ -337,9 +354,12 @@ class TPFW_Pass_WC_Product
     public function tpfw_wc_guest_qr_tab_content()
     {
         global $post;        
-        $sGuestpassQRBackgroundHexColor = '#FFFFFF';
-        $sGuestpassQRForegroundHexColor = '#000000';
-        $sGuestpassQRLabelHexColor      = '#000000';
+        $aQRColorDefaults = array('label' => '#000000', 'background' => '#FFFFFF', 'foreground' => '#000000');
+        // Named rather than repeated as literals: the reset buttons on these three rows hand the
+        // same values back, so the shipped default has one place to change.
+        $sGuestpassQRBackgroundHexColor = $aQRColorDefaults['background'];
+        $sGuestpassQRForegroundHexColor = $aQRColorDefaults['foreground'];
+        $sGuestpassQRLabelHexColor      = $aQRColorDefaults['label'];
         $sGuestpassQRText               = '';
         $sGuestpassQRLogo               = TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp';
         $iGuestpassQRLogoID             = '';
@@ -380,6 +400,7 @@ class TPFW_Pass_WC_Product
             <div class="tpfw-qr-layout">
                 <div class="tpfw-card tpfw-card--guest tpfw-qr-fields-card">
                     <div class="tpfw-card-header">
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg>
                         <h3 class="tpfw-card-title"><?php echo esc_html__('QR Appearance', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body">
@@ -393,6 +414,7 @@ class TPFW_Pass_WC_Product
                             <span class="tpfw-color-control">
                                 <input type="text" id="tpfw-label-color" name="_tpfw_guestpass_qr_label_color" class="tpfw-guestpass-qr-label-hexcolor" value="<?php echo esc_attr($sGuestpassQRLabelHexColor); ?>">
                                 <input type="color" class="tpfw-guestpass-qr-label-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sGuestpassQRLabelHexColor); ?>">
+                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['label']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                             </span>
                         </p>
 
@@ -401,6 +423,7 @@ class TPFW_Pass_WC_Product
                             <span class="tpfw-color-control">
                                 <input type="text" id="tpfw-background-color" name="_tpfw_guestpass_qr_background_color" class="tpfw-guestpass-qr-background-hexcolor" value="<?php echo esc_attr($sGuestpassQRBackgroundHexColor); ?>">
                                 <input type="color" class="tpfw-guestpass-qr-background-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sGuestpassQRBackgroundHexColor); ?>">
+                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['background']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                             </span>
                         </p>
 
@@ -409,6 +432,7 @@ class TPFW_Pass_WC_Product
                             <span class="tpfw-color-control">
                                 <input type="text" id="tpfw-foreground-color" name="_tpfw_guestpass_qr_foreground_color" class="tpfw-guestpass-qr-foreground-hexcolor" value="<?php echo esc_attr($sGuestpassQRForegroundHexColor); ?>">
                                 <input type="color" class="tpfw-guestpass-qr-foreground-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sGuestpassQRForegroundHexColor); ?>">
+                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['foreground']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                             </span>
                         </p>
                     </div>
@@ -416,6 +440,7 @@ class TPFW_Pass_WC_Product
 
                 <div class="tpfw-card tpfw-card--guest tpfw-qr-preview-card">
                     <div class="tpfw-card-header">
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
                         <h3 class="tpfw-card-title"><?php echo esc_html__('Preview', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body tpfw-card-body--preview">
@@ -456,9 +481,12 @@ class TPFW_Pass_WC_Product
     public function tpfw_wc_pass_qr_tab_content() 
     {        
         global $post;        
-        $sPassQRBackgroundHexColor = '#FFFFFF';
-        $sPassQRForegroundHexColor = '#000000';
-        $sPassQRLabelHexColor      = '#000000';
+        $aQRColorDefaults = array('label' => '#000000', 'background' => '#FFFFFF', 'foreground' => '#000000');
+        // Named rather than repeated as literals: the reset buttons on these three rows hand the
+        // same values back, so the shipped default has one place to change.
+        $sPassQRBackgroundHexColor = $aQRColorDefaults['background'];
+        $sPassQRForegroundHexColor = $aQRColorDefaults['foreground'];
+        $sPassQRLabelHexColor      = $aQRColorDefaults['label'];
         $sPassQRText               = '';        
         $sPassQRLogo               = TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp';
         $iPassQRLogoID             = '';
@@ -500,6 +528,7 @@ class TPFW_Pass_WC_Product
             <div class="tpfw-qr-layout">
                 <div class="tpfw-card tpfw-card--annual tpfw-qr-fields-card">
                     <div class="tpfw-card-header">
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg>
                         <h3 class="tpfw-card-title"><?php echo esc_html__('QR Appearance', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body">
@@ -513,6 +542,7 @@ class TPFW_Pass_WC_Product
                             <span class="tpfw-color-control">
                                 <input type="text" id="tpfw-label-color" name="_tpfw_pass_qr_label_color" class="tpfw-pass-qr-label-hexcolor" value="<?php echo esc_attr($sPassQRLabelHexColor); ?>">
                                 <input type="color" class="tpfw-pass-qr-label-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sPassQRLabelHexColor); ?>">
+                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['label']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                             </span>
                         </p>
 
@@ -521,6 +551,7 @@ class TPFW_Pass_WC_Product
                             <span class="tpfw-color-control">
                                 <input type="text" id="tpfw-background-color" name="_tpfw_pass_qr_background_color" class="tpfw-pass-qr-background-hexcolor" value="<?php echo esc_attr($sPassQRBackgroundHexColor); ?>">
                                 <input type="color" class="tpfw-pass-qr-background-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sPassQRBackgroundHexColor); ?>">
+                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['background']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                             </span>
                         </p>
 
@@ -529,6 +560,7 @@ class TPFW_Pass_WC_Product
                             <span class="tpfw-color-control">
                                 <input type="text" id="tpfw-foreground-color" name="_tpfw_pass_qr_foreground_color" class="tpfw-pass-qr-foreground-hexcolor" value="<?php echo esc_attr($sPassQRForegroundHexColor); ?>">
                                 <input type="color" class="tpfw-pass-qr-foreground-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sPassQRForegroundHexColor); ?>">
+                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['foreground']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                             </span>
                         </p>
                     </div>
@@ -536,6 +568,7 @@ class TPFW_Pass_WC_Product
 
                 <div class="tpfw-card tpfw-card--annual tpfw-qr-preview-card">
                     <div class="tpfw-card-header">
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
                         <h3 class="tpfw-card-title"><?php echo esc_html__('Preview', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body tpfw-card-body--preview">
@@ -612,6 +645,7 @@ class TPFW_Pass_WC_Product
                 ?>
                 <div class="tpfw-card tpfw-card--guest">
                     <div class="tpfw-card-header">
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M17 8h4M19 6v4"/></svg>
                         <h3 class="tpfw-card-title"><?php echo esc_html__('Guest Passes', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body">
@@ -620,7 +654,6 @@ class TPFW_Pass_WC_Product
                                 'id'          => '_tpfw_pass_guest_pass_enable',
                                 'label'       => __('Guest Pass', 'tickets-passes-for-woocommerce'),
                                 'value'       => $_pass_guest_pass_enable,
-                                'desc_tip'    => 'true',
                                 'description' => __('Enable guest pass options for customers who purchase this product.', 'tickets-passes-for-woocommerce'),
                             ));
 
@@ -631,7 +664,6 @@ class TPFW_Pass_WC_Product
                                     'type'              => 'number',
                                     'value'             => $iQuantityValue,
                                     'wrapper_class'     => $sHideClass,
-                                    'desc_tip'          => 'true',
                                     'description'       => __('How many guest passes a customer receives when purchasing this product.', 'tickets-passes-for-woocommerce'),
                                     'custom_attributes' => array(
                                                                     'step' => 'any',
@@ -676,26 +708,29 @@ class TPFW_Pass_WC_Product
         global $post;
         ?>
         <div id='pass_product_settings_general' class='panel woocommerce_options_panel'>
-            <div class="tpfw-cards">
-                    <div class="tpfw-card tpfw-card--annual">
+            <div class="tpfw-cards tpfw-cards--grid">
+                    <div class="tpfw-card tpfw-card--annual tpfw-card--wide">
                         <div class="tpfw-card-header">
+                            <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h5"/></svg>
                             <h3 class="tpfw-card-title"><?php echo esc_html__('Product Note', 'tickets-passes-for-woocommerce'); ?></h3>
+                            <span class="tpfw-card-tag"><?php echo esc_html__('Max 350 characters', 'tickets-passes-for-woocommerce'); ?></span>
                         </div>
                         <div class="tpfw-card-body">
                             <?php
+                                $_pass_note_value = get_post_meta($post->ID, '_tpfw_pass_note', true);
                                 woocommerce_wp_textarea_input(
                                     array(
                                         'id'                => '_tpfw_pass_note',
                                         'label'             => __('Note', 'tickets-passes-for-woocommerce'),
-                                        'value'             => get_post_meta($post->ID, '_tpfw_pass_note', true),
-                                        'desc_tip'          => 'true',
-                                        'description'       => __('A short note shown on the pass PDF, in the customer emails, on the order view and in My Account. Max 350 characters.', 'tickets-passes-for-woocommerce'),
+                                        'value'             => $_pass_note_value,
+                                        'description'       => __('Shown on the pass PDF, in the customer emails, on the order view and in My Account.', 'tickets-passes-for-woocommerce'),
                                         'custom_attributes' => array(
                                                             'maxlength' => '350',
                                         )
                                     )
                                 );
                             ?>
+                            <span class="tpfw-note-counter" id="tpfw-pass-note-counter"><?php echo esc_html(mb_strlen($_pass_note_value) . ' / 350'); ?></span>
                         </div>
                     </div>
 
@@ -712,6 +747,7 @@ class TPFW_Pass_WC_Product
                 ?>
                 <div class="tpfw-card tpfw-card--annual">
                     <div class="tpfw-card-header">
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v6c0 4-3.4 7.2-8 8-4.6-.8-8-4-8-8V7z"/><path d="M9 12l2 2 4-4"/></svg>
                         <h3 class="tpfw-card-title"><?php echo esc_html__('Access & Usage', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body">
@@ -722,7 +758,6 @@ class TPFW_Pass_WC_Product
                                     'label'             => __('Max Uses', 'tickets-passes-for-woocommerce'),
                                     'type'              => 'number',
                                     'value'             => $value,
-                                    'desc_tip'          => 'true',
                                     'description'       => __('The maximum number of times a pass can be checked in before further check-ins are rejected.', 'tickets-passes-for-woocommerce'),
                                     'custom_attributes' => array(
                                                         'step' => 'any',
@@ -731,63 +766,40 @@ class TPFW_Pass_WC_Product
                                     )
                                 )
                             );
+
+                        woocommerce_wp_checkbox( array(
+                            'id'          => '_tpfw_pass_show_max_uses',
+                            'label'       => __('Show On Product Page', 'tickets-passes-for-woocommerce'),
+                            'description' => __('Enable this to list the maximum number of uses in the details table on the product page.', 'tickets-passes-for-woocommerce'),
+                            'value'       => get_post_meta($post->ID, '_tpfw_pass_show_max_uses', true),
+                        ));
                         ?>
                     </div>
                 </div>
 
                 <?php
-                    $_pass_predefined_start_date_enable = get_post_meta($post->ID, '_tpfw_pass_predefined_start_date_enable', true);
-                    $_pass_predefined_start_date = get_post_meta($post->ID, '_tpfw_pass_predefined_start_date', true);
-                    if(empty($_pass_predefined_start_date))
+                    $_pass_cooldown_sec = get_post_meta($post->ID, '_tpfw_pass_cooldown_sec', true);
+                    if(empty($_pass_cooldown_sec))
                     {
-                        $value = gmdate('Y-m-d', current_time('timestamp'));
+                        $iCooldown = 1;
                     }
                     else
                     {
-                        $value = $_pass_predefined_start_date;
-                    }
-
-                    $_pass_valid_duration = get_post_meta($post->ID, '_tpfw_pass_valid_duration', true);
-                    if(empty($_pass_valid_duration))
-                    {
-                        $iValidDuration = 1;
-                    }
-                    else
-                    {
-                        $iValidDuration = (int)$_pass_valid_duration;
+                        $iCooldown = (int)$_pass_cooldown_sec;
                     }
                 ?>
                 <div class="tpfw-card tpfw-card--annual">
                     <div class="tpfw-card-header">
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Validity Window', 'tickets-passes-for-woocommerce'); ?></h3>
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
+                        <h3 class="tpfw-card-title"><?php echo esc_html__('Check-in Rules', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body">
                         <?php
-                            woocommerce_wp_checkbox( array(
-                                'id'            => '_tpfw_pass_predefined_start_date_enable',
-                                'label'         => __('Predefined Start Date', 'tickets-passes-for-woocommerce'),
-                                'desc_tip'      => 'true',
-                                'description'   => __('Enable this to make the pass valid from a fixed date, instead of the validity period starting the moment it is purchased.', 'tickets-passes-for-woocommerce'),
-                                'value'         => $_pass_predefined_start_date_enable,
-                            ));
-
-                            woocommerce_wp_text_input(
-                                array(
-                                        'id'            => '_tpfw_pass_predefined_start_date',
-                                        'label'         => __('Predefined Start Date', 'tickets-passes-for-woocommerce'),
-                                        'desc_tip'      => 'true',
-                                        'description'   => __('The fixed date the pass becomes valid from, regardless of when it was purchased.', 'tickets-passes-for-woocommerce'),
-                                        'value'         => $value,
-                                        'wrapper_class' => ($_pass_predefined_start_date_enable == 'yes' ) ? '' : 'hide',
-                                        'type'          => 'date',
-                                )
-                            );
-
                             $this->render_duration_field(
-                                '_tpfw_pass_valid_duration',
-                                __('Valid Duration', 'tickets-passes-for-woocommerce'),
-                                __('How long a pass is valid, from the point of purchase.', 'tickets-passes-for-woocommerce'),
-                                $iValidDuration
+                                '_tpfw_pass_cooldown_sec',
+                                __('Checkin Cooldown', 'tickets-passes-for-woocommerce'),
+                                __('The minimum time required between check-ins on a pass that allows multiple uses.', 'tickets-passes-for-woocommerce'),
+                                $iCooldown
                             );
                         ?>
                     </div>
@@ -814,9 +826,14 @@ class TPFW_Pass_WC_Product
                     {
                         $sEndValue = $_pass_sales_timespan_end;
                     }
+                    if($sEndValue < $sStartValue)
+                    {
+                        $sEndValue = $sStartValue;
+                    }
                 ?>
                 <div class="tpfw-card tpfw-card--annual">
                     <div class="tpfw-card-header">
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l2-4h12l2 4"/><path d="M4 8h16v12H4z"/><path d="M9 12h6"/></svg>
                         <h3 class="tpfw-card-title"><?php echo esc_html__('Sales Window', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body">
@@ -824,7 +841,6 @@ class TPFW_Pass_WC_Product
                             woocommerce_wp_checkbox( array(
                                 'id'          => '_tpfw_pass_sales_timespan_enable',
                                 'label'       => __('Sales Timespan', 'tickets-passes-for-woocommerce'),
-                                'desc_tip'    => 'true',
                                 'description' => __('Enable this to restrict purchasing to a specific date range - the product can only be bought while today\'s date falls within it.', 'tickets-passes-for-woocommerce'),
                                 'value'       => $_pass_sales_timespan_enable,
                             ));
@@ -833,7 +849,6 @@ class TPFW_Pass_WC_Product
                                 array(
                                         'id'            => '_tpfw_pass_sales_timespan_start',
                                         'label'         => __('Sales Timespan, Start Date', 'tickets-passes-for-woocommerce'),
-                                        'desc_tip'      => 'true',
                                         'description'   => __('The date from which this product can be purchased.', 'tickets-passes-for-woocommerce'),
                                         'value'         => $sStartValue,
                                         'wrapper_class' => ($_pass_sales_timespan_enable == 'yes' ) ? '' : 'hide',
@@ -845,40 +860,160 @@ class TPFW_Pass_WC_Product
                                 array(
                                         'id'            => '_tpfw_pass_sales_timespan_end',
                                         'label'         => __('Sales Timespan, End Date', 'tickets-passes-for-woocommerce'),
-                                        'desc_tip'      => 'true',
                                         'description'   => __('The date after which this product can no longer be purchased.', 'tickets-passes-for-woocommerce'),
                                         'value'         => $sEndValue,
                                         'wrapper_class' => ($_pass_sales_timespan_enable == 'yes' ) ? '' : 'hide',
                                         'type'          => 'date',
+                                        'custom_attributes' => array('min' => $sStartValue),
                                 )
                             );
+
+                                woocommerce_wp_checkbox( array(
+                                    'id'            => '_tpfw_pass_show_sales_window',
+                                    'label'         => __('Show On Product Page', 'tickets-passes-for-woocommerce'),
+                                    'description'   => __('Enable this to list the dates between which the pass can be bought in the details table on the product page.', 'tickets-passes-for-woocommerce'),
+                                    'value'         => get_post_meta($post->ID, '_tpfw_pass_show_sales_window', true),
+                                    'wrapper_class' => ($_pass_sales_timespan_enable == 'yes' ) ? '' : 'hide',
+                                ));
                         ?>
                     </div>
                 </div>
 
                 <?php
-                    $_pass_cooldown_sec = get_post_meta($post->ID, '_tpfw_pass_cooldown_sec', true);
-                    if(empty($_pass_cooldown_sec))
+                    $_pass_predefined_start_date_enable = get_post_meta($post->ID, '_tpfw_pass_predefined_start_date_enable', true);
+                    $_pass_user_start_date_enable = get_post_meta($post->ID, '_tpfw_pass_user_start_date_enable', true);
+                    $_pass_predefined_start_date = get_post_meta($post->ID, '_tpfw_pass_predefined_start_date', true);
+                    if(empty($_pass_predefined_start_date))
                     {
-                        $iCooldown = 1;
+                        $value = gmdate('Y-m-d', current_time('timestamp'));
                     }
                     else
                     {
-                        $iCooldown = (int)$_pass_cooldown_sec;
+                        $value = $_pass_predefined_start_date;
+                    }
+
+                    // A blank range is not "no limit" here - it is a product that has never had
+                    // the fields saved, so it opens on the same year-long default the picker uses.
+                    $sUserStartDateMin = get_post_meta($post->ID, '_tpfw_pass_user_start_date_min', true);
+                    $sUserStartDateMax = get_post_meta($post->ID, '_tpfw_pass_user_start_date_max', true);
+                    $sToday            = gmdate('Y-m-d', current_time('timestamp'));
+                    if(empty($sUserStartDateMin) || $sUserStartDateMin < $sToday) $sUserStartDateMin = $sToday;
+                    if(empty($sUserStartDateMax) || $sUserStartDateMax < $sUserStartDateMin) $sUserStartDateMax = gmdate('Y-m-d', strtotime('+1 year', current_time('timestamp')));
+
+                    $_pass_valid_duration = get_post_meta($post->ID, '_tpfw_pass_valid_duration', true);
+                    if(empty($_pass_valid_duration))
+                    {
+                        $iValidDuration = 1;
+                    }
+                    else
+                    {
+                        $iValidDuration = (int)$_pass_valid_duration;
                     }
                 ?>
                 <div class="tpfw-card tpfw-card--annual">
                     <div class="tpfw-card-header">
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Check-in Rules', 'tickets-passes-for-woocommerce'); ?></h3>
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+                        <h3 class="tpfw-card-title"><?php echo esc_html__('Validity Window', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body">
                         <?php
-                            $this->render_duration_field(
-                                '_tpfw_pass_cooldown_sec',
-                                __('Checkin Cooldown', 'tickets-passes-for-woocommerce'),
-                                __('The minimum time required between check-ins on a pass that allows multiple uses.', 'tickets-passes-for-woocommerce'),
-                                $iCooldown
+                            woocommerce_wp_checkbox( array(
+                                'id'            => '_tpfw_pass_predefined_start_date_enable',
+                                'label'         => __('Predefined Start Date', 'tickets-passes-for-woocommerce'),
+                                'description'   => __('Enable this to make the pass valid from a fixed date, instead of the validity period starting the moment it is purchased.', 'tickets-passes-for-woocommerce'),
+                                'value'         => $_pass_predefined_start_date_enable,
+                            ));
+
+                            woocommerce_wp_text_input(
+                                array(
+                                        'id'            => '_tpfw_pass_predefined_start_date',
+                                        'label'         => __('Predefined Start Date', 'tickets-passes-for-woocommerce'),
+                                        'description'   => __('The fixed date the pass becomes valid from, regardless of when it was purchased.', 'tickets-passes-for-woocommerce'),
+                                        'value'         => $value,
+                                        'wrapper_class' => ($_pass_predefined_start_date_enable == 'yes' ) ? '' : 'hide',
+                                        'type'          => 'date',
+                                )
                             );
+
+                                                            // Mutually exclusive with the fixed date above: the pass is valid
+                                // either from a date the shop picked or from one the customer picks,
+                                // never both. The JS unticks whichever was on; the save handler is what
+                                // actually enforces it, so a stale POST cannot store both.
+                                woocommerce_wp_checkbox( array(
+                                    'id'          => '_tpfw_pass_user_start_date_enable',
+                                    'label'       => __('Customer Selected Start Date', 'tickets-passes-for-woocommerce'),
+                                    'description' => __('Enable this to let the customer pick the date the pass is valid from, on the product page. Cannot be combined with a predefined start date.', 'tickets-passes-for-woocommerce'),
+                                    'value'       => $_pass_user_start_date_enable,
+                                ));
+
+                                // Bounds for the product page calendar. Without them it would offer
+                                // every date from today onwards, which is rarely what a dated pass
+                                // wants - so they default to a year's worth rather than to open ended.
+                                woocommerce_wp_text_input(
+                                    array(
+                                            'id'            => '_tpfw_pass_user_start_date_min',
+                                            'label'         => __('Selectable From', 'tickets-passes-for-woocommerce'),
+                                            'description'   => __('The earliest date the customer can pick on the product page.', 'tickets-passes-for-woocommerce'),
+                                            'value'         => $sUserStartDateMin,
+                                            'wrapper_class' => ($_pass_user_start_date_enable == 'yes') ? '' : 'hide',
+                                            'type'          => 'date',
+                                            // A range that opens in the past would offer dates the add-to-cart
+                                            // validation then refuses, so neither end can be set behind today.
+                                            'custom_attributes' => array('min' => $sToday),
+                                    )
+                                );
+
+                                woocommerce_wp_text_input(
+                                    array(
+                                            'id'            => '_tpfw_pass_user_start_date_max',
+                                            'label'         => __('Selectable To', 'tickets-passes-for-woocommerce'),
+                                            'description'   => __('The latest date the customer can pick on the product page.', 'tickets-passes-for-woocommerce'),
+                                            'value'         => $sUserStartDateMax,
+                                            'wrapper_class' => ($_pass_user_start_date_enable == 'yes') ? '' : 'hide',
+                                            'type'          => 'date',
+                                            // Kept in step with the near end by the panel's JS; the save
+                                            // handler is what actually refuses a range that runs backwards.
+                                            'custom_attributes' => array('min' => $sUserStartDateMin),
+                                    )
+                                );
+
+$this->render_duration_field(
+                                '_tpfw_pass_valid_duration',
+                                __('Valid Duration', 'tickets-passes-for-woocommerce'),
+                                __('How long a pass is valid, from the point of purchase.', 'tickets-passes-for-woocommerce'),
+                                $iValidDuration
+                            );
+
+                                // A fixed date is the one thing worth publishing about a dated pass,
+                                // so it replaces the validity window rather than being listed beside it.
+                                woocommerce_wp_checkbox( array(
+                                    'id'            => '_tpfw_pass_show_predefined_date',
+                                    'label'         => __('Show Date On Product Page', 'tickets-passes-for-woocommerce'),
+                                    'description'   => __('Enable this to list the predefined date in the details table on the product page.', 'tickets-passes-for-woocommerce'),
+                                    'value'         => get_post_meta($post->ID, '_tpfw_pass_show_predefined_date', true),
+                                    'wrapper_class' => ($_pass_predefined_start_date_enable == 'yes') ? '' : 'hide',
+                                ));
+
+                                // Only offered when the shop owns the dates and they are a window - a
+                                // customer-picked start date is not known until the pass is bought,
+                                // and a predefined one publishes itself through the row above.
+                                $sHideValidWindow = ($_pass_user_start_date_enable == 'yes' || $_pass_predefined_start_date_enable == 'yes') ? 'hide' : '';
+
+                                woocommerce_wp_checkbox( array(
+                                    'id'            => '_tpfw_pass_show_valid_from',
+                                    'label'         => __('Show Valid from On Product Page', 'tickets-passes-for-woocommerce'),
+                                    'description'   => __('Enable this to list the date the pass becomes valid in the details table on the product page.', 'tickets-passes-for-woocommerce'),
+                                    'value'         => get_post_meta($post->ID, '_tpfw_pass_show_valid_from', true),
+                                    'wrapper_class' => $sHideValidWindow,
+                                ));
+
+                                woocommerce_wp_checkbox( array(
+                                    'id'            => '_tpfw_pass_show_valid_to',
+                                    'label'         => __('Show Valid to On Product Page', 'tickets-passes-for-woocommerce'),
+                                    'description'   => __('Enable this to list the date the pass expires in the details table on the product page.', 'tickets-passes-for-woocommerce'),
+                                    'value'         => get_post_meta($post->ID, '_tpfw_pass_show_valid_to', true),
+                                    'wrapper_class' => $sHideValidWindow,
+                                ));
                         ?>
                     </div>
                 </div>
@@ -922,6 +1057,7 @@ class TPFW_Pass_WC_Product
                 ?>
                 <div class="tpfw-card tpfw-card--annual">
                     <div class="tpfw-card-header">
+                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 17c1-2.2 2.6-3.2 4.5-3.2s3.5 1 4.5 3.2"/></svg>
                         <h3 class="tpfw-card-title"><?php echo esc_html__('Profile Photos', 'tickets-passes-for-woocommerce'); ?></h3>
                     </div>
                     <div class="tpfw-card-body">
@@ -930,7 +1066,6 @@ class TPFW_Pass_WC_Product
                                 'id'          => '_tpfw_pass_profile_image_upload_enable',
                                 'label'       => __('Profile Image Upload', 'tickets-passes-for-woocommerce'),
                                 'value'       => $_pass_profile_image_upload_enable,
-                                'desc_tip'    => 'true',
                                 'description' => __('Enable profile photo upload for customers who purchase this product.', 'tickets-passes-for-woocommerce'),
                             ));
 
@@ -941,7 +1076,6 @@ class TPFW_Pass_WC_Product
                                     'options'           => $aAlgoOptions,
                                     'value'             => $sAlgoValue,
                                     'wrapper_class'     => ($_pass_profile_image_upload_enable == 'yes' ) ? '' : 'hide',
-                                    'desc_tip'          => 'true',
                                     'description'       => __('Controls which library compresses uploaded profile photos. If no options are available, your host has neither the GD nor ImageMagick extension installed, so users won\'t be able to upload a photo.', 'tickets-passes-for-woocommerce'),
                                 )
                             );
@@ -953,7 +1087,6 @@ class TPFW_Pass_WC_Product
                                     'type'              => 'number',
                                     'value'             => $iMaxSizeValue,
                                     'wrapper_class'     => ($_pass_profile_image_upload_enable == 'yes' ) ? '' : 'hide',
-                                    'desc_tip'          => 'true',
                                     'description'       => __('The maximum file size, in MB, allowed for an uploaded profile photo.', 'tickets-passes-for-woocommerce'),
                                     'custom_attributes' => array(
                                                         'step' => 'any',
@@ -1172,6 +1305,7 @@ class TPFW_Pass_WC_Product
             $_pass_sales_timespan_start       = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_sales_timespan_start'] ?? ''));
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
             $_pass_sales_timespan_end         = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_sales_timespan_end'] ?? ''));            
+            $_pass_sales_timespan_end = $this->oFunctions->clamp_sales_timespan_end($_pass_sales_timespan_start, $_pass_sales_timespan_end);
             update_post_meta($post_id, '_tpfw_pass_sales_timespan_start', sanitize_text_field(esc_attr($_pass_sales_timespan_start)));
             update_post_meta($post_id, '_tpfw_pass_sales_timespan_end', sanitize_text_field(esc_attr($_pass_sales_timespan_end)));            
             update_post_meta($post_id, '_tpfw_pass_sales_timespan_enable', sanitize_text_field(esc_attr($_pass_sales_timespan_enable)));
@@ -1182,6 +1316,9 @@ class TPFW_Pass_WC_Product
             delete_post_meta($post_id, '_tpfw_pass_sales_timespan_end');            
             delete_post_meta($post_id, '_tpfw_pass_sales_timespan_enable');
         }
+
+        // Without a sales window there are no dates to publish.
+        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_show_sales_window', $_pass_sales_timespan_enable == 'yes');
 		
 		$sPreviewPassName = $post_id.'-pass-preview';
 		$this->oFunctions->create_qr_code(
@@ -1269,6 +1406,30 @@ class TPFW_Pass_WC_Product
             update_post_meta($post_id, '_tpfw_pass_max_uses', sanitize_text_field(esc_attr($_pass_max_uses)));
         }
 
+        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_show_max_uses');
+
+        // Mutually exclusive with the predefined start date below - the customer picks the date or
+        // the shop does, never both. Enforced here so a stale POST cannot store the pair.
+        $bUserStartDate = $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_user_start_date_enable');
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
+        $_pass_predefined_start_date_enable = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_predefined_start_date_enable'] ?? ''));
+        $bPredefinedStartDate               = ($_pass_predefined_start_date_enable == 'yes' && !$bUserStartDate);
+
+        // Nothing to publish up front when the date is the customer's to pick, and a predefined
+        // date publishes itself through its own row rather than as a window.
+        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_show_valid_from', !$bUserStartDate && !$bPredefinedStartDate);
+        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_show_valid_to', !$bUserStartDate && !$bPredefinedStartDate);
+        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_show_predefined_date', $bPredefinedStartDate);
+
+        // The range the product page calendar offers, kept only while the customer owns the date.
+        $this->oFunctions->save_customer_date_range(
+            $post_id,
+            $bUserStartDate,
+            '_tpfw_pass_user_start_date_min',
+            '_tpfw_pass_user_start_date_max'
+        );
+
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
         $_pass_valid_duration = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_valid_duration'] ?? ''));
         if(!empty($_pass_valid_duration)) 
@@ -1276,9 +1437,7 @@ class TPFW_Pass_WC_Product
             update_post_meta($post_id, '_tpfw_pass_valid_duration', sanitize_text_field(esc_attr($_pass_valid_duration)));
         }
 
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_pass_predefined_start_date_enable   = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_predefined_start_date_enable'] ?? ''));
-        if($_pass_predefined_start_date_enable == 'yes')
+        if($bPredefinedStartDate)
         {
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
             $_pass_predefined_start_date   = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_predefined_start_date'] ?? ''));
@@ -1509,6 +1668,13 @@ class TPFW_Pass_WC_Product
             if(get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_predefined_start_date_enable', true) == 'yes')
             {                
                 $sStartDate = gmdate('Y-m-d H:i:s', strtotime(get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_predefined_start_date', true)));
+            }
+            // A date the customer picked wins over both defaults - it is the one they were shown,
+            // and it was written onto the order line at checkout.
+            $sPickedStartDate = $oOrderItem->get_meta('tpfw_start_date');
+            if(!empty($sPickedStartDate))
+            {
+                $sStartDate = gmdate('Y-m-d H:i:s', strtotime($sPickedStartDate));
             }
             $sEndDate = gmdate('Y-m-d H:i:s', (strtotime($sStartDate)+(int)$iProductValidDuration));
             
@@ -1805,10 +1971,55 @@ class TPFW_Pass_WC_Product
 			{
 				$item->update_meta_data('tpfw_lastname', sanitize_text_field($values['lastname']));                
 			}
+
+			if(!empty($values['tpfw_start_date']))
+			{
+				$item->update_meta_data('tpfw_start_date', sanitize_text_field($values['tpfw_start_date']));
+				$this->oFunctions->add_valid_to_order_item_meta($item, $values['tpfw_start_date'], '_tpfw_pass_valid_duration');
+			}
         }
     } 
 
+    
     /**
+     * Blocks the add-to-cart when the customer picks the start date but has not picked one.
+     *
+     * @param bool $passed           Whether validation has passed so far.
+     * @param int  $product_id       Product being added.
+     * @param int  $request_quantity Quantity WooCommerce intends to add.
+     * @return bool False to block the add-to-cart, otherwise the incoming value.
+     */
+    public function tpfw_pass_add_to_cart_validation($passed, $product_id, $request_quantity)
+    {
+        $oProduct = wc_get_product($product_id);
+        if(!is_a($oProduct, 'TPFW_Product_Pass')) return $passed;
+        if(get_post_meta($product_id, '_tpfw_pass_user_start_date_enable', true) != 'yes') return $passed;
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies its own add-to-cart nonce; this only reads the posted date.
+        $sStartDate = sanitize_text_field(wp_unslash($_POST['tpfw-start-date'] ?? ''));
+        if($sStartDate === '' || strtotime($sStartDate) === false)
+        {
+            wc_add_notice(__('Please pick a start date before adding this to the cart.', 'tickets-passes-for-woocommerce'), 'error');
+            return false;
+        }
+
+        // Both ends compared as date strings rather than timestamps, so the near end does not
+        // expire at midday and the far end stays inclusive of its own date.
+        $sMinDate = get_post_meta($product_id, '_tpfw_pass_user_start_date_min', true);
+        $sMaxDate = get_post_meta($product_id, '_tpfw_pass_user_start_date_max', true);
+        $sToday   = gmdate('Y-m-d', current_time('timestamp'));
+        if($sMinDate == '' || $sMinDate < $sToday) $sMinDate = $sToday;
+
+        if($sStartDate < $sMinDate || ($sMaxDate != '' && $sStartDate > $sMaxDate))
+        {
+            wc_add_notice(__('Please pick a date within the dates offered for this pass.', 'tickets-passes-for-woocommerce'), 'error');
+            return false;
+        }
+
+        return $passed;
+    }
+
+/**
      * Splits one "add to cart" of N passes into N single-quantity cart lines, one per named person.
      *
      * The product page collects a name (and optionally an email) per person; this replaces the
@@ -1848,7 +2059,12 @@ class TPFW_Pass_WC_Product
             }
 
 
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- read-only input used to decide what to display; no state is changed.
+            
+            // The same picked date applies to every person on this add-to-cart, so read it once.
+            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies its own add-to-cart nonce; this only reads the posted date.
+            $sCustomerStartDate = sanitize_text_field(wp_unslash($_POST['tpfw-start-date'] ?? ''));
+
+// phpcs:ignore WordPress.Security.NonceVerification.Missing -- read-only input used to decide what to display; no state is changed.
             foreach(map_deep(wp_unslash($_POST['persons'] ?? array()), 'sanitize_text_field') as $iPersonKey => $oPerson)
             {
                 if(empty($oPerson['firstname']) || !isset($oPerson['firstname']) || $oPerson['firstname'] == "") continue;
@@ -1863,7 +2079,8 @@ class TPFW_Pass_WC_Product
 
                 $aCartData['unique_key'] = md5(microtime().wp_rand());
                 $aCartData['firstname']  = sanitize_text_field($oPerson['firstname']);
-                $aCartData['lastname']   = sanitize_text_field($oPerson['lastname']);	                
+                $aCartData['lastname']   = sanitize_text_field($oPerson['lastname']);
+                if($sCustomerStartDate !== '') $aCartData['tpfw_start_date'] = $sCustomerStartDate;	                
                 $oCart->add_to_cart($product_id, 1, $variation_id, array(), $aCartData);				
             }			
             $oCart->remove_cart_item($cart_id);			
@@ -1907,15 +2124,22 @@ class TPFW_Pass_WC_Product
             {                
                 $sStartDate = gmdate($sDateTimeFormat, strtotime(get_post_meta($cart_item_data['product_id'], '_tpfw_pass_predefined_start_date', true)));
             }
+            // A date the customer picked wins over both defaults - it is the one they were shown.
+            if(!empty($cart_item_data['tpfw_start_date']))
+            {
+                $sStartDate = gmdate($sDateTimeFormat, strtotime($cart_item_data['tpfw_start_date']));
+            }
             $sEndDate = gmdate($sDateTimeFormat, (strtotime($sStartDate)+(int)get_post_meta($cart_item_data['product_id'], '_tpfw_pass_valid_duration', true)));
 
+            // Every case - shop-set date, customer-picked date or valid-from-purchase - is shown
+            // as the same window, so the cart, checkout and order line all read alike.
             $item_data[] = array(
-                'key'   => __('Valid From', 'tickets-passes-for-woocommerce'),
+                'key'   => __('Valid from', 'tickets-passes-for-woocommerce'),
                 'value' => wc_clean(trim($sStartDate)),
             );
             
             $item_data[] = array(
-                'key'   => __('Valid To', 'tickets-passes-for-woocommerce'),
+                'key'   => __('Valid to', 'tickets-passes-for-woocommerce'),
                 'value' => wc_clean(trim($sEndDate)),
             );         
         }
@@ -1959,37 +2183,63 @@ class TPFW_Pass_WC_Product
 					'--tpfw-accent:%s;--tpfw-accent-fg:%s;--tpfw-ink:%s;--tpfw-border:%s;--tpfw-bg:%s;--tpfw-hint:%s;',
 					esc_attr($sColorAccent), esc_attr($sColorAccentFg), esc_attr($sColorText), esc_attr($sColorBorder), esc_attr($sColorBackground), esc_attr($sColorHint)
 				);
+
+				if(get_post_meta($post->ID, '_tpfw_pass_user_start_date_enable', true) == 'yes')
+				{
+					$this->oFunctions->render_customer_start_date_picker(
+						$sColorStyle,
+						__('Select a Start Date', 'tickets-passes-for-woocommerce'),
+						__('Pick the date this pass should be valid from.', 'tickets-passes-for-woocommerce'),
+						get_post_meta($post->ID, '_tpfw_pass_user_start_date_min', true),
+						get_post_meta($post->ID, '_tpfw_pass_user_start_date_max', true)
+					);
+				}
 				?>
-				<div class="season-passes" data-person-label="<?php echo esc_attr__('Person', 'tickets-passes-for-woocommerce'); ?>" style="<?php echo esc_attr($sColorStyle); ?>">
-                    <div class="season-passes-label">
-                        <label for="type"><?php echo esc_html__('Passes', 'tickets-passes-for-woocommerce'); ?></label>
-                        <p class="season-passes-hint"><?php echo esc_html($sPassHintText); ?></p>
-                    </div>
-                    <div class="value">
-                        <div class="season-pass-person">
-                            <?php /* translators: %d: position of this person in the pass, e.g. "Person 1". */ ?>
-                            <span class="season-pass-person-number"><?php echo esc_html(sprintf(__('Person %d', 'tickets-passes-for-woocommerce'), 1)); ?></span>
-                            <div class="person-box email-checkbox-box">
-                                <label class="email-label">
-                                    <input class="season-pass-email-checkbox" type="checkbox" name="persons[1][emailchecked]" />
-                                    <span><?php echo esc_html__('Email this person their own pass', 'tickets-passes-for-woocommerce'); ?></span>
-                                </label>
-                            </div>
-                            <div class="season-pass-person-names">
-                                <div class="person-box">
-                                    <input class="season-pass-person-firstname" name="persons[1][firstname]" type="text" value="" placeholder="<?php echo esc_attr__('Firstname', 'tickets-passes-for-woocommerce'); ?>">
-                                    <span class="field-error"><?php echo esc_html__('Enter a first name.', 'tickets-passes-for-woocommerce'); ?></span>
-                                </div>
-                                <div class="person-box">
-                                    <input class="season-pass-person-lastname" name="persons[1][lastname]" type="text" value="" placeholder="<?php echo esc_attr__('Lastname', 'tickets-passes-for-woocommerce'); ?>">
-                                    <span class="field-error"><?php echo esc_html__('Enter a last name.', 'tickets-passes-for-woocommerce'); ?></span>
-                                </div>
-                            </div>
-                            <div class="person-box email-box" style="display: none;">
-                                <input class="season-pass-person-email" name="persons[1][email]" type="text" value="" placeholder="<?php echo esc_attr__('Email address', 'tickets-passes-for-woocommerce'); ?>">
-                                <span class="field-error"><?php echo esc_html__('Enter a valid email address.', 'tickets-passes-for-woocommerce'); ?></span>
-                            </div>
+				<div class="season-passes tpfw-roster" data-count-one="<?php echo esc_attr__('%d person', 'tickets-passes-for-woocommerce'); ?>" data-count-many="<?php echo esc_attr__('%d people', 'tickets-passes-for-woocommerce'); ?>" style="<?php echo esc_attr($sColorStyle); ?>">
+                    <div class="tpfw-roster-head">
+                        <div>
+                            <label for="type"><?php echo esc_html__('Passes', 'tickets-passes-for-woocommerce'); ?></label>
+                            <p class="tpfw-roster-hint"><?php echo esc_html($sPassHintText); ?></p>
                         </div>
+                        <?php /* Writes the WooCommerce quantity input below and lets its change handler do the rest, so the party size is set on the block it fills rather than under it. */ ?>
+                        <div class="tpfw-stepper">
+                            <button type="button" data-step="-1" aria-label="<?php echo esc_attr__('One fewer person', 'tickets-passes-for-woocommerce'); ?>">&minus;</button>
+                            <span class="tpfw-stepper-value" data-tpfw-count>1</span>
+                            <button type="button" data-step="1" aria-label="<?php echo esc_attr__('One more person', 'tickets-passes-for-woocommerce'); ?>">+</button>
+                        </div>
+                    </div>
+                    <ul class="value tpfw-roster-list">
+                        <li class="season-pass-person tpfw-roster-row">
+                            <?php /* Number while the row is empty, initials once it is named - the row's whole status readout. */ ?>
+                            <span class="tpfw-avatar" data-tpfw-avatar>1</span>
+                            <div class="tpfw-namefield">
+                                <input class="season-pass-person-firstname" name="persons[1][firstname]" type="text" value="" placeholder="<?php echo esc_attr__('Firstname', 'tickets-passes-for-woocommerce'); ?>">
+                                <input class="season-pass-person-lastname" name="persons[1][lastname]" type="text" value="" placeholder="<?php echo esc_attr__('Lastname', 'tickets-passes-for-woocommerce'); ?>">
+                            </div>
+                            <div class="tpfw-rowtools">
+                                <?php /* The checkbox stays in the form so the posted shape is unchanged - the button is only its label. */ ?>
+                                <button type="button" class="tpfw-iconbtn season-pass-email-toggle" aria-pressed="false" title="<?php echo esc_attr__('Email this person their own pass', 'tickets-passes-for-woocommerce'); ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></button>
+                                <input class="season-pass-email-checkbox" type="checkbox" name="persons[1][emailchecked]" hidden />
+                            </div>
+                            <p class="field-error tpfw-error-name"><?php echo esc_html__('Enter a first and last name.', 'tickets-passes-for-woocommerce'); ?></p>
+                            <div class="email-box tpfw-roster-email">
+                                <input class="season-pass-person-email" name="persons[1][email]" type="text" value="" placeholder="<?php echo esc_attr__('Email address', 'tickets-passes-for-woocommerce'); ?>">
+                                <p class="field-error tpfw-error-email"><?php echo esc_html__('Enter a valid email address.', 'tickets-passes-for-woocommerce'); ?></p>
+                                <p class="tpfw-roster-email-hint"><?php echo esc_html__('They get their own copy of the pass at this address.', 'tickets-passes-for-woocommerce'); ?></p>
+                            </div>
+                        </li>
+                    </ul>
+                    <button type="button" class="tpfw-roster-add" data-step="1"><?php echo esc_html__('+ Add another person', 'tickets-passes-for-woocommerce'); ?></button>
+                    <div class="tpfw-roster-foot">
+                        <span><?php
+                            printf(
+                                /* translators: 1: number of people named so far, 2: total number of people on the pass. */
+                                esc_html__('%1$s of %2$s named', 'tickets-passes-for-woocommerce'),
+                                '<strong data-tpfw-named>0</strong>',
+                                '<strong data-tpfw-total>1</strong>'
+                            );
+                        ?></span>
+                        <span class="tpfw-progress"><i data-tpfw-bar></i></span>
                     </div>
                 </div>
 				<?php
@@ -2072,17 +2322,19 @@ class TPFW_Pass_WC_Product
 			wp_send_json_error($response);
 		}
 		$sPassStatisticTableName = $wpdb->prefix . "tpfw_pass_stats";
-		$sStatisticSQL                 = $wpdb->prepare('SELECT * FROM %i WHERE nano_id_fk = %s AND deleted is NULL', $sPassStatisticTableName, $nano_id);
+		// COUNT(*), not SELECT *: this only ever needed the number, and the rows it used to
+		// pull back grow with every scan of a high max_uses ticket or pass.
+		$sStatisticSQL                 = $wpdb->prepare('SELECT COUNT(*) FROM %i WHERE nano_id_fk = %s AND deleted IS NULL', $sPassStatisticTableName, $nano_id);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sStatisticSQL is the return value of $wpdb->prepare() above.
-		$aStatisticResults             = $wpdb->get_results($sStatisticSQL);
+		$iUsedCount             = (int)$wpdb->get_var($sStatisticSQL);
         $bMaxUsesReached    = false;
-        if(count($aStatisticResults) >= $max_uses)
+        if($iUsedCount >= $max_uses)
         {            
             $bMaxUsesReached    = true;
         }
 		
 		$response['sMessage']        = __('Pass successfully checked in', 'tickets-passes-for-woocommerce');
-		$response['sNewUses']        = count($aStatisticResults) . ' / ' . $max_uses;
+		$response['sNewUses']        = $iUsedCount . ' / ' . $max_uses;
 		$response['bMaxUsesReached'] = $bMaxUsesReached;
 		wp_send_json_success($response);
     }

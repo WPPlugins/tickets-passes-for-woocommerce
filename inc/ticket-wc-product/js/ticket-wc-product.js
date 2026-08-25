@@ -51,6 +51,7 @@ jQuery(document).ready(function()
             elUnit.val(iChosenUnit);
             elNumber.val(iSeconds > 0 ? (iSeconds / iChosenUnit) : '');
 
+            // Writes number x unit back into the hidden seconds field that actually submits.
             let fnRecompute = function()
             {
                 let iNumberVal = parseFloat(elNumber.val()) || 0;
@@ -63,6 +64,12 @@ jQuery(document).ready(function()
         });
     }
     tpfwInitDurationFields();
+
+    // Keeps the "x / 350" counter under the Product Note textarea in sync as the shop owner types.
+    jQuery('#_tpfw_ticket_note').on('input', function()
+    {
+        jQuery('#tpfw-ticket-note-counter').text(jQuery(this).val().length + ' / 350');
+    });
 
     /**
      * Picks black or white text for a given background colour.
@@ -273,25 +280,87 @@ jQuery(document).ready(function()
         if(jQuery('#_tpfw_ticket_predefined_start_date_enable').is(':checked'))
         {
             jQuery('#_tpfw_ticket_predefined_start_date').closest('p').removeClass('hide')
+            // A fixed date and a customer-picked one are two answers to the same question,
+            // so switching one on switches the other off rather than refusing the click.
+            jQuery('#_tpfw_ticket_user_start_date_enable').prop('checked', false).trigger('change')
+            // A fixed date publishes itself, so it replaces the validity window rows rather
+            // than being listed alongside them.
+            jQuery('#_tpfw_ticket_show_predefined_date').closest('p').removeClass('hide')
+            jQuery('#_tpfw_ticket_show_valid_from').prop('checked', false).closest('p').addClass('hide')
+            jQuery('#_tpfw_ticket_show_valid_to').prop('checked', false).closest('p').addClass('hide')
         }
         else
         {
             jQuery('#_tpfw_ticket_predefined_start_date').closest('p').addClass('hide')
+            jQuery('#_tpfw_ticket_show_predefined_date').prop('checked', false).closest('p').addClass('hide')
+            if(!jQuery('#_tpfw_ticket_user_start_date_enable').is(':checked'))
+            {
+                jQuery('#_tpfw_ticket_show_valid_from').closest('p').removeClass('hide')
+                jQuery('#_tpfw_ticket_show_valid_to').closest('p').removeClass('hide')
+            }
         }
     })
 
+    // The two validity dates are only worth publishing while the shop owns them - a
+    // customer-picked start date is not known until the ticket is bought.
+    jQuery('#_tpfw_ticket_user_start_date_enable').on('change', function()
+    {
+        if(jQuery('#_tpfw_ticket_user_start_date_enable').is(':checked'))
+        {
+            jQuery('#_tpfw_ticket_predefined_start_date_enable').prop('checked', false).trigger('change')
+            jQuery('#_tpfw_ticket_show_valid_from').prop('checked', false).closest('p').addClass('hide')
+            jQuery('#_tpfw_ticket_show_valid_to').prop('checked', false).closest('p').addClass('hide')
+            // The window the calendar on the product page offers is only a question worth
+            // asking while the customer is the one answering it.
+            jQuery('#_tpfw_ticket_user_start_date_min').closest('p').removeClass('hide')
+            jQuery('#_tpfw_ticket_user_start_date_max').closest('p').removeClass('hide')
+        }
+        else
+        {
+            jQuery('#_tpfw_ticket_user_start_date_min').closest('p').addClass('hide')
+            jQuery('#_tpfw_ticket_user_start_date_max').closest('p').addClass('hide')
+            if(!jQuery('#_tpfw_ticket_predefined_start_date_enable').is(':checked'))
+            {
+                jQuery('#_tpfw_ticket_show_valid_from').closest('p').removeClass('hide')
+                jQuery('#_tpfw_ticket_show_valid_to').closest('p').removeClass('hide')
+            }
+        }
+    })
+
+    // The far end of the offered range can never sit behind the near end. The value is dragged
+    // along rather than just floored, so the field never holds a date its own min forbids - an
+    // invalid control that is then hidden by the toggle above would block the whole product save.
+    jQuery('#_tpfw_ticket_user_start_date_min').on('change', function()
+    {
+        let elMax = jQuery('#_tpfw_ticket_user_start_date_max')
+        elMax.attr('min', jQuery(this).val())
+        if(elMax.val() < jQuery(this).val()) elMax.val(jQuery(this).val())
+    })
+
     // Same for the sales window: both ends of it are hidden until it is switched on.
+
+    // The sales window may not close before it opens. The value is dragged along rather than
+    // just floored, so the field never holds a date its own min forbids - an invalid control
+    // that the toggle above then hides would block the whole product save.
+    jQuery('#_tpfw_ticket_sales_timespan_start').on('change', function()
+    {
+        let elEnd = jQuery('#_tpfw_ticket_sales_timespan_end')
+        elEnd.attr('min', jQuery(this).val())
+        if(elEnd.val() < jQuery(this).val()) elEnd.val(jQuery(this).val())
+    })
     jQuery('#_tpfw_ticket_sales_timespan_enable').on('change', function()
     {
         if(jQuery('#_tpfw_ticket_sales_timespan_enable').is(':checked'))
         {
             jQuery('#_tpfw_ticket_sales_timespan_start').closest('p').removeClass('hide')
             jQuery('#_tpfw_ticket_sales_timespan_end').closest('p').removeClass('hide')
+            jQuery('#_tpfw_ticket_show_sales_window').closest('p').removeClass('hide')
         }
         else
         {
             jQuery('#_tpfw_ticket_sales_timespan_start').closest('p').addClass('hide')
             jQuery('#_tpfw_ticket_sales_timespan_end').closest('p').addClass('hide')
+            jQuery('#_tpfw_ticket_show_sales_window').prop('checked', false).closest('p').addClass('hide')
         }
     })
 

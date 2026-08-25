@@ -101,11 +101,11 @@ $sTPFWQRCodePath       = $this->oFunctions->get_qr_upload_url();
 
                             <dl class="valid-dates">
                                 <div class="valid-from">
-                                    <dt><?php echo esc_html__('Valid From', 'tickets-passes-for-woocommerce'); ?></dt>
+                                    <dt><?php echo esc_html__('Valid from', 'tickets-passes-for-woocommerce'); ?></dt>
                                     <dd><?php echo esc_html($sValidFrom); ?></dd>
                                 </div>
                                 <div class="valid-to">
-                                    <dt><?php echo esc_html__('Valid To', 'tickets-passes-for-woocommerce'); ?></dt>
+                                    <dt><?php echo esc_html__('Valid to', 'tickets-passes-for-woocommerce'); ?></dt>
                                     <dd><?php echo esc_html($sValidTo); ?></dd>
                                 </div>
                             </dl>

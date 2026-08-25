@@ -1,3 +1,7 @@
+// Timeslot picker on the single product page - the "agenda" layout: one card, calendar on
+// top, the picked day's times listed underneath as full-width rows. The rows carry a second
+// line and a spots-left pill because a bare "10:00" chip could not say how long the slot runs
+// or how close it is to full, which is the information the choice actually turns on.
 .tpfw-timeslot-picker {
     --tpfw-accent: #3f7d4a;
     --tpfw-accent-fg: #ffffff;
@@ -7,40 +11,99 @@
     --tpfw-bg: #fff;
     --tpfw-hint: #646970;
 
+    // Not shop-configurable: a recessed shade for the seams and a warning tone for the
+    // nearly-full marker. Both are read against the card, not against the shop's accent.
+    --tpfw-sunk: #f7f8f8;
+    --tpfw-warn: #b45309;
+
     width: 100%;
     max-width: 440px;
     margin: 24px 0;
     background: var(--tpfw-bg);
+    color: var(--tpfw-ink);
     border: 1px solid var(--tpfw-border);
-    border-radius: 12px;
-    padding: 20px;
+    border-radius: 14px;
+    // Sections divide themselves with full-bleed borders, so the card holds no padding of
+    // its own and clips its children to the rounded corners instead.
+    overflow: hidden;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 16px rgba(0, 0, 0, 0.05);
 }
 
-.tpfw-timeslot-picker-label {
-    display: block;
-    margin-bottom: 16px;
+.tpfw-timeslot-picker-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 18px 14px;
+}
 
+.tpfw-timeslot-picker-label {
     label {
         display: block;
         font-size: 1.05rem;
         font-weight: 700;
+        line-height: 1.3;
         color: var(--tpfw-ink);
     }
 
     .tpfw-timeslot-picker-hint {
         margin: 4px 0 0;
+        // Long hint text set by the shop wraps to a readable measure instead of running the
+        // full width of the card.
+        max-width: 42ch;
         font-size: 0.85rem;
         line-height: 1.5;
         color: var(--tpfw-hint);
     }
 }
 
+.tpfw-timeslot-stepper {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--tpfw-border);
+    border-radius: 999px;
+    background: var(--tpfw-sunk);
+
+    button {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: none;
+        border-radius: 999px;
+        background: transparent;
+        color: var(--tpfw-ink);
+        font: inherit;
+        font-size: 17px;
+        line-height: 1;
+        cursor: pointer;
+
+        &:hover {
+            background: var(--tpfw-bg);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+        }
+
+        &:disabled {
+            opacity: .3;
+            cursor: not-allowed;
+            background: transparent;
+            box-shadow: none;
+        }
+    }
+
+    .tpfw-timeslot-stepper-value {
+        min-width: 64px;
+        text-align: center;
+        font-size: 0.82rem;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
 .tpfw-timeslot-calendar {
-    // The card border/shadow now lives on .tpfw-timeslot-picker, so the calendar itself
-    // stays borderless and just fills the card's content area.
-    border-radius: 8px;
-    overflow: hidden;
+    padding: 0 8px 8px;
 
     // AirDatepicker only needs this input as its mount anchor in inline mode - the
     // calendar itself already highlights the selected date, so showing the raw
@@ -61,62 +124,128 @@
 
 .tpfw-timeslot-times {
     display: none;
-    margin-top: 20px;
-    padding-top: 20px;
+}
+
+// Names the list below and repeats the picked date on the right, so the times stay attached
+// to a day once the calendar has scrolled out of view on a phone.
+.tpfw-timeslot-times-seam {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 18px 8px;
     border-top: 1px solid var(--tpfw-border);
 }
 
 .tpfw-timeslot-times-label {
-    display: block;
-    margin-bottom: 12px;
-    font-size: 0.95rem;
+    font-size: 0.72rem;
     font-weight: 700;
-    color: var(--tpfw-ink);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--tpfw-hint);
 }
 
-.tpfw-timeslot-times-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
+.tpfw-timeslot-times-day {
+    margin-left: auto;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--tpfw-ink);
+    font-variant-numeric: tabular-nums;
+
+    &.is-empty {
+        font-weight: 500;
+        color: var(--tpfw-hint);
+    }
 }
 
 .tpfw-timeslot-option {
+    // The inline datepicker script flips this to "grid" for the rows belonging to the
+    // selected date.
     display: none;
-    flex-direction: column;
+    grid-template-columns: 34px 1fr auto;
+    gap: 12px;
     align-items: center;
-    gap: 2px;
-    min-width: 84px;
-    padding: 10px 16px;
-    background: var(--tpfw-bg);
-    border: 1px solid var(--tpfw-border);
-    border-radius: 8px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--tpfw-border);
     cursor: pointer;
-    text-align: center;
-    transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+    transition: background-color .15s ease;
+
+    .tpfw-timeslot-option-icon {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed var(--tpfw-border);
+        border-radius: 999px;
+        background: var(--tpfw-sunk);
+        color: var(--tpfw-hint);
+
+        svg {
+            display: block;
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    }
+
+    .tpfw-timeslot-option-lines {
+        min-width: 0;
+    }
 
     .tpfw-timeslot-option-time {
-        font-size: 0.95rem;
+        display: block;
+        font-size: 1rem;
         font-weight: 700;
+        letter-spacing: -.01em;
         color: var(--tpfw-ink);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .tpfw-timeslot-option-sub {
+        display: block;
+        margin-top: 1px;
+        font-size: 0.78rem;
+        color: var(--tpfw-hint);
+        font-variant-numeric: tabular-nums;
     }
 
     .tpfw-timeslot-option-spots {
-        font-size: 0.72rem;
+        flex: none;
+        padding: 4px 11px;
+        border: 1px solid var(--tpfw-border);
+        border-radius: 999px;
+        background: var(--tpfw-bg);
         color: var(--tpfw-hint);
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    // "3 spots left" reads the same as "30 spots left" in a column of identical pills - this
+    // is what makes a nearly-full slot stand out while there is still time to pick another.
+    .tpfw-timeslot-option-spots--low {
+        border-color: var(--tpfw-warn);
+        color: var(--tpfw-warn);
     }
 
     &:hover {
-        border-color: var(--tpfw-accent);
-        background: var(--tpfw-accent-soft);
+        background: var(--tpfw-sunk);
     }
 
+    // The row is already the width of the card, so the selection reads off the filled icon
+    // rather than a shop-accent wash behind the text - which at a light accent left the row
+    // barely distinguishable and at a dark one fought with the text color.
     &.selected {
-        background: var(--tpfw-accent);
-        border-color: var(--tpfw-accent);
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+        background: var(--tpfw-accent-soft);
 
-        .tpfw-timeslot-option-time,
-        .tpfw-timeslot-option-spots {
+        .tpfw-timeslot-option-icon {
+            border: 1px solid var(--tpfw-accent);
+            background: var(--tpfw-accent);
             color: var(--tpfw-accent-fg);
         }
     }
@@ -126,20 +255,64 @@
     // available" visible instead of only surfacing as a later add-to-cart failure.
     &.tpfw-timeslot-option--soldout {
         cursor: not-allowed;
-        border-color: var(--tpfw-border);
-        background: #f6f7f7;
-        opacity: .6;
+
+        .tpfw-timeslot-option-time {
+            font-weight: 500;
+            color: var(--tpfw-hint);
+            text-decoration: line-through;
+        }
+
+        .tpfw-timeslot-option-spots {
+            border-style: dashed;
+        }
 
         &:hover {
-            border-color: var(--tpfw-border);
-            background: #f6f7f7;
+            background: transparent;
         }
     }
 }
 
+// Always present, so the card has a fixed bottom edge whether or not a date has been picked
+// yet - the times list appearing and disappearing above it does not reflow the whole page.
+.tpfw-timeslot-picker-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--tpfw-border);
+    background: var(--tpfw-sunk);
+    font-size: 0.85rem;
+    color: var(--tpfw-hint);
+
+    strong {
+        color: var(--tpfw-ink);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// How much of the chosen slot the current quantity takes - a quiet way to show that asking
+// for 6 of 8 places is close to the ceiling, without another line of text.
+.tpfw-timeslot-picker-meter {
+    flex: 1 1 auto;
+    max-width: 120px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--tpfw-border);
+    overflow: hidden;
+
+    i {
+        display: block;
+        width: 0;
+        height: 100%;
+        background: var(--tpfw-accent);
+        transition: width .2s ease;
+    }
+}
+
 @media (max-width: 480px) {
-    .tpfw-timeslot-option {
-        flex: 1 1 calc(50% - 10px);
+    .tpfw-timeslot-picker-head {
+        flex-direction: column;
     }
 }
 

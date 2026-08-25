@@ -1,3 +1,16 @@
+/*
+ * The per-person block on a Pass product page - "roster" layout.
+ *
+ * One card holding one row per person, rather than N free standing cards in a grid:
+ * a party of eight is then a list you scan instead of a wall you climb. The card shell
+ * (radius, hairline, shadow) is the one front-product.css gives the start date picker,
+ * so the two blocks sitting inches apart on the same page read as one system.
+ *
+ * Radius scale, shared with front-product.css: card 14px, control 10px, pill 999px.
+ *
+ * .season-passes is kept on the same element as .tpfw-roster: it is what the server side
+ * markup, the person-label data attribute and pass.front.js have always keyed off.
+ */
 .season-passes {
     --tpfw-accent: #a8752c;
     --tpfw-accent-fg: #ffffff;
@@ -6,150 +19,364 @@
     --tpfw-bg: #fff;
     --tpfw-hint: #646970;
     --tpfw-error: #c0362c;
+    /* Not shop-configurable, same two tones front-product.css uses: a sunk strip and a
+       soft error wash that stay legible whatever accent the shop picks. */
+    --tpfw-sunk: #f7f8f8;
+    --tpfw-danger-soft: #fdf0ef;
 
     width: 100%;
     max-width: 620px;
     margin: 24px 0;
+    background: var(--tpfw-bg);
+    color: var(--tpfw-ink);
+    border: 1px solid var(--tpfw-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(24, 38, 28, 0.05), 0 8px 20px rgba(24, 38, 28, 0.05);
+}
 
-    .season-passes-label {
+.tpfw-roster-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 18px 14px;
+
+    label {
         display: block;
-        margin-bottom: 16px;
-
-        label {
-            display: block;
-            font-size: 1.05rem;
-            font-weight: 700;
-            color: var(--tpfw-ink);
-        }
-
-        .season-passes-hint {
-            margin: 6px 0 0;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            color: var(--tpfw-hint);
-            max-width: 60ch;
-        }
+        font-size: 1.05rem;
+        font-weight: 650;
+        line-height: 1.3;
+        color: var(--tpfw-ink);
     }
+}
 
-    .value {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-        gap: 20px 16px;
-    }
+.tpfw-roster-hint {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--tpfw-hint);
+    max-width: 42ch;
+}
 
-    .season-pass-person {
-        position: relative;
-        background: var(--tpfw-bg);
-        padding: 22px 18px 18px;
-        border: 1px solid var(--tpfw-border);
-        border-radius: 10px;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 6px 16px rgba(0, 0, 0, 0.05);
-    }
+/* The party size control, lifted out of the WooCommerce quantity box up into the block
+   it actually drives. The Woo input stays in the DOM and in sync, so nothing about the
+   add-to-cart contract changes - see pass.front.js. */
+.tpfw-stepper {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--tpfw-border);
+    border-radius: 999px;
+    background: var(--tpfw-sunk);
 
-    .season-pass-person-number {
-        position: absolute;
-        top: -11px;
-        left: 16px;
-        display: inline-flex;
-        align-items: center;
-        padding: 3px 12px;
-        background: var(--tpfw-accent);
-        color: var(--tpfw-accent-fg);
-        font-size: 0.7rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: .05em;
+    button {
+        width: 28px;
+        height: 28px;
+        border: none;
         border-radius: 999px;
-        line-height: 1.6;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
-    }
+        background: transparent;
+        color: var(--tpfw-ink);
+        font: inherit;
+        font-size: 17px;
+        line-height: 1;
+        cursor: pointer;
 
-    .season-pass-person-names {
-        display: flex;
-        gap: 10px;
-        margin-top: 12px;
-    }
-
-    .person-box {
-        text-align: left;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .season-pass-person-names .person-box {
-        flex: 1 1 50%;
-        min-width: 0;
-    }
-
-    .field-error {
-        display: none;
-        margin-top: 5px;
-        font-size: 0.78rem;
-        line-height: 1.4;
-        color: var(--tpfw-error);
-    }
-
-    .person-box.invalid {
-        input[type="text"] {
-            border-color: var(--tpfw-error);
-            background: color-mix(in srgb, var(--tpfw-error) 6%, var(--tpfw-bg));
-
-            &:focus {
-                border-color: var(--tpfw-error);
-                box-shadow: 0 0 0 1px var(--tpfw-error);
-            }
+        &:hover {
+            background: var(--tpfw-bg);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
         }
 
-        .field-error {
-            display: block;
+        &:disabled {
+            opacity: .3;
+            cursor: not-allowed;
+            background: transparent;
+            box-shadow: none;
         }
+    }
+
+    .tpfw-stepper-value {
+        min-width: 72px;
+        text-align: center;
+        font-size: 0.82rem;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.tpfw-roster-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tpfw-roster-row {
+    display: grid;
+    grid-template-columns: 34px 1fr auto;
+    gap: 10px 12px;
+    align-items: center;
+    margin: 0;
+    padding: 12px 18px;
+    border-top: 1px solid var(--tpfw-border);
+
+    &.is-open {
+        background: var(--tpfw-sunk);
+    }
+}
+
+/* The badge is the row's whole status readout: its number while empty, the person's
+   initials once both names are filled in. */
+.tpfw-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--tpfw-sunk);
+    border: 1px dashed var(--tpfw-border);
+    color: var(--tpfw-hint);
+    font-variant-numeric: tabular-nums;
+}
+
+.tpfw-roster-row.is-named .tpfw-avatar {
+    background: var(--tpfw-accent);
+    border: 1px solid var(--tpfw-accent);
+    color: var(--tpfw-accent-fg);
+}
+
+/* Two inputs, one control: the hairline between them reads as a divider inside a single
+   field rather than as two separate boxes competing for the row. */
+.tpfw-namefield {
+    display: flex;
+    border: 1px solid var(--tpfw-border);
+    border-radius: 10px;
+    background: var(--tpfw-bg);
+    overflow: hidden;
+    min-width: 0;
+
+    &:focus-within {
+        border-color: var(--tpfw-accent);
+        box-shadow: 0 0 0 1px var(--tpfw-accent);
     }
 
     input[type="text"] {
-        width: 100%;
+        flex: 1 1 50%;
+        min-width: 0;
         box-sizing: border-box;
-        padding: 9px 10px;
+        border: none;
+        border-radius: 0;
+        padding: 9px 11px;
+        font: inherit;
         font-size: 0.9rem;
         color: var(--tpfw-ink);
-        background: var(--tpfw-bg);
-        border: 1px solid #8c8f94;
-        border-radius: 5px;
-        transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+        background: transparent;
+
+        &:focus {
+            outline: none;
+            box-shadow: none;
+        }
 
         &::placeholder {
             color: var(--tpfw-hint);
         }
+    }
+
+    /* Typed selector on both sides on purpose: it has to outrank the border: none above,
+       which is what draws the divider that makes the two inputs read as one field. */
+    input[type="text"] + input[type="text"] {
+        border-left: 1px solid var(--tpfw-border);
+    }
+}
+
+.tpfw-rowtools {
+    display: flex;
+    gap: 4px;
+}
+
+.tpfw-iconbtn {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--tpfw-border);
+    border-radius: 10px;
+    background: var(--tpfw-bg);
+    color: var(--tpfw-hint);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+
+    &:hover {
+        color: var(--tpfw-ink);
+        border-color: var(--tpfw-ink);
+    }
+
+    &.is-on {
+        background: var(--tpfw-accent);
+        border-color: var(--tpfw-accent);
+        color: var(--tpfw-accent-fg);
+    }
+
+    svg {
+        width: 16px;
+        height: 16px;
+        display: block;
+    }
+}
+
+/* The email address only exists once the envelope is on, and it belongs under the name
+   it applies to - so it spans the row rather than opening a card of its own. */
+.tpfw-roster-email {
+    grid-column: 2 / -1;
+    display: none;
+
+    input[type="text"] {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px 11px;
+        border: 1px solid var(--tpfw-border);
+        border-radius: 10px;
+        font: inherit;
+        font-size: 0.9rem;
+        background: var(--tpfw-bg);
+        color: var(--tpfw-ink);
 
         &:focus {
             outline: none;
             border-color: var(--tpfw-accent);
             box-shadow: 0 0 0 1px var(--tpfw-accent);
         }
-    }
 
-    .email-checkbox-box {
-        margin-top: 6px;
-    }
-
-    .email-label {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.85rem;
-        color: var(--tpfw-ink);
-        cursor: pointer;
-
-        .season-pass-email-checkbox {
-            flex: 0 0 auto;
-            width: 16px;
-            height: 16px;
-            margin: 0;
-            accent-color: var(--tpfw-accent);
-            cursor: pointer;
+        &::placeholder {
+            color: var(--tpfw-hint);
         }
     }
+}
 
-    .email-box {
-        margin-top: 12px;
+.tpfw-roster-row.is-open .tpfw-roster-email {
+    display: block;
+}
+
+.tpfw-roster-email-hint {
+    margin: 5px 2px 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--tpfw-hint);
+}
+
+/* Both messages sit in the row's second column so they line up with the field that
+   failed, and each only appears for its own kind of failure. */
+.season-passes .field-error {
+    display: none;
+    grid-column: 2 / -1;
+    margin: 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--tpfw-error);
+}
+
+.tpfw-roster-email .field-error {
+    margin-top: 5px;
+}
+
+.tpfw-roster-row.is-invalid {
+    .tpfw-namefield {
+        border-color: var(--tpfw-error);
+        background: var(--tpfw-danger-soft);
+    }
+
+    .tpfw-error-name {
+        display: block;
+    }
+}
+
+.tpfw-roster-row.is-invalid-email {
+    .tpfw-roster-email input[type="text"] {
+        border-color: var(--tpfw-error);
+        background: var(--tpfw-danger-soft);
+    }
+
+    .tpfw-error-email {
+        display: block;
+    }
+
+    .tpfw-roster-email-hint {
+        display: none;
+    }
+}
+
+/* The second way to add a person, for anyone who reads down the list rather than up to
+   the stepper. Both write the same quantity input. */
+.tpfw-roster-add {
+    width: 100%;
+    padding: 12px 18px;
+    border: none;
+    border-top: 1px solid var(--tpfw-border);
+    background: transparent;
+    color: var(--tpfw-hint);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+        background: var(--tpfw-sunk);
+        color: var(--tpfw-ink);
+    }
+}
+
+/* Answers "am I done here" without counting rows by eye. */
+.tpfw-roster-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--tpfw-border);
+    border-radius: 0 0 14px 14px;
+    background: var(--tpfw-sunk);
+    font-size: 0.85rem;
+    color: var(--tpfw-hint);
+
+    strong {
+        color: var(--tpfw-ink);
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+.tpfw-progress {
+    flex: 1 1 auto;
+    height: 4px;
+    max-width: 120px;
+    border-radius: 999px;
+    /* A tint rather than the border colour itself: shops that leave the pass border on its
+       black default would otherwise get a track that reads as a full bar. */
+    background: color-mix(in srgb, var(--tpfw-border) 25%, var(--tpfw-bg));
+    overflow: hidden;
+
+    i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--tpfw-accent);
+        transition: width .2s ease;
+    }
+}
+
+/* Narrow columns cannot hold badge, name and tools on one line, so the tools drop under
+   the name rather than squeezing the fields to nothing. */
+@media (max-width: 420px) {
+    .tpfw-roster-row {
+        grid-template-columns: 34px 1fr;
+    }
+
+    .tpfw-rowtools {
+        grid-column: 2;
+        justify-content: flex-start;
     }
 }

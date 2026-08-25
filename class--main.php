@@ -89,8 +89,9 @@ class TPFW_Main
 	 */
 	private function load_dependencies()
 	{
-		add_filter('woocommerce_order_item_get_formatted_meta_data', array($this,  'tpfw_thank_you_page_formnatted_meta'), 10, 1);
+		add_filter('woocommerce_order_item_get_formatted_meta_data', array($this,  'tpfw_thank_you_page_formatted_meta'), 10, 1);
 		add_filter('woocommerce_order_item_display_meta_key',        array($this,  'tpfw_order_item_display_meta_key'), 10, 2);
+		add_filter('woocommerce_order_item_display_meta_value',      array($this,  'tpfw_order_item_display_meta_value'), 10, 2);
 		add_action('wp_enqueue_scripts', array($this, 'tpfw_cart_checkout_item_meta_styles'), 20);
 
 		require_once dirname( __FILE__ ) . '/inc/db-installer/class--db-installer.php';
@@ -99,17 +100,19 @@ class TPFW_Main
 		require_once dirname( __FILE__ ) . '/inc/functions/class--functions.php';
 		$this->oFunctions				= new TPFW_Functions($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag);
 
-		$aAPISettings = $this->oFunctions->get_api_settings_options();
-		if(!isset($aAPISettings['bEnableAPI']) || $aAPISettings['bEnableAPI'])
+		// Either toggle needs the routes: the built-in scanner page is itself a client of the
+		// check-in endpoint. The API toggle is not about whether the routes exist but about who
+		// may authenticate against them - get_basic_auth_user() turns outside callers away when
+		// it is off.
+		$bScannerEnabled = $this->oFunctions->is_scanner_enabled();
+		if($this->oFunctions->is_api_enabled() || $bScannerEnabled)
 		{
 			require_once dirname( __FILE__ ) . '/inc/api/class--api.php';
 			$this->oAPI 				= new TPFW_API($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
 
-			// The scanner page has its own switch, but it is still only a client of these
-			// endpoints - is_scanner_enabled() returns false whenever the API is off, so a
-			// camera that could never check anyone in is never served. Not loading the class
-			// at all is what removes both the /check-in/ route and its menu link.
-			if($this->oFunctions->is_scanner_enabled())
+			// Not loading the scanner class at all is what removes both the /check-in/ route and
+			// its menu link.
+			if($bScannerEnabled)
 			{
 				require_once dirname( __FILE__ ) . '/inc/scanner/class--scanner.php';
 				$this->oScanner 		= new TPFW_Scanner($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
@@ -325,6 +328,11 @@ class TPFW_Main
 			'tpfw_firstname'      => __('First Name', 'tickets-passes-for-woocommerce'),
 			'tpfw_lastname'       => __('Last Name', 'tickets-passes-for-woocommerce'),
 			'tpfw_email'          => __('Email', 'tickets-passes-for-woocommerce'),
+			// Both start keys are the near end of the same window and tpfw_valid_to is its far
+			// end, so the order line reads like the cart and checkout it came from.
+			'tpfw_start_date'     => __('Valid from', 'tickets-passes-for-woocommerce'),
+			'tpfw_predefined_date' => __('Valid from', 'tickets-passes-for-woocommerce'),
+			'tpfw_valid_to'       => __('Valid to', 'tickets-passes-for-woocommerce'),
 			'tpfw_timeslot_start' => __('Start', 'tickets-passes-for-woocommerce'),
 			'tpfw_timeslot_end'   => __('End', 'tickets-passes-for-woocommerce'),
 		);
@@ -346,7 +354,35 @@ class TPFW_Main
 		return $sDisplayKey;
 	}
 
-	public function tpfw_thank_you_page_formnatted_meta($formatted_meta)
+	/**
+	 * Prints the customer-picked start date in the shop's own date format.
+	 *
+	 * It is stored as Y-m-d because create_ticket() and create_pass() parse it back, but it now
+	 * sits next to a "Valid to" that was formatted when it was written - so the pair would
+	 * otherwise be shown in two different formats on the same order line.
+	 *
+	 * @param string $sDisplayValue Value WooCommerce is about to print.
+	 * @param object $oMeta         The meta being displayed.
+	 * @return string
+	 */
+	public function tpfw_order_item_display_meta_value($sDisplayValue, $oMeta)
+	{
+		if(!isset($oMeta->key) || $oMeta->key != 'tpfw_start_date') return $sDisplayValue;
+
+		return gmdate($this->oFunctions->get_datetime_format('date'), strtotime($oMeta->value));
+	}
+
+	/**
+	 * Filters the order line item meta shown on the thank-you page and in My Account.
+	 *
+	 * Hides the internal reservation keys, and swaps the raw tpfw_* meta keys for their
+	 * translated labels. Admin screens are left untouched so the raw keys stay searchable
+	 * there. Callback for woocommerce_order_item_get_formatted_meta_data.
+	 *
+	 * @param array $formatted_meta Meta objects keyed by meta id.
+	 * @return array The filtered set with display keys translated.
+	 */
+	public function tpfw_thank_you_page_formatted_meta($formatted_meta)
 	{
 		if(is_admin()) return $formatted_meta;
 		$temp_metas = [];

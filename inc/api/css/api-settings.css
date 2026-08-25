@@ -140,3 +140,145 @@
 	outline: 2px solid #2271b1;
 	outline-offset: 2px;
 }
+
+/* "A note on the built-in scanner" - prose above the toggles. */
+.tpfw-api-scanner-advice {
+	width: 100%;
+	margin: 0 0 24px;
+}
+
+.tpfw-api-scanner-advice h2 {
+	font-size: 15px;
+	margin: 0 0 8px;
+}
+
+.tpfw-api-scanner-advice p {
+	margin: 0 0 10px;
+	font-size: 13px;
+	line-height: 1.7;
+	color: #3c434a;
+}
+
+/* Endpoint reference. A native <details> - no modal, no second admin page, no JavaScript. */
+.tpfw-api-docs {
+	margin: 20px 0 0;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #f6f7f7;
+}
+
+.tpfw-api-docs > summary {
+	padding: 12px 16px;
+	font-weight: 600;
+	cursor: pointer;
+	list-style-position: inside;
+}
+
+.tpfw-api-docs > summary:focus-visible {
+	outline: 2px solid #2271b1;
+	outline-offset: -2px;
+}
+
+.tpfw-api-docs[open] > summary {
+	border-bottom: 1px solid #dcdcde;
+}
+
+.tpfw-api-docs-body {
+	max-width: 52em;
+	padding: 4px 16px 16px;
+	font-size: 13px;
+	line-height: 1.7;
+}
+
+.tpfw-api-docs-body h3 {
+	font-size: 13px;
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	color: #50575e;
+	margin: 20px 0 6px;
+}
+
+.tpfw-api-docs-body p {
+	margin: 0 0 10px;
+}
+
+.tpfw-api-docs-body code {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	padding: 1px 5px;
+}
+
+.tpfw-api-docs-body pre {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 3px;
+	padding: 10px 12px;
+	overflow-x: auto;
+}
+
+.tpfw-api-docs-body pre code {
+	border: 0;
+	padding: 0;
+}
+
+.tpfw-api-endpoint {
+	border-left: 3px solid #2271b1;
+	padding: 2px 0 2px 12px;
+	margin: 0 0 16px;
+}
+
+.tpfw-api-endpoint-path {
+	margin: 0 0 6px;
+}
+
+.tpfw-api-method {
+	display: inline-block;
+	background: #2271b1;
+	color: #fff;
+	border-radius: 3px;
+	padding: 1px 6px;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: .04em;
+}
+
+.tpfw-api-endpoint ul {
+	margin: 6px 0 0;
+	list-style: disc;
+	padding-left: 18px;
+}
+
+/* Icon-only reset button next to the picker. WP's .button is sized for a text label, so it
+   is squared off here to match the colour swatch it sits beside. */
+/* Scoped under .wp-core-ui so these beat core's own .wp-core-ui .button rules, which are the
+   ones setting the theme-blue border, the text-label padding and the 30px line-height. */
+.wp-core-ui .tpfw-color-reset {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	min-height: 32px;
+	padding: 0;
+	line-height: 1;
+	border-color: #8c8f94;
+	color: #50575e;
+}
+
+.wp-core-ui .tpfw-color-reset:hover,
+.wp-core-ui .tpfw-color-reset:active {
+	border-color: #787c82;
+	color: #1d2327;
+	background: #f6f7f7;
+}
+
+/* Focus ring is left to core on purpose - it is the only visible focus indicator here. */
+
+.wp-core-ui .tpfw-color-reset .dashicons {
+	font-size: 17px;
+	width: 17px;
+	height: 17px;
+	line-height: 1;
+	color: inherit;
+}

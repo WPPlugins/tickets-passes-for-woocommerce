@@ -494,7 +494,7 @@ class TPFW_Pass_Table_Dashboard extends WP_List_Table
             'pass_holder_name' => __('Holder Name', 'tickets-passes-for-woocommerce'),
             'nano_id'                => __('Pass ID', 'tickets-passes-for-woocommerce'),
             'status'                 => __('Status', 'tickets-passes-for-woocommerce'),
-            'valid'                  => __('Valid From', 'tickets-passes-for-woocommerce'),
+            'valid'                  => __('Valid from', 'tickets-passes-for-woocommerce'),
             'uses'                   => __("Check-in's", 'tickets-passes-for-woocommerce'),
             'product_id'             => __('Product', 'tickets-passes-for-woocommerce'),
             'order_id'               => __('Order', 'tickets-passes-for-woocommerce'),
@@ -803,6 +803,15 @@ class TPFW_Pass_Table_Dashboard extends WP_List_Table
 					$aOrders[$oOrderResult->get_id()] = $oOrderResult;
 				}
 			}
+
+			// wc_get_product() below loads a post and its meta one row at a time; priming both
+			// caches up front turns a page of rows into one post query and one meta query.
+			$aRowProductIds = array_filter(array_map('intval', wp_list_pluck($aResults, 'product_id')));
+			if(!empty($aRowProductIds)) { _prime_post_caches(array_unique($aRowProductIds), false, true); }
+
+			// One query for every buyer on the page rather than one per row.
+			$aBuyerIds = array_filter(array_map('intval', wp_list_pluck($aResults, 'user_payer_id')));
+			if(!empty($aBuyerIds)) { cache_users(array_unique($aBuyerIds)); }
 
             foreach (array_reverse($aResults) as $key => $oResult)
             {

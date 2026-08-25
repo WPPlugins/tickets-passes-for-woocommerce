@@ -3,9 +3,9 @@ defined('ABSPATH') or die('No script kiddies please!');
     /*
      *  Plugin Name: Tickets & Passes for WooCommerce
      *  Description: Sell tickets, timeslot bookings and passes with WooCommerce, and check visitors in at the door with a built-in QR scanner.
-     *  Version: 1.0.6
+     *  Version: 1.0.7
      *  Requires at least: 6.8
-     *  Tested up to: 7.0
+     *  Tested up to: 7.1
      *  Requires PHP: 8.1
      *  Requires Plugins: woocommerce
      *  Author: Magnus V.
@@ -22,7 +22,7 @@ defined('ABSPATH') or die('No script kiddies please!');
     define('TPFW_PLUGIN_URL',  plugin_dir_url(__FILE__));
 
     // Keep in step with the Version: header above - asset cache-busting keys off it.
-    define('TPFW_VERSION', '1.0.6');
+    define('TPFW_VERSION', '1.0.7');
 
     // Bump to force a one-time rewrite flush on existing sites. See tpfw_maybe_flush_rewrites().
     // 4: the My Account endpoints gained the plugin prefix (/pass -> /tpfw-pass).

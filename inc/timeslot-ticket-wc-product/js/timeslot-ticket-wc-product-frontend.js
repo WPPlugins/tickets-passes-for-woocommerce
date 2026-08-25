@@ -5,43 +5,106 @@
  * added without one, so this keeps the customer from finding that out at the cart. Selecting
  * a slot fills the hidden inputs the add-to-cart handler reads and caps the quantity field at
  * that slot's remaining places. Sold-out slots are inert.
+ *
+ * The stepper and the summary line are a second face on WooCommerce's own quantity input, not
+ * a replacement for it: that field is still what the form posts, so nothing here changes the
+ * add-to-cart contract.
  */
-jQuery(document).ready(function()
+jQuery(document).ready(function($)
 {
-    jQuery(".single-product-timeslot").on("click", function()
+    const $picker  = $('.tpfw-timeslot-picker');
+    const $qty     = $('.quantity > input[name="quantity"]');
+    const $stepper = $picker.find('.tpfw-timeslot-stepper');
+    const $value   = $stepper.find('.tpfw-timeslot-stepper-value');
+    const $summary = $picker.find('.tpfw-timeslot-picker-summary');
+    const $meter   = $picker.find('.tpfw-timeslot-picker-meter > i');
+
+    // Places left on the currently selected slot, or 0 while nothing is selected yet.
+    function selectedCapacity()
     {
-        if(jQuery(this).hasClass("tpfw-timeslot-option--soldout")) return;
+        const $selected = $('.single-product-timeslot.selected');
 
-        jQuery(".single-product-timeslot").removeClass("selected");
+        return $selected.length ? (parseInt($selected.attr('data-timeslot-qty'), 10) || 0) : 0;
+    }
 
-        jQuery(this).addClass("selected");
+    // Keeps the stepper label, its two buttons and the fill bar in step with whatever the
+    // quantity field currently holds - whether that came from the stepper, the theme's own
+    // +/- buttons or someone typing into the field.
+    function syncQuantity()
+    {
+        const iMax = selectedCapacity();
+        const iVal = parseInt($qty.val(), 10) || 0;
+        const sLabel = $value.attr(iVal === 1 ? 'data-tpfw-one' : 'data-tpfw-many') || '%d';
 
-        const selectedTime    = jQuery(this).attr("data-start-time");
-        const selectedEndTime = jQuery(this).attr("data-end-time");
-        const selectedDate    = jQuery(this).attr("data-date");
-        const selectedEndDate = jQuery(this).attr("data-end-date");
-        const selectedID      = jQuery(this).attr("data-timeslot-id");
-        const selectedQty     = jQuery(this).attr("data-timeslot-qty");
+        $value.text(sLabel.replace('%d', iVal));
+        $stepper.find('[data-tpfw-step="-1"]').prop('disabled', iVal <= 1);
+        $stepper.find('[data-tpfw-step="1"]').prop('disabled', iMax <= 0 || iVal >= iMax);
+        $meter.css('width', iMax > 0 ? Math.min(100, (iVal / iMax) * 100) + '%' : 0);
+    }
 
-        jQuery(".input-single-product-timeslot-id").val(selectedID);
-        jQuery(".input-single-product-timeslot-start").val(selectedDate + " " + selectedTime);
-        jQuery(".input-single-product-timeslot-end").val(selectedEndDate + " " + selectedEndTime);
+    $('.single-product-timeslot').on("click", function()
+    {
+        if($(this).hasClass("tpfw-timeslot-option--soldout")) return;
 
-        jQuery('.quantity > input[name="quantity"]').attr('min', 1)
-        jQuery('.quantity > input[name="quantity"]').attr('max', selectedQty)
-        jQuery('.quantity > input[name="quantity"]').val(1);
+        $(".single-product-timeslot").removeClass("selected");
 
-        jQuery(".single_add_to_cart_button").css("pointer-events", "auto").fadeTo("fast", 1);
-        jQuery('.quantity > input[name="quantity"]').css("pointer-events", "auto").fadeTo("fast", 1);
+        $(this).addClass("selected");
+
+        const selectedTime    = $(this).attr("data-start-time");
+        const selectedEndTime = $(this).attr("data-end-time");
+        const selectedDate    = $(this).attr("data-date");
+        const selectedEndDate = $(this).attr("data-end-date");
+        const selectedID      = $(this).attr("data-timeslot-id");
+        const selectedQty     = $(this).attr("data-timeslot-qty");
+
+        $(".input-single-product-timeslot-id").val(selectedID);
+        $(".input-single-product-timeslot-start").val(selectedDate + " " + selectedTime);
+        $(".input-single-product-timeslot-end").val(selectedEndDate + " " + selectedEndTime);
+
+        $qty.attr('min', 1);
+        $qty.attr('max', selectedQty);
+        $qty.val(1);
+
+        // Built from the row's own text rather than a template string, so the summary repeats
+        // the customer's choice back in exactly the wording the list already used.
+        $summary.empty()
+            .append($('<strong>').text(selectedTime + '–' + selectedEndTime))
+            .append(document.createTextNode(' · ' + $(this).find('.tpfw-timeslot-option-spots').text().trim()));
+
+        syncQuantity();
+
+        $(".single_add_to_cart_button").css("pointer-events", "auto").fadeTo("fast", 1);
+        $qty.css("pointer-events", "auto").fadeTo("fast", 1);
     });
+
+    $stepper.on('click', 'button', function()
+    {
+        const iMax = selectedCapacity();
+        if(iMax <= 0) return;
+
+        const iStep = parseInt($(this).attr('data-tpfw-step'), 10) || 0;
+
+        $qty.val(Math.min(Math.max(1, (parseInt($qty.val(), 10) || 0) + iStep), iMax)).trigger('change');
+    });
+
+    $qty.on('change input', syncQuantity);
+
     // Only dim the controls when the date picker is actually on the page: without a picker
     // there are no slots to choose, and disabling add to cart would leave no way to buy.
-    if(jQuery('#timeslot-date-picker').length >= 1)
+    if($('#timeslot-date-picker').length >= 1)
     {
-        jQuery(".single_add_to_cart_button").css("pointer-events", "none").fadeTo("fast", 0.2);
-        jQuery('.quantity > input[name="quantity"]').css("pointer-events", "none").fadeTo("fast", 0.2);
-        jQuery('.quantity > input[name="quantity"]').val(0);
-        jQuery('.quantity > input[name="quantity"]').attr('max', 0)
-        jQuery('.quantity > input[name="quantity"]').attr('min', 0)
+        $(".single_add_to_cart_button").css("pointer-events", "none").fadeTo("fast", 0.2);
+        $qty.css("pointer-events", "none").fadeTo("fast", 0.2);
+        $qty.val(0);
+        $qty.attr('max', 0);
+        $qty.attr('min', 0);
+
+        // A product sold individually still renders a quantity field, just a hidden one holding
+        // a fixed 1 - showing a stepper for it would offer a choice that cannot be made.
+        if($qty.length && $qty.attr('type') !== 'hidden')
+        {
+            $stepper.removeAttr('hidden');
+            syncQuantity();
+        }
     }
 });

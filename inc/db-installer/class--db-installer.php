@@ -1,9 +1,15 @@
 <?php
 defined('ABSPATH') or die('No script kiddies please!');
 
+/**
+ * Creates the plugin's nine custom tables and tracks the installed schema version.
+ *
+ * Runs on every load rather than only on activation, because activation does not fire on
+ * plugin updates - bumping DB_VERSION is what triggers the next install pass.
+ */
 class TPFW_DB_Installer
 {
-	const DB_VERSION = '1.0.0';
+	const DB_VERSION = '1.0.1';
 
 	protected $sPrefix;
 
@@ -78,7 +84,8 @@ class TPFW_DB_Installer
 			`updated` DATETIME NULL DEFAULT NULL,
 			`deleted` DATETIME NULL DEFAULT NULL,
 			PRIMARY KEY (`id`),
-			KEY `nano_id_fk` (`nano_id_fk`)
+			KEY `nano_id_fk` (`nano_id_fk`),
+			KEY `user_created` (`user_id`, `created`)
 		) {$sCharsetCollate};";
 
 		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_timeslot_tickets` (
@@ -112,7 +119,8 @@ class TPFW_DB_Installer
 			`updated` DATETIME NULL DEFAULT NULL,
 			`deleted` DATETIME NULL DEFAULT NULL,
 			PRIMARY KEY (`id`),
-			KEY `nano_id_fk` (`nano_id_fk`)
+			KEY `nano_id_fk` (`nano_id_fk`),
+			KEY `user_created` (`user_id`, `created`)
 		) {$sCharsetCollate};";
 
 		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_timeslots` (
@@ -209,7 +217,8 @@ class TPFW_DB_Installer
 			`updated` DATETIME NULL DEFAULT NULL,
 			`deleted` DATETIME NULL DEFAULT NULL,
 			PRIMARY KEY (`id`),
-			KEY `nano_id_fk` (`nano_id_fk`)
+			KEY `nano_id_fk` (`nano_id_fk`),
+			KEY `user_created` (`user_id`, `created`)
 		) {$sCharsetCollate};";
 
 		foreach($aTables as $sTableSQL)
@@ -217,5 +226,37 @@ class TPFW_DB_Installer
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- schema DDL built from $wpdb->prefix and get_charset_collate(); identifiers cannot be placeholders.
 			$wpdb->query($sTableSQL);
 		}
+
+		// CREATE TABLE IF NOT EXISTS leaves an existing table exactly as it is, so an index added
+		// after a site's first install only arrives through here.
+		foreach(array('tpfw_tickets_stats', 'tpfw_timeslot_tickets_stats', 'tpfw_pass_stats') as $sStatsTable)
+		{
+			$this->maybe_add_index($sPrefix.$sStatsTable, 'user_created', '(`user_id`, `created`)');
+		}
+	}
+
+
+
+	/**
+	 * Adds an index to an existing table, unless it is already there.
+	 *
+	 * MySQL has no ADD KEY IF NOT EXISTS, and this runs on every DB_VERSION bump, so the
+	 * existence check is the idempotency.
+	 *
+	 * @param string $sTable   Full table name, prefix included.
+	 * @param string $sIndex   Index name.
+	 * @param string $sColumns Column list, parentheses included: '(`user_id`, `created`)'.
+	 * @return void
+	 */
+	private function maybe_add_index($sTable, $sIndex, $sColumns)
+	{
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- $sTable and $sIndex are literals from install(); identifiers cannot be placeholders.
+		$aExisting = $wpdb->get_results("SHOW INDEX FROM `{$sTable}` WHERE Key_name = '{$sIndex}'");
+		if(!empty($aExisting)) return;
+
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema DDL; see above.
+		$wpdb->query("ALTER TABLE `{$sTable}` ADD KEY `{$sIndex}` {$sColumns}");
 	}
 }

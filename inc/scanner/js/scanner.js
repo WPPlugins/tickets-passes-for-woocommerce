@@ -131,7 +131,10 @@
 			elPhoto.alt = '';
 			elNoticeIcon.appendChild(elPhoto);
 		} else {
-			elNoticeIcon.innerHTML = (iStatusCode >= 200 && iStatusCode < 300) ? SVG_CHECK : SVG_ALERT;
+			// Exactly 200, not "any 2xx": a refusal the door staff must read - already used, on
+			// cooldown, outside its window, or being scanned at another door right now - answers
+			// 202, and drawing a green tick on those told staff to let the person through.
+			elNoticeIcon.innerHTML = (iStatusCode === 200) ? SVG_CHECK : SVG_ALERT;
 		}
 
 		elNoticeMsg.textContent   = sMessage;
@@ -265,8 +268,15 @@
 		var iH = elVideo.videoHeight;
 		if (!iW || !iH) { return; }
 		var fScale = Math.min(1, 640 / iW);
-		oCanvas.width  = Math.round(iW * fScale);
-		oCanvas.height = Math.round(iH * fScale);
+		var iCW    = Math.round(iW * fScale);
+		var iCH    = Math.round(iH * fScale);
+
+		// Assigning width/height reallocates the backing bitmap and clears it, so only do it when
+		// the camera's frame size actually changes - not ten times a second for the same number.
+		if (oCanvas.width !== iCW || oCanvas.height !== iCH) {
+			oCanvas.width  = iCW;
+			oCanvas.height = iCH;
+		}
 
 		oCtx.drawImage(elVideo, 0, 0, oCanvas.width, oCanvas.height);
 		var oImage = oCtx.getImageData(0, 0, oCanvas.width, oCanvas.height);

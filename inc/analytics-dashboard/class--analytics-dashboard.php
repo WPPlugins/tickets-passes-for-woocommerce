@@ -11,6 +11,19 @@ defined('ABSPATH') or die('No script kiddies please!');
  */
 class TPFW_Analytics_Dashboard
 {
+	/**
+	 * Where a check-in of each product type is recorded.
+	 *
+	 * @var array<string,array{sStatsTable:string,sRowTable:string,bHasGuestPasses:bool}> Product
+	 *      class name => table names without the site's prefix, and whether that table also holds
+	 *      guest passes that must be kept out of per-product counts.
+	 */
+	const CHECKIN_SOURCES = array(
+		'TPFW_Product_Ticket'          => array('sStatsTable' => 'tpfw_tickets_stats',          'sRowTable' => 'tpfw_tickets',          'bHasGuestPasses' => false),
+		'TPFW_Product_Timeslot_Ticket' => array('sStatsTable' => 'tpfw_timeslot_tickets_stats', 'sRowTable' => 'tpfw_timeslot_tickets', 'bHasGuestPasses' => false),
+		'TPFW_Product_Pass'            => array('sStatsTable' => 'tpfw_pass_stats',             'sRowTable' => 'tpfw_pass',             'bHasGuestPasses' => true),
+	);
+
 	protected $sPluginName;
 	protected $sPluginNameTag;
 	protected $sTextDomain;
@@ -191,29 +204,25 @@ class TPFW_Analytics_Dashboard
 			$iProductID = sanitize_text_field($iProductID);
 			$oProduct   = wc_get_product($iProductID);
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
-			// Reset per product: a product that is none of the three types below left the
-			// previous iteration's results in place, and its rows were then counted a second
-			// time under the wrong product.
-			$aCheckingResults = array();
-			$sProductType = get_class($oProduct);
-			if($sProductType == 'TPFW_Product_Pass')  			{ $aCheckingResults = $this->get_pass_checkin($sStartDate, $sEndDate, array($iProductID), null); }
-			else if($sProductType == 'TPFW_Product_Ticket') 			{ $aCheckingResults = $this->get_ticket_checkin($sStartDate, $sEndDate, array($iProductID), null); }
-			else if($sProductType == 'TPFW_Product_Timeslot_Ticket') 	{ $aCheckingResults = $this->get_timeslot_tickets_checkin($sStartDate, $sEndDate, array($iProductID), null); }
+			$sProductType     = get_class($oProduct);
+			$aCheckingResults = $this->get_checkin_rows($sProductType, $sStartDate, $sEndDate, array($iProductID), null);
 			if(!empty($aCheckingResults))
 			{
+				// One query for every holder in the export rather than one per row.
+				cache_users(array_unique(array_column($aCheckingResults, 'user_id')));
+
 				foreach($aCheckingResults as $iResultKey => $oCheckinResult)
 				{
-					// A deleted user or product still has check-ins in the stats table, and
-					// dereferencing the false these return took the whole export down with a
-					// fatal - the row is history and belongs in the file either way.
-					$oUser        = get_user_by('ID', $oCheckinResult->user_id);
-					$oRowProduct  = wc_get_product($oCheckinResult->product_id);
+					// A deleted user still has check-ins in the stats table, and dereferencing
+					// the false get_user_by() returns took the whole export down with a fatal -
+					// the row is history and belongs in the file either way.
+					$oUser = get_user_by('ID', $oCheckinResult->user_id);
 					$aTemp = array(
 						__('Customer ID', 'tickets-passes-for-woocommerce') => $oCheckinResult->user_id,
 						__('Customer Email', 'tickets-passes-for-woocommerce') => $oUser ? $oUser->user_email : '',
 						__('Customer Name', 'tickets-passes-for-woocommerce') => $oUser ? $oUser->first_name . ' ' . $oUser->last_name : '',
 						__('Product ID', 'tickets-passes-for-woocommerce') => $oCheckinResult->product_id,
-						__('Product Name', 'tickets-passes-for-woocommerce') => $oRowProduct ? $oRowProduct->get_name() : '',
+						__('Product Name', 'tickets-passes-for-woocommerce') => $oProduct->get_name(),
 						__('Checkin Date', 'tickets-passes-for-woocommerce') => gmdate($this->oFunctions->get_datetime_format('date'), strtotime($oCheckinResult->created)),
 					);
 					$aData[] = $aTemp;					
@@ -288,15 +297,8 @@ class TPFW_Analytics_Dashboard
 			$iProductID = sanitize_text_field($iProductID);
 			$oProduct   = wc_get_product($iProductID);
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
-			// Reset per product: a product that is none of the three types below left the
-			// previous iteration's results in place, and its rows were then counted a second
-			// time under the wrong product.
-			$aCheckingResults = array();
-			$sProductType = get_class($oProduct);
-
-			if($sProductType == 'TPFW_Product_Pass')			{ $aCheckingResults = $this->get_pass_checkin($sStartDate, $sStartDate, array($iProductID), null); }
-			else if($sProductType == 'TPFW_Product_Ticket') 			{ $aCheckingResults = $this->get_ticket_checkin($sStartDate, $sStartDate, array($iProductID), null); }
-			else if($sProductType == 'TPFW_Product_Timeslot_Ticket') 	{ $aCheckingResults = $this->get_timeslot_tickets_checkin($sStartDate, $sStartDate, array($iProductID), null); }
+			$sProductType     = get_class($oProduct);
+			$aCheckingResults = $this->get_checkin_rows($sProductType, $sStartDate, $sStartDate, array($iProductID), null);
 			$aData            = array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,);
 			if(!empty($aCheckingResults))
 			{
@@ -383,14 +385,8 @@ class TPFW_Analytics_Dashboard
 			$iProductID = sanitize_text_field($iProductID);
 			$oProduct   = wc_get_product($iProductID);
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
-			// Reset per product: a product that is none of the three types below left the
-			// previous iteration's results in place, and its rows were then counted a second
-			// time under the wrong product.
-			$aCheckingResults = array();
-			$sProductType = get_class($oProduct);
-			if($sProductType == 'TPFW_Product_Pass')  			{ $aCheckingResults = $this->get_pass_checkin($sStartDate, $sEndDate, array($iProductID), null); }
-			else if($sProductType == 'TPFW_Product_Ticket') 			{ $aCheckingResults = $this->get_ticket_checkin($sStartDate, $sEndDate, array($iProductID), null); }
-			else if($sProductType == 'TPFW_Product_Timeslot_Ticket') 	{ $aCheckingResults = $this->get_timeslot_tickets_checkin($sStartDate, $sEndDate, array($iProductID), null); }
+			$sProductType     = get_class($oProduct);
+			$aCheckingResults = $this->get_checkin_rows($sProductType, $sStartDate, $sEndDate, array($iProductID), null);
 			if(!empty($aCheckingResults))
 			{
 				foreach($aCheckingResults as $iResultKey => $oCheckinResult)
@@ -412,202 +408,67 @@ class TPFW_Analytics_Dashboard
 	}
 
 	/**
-	 * Reads ticket check-ins in a date range.
+	 * Reads check-ins of one product type in a date range.
 	 *
-	 * Joins the stats table back to the tickets table so each check-in carries the product and
-	 * user it belongs to. Cancelled check-ins (deleted set) are excluded. The end date is
-	 * widened by a day because the caller passes a date, not an instant, and the whole of that
-	 * day counts.
+	 * Joins the stats table back to the row table so each check-in carries the product and user
+	 * it belongs to. Cancelled check-ins (deleted set) are excluded. The end date is widened by a
+	 * day because the caller passes a date, not an instant, and the whole of that day counts.
 	 *
-	 * @param string $sStartDate Range start, anything strtotime() accepts.
-	 * @param string $sEndDate   Range end, inclusive.
-	 * @param array  $aProductID Restrict to these product ids; empty means all.
-	 * @param int    $iUserID    Restrict to one user, or null for all.
+	 * This was three near-identical methods, one per product type - the only things that ever
+	 * differed are the two table names and whether guest passes have to be kept out.
+	 *
+	 * @param string $sProductType Product class name; anything not in CHECKIN_SOURCES reads nothing.
+	 * @param string $sStartDate   Range start, anything strtotime() accepts.
+	 * @param string $sEndDate     Range end, inclusive.
+	 * @param array  $aProductID   Restrict to these product ids; empty means all.
+	 * @param int    $iUserID      Restrict to one user, or null for all.
 	 * @return array Rows of product_id, user_id, nano_id, created, nano_id_fk.
 	 */
-	public function get_ticket_checkin($sStartDate, $sEndDate, $aProductID = array(), $iUserID = NULL)
+	public function get_checkin_rows($sProductType, $sStartDate, $sEndDate, $aProductID = array(), $iUserID = NULL)
 	{
-		global $wpdb;		
-		$sStartDate            = gmdate('Y-m-d H:i:s', strtotime($sStartDate));
-		$sEndDate              = gmdate('Y-m-d H:i:s', (strtotime($sEndDate)+86400));
-		$sTableNameTicketStats = $wpdb->prefix.'tpfw_tickets_stats';
-		$sTableNameTicket      = $wpdb->prefix.'tpfw_tickets';
-		
-		$sTicketStatsSQL       = 'SELECT `'.$sTableNameTicket.'`.product_id, `'.$sTableNameTicket.'`.user_id, `'.$sTableNameTicket.'`.nano_id, `'.$sTableNameTicketStats.'`.created, `'.$sTableNameTicketStats.'`.nano_id_fk';
-		$sTicketStatsSQL      .= ' FROM `'.$sTableNameTicketStats.'`';
-		$sTicketStatsSQL      .= ' INNER JOIN `'.$sTableNameTicket.'` ON `'.$sTableNameTicket.'`.nano_id = `'.$sTableNameTicketStats.'`.nano_id_fk';
-		$sTicketStatsSQL      .= ' WHERE `'.$sTableNameTicketStats.'`.created >= "%s" AND `'.$sTableNameTicketStats.'`.created <= "%s"';
-		$aTicketStatsSQLData              = array(
-			$sStartDate,
-			$sEndDate,
+		if(!isset(self::CHECKIN_SOURCES[$sProductType])) { return array(); }
+
+		global $wpdb;
+
+		$aSource     = self::CHECKIN_SOURCES[$sProductType];
+		$sStatsTable = $wpdb->prefix . $aSource['sStatsTable'];
+		$sRowTable   = $wpdb->prefix . $aSource['sRowTable'];
+
+		$aSQLData = array(
+			gmdate('Y-m-d H:i:s', strtotime($sStartDate)),
+			gmdate('Y-m-d H:i:s', strtotime($sEndDate) + 86400),
 		);
+
+		$sSQL  = 'SELECT `'.$sRowTable.'`.product_id, `'.$sRowTable.'`.user_id, `'.$sRowTable.'`.nano_id, `'.$sStatsTable.'`.created, `'.$sStatsTable.'`.nano_id_fk';
+		$sSQL .= ' FROM `'.$sStatsTable.'`';
+		$sSQL .= ' INNER JOIN `'.$sRowTable.'` ON `'.$sRowTable.'`.nano_id = `'.$sStatsTable.'`.nano_id_fk';
+		$sSQL .= ' WHERE `'.$sStatsTable.'`.deleted IS NULL';
+		$sSQL .= ' AND `'.$sStatsTable.'`.created >= %s AND `'.$sStatsTable.'`.created <= %s';
 
 		if(!empty($aProductID))
 		{
-			$sTicketSQL       = 'SELECT `'.$sTableNameTicket.'`.nano_id FROM `'.$sTableNameTicket.'` WHERE `'.$sTableNameTicket.'`.product_id in (';
-			$aTicketSQLData   = array();
-			$i                = 0;
-			foreach($aProductID as $iKey => $iProductID)
-			{
-				$aTicketSQLData[]    = $iProductID;
-				$sTicketSQL 		.= '%d';
-				if(++$i !== count($aProductID)) 
-				{
-					$sTicketSQL .= ', ';					
-				}
-			}
+			// The join already has the row table in hand, so this filters it directly - the old
+			// subquery re-read that same table just to collect the nano ids of the rows the join
+			// had already matched.
+			$sSQL     .= ' AND `'.$sRowTable.'`.product_id IN ('.implode(', ', array_fill(0, count($aProductID), '%d')).')';
+			$aSQLData  = array_merge($aSQLData, array_values($aProductID));
 
-			$sTicketSQL      .= ')';
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments only; every value goes through prepare().
-			$oTicketPrepared  = $wpdb->prepare($sTicketSQL, $aTicketSQLData);
-			$sTicketStatsSQL .= ' AND `'.$sTableNameTicketStats.'`.nano_id_fk IN ('.$oTicketPrepared.')';			
+			// A guest pass is issued off a parent pass rather than sold, so counting it against
+			// the product would double-count the sale.
+			if($aSource['bHasGuestPasses']) { $sSQL .= ' AND `'.$sRowTable.'`.parent_nano_id_fk IS NULL'; }
 		}
 
-		// Appended to $sSQL/$aSQLData, which exist nowhere in this method - so passing a user id
-		// built no filter at all and quietly returned every user's check-ins. The fragment has
-		// to go on the query that is actually run.
+		// This used to be appended to a $sSQL/$aSQLData that existed nowhere in the method, so
+		// passing a user id built no filter at all and quietly returned every user's check-ins.
 		if($iUserID != null && is_int($iUserID))
 		{
-			$sTicketStatsSQL      .= ' AND `'.$sTableNameTicket.'`.user_id = %d';
-			$aTicketStatsSQLData[] = $iUserID;
+			$sSQL      .= ' AND `'.$sRowTable.'`.user_id = %d';
+			$aSQLData[] = $iUserID;
 		}
 
-  		$sTicketStatsSQL      .= ' AND `'.$sTableNameTicketStats.'`.deleted IS NULL;';
-  		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments only; every value goes through prepare().
-  		$oTicketStatsPrepared  = $wpdb->prepare($sTicketStatsSQL, $aTicketStatsSQLData);
-  		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oTicketStatsPrepared is the return value of $wpdb->prepare() above.
-  		$oTicketStatsResult    = $wpdb->get_results($oTicketStatsPrepared);
-		return $oTicketStatsResult;
-	}
-	/**
-	 * Reads pass check-ins in a date range.
-	 *
-	 * Guest passes are excluded from the product filter (parent_nano_id_fk IS NULL): they are
-	 * issued off a parent pass rather than sold, so counting them against the product would
-	 * double-count the sale.
-	 *
-	 * @param string $sStartDate Range start, anything strtotime() accepts.
-	 * @param string $sEndDate   Range end, inclusive.
-	 * @param array  $aProductID Restrict to these product ids; empty means all.
-	 * @param int    $iUserID    Restrict to one user, or null for all.
-	 * @return array Rows of product_id, user_id, nano_id, created, nano_id_fk.
-	 */
-	public function get_pass_checkin($sStartDate, $sEndDate, $aProductID = array(), $iUserID = NULL)
-	{
-		global $wpdb;		
-		$sStartDate                = gmdate('Y-m-d H:i:s', strtotime($sStartDate));
-		$sEndDate                  = gmdate('Y-m-d H:i:s', (strtotime($sEndDate)+86400));
-		$sTableNamePassStats = $wpdb->prefix.'tpfw_pass_stats';
-		$sTableNamePass      = $wpdb->prefix.'tpfw_pass';
-		
-		$sPassStatsSQL       = 'SELECT `'.$sTableNamePass.'`.product_id, `'.$sTableNamePass.'`.user_id, `'.$sTableNamePass.'`.nano_id, `'.$sTableNamePassStats.'`.created, `'.$sTableNamePassStats.'`.nano_id_fk';
-		$sPassStatsSQL      .= ' FROM `'.$sTableNamePassStats.'`';
-		$sPassStatsSQL      .= ' INNER JOIN `'.$sTableNamePass.'` ON `'.$sTableNamePass.'`.nano_id = `'.$sTableNamePassStats.'`.nano_id_fk';
-		$sPassStatsSQL      .= ' WHERE `'.$sTableNamePassStats.'`.created >= "%s" AND `'.$sTableNamePassStats.'`.created <= "%s"';
-		$aPassStatsSQLData   = array(
-			$sStartDate,
-			$sEndDate,
-		);
-
-		if(!empty($aProductID))
-		{
-			$sPassSQL       = 'SELECT `'.$sTableNamePass.'`.nano_id FROM `'.$sTableNamePass.'` WHERE `'.$sTableNamePass.'`.parent_nano_id_fk IS NULL AND `'.$sTableNamePass.'`.product_id in (';
-			$aPassSQLData   = array();
-			$i                	  = 0;
-			foreach($aProductID as $iKey => $iProductID)
-			{
-				$aPassSQLData[]    = $iProductID;
-				$sPassSQL 		.= '%d';
-				if(++$i !== count($aProductID)) 
-				{
-					$sPassSQL .= ', ';					
-				}
-			}
-
-			$sPassSQL      .= ')';
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments only; every value goes through prepare().
-			$oPassPrepared  = $wpdb->prepare($sPassSQL, $aPassSQLData);
-			$sPassStatsSQL .= ' AND `'.$sTableNamePassStats.'`.nano_id_fk IN ('.$oPassPrepared.')';			
-		}
-
-		// Appended to $sSQL/$aSQLData, which exist nowhere in this method - so passing a user id
-		// built no filter at all and quietly returned every user's check-ins. The fragment has
-		// to go on the query that is actually run.
-		if($iUserID != null && is_int($iUserID))
-		{
-			$sPassStatsSQL      .= ' AND `'.$sTableNamePass.'`.user_id = %d';
-			$aPassStatsSQLData[] = $iUserID;
-		}
-
-  		$sPassStatsSQL      .= ' AND `'.$sTableNamePassStats.'`.deleted IS NULL';  		
-  		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments only; every value goes through prepare().
-  		$oPassStatsPrepared  = $wpdb->prepare($sPassStatsSQL, $aPassStatsSQLData);		
-  		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPassStatsPrepared is the return value of $wpdb->prepare() above.
-  		$oPassStatsResult    = $wpdb->get_results($oPassStatsPrepared);		
-		return $oPassStatsResult;
-	}
-	/**
-	 * Reads timeslot ticket check-ins in a date range.
-	 *
-	 * @param string $sStartDate Range start, anything strtotime() accepts.
-	 * @param string $sEndDate   Range end, inclusive.
-	 * @param array  $aProductID Restrict to these product ids; empty means all.
-	 * @param int    $iUserID    Restrict to one user, or null for all.
-	 * @return array Rows of product_id, user_id, nano_id, created, nano_id_fk.
-	 */
-	public function get_timeslot_tickets_checkin($sStartDate, $sEndDate, $aProductID = array(), $iUserID = NULL)
-	{
-		global $wpdb;		
-		$sStartDate                = gmdate('Y-m-d H:i:s', strtotime($sStartDate));
-		$sEndDate                  = gmdate('Y-m-d H:i:s', (strtotime($sEndDate)+86400));
-		$sTableNameTimeslotStats   = $wpdb->prefix.'tpfw_timeslot_tickets_stats';
-		$sTableNameTimeslot 		= $wpdb->prefix.'tpfw_timeslot_tickets';		
-		$sTimeslotStatsSQL       = 'SELECT `'.$sTableNameTimeslot.'`.product_id, `'.$sTableNameTimeslot.'`.user_id, `'.$sTableNameTimeslot.'`.nano_id, `'.$sTableNameTimeslotStats.'`.created, `'.$sTableNameTimeslotStats.'`.nano_id_fk';
-		$sTimeslotStatsSQL      .= ' FROM `'.$sTableNameTimeslotStats.'`';
-		$sTimeslotStatsSQL      .= ' INNER JOIN `'.$sTableNameTimeslot.'` ON `'.$sTableNameTimeslot.'`.nano_id = `'.$sTableNameTimeslotStats.'`.nano_id_fk';
-		$sTimeslotStatsSQL      .= ' WHERE `'.$sTableNameTimeslotStats.'`.created >= "%s" AND `'.$sTableNameTimeslotStats.'`.created <= "%s"';
-
-		
-		$aTimeslotStatsSQLData     = array(
-			$sStartDate,
-			$sEndDate,
-		);
-
-		if(!empty($aProductID))
-		{
-			$sTimeslotSQL       = 'SELECT `'.$sTableNameTimeslot.'`.nano_id FROM `'.$sTableNameTimeslot.'` WHERE `'.$sTableNameTimeslot.'`.product_id in (';
-			$aTimeslotSQLData   = array();
-			$i                  = 0;
-			foreach($aProductID as $iKey => $iProductID)
-			{
-				$aTimeslotSQLData[]    	 = $iProductID;
-				$sTimeslotSQL 			.= '%d';
-				if(++$i !== count($aProductID)) 
-				{
-					$sTimeslotSQL .= ', ';					
-				}
-			}
-
-			$sTimeslotSQL      .= ')';
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments only; every value goes through prepare().
-			$oTimeslotPrepared  = $wpdb->prepare($sTimeslotSQL, $aTimeslotSQLData);
-			$sTimeslotStatsSQL .= ' AND `'.$sTableNameTimeslotStats.'`.nano_id_fk IN ('.$oTimeslotPrepared.')';			
-		}
-
-		// Appended to $sSQL/$aSQLData, which exist nowhere in this method - so passing a user id
-		// built no filter at all and quietly returned every user's check-ins. The fragment has
-		// to go on the query that is actually run.
-		if($iUserID != null && is_int($iUserID))
-		{
-			$sTimeslotStatsSQL      .= ' AND `'.$sTableNameTimeslot.'`.user_id = %d';
-			$aTimeslotStatsSQLData[] = $iUserID;
-		}
-
-  		$sTimeslotStatsSQL      .= ' AND `'.$sTableNameTimeslotStats.'`.deleted IS NULL;';
-  		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments only; every value goes through prepare().
-  		$sTimeslotStatsPrepared  = $wpdb->prepare($sTimeslotStatsSQL, $aTimeslotStatsSQLData);
-  		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTimeslotStatsPrepared is the return value of $wpdb->prepare() above.
-  		$oTimeslotStatsResult    = $wpdb->get_results($sTimeslotStatsPrepared);
-		return $oTimeslotStatsResult;
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments and table names built off $wpdb->prefix; every value goes through prepare().
+		$oPrepared = $wpdb->prepare($sSQL . ';', $aSQLData);
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
+		return $wpdb->get_results($oPrepared);
 	}
 }

@@ -19,43 +19,55 @@ if(isset($settingsOptions['sTimeslotHintText']) && $settingsOptions['sTimeslotHi
     $sTimeslotHintText = $settingsOptions['sTimeslotHintText'];
 }
 
-$sColorAccent = '#000000';
+// One place for the shipped defaults: the fallbacks below and the reset button on each
+// colour row read the same array, so a default can never drift between the two.
+$aColorDefaults = array(
+    'accent' => '#000000',
+    'text' => '#000000',
+    'border' => '#000000',
+    'background' => '#ffffff',
+    'hint' => '#646970',
+    'dayname' => '#b45309',
+    'navtitle' => '#000000',
+);
+
+$sColorAccent = $aColorDefaults['accent'];
 if(isset($settingsOptions['sTimeslotColorAccent']) && $settingsOptions['sTimeslotColorAccent'] != "")
 {
     $sColorAccent = $settingsOptions['sTimeslotColorAccent'];
 }
 
-$sColorText = '#000000';
+$sColorText = $aColorDefaults['text'];
 if(isset($settingsOptions['sTimeslotColorText']) && $settingsOptions['sTimeslotColorText'] != "")
 {
     $sColorText = $settingsOptions['sTimeslotColorText'];
 }
 
-$sColorBorder = '#000000';
+$sColorBorder = $aColorDefaults['border'];
 if(isset($settingsOptions['sTimeslotColorBorder']) && $settingsOptions['sTimeslotColorBorder'] != "")
 {
     $sColorBorder = $settingsOptions['sTimeslotColorBorder'];
 }
 
-$sColorBackground = '#ffffff';
+$sColorBackground = $aColorDefaults['background'];
 if(isset($settingsOptions['sTimeslotColorBackground']) && $settingsOptions['sTimeslotColorBackground'] != "")
 {
     $sColorBackground = $settingsOptions['sTimeslotColorBackground'];
 }
 
-$sColorHint = '#646970';
+$sColorHint = $aColorDefaults['hint'];
 if(isset($settingsOptions['sTimeslotColorHint']) && $settingsOptions['sTimeslotColorHint'] != "")
 {
     $sColorHint = $settingsOptions['sTimeslotColorHint'];
 }
 
-$sColorDayName = '#b45309';
+$sColorDayName = $aColorDefaults['dayname'];
 if(isset($settingsOptions['sTimeslotColorDayName']) && $settingsOptions['sTimeslotColorDayName'] != "")
 {
     $sColorDayName = $settingsOptions['sTimeslotColorDayName'];
 }
 
-$sColorNavTitle = '#000000';
+$sColorNavTitle = $aColorDefaults['navtitle'];
 if(isset($settingsOptions['sTimeslotColorNavTitle']) && $settingsOptions['sTimeslotColorNavTitle'] != "")
 {
     $sColorNavTitle = $settingsOptions['sTimeslotColorNavTitle'];
@@ -93,6 +105,7 @@ if(isset($settingsOptions['sTimeslotColorNavTitle']) && $settingsOptions['sTimes
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-timeslot-color-accent-hexcolor regular-text" value="<?php echo esc_attr($sColorAccent); ?>">
                     <input type="color" class="tpfw-timeslot-color-accent-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorAccent); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['accent']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
@@ -102,6 +115,7 @@ if(isset($settingsOptions['sTimeslotColorNavTitle']) && $settingsOptions['sTimes
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-timeslot-color-text-hexcolor regular-text" value="<?php echo esc_attr($sColorText); ?>">
                     <input type="color" class="tpfw-timeslot-color-text-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorText); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['text']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
@@ -111,6 +125,7 @@ if(isset($settingsOptions['sTimeslotColorNavTitle']) && $settingsOptions['sTimes
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-timeslot-color-border-hexcolor regular-text" value="<?php echo esc_attr($sColorBorder); ?>">
                     <input type="color" class="tpfw-timeslot-color-border-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorBorder); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['border']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
@@ -120,6 +135,7 @@ if(isset($settingsOptions['sTimeslotColorNavTitle']) && $settingsOptions['sTimes
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-timeslot-color-background-hexcolor regular-text" value="<?php echo esc_attr($sColorBackground); ?>">
                     <input type="color" class="tpfw-timeslot-color-background-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorBackground); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['background']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
@@ -129,6 +145,7 @@ if(isset($settingsOptions['sTimeslotColorNavTitle']) && $settingsOptions['sTimes
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-timeslot-color-hint-hexcolor regular-text" value="<?php echo esc_attr($sColorHint); ?>">
                     <input type="color" class="tpfw-timeslot-color-hint-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorHint); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['hint']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
@@ -138,6 +155,7 @@ if(isset($settingsOptions['sTimeslotColorNavTitle']) && $settingsOptions['sTimes
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-timeslot-color-dayname-hexcolor regular-text" value="<?php echo esc_attr($sColorDayName); ?>">
                     <input type="color" class="tpfw-timeslot-color-dayname-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorDayName); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['dayname']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
@@ -147,6 +165,7 @@ if(isset($settingsOptions['sTimeslotColorNavTitle']) && $settingsOptions['sTimes
                 <div class="tpfw-color-field">
                     <input type="text" class="tpfw-timeslot-color-navtitle-hexcolor regular-text" value="<?php echo esc_attr($sColorNavTitle); ?>">
                     <input type="color" class="tpfw-timeslot-color-navtitle-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorNavTitle); ?>">
+                    <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['navtitle']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>

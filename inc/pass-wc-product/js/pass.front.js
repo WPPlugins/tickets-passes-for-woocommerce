@@ -1,121 +1,146 @@
 /**
- * The per-person fields on a Pass product's single product page.
+ * The per-person roster on a Pass product's single product page.
+ *
+ * The block's own stepper writes the WooCommerce quantity input and lets its change
+ * event do the rest, so the quantity field stays the single source of truth for how
+ * many people are on the pass and the posted shape (persons[n][...]) is unchanged.
  */
 jQuery(document).ready(function()
 {
-	if(jQuery('div.quantity > input.qty[name="quantity"]').length <= 1)
-	{
-		jQuery('div.quantity > input.qty[name="quantity"]').trigger('change')
-		jQuery('div.quantity > input.qty[name="quantity"]').on('change', function()
-		{
-			let iQuantity       = jQuery(this).val();
-			let iCurrentPersons = jQuery('.season-pass-person').length;
-			let sPersonLabel    = jQuery('.season-passes').attr('data-person-label');
-			if(iQuantity == 0)
-			{
-				jQuery('div.season-pass-person:nth-child(n+2)').remove();
-				jQuery('div.season-pass-person input').val("");
-				jQuery('div.season-pass-person .person-box').removeClass('invalid');
-			}
-			else if(iQuantity > iCurrentPersons)
-			{
-				for (let i = iCurrentPersons; i < iQuantity; i++)
-				{
-					elClone = jQuery('.season-pass-person:first').clone();
-					jQuery(elClone).find('input').val("");
-					jQuery(elClone).find('input').attr("checked", '');
-					jQuery(elClone).find('input').prop("checked", '');
-					jQuery(elClone).find('.email-box').hide();
-					jQuery(elClone).find('.person-box').removeClass('invalid');
-					jQuery(elClone).find('.season-pass-person-number').text(sPersonLabel + ' ' + (i+1));
+	let elRoster = jQuery('.season-passes').first();
+	if(elRoster.length === 0) return;
 
-					jQuery(elClone).find('input.season-pass-person-firstname').attr('name','persons['+(i+1)+'][firstname]')
-					jQuery(elClone).find('input.season-pass-person-lastname').attr('name','persons['+(i+1)+'][lastname]')
-					jQuery(elClone).find('input.season-pass-person-email').attr('name','persons['+(i+1)+'][email]')
-					jQuery(elClone).find('input.season-pass-email-checkbox').attr('name','persons['+(i+1)+'][emailchecked]')
-					jQuery('.season-passes').find('.value').append(elClone)
-				}
-			}
-			else if(iQuantity < iCurrentPersons)
-			{
-				jQuery('div.season-pass-person:nth-child(n+'+(parseInt(iQuantity)+1)+')').remove();
-				//pop
-			}
+	let elList     = elRoster.find('.tpfw-roster-list');
+	let elQuantity = jQuery('div.quantity > input.qty[name="quantity"]').first();
+
+	// Sold individually, or a theme without a quantity field: one person, and no controls
+	// that would promise otherwise.
+	if(elQuantity.length === 0)
+	{
+		elRoster.find('.tpfw-stepper, .tpfw-roster-add').hide();
+	}
+
+	/**
+	 * Adds or removes rows until there is one per unit of quantity, then refreshes the counters.
+	 *
+	 * @returns {void}
+	 */
+	function render()
+	{
+		let iWanted = Math.max(1, parseInt(elQuantity.val(), 10) || 1);
+		while(elList.children().length < iWanted) addRow();
+		while(elList.children().length > iWanted) elList.children().last().remove();
+		sync();
+	}
+
+	/**
+	 * Clones the first row, emptied and renamed for the next position.
+	 *
+	 * @returns {void}
+	 */
+	function addRow()
+	{
+		let iIndex = elList.children().length + 1;
+		let elRow  = elList.children().first().clone();
+		elRow.removeClass('is-open is-named is-invalid is-invalid-email');
+		elRow.find('input').val('').prop('checked', false).removeAttr('checked');
+		elRow.find('.tpfw-iconbtn').removeClass('is-on').attr('aria-pressed', 'false');
+		elRow.find('input.season-pass-person-firstname').attr('name', 'persons['+iIndex+'][firstname]');
+		elRow.find('input.season-pass-person-lastname').attr('name', 'persons['+iIndex+'][lastname]');
+		elRow.find('input.season-pass-person-email').attr('name', 'persons['+iIndex+'][email]');
+		elRow.find('input.season-pass-email-checkbox').attr('name', 'persons['+iIndex+'][emailchecked]');
+		elList.append(elRow);
+	}
+
+	/**
+	 * Refreshes everything that reports on the roster: the badges, the party size, the
+	 * named counter and its progress bar.
+	 *
+	 * @returns {void}
+	 */
+	function sync()
+	{
+		let iNamed = 0;
+		let elRows = elList.children();
+		elRows.each(function(iPosition)
+		{
+			let elRow      = jQuery(this);
+			let sFirstname = jQuery.trim(elRow.find('.season-pass-person-firstname').val() || '');
+			let sLastname  = jQuery.trim(elRow.find('.season-pass-person-lastname').val() || '');
+			let bNamed     = sFirstname !== '' && sLastname !== '';
+			elRow.toggleClass('is-named', bNamed);
+			elRow.find('[data-tpfw-avatar]').text(bNamed
+				? (sFirstname.charAt(0) + sLastname.charAt(0)).toUpperCase()
+				: (iPosition + 1));
+			if(bNamed) iNamed++;
 		})
+
+		let iTotal   = elRows.length;
+		let sCountTpl = iTotal === 1 ? elRoster.attr('data-count-one') : elRoster.attr('data-count-many');
+		elRoster.find('[data-tpfw-count]').text(String(sCountTpl).replace('%d', iTotal));
+		elRoster.find('[data-tpfw-named]').text(iNamed);
+		elRoster.find('[data-tpfw-total]').text(iTotal);
+		elRoster.find('[data-tpfw-bar]').css('width', (iTotal ? (iNamed / iTotal) * 100 : 0) + '%');
+		elRoster.find('[data-step="-1"]').prop('disabled', iTotal <= 1);
 	}
 
-	if(jQuery('.single_add_to_cart_button').length <= 1)
+	// The stepper and the "add another person" button only move the quantity field; the
+	// change handler below is the one place rows are built.
+	elRoster.on('click', '[data-step]', function()
 	{
-		if(jQuery('.season-pass-person').length <= 1)
-		{
-			jQuery('.single_add_to_cart_button').on('click', function(e)
-			{
-				let bAbortClick = false;
-				let elFirstInvalid = null;
-				jQuery('.season-pass-person').each(function()
-				{
-					let elFirstname  = jQuery(this).find('.season-pass-person-firstname');
-					let elLastname   = jQuery(this).find('.season-pass-person-lastname');
-					let elEmail      = jQuery(this).find('.season-pass-person-email');
-					elFirstname.closest('.person-box').removeClass('invalid');
-					elLastname.closest('.person-box').removeClass('invalid');
-					elEmail.closest('.person-box').removeClass('invalid');
+		let iStep = parseInt(jQuery(this).attr('data-step'), 10);
+		elQuantity.val(Math.max(1, (parseInt(elQuantity.val(), 10) || 1) + iStep)).trigger('change');
+	})
 
-					let firstname    = elFirstname.val();
-					if(firstname == "" || firstname == undefined || firstname == null)
-					{
-						bAbortClick = true;
-						elFirstname.closest('.person-box').addClass('invalid');
-						elFirstInvalid = elFirstInvalid || elFirstname;
-					}
-					let lastname     = elLastname.val();
-					if(lastname == "" || lastname == undefined || lastname == null)
-					{
-						bAbortClick = true;
-						elLastname.closest('.person-box').addClass('invalid');
-						elFirstInvalid = elFirstInvalid || elLastname;
-					}
-					let emailchecked = jQuery(this).find('.season-pass-email-checkbox').is(':checked')
-					if(emailchecked)
-					{
-						let email        = elEmail.val();
-						if(email == "" || email == undefined || email == null || !validateEmail(email))
-						{
-							bAbortClick = true;
-							elEmail.closest('.person-box').addClass('invalid');
-							elFirstInvalid = elFirstInvalid || elEmail;
-						}
-					}
-				})
-				if(bAbortClick)
-				{
-					e.preventDefault();
-					if(elFirstInvalid)
-					{
-						jQuery('html, body').animate({ scrollTop: elFirstInvalid.offset().top - 120 }, 300);
-						elFirstInvalid.trigger('focus');
-					}
-				}
-			})
+	elQuantity.on('change', render);
 
-			jQuery(document).on('input', '.season-pass-person-firstname, .season-pass-person-lastname, .season-pass-person-email', function()
-			{
-				jQuery(this).closest('.person-box').removeClass('invalid');
-			})
-		}
-	}
-
-	jQuery(document).on('click', '.season-pass-email-checkbox', function()
+	// The checkbox stays in the form so the server sees what it always saw - the button
+	// is only a nicer label for it.
+	elRoster.on('click', '.season-pass-email-toggle', function()
 	{
-		if(jQuery(this).is(':checked'))
+		let elButton   = jQuery(this);
+		let elRow      = elButton.closest('.season-pass-person');
+		let bOn        = !elRow.hasClass('is-open');
+		elRow.toggleClass('is-open', bOn).removeClass('is-invalid-email');
+		elButton.toggleClass('is-on', bOn).attr('aria-pressed', bOn ? 'true' : 'false');
+		elRow.find('.season-pass-email-checkbox').prop('checked', bOn);
+		if(bOn) elRow.find('.season-pass-person-email').trigger('focus');
+	})
+
+	elRoster.on('input', 'input[type="text"]', function()
+	{
+		jQuery(this).closest('.season-pass-person').removeClass('is-invalid is-invalid-email');
+		sync();
+	})
+
+	// Server side validation still runs in tpfw_annual_pass_add_to_cart_action(); this is
+	// only here to save a round trip.
+	jQuery('.single_add_to_cart_button').on('click', function(e)
+	{
+		let elFirstInvalid = null;
+		elList.children().each(function()
 		{
-			jQuery(this).closest('.season-pass-person').find('.email-box').show();
-		}
-		else
+			let elRow       = jQuery(this);
+			let elFirstname = elRow.find('.season-pass-person-firstname');
+			let elLastname  = elRow.find('.season-pass-person-lastname');
+			let elEmail     = elRow.find('.season-pass-person-email');
+			let bNoName     = jQuery.trim(elFirstname.val() || '') === '' || jQuery.trim(elLastname.val() || '') === '';
+			let bBadEmail   = elRow.find('.season-pass-email-checkbox').is(':checked') && !validateEmail(jQuery.trim(elEmail.val() || ''));
+
+			elRow.toggleClass('is-invalid', bNoName).toggleClass('is-invalid-email', bBadEmail);
+			if(bNoName)   elFirstInvalid = elFirstInvalid || (jQuery.trim(elFirstname.val() || '') === '' ? elFirstname : elLastname);
+			if(bBadEmail) elFirstInvalid = elFirstInvalid || elEmail;
+		})
+
+		if(elFirstInvalid)
 		{
-			jQuery(this).closest('.season-pass-person').find('.email-box').hide();
+			e.preventDefault();
+			jQuery('html, body').animate({ scrollTop: elFirstInvalid.offset().top - 120 }, 300);
+			elFirstInvalid.trigger('focus');
 		}
 	})
+
+	render();
 });
 
 /**
