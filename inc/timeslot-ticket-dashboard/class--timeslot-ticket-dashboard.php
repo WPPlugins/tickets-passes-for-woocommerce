@@ -7,28 +7,19 @@ defined('ABSPATH') or die('No script kiddies please!');
  * The table itself is TPFW_Timeslot_Tickets_Table_Dashboard at the bottom of this file; this class
  * owns the menu entry, the assets and the three AJAX row actions.
  *
- * @package Ticket_Timeslot_Pass_Products
+ * @package Tickets_Passes_For_WooCommerce
  */
 class TPFW_Timeslot_Ticket_Dashboard
 {
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
 	protected $sPrefix;
 	protected $oFunctions;
 
 	/**
-	 * @param string        $sTextDomain    Translation text domain.
 	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
-	 * @param string        $sPluginName    Human readable plugin name.
-	 * @param string        $sPluginNameTag Slugified plugin name.
 	 * @param TPFW_Functions $oFunctions     Shared helper instance.
 	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag, $oFunctions) 
+	public function __construct($sPrefix, $oFunctions) 
 	{
-		$this->sPluginName 		= $sPluginName;
-		$this->sPluginNameTag 	= $sPluginNameTag;
-		$this->sTextDomain 		= $sTextDomain;
 		$this->sPrefix 			= $sPrefix;
 		$this->oFunctions		= $oFunctions;
 		$this->load_settings_dependencies();
@@ -119,7 +110,7 @@ class TPFW_Timeslot_Ticket_Dashboard
 	 */
 	public function page_content()
 	{		
-		$oTimeslotTicketsTableDashboard	= new TPFW_Timeslot_Tickets_Table_Dashboard($this->sTextDomain, $this->oFunctions);
+		$oTimeslotTicketsTableDashboard	= new TPFW_Timeslot_Tickets_Table_Dashboard($this->oFunctions);
 		include('template/page-content.php');
 	}
 
@@ -319,14 +310,12 @@ if (!class_exists('WP_List_Table'))
 class TPFW_Timeslot_Tickets_Table_Dashboard extends WP_List_Table
 {
     public $perPage = 20;
-	protected $sTextDomain;
 	protected $oFunctions;
 
     /**
-     * @param string        $sTextDomain Text domain for the column labels.
      * @param TPFW_Functions $oFunctions  Shared helper instance.
      */
-    function __construct($sTextDomain, $oFunctions)
+    function __construct($oFunctions)
     {
         parent::__construct(array(
             'singular' => 'timeslot_ticket',
@@ -334,7 +323,6 @@ class TPFW_Timeslot_Tickets_Table_Dashboard extends WP_List_Table
             'ajax'     => false
         ));
 
-		$this->sTextDomain = $sTextDomain;
 		$this->oFunctions  = $oFunctions;
     }
 

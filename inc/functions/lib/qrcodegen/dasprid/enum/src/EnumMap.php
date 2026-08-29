@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace DASPRiD\Enum;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use DASPRiD\Enum\Exception\ExpectationException;

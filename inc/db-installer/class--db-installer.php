@@ -11,14 +11,11 @@ class TPFW_DB_Installer
 {
 	const DB_VERSION = '1.0.1';
 
-	protected $sPrefix;
-
 	/**
-	 * @param string $sPrefix Option prefix used for the stored schema version ('tpfw').
+	 * Runs the schema check immediately - the class is only ever instantiated on plugin load.
 	 */
-	public function __construct($sPrefix)
+	public function __construct()
 	{
-		$this->sPrefix = $sPrefix;
 		$this->maybe_install();
 	}
 
@@ -252,11 +249,11 @@ class TPFW_DB_Installer
 	{
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- $sTable and $sIndex are literals from install(); identifiers cannot be placeholders.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- $sTable and $sIndex are literals from install(); identifiers cannot be placeholders.
 		$aExisting = $wpdb->get_results("SHOW INDEX FROM `{$sTable}` WHERE Key_name = '{$sIndex}'");
 		if(!empty($aExisting)) return;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema DDL; see above.
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema DDL; see above.
 		$wpdb->query("ALTER TABLE `{$sTable}` ADD KEY `{$sIndex}` {$sColumns}");
 	}
 }

@@ -50,7 +50,6 @@ jQuery(document).ready(function()
             }
 
             var oThis      = jQuery(this);
-            var oThisPanel = jQuery(oThis).closest('.panel');
 
             var data = 
             {
@@ -190,28 +189,16 @@ jQuery(document).ready(function()
         let oThisWrapper    = jQuery(oThis).closest('.pass-container');
         let oFileInput      = jQuery(oThisWrapper).find('.fileinput-image').first()
 
-        let order_id   = jQuery(oThisWrapper).attr('data-attr-orderid');
         let nano_id    = jQuery(oThisWrapper).attr('data-attr-nanoid');
-        let user_id    = jQuery(oThisWrapper).attr('data-attr-userid');
         let row_id     = jQuery(oThisWrapper).attr('data-attr-rowid');
 
         // Everything below returns without sending anything, so the pass container is only
         // dimmed and made click-proof further down, once the request is actually going out.
         // Dimming first meant that any one of these bailouts left the whole pass greyed out and
         // unclickable until the page was reloaded.
-        if(!order_id)
-        {
-            alert(translations.sMissedOrderID);
-            return;
-        }
         if(!nano_id)
         {
             alert(translations.sMissedNanoID);
-            return;
-        }
-        if(!user_id)
-        {
-            alert(translations.sMissedUserID);
             return;
         }
         if(!row_id)
@@ -266,9 +253,7 @@ jQuery(document).ready(function()
         formData.append('action',           'tpfw_ajax_tpfw_profile_image_upload');
         formData.append('security',         tpfwParamsPassWcMyaccount.aNonces.ajax_tpfw_profile_image_upload);
         formData.append('profile_image',    oFile);
-        formData.append('order_id',         order_id);            
         formData.append('nano_id',          nano_id);            
-        formData.append('user_id',          user_id);            
         formData.append('row_id',           row_id);
 
         jQuery.ajax({

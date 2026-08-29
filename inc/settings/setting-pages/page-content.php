@@ -1,5 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- this template is include()d inside a class method, so every variable in it is method-scope, not global.
 /**
  * Markup for the General settings page.
  *
@@ -21,7 +22,7 @@ if(isset($settingsOptions['sDateTimeformat']) && $settingsOptions['sDateTimeform
 }
 
 ?>
-<div class="tpfw-settings-page tpfw-general-settings-page">
+<div class="tpfw-settings-page">
     <div class="tpfw-general-settings-intro">
         <span class="dashicons dashicons-admin-generic" aria-hidden="true"></span>
         <div>

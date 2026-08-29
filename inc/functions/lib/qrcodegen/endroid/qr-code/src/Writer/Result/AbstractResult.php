@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Writer\Result;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use Endroid\QrCode\Matrix\MatrixInterface;
@@ -11,7 +10,7 @@ use Endroid\QrCode\Matrix\MatrixInterface;
 abstract class AbstractResult implements ResultInterface
 {
     public function __construct(
-        private readonly MatrixInterface $matrix
+        private MatrixInterface $matrix
     ) {
     }
 

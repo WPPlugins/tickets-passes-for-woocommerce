@@ -1,14 +1,13 @@
 <?php
 use Endroid\QrCode\Color\Color;
 use Endroid\QrCode\Encoding\Encoding;
-use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelLow;
 use Endroid\QrCode\QrCode;
 use Endroid\QrCode\Label\Label;
 use Endroid\QrCode\Label\Font\OpenSans;
 use Endroid\QrCode\Logo\Logo;
-use Endroid\QrCode\RoundBlockSizeMode;
+use Endroid\QrCode\RoundBlockSizeMode\RoundBlockSizeModeMargin;
 use Endroid\QrCode\Writer\WebPWriter;
-use Endroid\QrCode\Writer\ValidationException;
 defined('ABSPATH') or die('No script kiddies please!');
 
 /**
@@ -25,9 +24,6 @@ defined('ABSPATH') or die('No script kiddies please!');
  */
 class TPFW_Functions
 {
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
 	protected $sPrefix;
 
 	// Inline JS built while the product template renders, attached in the footer - see
@@ -42,108 +38,13 @@ class TPFW_Functions
 	/**
 	 * Stores the plugin identity strings and registers the shared hooks.
 	 *
-	 * @param string $sTextDomain    Translation text domain.
 	 * @param string $sPrefix        Option and handle prefix used across the plugin.
-	 * @param string $sPluginName    Human readable plugin name.
-	 * @param string $sPluginNameTag Slug-style plugin name.
 	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag)
+	public function __construct($sPrefix)
 	{
-		$this->sPluginName 		= $sPluginName;
-		$this->sPluginNameTag 	= $sPluginNameTag;
-		$this->sTextDomain 		= $sTextDomain;
 		$this->sPrefix 			= $sPrefix;
 		$this->load_general_dependencies();
 	}
-
-	/**
-	 * Maps every date in a range to the ticket products that have tickets valid on it.
-	 *
-	 * Backs the event calendar block: the picker needs to know which days are worth highlighting
-	 * and which products sit behind each one. Only published ticket/timeslot/pass products are
-	 * considered, and soft-deleted rows are excluded.
-	 *
-	 * @param string $sStartDate Range start, MySQL datetime.
-	 * @param string $sEndDate   Range end, MySQL datetime.
-	 * @return array Map of 'Y-m-d' => array of product ids, empty when no products are published.
-	 */
-	public function get_calendar_event_dates($sStartDate, $sEndDate)
-	{
-		global $wpdb;
-		$aArgs = array(
-			'type'   => array('tpfw-timeslot-ticket', 'tpfw-ticket', 'tpfw-pass'),
-			'status' => 'publish',
-			'return' => 'ids',
-		);
-		$aProductIDs = wc_get_products($aArgs);
-
-		// No published ticket products means nothing can match, and "IN ()" is a MySQL syntax
-		// error - so bail before building the query rather than after it fails.
-		if(empty($aProductIDs))
-		{
-			return array();
-		}
-
-		// One %d per id. This used to pass the whole list as a single %s and then strip the
-		// escaping prepare() had just added with three str_replace() calls, which defeated the
-		// point of preparing the query at all.
-		$sProductIDPlaceholders = implode(', ', array_fill(0, count($aProductIDs), '%d'));
-
-		$sTableNameTickets      = $wpdb->prefix.'tpfw_tickets';
-		// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholder list is generated to match the array length.
-		$sTicketsPrepared 		= $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments only; every value goes through prepare().
-			'SELECT * FROM %i WHERE valid_from >= %s AND valid_from <= %s AND product_id IN ('.$sProductIDPlaceholders.') AND deleted IS NULL ORDER BY id DESC;',
-			array_merge(
-				array($sTableNameTickets, $sStartDate, $sEndDate),
-				$aProductIDs
-			)
-		);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketsPrepared is the return value of $wpdb->prepare() above.
-		$aTicketsResult   = $wpdb->get_results($sTicketsPrepared);
-
-
-		$sTableNameTimeslotTickets 	= $wpdb->prefix.'tpfw_timeslot_tickets';
-		// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholder list is generated to match the array length.
-		$sTimeslotPrepared 			= $wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments only; every value goes through prepare().
-			'SELECT * FROM %i WHERE valid_from >= %s AND valid_from <= %s AND product_id IN ('.$sProductIDPlaceholders.') AND deleted IS NULL ORDER BY id DESC;',
-			array_merge(
-				array($sTableNameTimeslotTickets, $sStartDate, $sEndDate),
-				$aProductIDs
-			)
-		);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTimeslotPrepared is the return value of $wpdb->prepare() above.
-		$aTimeslotResult   = $wpdb->get_results($sTimeslotPrepared);
-		
-	
-		$aAvailableProducts = array();
-		if(!empty($aTicketsResult))
-		{
-			foreach($aTicketsResult as $iKey => $oResult)
-			{
-				$sYMD = gmdate('Y-m-d', strtotime($oResult->valid_from)); //dont ask why, problem is with airpicker picks next day instead of current
-				if(!array_key_exists($sYMD, $aAvailableProducts)  || !in_array($oResult->product_id, $aAvailableProducts[$sYMD]))
-				{
-					$aAvailableProducts[$sYMD][] = $oResult->product_id;
-				}
-			}
-		}
-
-		if(!empty($aTimeslotResult))
-		{
-			foreach($aTimeslotResult as $iKey => $oResult)
-			{
-				$sYMD = gmdate('Y-m-d', strtotime($oResult->valid_from ));  //dont ask why, problem is with airpicker picks next day instead of current		
-				if(!array_key_exists($sYMD, $aAvailableProducts)  || !in_array($oResult->product_id, $aAvailableProducts[$sYMD]))
-				{
-					$aAvailableProducts[$sYMD][] = $oResult->product_id;
-				}
-			}
-		}
-		return $aAvailableProducts;
-	}
-
 
 	/**
 	 * Registers the hooks this shared class owns and ensures the scanner role exists.
@@ -318,8 +219,10 @@ class TPFW_Functions
 	{
 		require_once __DIR__.'/lib/dompdf/autoload.php';
 
+		// Remote fetching stays off. Every image in both PDF templates is a data: URI, which
+		// dompdf allows unconditionally, so the only thing enabling http(s) here bought was a
+		// server-side request the moment any future template carried an external URL.
 		$oOptions = new \Dompdf\Options();
-		$oOptions->setIsRemoteEnabled(true);
 		$oOptions->setChroot(array(__DIR__.'/css'));
 
 		$oDomPDF = new \Dompdf\Dompdf($oOptions);
@@ -377,8 +280,7 @@ class TPFW_Functions
 	 */
 	public function create_fetch_ticket_pdf_qr($sNanoID)
 	{
-		$sQRUploadURL = $this->get_qr_upload_url();
-		$sQRUploadDir = $this->get_qr_upload_dir();		
+				$sQRUploadDir = $this->get_qr_upload_dir();		
 		
 		if(empty($sNanoID) || $sNanoID == '')
 		{
@@ -388,8 +290,7 @@ class TPFW_Functions
 			);
 		}
 
-		$sPDFUploadURL = $this->get_pdf_upload_url();
-		$sPDFUploadDir = $this->get_pdf_upload_dir();
+				$sPDFUploadDir = $this->get_pdf_upload_dir();
 		
 		if(!file_exists($sQRUploadDir.'/'.$sNanoID.'.webp')) 
 		{
@@ -455,7 +356,7 @@ class TPFW_Functions
 				'sMessage' => __('QR code image could not be read', 'tickets-passes-for-woocommerce'),
 			);
 		}
-		$sQRImageBase64 = base64_encode($sQRImageData);
+		$sQRImageBase64 = base64_encode($sQRImageData); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- embedding a plugin-generated image as a data URI in a PDF, not obfuscating code.
 
 		$sSiteName = get_bloginfo('name');
 
@@ -524,7 +425,7 @@ class TPFW_Functions
 			{
 				wp_mkdir_p($sPDFUploadDir);
 			}
-			file_put_contents($sPDFUploadDir.'/'.$sNanoID.'.pdf', $oDomPDF->output());
+			file_put_contents($sPDFUploadDir.'/'.$sNanoID.'.pdf', $oDomPDF->output()); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- writing a plugin-generated PDF into wp_upload_dir(); WP_Filesystem is for credentialed user-initiated writes.
 		}
 		catch(\Throwable $oThrowable)
 		{
@@ -538,7 +439,7 @@ class TPFW_Functions
 		return array(
 			'bSuccess'      => true,
 			'sMessage'     => __('PDF file successfully created and fetched', 'tickets-passes-for-woocommerce'),
-			'sDownloadURL' => $sPDFUploadURL.'/'.$sNanoID.'.pdf',
+			'sDownloadURL' => $this->get_file_url('pdf', $sNanoID, 'pdf'),
 			'sFilename'    => $sNanoID.'.pdf',
 		);
 	}
@@ -617,13 +518,11 @@ class TPFW_Functions
 	{
 		if($sType == 'qr')
 		{
-			$sQRUploadURL = $this->get_qr_upload_url();
-			$sQRUploadDir = $this->get_qr_upload_dir();
+						$sQRUploadDir = $this->get_qr_upload_dir();
 		}
 		else //Must be guestpass then
 		{
-			$sQRUploadURL = $this->get_guest_upload_url();
-			$sQRUploadDir = $this->get_guest_upload_dir();
+						$sQRUploadDir = $this->get_guest_upload_dir();
 		}
 		
 		if(empty($sNanoID) || $sNanoID == '')
@@ -634,8 +533,7 @@ class TPFW_Functions
 			);
 		}
 		
-		$sPDFUploadURL = $this->get_pdf_upload_url();
-		$sPDFUploadDir = $this->get_pdf_upload_dir();
+				$sPDFUploadDir = $this->get_pdf_upload_dir();
 
 		
 		if(!file_exists($sQRUploadDir.'/'.$sNanoID.'.webp')) 
@@ -688,7 +586,7 @@ class TPFW_Functions
 				'sMessage' => __('QR code image could not be read', 'tickets-passes-for-woocommerce'),
 			);
 		}
-		$sQRImageBase64 = base64_encode($sQRImageData);
+		$sQRImageBase64 = base64_encode($sQRImageData); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- embedding a plugin-generated image as a data URI in a PDF, not obfuscating code.
 
 		$sSiteName   = get_bloginfo('name');
 		$sBandLabel  = ($sType == 'qr') ? __('Pass', 'tickets-passes-for-woocommerce') : __('Guest Pass', 'tickets-passes-for-woocommerce');
@@ -710,7 +608,7 @@ class TPFW_Functions
 			$sProfilePhotoData = file_get_contents(TPFW_PLUGIN_DIR . 'images/avatar-placeholder.webp');
 		}
 
-		$sProfilePhotoDataURI = 'data:image/' . $sProfilePhotoMime . ';base64,' . base64_encode((string)$sProfilePhotoData);
+		$sProfilePhotoDataURI = 'data:image/' . $sProfilePhotoMime . ';base64,' . base64_encode((string)$sProfilePhotoData); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- embedding the cardholder photo as a data URI in the pass PDF, not obfuscating code.
 
 		$oDomPDF = $this->create_pdf_renderer('pass-pdf.css');
 		ob_start();
@@ -785,7 +683,7 @@ class TPFW_Functions
 			{
 				wp_mkdir_p($sPDFUploadDir);
 			}
-			file_put_contents($sPDFUploadDir.'/'.$sNanoID.'.pdf', $oDomPDF->output());
+			file_put_contents($sPDFUploadDir.'/'.$sNanoID.'.pdf', $oDomPDF->output()); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- writing a plugin-generated PDF into wp_upload_dir(); WP_Filesystem is for credentialed user-initiated writes.
 		}
 		catch(\Throwable $oThrowable)
 		{
@@ -799,7 +697,7 @@ class TPFW_Functions
 		return array(
 			'bSuccess'      => true,
 			'sMessage'     => __('PDF file successfully created and fetched', 'tickets-passes-for-woocommerce'),
-			'sDownloadURL' => $sPDFUploadURL.'/'.$sNanoID.'.pdf',
+			'sDownloadURL' => $this->get_file_url('pdf', $sNanoID, 'pdf'),
 			'sFilename'    => $sNanoID.'.pdf',
 		);
 	}
@@ -818,10 +716,6 @@ class TPFW_Functions
 	public function enqueue_script_admin()
     {
 		global $pagenow;
-        $aParams = array
-        (
-
-        );
 
 		$oScreen            = function_exists('get_current_screen') ? get_current_screen() : null;
 		$bProductEditScreen = ($oScreen !== null && $oScreen->base === 'post' && $oScreen->post_type === 'product');
@@ -831,9 +725,9 @@ class TPFW_Functions
     	{
 	        wp_register_script($this->sPrefix.'functions-admin', plugins_url('', __FILE__).'/js/functions-admin.js', array('jquery'), filemtime(dirname(__FILE__).'/js/functions-admin.js'), true);
 	        wp_enqueue_script($this->sPrefix.'functions-admin');
-	        wp_localize_script($this->sPrefix.'functions-admin', 'tpfwParamsFunctionsAdmin', $aParams);
     	}
     }
+
 	/**
 	 * Returns the tab bar shared by every settings screen.
 	 *
@@ -859,11 +753,11 @@ class TPFW_Functions
 		<div class="wrap tpfw-settings-wrap">
 			<h1 class="wp-heading-inline"><?php esc_html_e('Ticket & Passes', 'tickets-passes-for-woocommerce'); ?></h1>
 			<hr class="wp-header-end">
-			<h2 class="nav-tab-wrapper tpfw-nav-tab-wrapper">
+			<h2 class="nav-tab-wrapper">
 				<?php foreach($aTabs as $sTabKey => $aTab): ?>
-					<button type="button" data-attr-href="<?php echo esc_url(get_admin_url().'admin.php?page='.$aTab[0]); ?>" class="nav-tab <?php echo esc_attr(($sTab == $sTabKey) ? 'nav-tab-active settings_tab_active' : 'settings_tab_not_active'); ?>">
+					<a href="<?php echo esc_url(get_admin_url().'admin.php?page='.$aTab[0]); ?>" class="nav-tab <?php echo esc_attr(($sTab == $sTabKey) ? 'nav-tab-active' : ''); ?>">
 						<?php echo esc_html($aTab[1]); ?>
-					</button>
+					</a>
 				<?php endforeach; ?>
 			</h2>
 		</div>
@@ -883,7 +777,7 @@ class TPFW_Functions
 			return '';
 		}
 
-		return '<p class="tpfw-product-note" style="margin: 20px 0; padding: 12px; background: #f7f7f7; border-left: 3px solid #cccccc; font-size: 14px;">' . nl2br(esc_html($sNote)) . '</p>';
+		return '<p style="margin: 20px 0; padding: 12px; background: #f7f7f7; border-left: 3px solid #cccccc; font-size: 14px;">' . nl2br(esc_html($sNote)) . '</p>';
 	}
 
 
@@ -959,7 +853,7 @@ class TPFW_Functions
 		ob_start();
 			echo '<div style="text-align: center; margin: 20px auto;">';
 			echo '<h2 style="margin-bottom: 20px; text-align: center;">' . esc_html($sProductName) . '</h2>';
-			echo '<img src="' . esc_url($this->get_qr_upload_url() . $sNanoID . '.webp') . '" alt="QR Code" style="width: 200px; height: auto; margin: 0 auto;" />';
+			echo '<img src="' . esc_url($this->get_file_url('qr', $sNanoID, 'webp', true)) . '" alt="QR Code" style="width: 200px; height: auto; margin: 0 auto;" />';
 			echo '<p style="margin-top: 20px; font-size: 14px; text-align: center;">' . esc_html__('Ticket ID: ', 'tickets-passes-for-woocommerce') . esc_html($sNanoID) . '</p>';
 			echo '</div>';
 		$sImageHtml = ob_get_clean();
@@ -972,7 +866,7 @@ class TPFW_Functions
 			'{{customer_name}}' => $oOrder->get_billing_first_name() . ' ' . $oOrder->get_billing_last_name(),
 			'{{nano_id}}' 		=> $sNanoID,
 			'{{qr_code_image}}' => $sImageHtml,
-			'{{qr_code_link}}' 	=> $this->get_qr_upload_url() . $sNanoID . '.webp',
+			'{{qr_code_link}}' 	=> $this->get_file_url('qr', $sNanoID, 'webp', true),
 			'{{order_id}}' 		=> $oOrder->get_id(),
 			'{{product_note}}'  => $this->render_product_note_html($this->get_product_note($iProductID)),
 		);
@@ -992,7 +886,7 @@ class TPFW_Functions
 	 */
 	public function resend_pass_email_replacement($oOrder, $sNanoID, $sProductName, $oOrderLine, $bIsGuestPass = false)
 	{
-		$sQrBaseUrl = $bIsGuestPass ? $this->get_guest_upload_url() : $this->get_qr_upload_url();
+		$sQrType = $bIsGuestPass ? 'guest' : 'qr';
 
 		ob_start();
 			echo '<table style="width:100%; border-collapse: collapse;">';
@@ -1018,7 +912,7 @@ class TPFW_Functions
 		
 			echo '<td style="vertical-align: top; width: 30%; padding: 10px; text-align: center;">';
 			echo '<h3>' . esc_html__('Your QR Code', 'tickets-passes-for-woocommerce') . '</h3>';
-			echo '<img src="' . esc_url($sQrBaseUrl . $sNanoID . '.webp') . '" alt="QR Code" style="width: 100%; max-width: 150px; height: auto;" />';
+			echo '<img src="' . esc_url($this->get_file_url($sQrType, $sNanoID, 'webp', true)) . '" alt="QR Code" style="width: 100%; max-width: 150px; height: auto;" />';
 			echo '</td>';
 			echo '</tr>';
 			echo '</table>';
@@ -1032,7 +926,7 @@ class TPFW_Functions
 			'{{customer_name}}' => $oOrder->get_billing_first_name() . ' ' . $oOrder->get_billing_last_name(),
 			'{{nano_id}}' 		=> $sNanoID,
 			'{{qr_code_image}}' => $sImageHtml,
-			'{{qr_code_link}}' 	=> $sQrBaseUrl . $sNanoID . '.webp',
+			'{{qr_code_link}}' 	=> $this->get_file_url($sQrType, $sNanoID, 'webp', true),
 			'{{order_id}}' 		=> $oOrder->get_id(),
 			'{{product_note}}'  => $this->render_product_note_html($this->get_product_note($oOrderLine->get_product_id())),
 		);
@@ -1259,7 +1153,7 @@ class TPFW_Functions
 		
 			echo '<td style="vertical-align: top; width: 30%; padding: 10px; text-align: center;">';
 			echo '<h3>' . esc_html__('Your QR Code', 'tickets-passes-for-woocommerce') . '</h3>';
-			echo '<img src="' . esc_url($this->get_qr_upload_url() . $sNanoID . '.webp') . '" alt="QR Code" style="width: 100%; max-width: 150px; height: auto;" />';
+			echo '<img src="' . esc_url($this->get_file_url('qr', $sNanoID, 'webp', true)) . '" alt="QR Code" style="width: 100%; max-width: 150px; height: auto;" />';
 			echo '</td>';
 			echo '</tr>';
 			echo '</table>';
@@ -1274,7 +1168,7 @@ class TPFW_Functions
 			'{{buyer_name}}'             => esc_html($oOrder->get_billing_first_name()) . ' ' . esc_html($oOrder->get_billing_last_name()),			
 			'{{nano_id}}'                => $sNanoID,
 			'{{qr_code_image}}'          => $sImageHtml,
-			'{{qr_code_link}}'           => $this->get_qr_upload_url() . $sNanoID . '.webp',
+			'{{qr_code_link}}'           => $this->get_file_url('qr', $sNanoID, 'webp', true),
 			'{{order_id}}'               => $oOrder->get_id(),
 			'{{product_note}}'  => $this->render_product_note_html($this->get_product_note($oOrderLine->get_product_id())),
 		);
@@ -1322,7 +1216,7 @@ class TPFW_Functions
 		
 			echo '<td style="vertical-align: top; width: 30%; padding: 10px; text-align: center;">';
 			echo '<h3>' . esc_html__('Your QR Code', 'tickets-passes-for-woocommerce') . '</h3>';
-			echo '<img src="' . esc_url($this->get_qr_upload_url() . $sNanoID . '.webp') . '" alt="QR Code" style="width: 100%; max-width: 150px; height: auto;" />';
+			echo '<img src="' . esc_url($this->get_file_url('qr', $sNanoID, 'webp', true)) . '" alt="QR Code" style="width: 100%; max-width: 150px; height: auto;" />';
 			echo '</td>';
 			echo '</tr>';
 			echo '</table>';
@@ -1370,7 +1264,7 @@ class TPFW_Functions
 			'{{new_user_login_details}}' => $sNewUserLogin,
 			'{{nano_id}}'                => $sNanoID,
 			'{{qr_code_image}}'          => $sImageHtml,
-			'{{qr_code_link}}'           => $this->get_qr_upload_url() . $sNanoID . '.webp',
+			'{{qr_code_link}}'           => $this->get_file_url('qr', $sNanoID, 'webp', true),
 			'{{order_id}}'               => $oOrder->get_id(),
 			'{{product_note}}'  => $this->render_product_note_html($this->get_product_note($oOrderLine->get_product_id())),
 		);
@@ -1632,6 +1526,21 @@ class TPFW_Functions
 
 
 
+	/**
+	 * Renders a QR code image to the upload directory that matches its type.
+	 *
+	 * @param string $sQRData          Payload encoded into the code - the check-in REST URL.
+	 * @param int    $iSize            Image size in pixels.
+	 * @param int    $iMargin          Quiet-zone margin in modules.
+	 * @param string $sLabelText       Text printed under the code, '' for none.
+	 * @param string $sFullLogoPath    Filesystem path to a centre logo, '' for none.
+	 * @param object $oBackgroundColor Background colour object from hex_to_color().
+	 * @param object $oForegroundColor Module colour object from hex_to_color().
+	 * @param object $oLabelColor      Label text colour object from hex_to_color().
+	 * @param string $sType            'qr', 'guest' or 'preview' - picks the target directory.
+	 * @param string $sFileName        File name without extension, normally the NanoID.
+	 * @return string|false Path to the written image, or false on failure.
+	 */
 	public function create_qr_code($sQRData, $iSize, $iMargin, $sLabelText, $sFullLogoPath, $oBackgroundColor, $oForegroundColor, $oLabelColor, $sType, $sFileName)
 	{
 		try
@@ -1745,6 +1654,291 @@ class TPFW_Functions
 		list($iRed, $iGreen, $iBlue) = $aRgb;
 		$fLuminance = (0.299 * $iRed + 0.587 * $iGreen + 0.114 * $iBlue) / 255;
 		return $fLuminance > 0.6 ? '#1d2327' : '#ffffff';
+	}
+
+	/**
+	 * Renders a number+unit duration control that writes its value into a hidden seconds input.
+	 *
+	 * The hidden input keeps the field's original id and name, so the save handlers and the
+	 * show/hide toggle JS - which both target elements by id - work unchanged. Shared by all
+	 * three product types' admin panels.
+	 *
+	 * @param string $sId          Field id and POST name; also the hidden input carrying raw seconds.
+	 * @param string $sLabel       Visible label.
+	 * @param string $sDescription Optional inline description shown under the label.
+	 * @param int    $iSeconds     Current value in seconds.
+	 * @param string $sExtraClass  Extra class on the wrapping row, used by the toggle JS.
+	 * @return void
+	 */
+	public function render_duration_field($sId, $sLabel, $sDescription, $iSeconds, $sExtraClass = '')
+	{
+		?>
+		<p class="form-field <?php echo esc_attr($sId); ?>_field tpfw-duration-field <?php echo esc_attr($sExtraClass); ?>">
+			<label for="<?php echo esc_attr($sId); ?>_number"><?php echo esc_html($sLabel); ?></label>
+			<span class="tpfw-duration-control">
+				<input type="number" min="1" step="1" class="tpfw-duration-number" id="<?php echo esc_attr($sId); ?>_number" />
+				<select class="tpfw-duration-unit">
+					<option value="1"><?php echo esc_html__('Seconds', 'tickets-passes-for-woocommerce'); ?></option>
+					<option value="60"><?php echo esc_html__('Minutes', 'tickets-passes-for-woocommerce'); ?></option>
+					<option value="3600"><?php echo esc_html__('Hours', 'tickets-passes-for-woocommerce'); ?></option>
+					<option value="86400"><?php echo esc_html__('Days', 'tickets-passes-for-woocommerce'); ?></option>
+					<option value="604800"><?php echo esc_html__('Weeks', 'tickets-passes-for-woocommerce'); ?></option>
+				</select>
+			</span>
+			<input type="hidden" class="tpfw-duration-seconds" id="<?php echo esc_attr($sId); ?>" name="<?php echo esc_attr($sId); ?>" value="<?php echo esc_attr($iSeconds); ?>" />
+			<?php if(!empty($sDescription)) : ?>
+			<span class="description"><?php echo esc_html($sDescription); ?></span>
+			<?php endif; ?>
+		</p>
+		<?php
+	}
+
+	/**
+	 * AJAX body shared by every "preview this QR design" endpoint.
+	 *
+	 * The four product-type callbacks differed only in their nonce name, $_POST key prefix and
+	 * response key, all of which derive from the type key, so the whole body lives here once.
+	 * The nonce is tpfw_ajax_settings_preview_{$sType}_qr, the fields {$sType}_qr_*, and the
+	 * response always answers with sPreviewURL. Admin only. The image is written to the preview
+	 * upload directory keyed by product id, so repeated previews overwrite rather than accumulate.
+	 *
+	 * @param string $sType Type key: 'pass', 'guestpass', 'ticket' or 'timeslot'.
+	 * @return void Sends a JSON envelope through wp_send_json_success()/wp_send_json_error() and exits.
+	 */
+	public function render_qr_preview($sType)
+	{
+		$response = array();
+		check_ajax_referer('tpfw_ajax_settings_preview_'.$sType.'_qr', 'security');
+		if(!$this->user_can_manage())
+		{
+			$response['sMessage'] = __('Current user does not have admin privileges', 'tickets-passes-for-woocommerce');
+			wp_send_json_error($response);
+		}
+
+		$sLogoImageDir = null;
+		$sLogoImageID  = sanitize_text_field(wp_unslash($_POST[$sType.'_qr_image_id'] ?? ''));
+		if($sLogoImageID != null && $sLogoImageID != "" && $sLogoImageID > 0)
+		{
+			$sLogoImageDir = get_attached_file($sLogoImageID, 'medium');
+			if(!file_exists($sLogoImageDir))
+			{
+				$sLogoImageDir = null;
+			}
+		}
+
+		$post_id = sanitize_text_field(wp_unslash($_POST['post_id'] ?? ''));
+		if($post_id != null && $post_id != "" && $post_id <= 0)
+		{
+			$response['sMessage'] = __('Could not find the post id', 'tickets-passes-for-woocommerce');
+			wp_send_json_error($response);
+		}
+
+		$sPreviewName = $post_id.'-'.$sType.'-preview';
+		$this->create_qr_code(
+			$sPreviewName,
+			300,
+			10,
+			sanitize_text_field(wp_unslash($_POST[$sType.'_qr_text'] ?? '')),
+			$sLogoImageDir,
+			$this->hex_to_color(sanitize_text_field(wp_unslash($_POST[$sType.'_qr_hex_background_color'] ?? ''))),
+			$this->hex_to_color(sanitize_text_field(wp_unslash($_POST[$sType.'_qr_hex_foreground_color'] ?? ''))),
+			$this->hex_to_color(sanitize_text_field(wp_unslash($_POST[$sType.'_qr_hex_label_color'] ?? ''))),
+			'preview',
+			$sPreviewName,
+		);
+
+		$response['sPreviewURL'] = $this->get_file_url('preview', $sPreviewName);
+		$response['sMessage']    = __('QR code preview image created', 'tickets-passes-for-woocommerce');
+		wp_send_json_success($response);
+	}
+
+	/**
+	 * Renders one "QR Appearance + Preview" product panel.
+	 *
+	 * The four QR tabs (pass, guest pass, ticket, timeslot) are the same two cards; the meta
+	 * keys (_tpfw_{$sType}_qr_*), CSS hooks (tpfw-{$sType}-qr-*) and preview filename all
+	 * derive from the type key, so the whole panel renders from here. Each value falls back
+	 * to the shipped default when its meta key has never been saved.
+	 *
+	 * @param string $sType         Type key: 'pass', 'guestpass', 'ticket' or 'timeslot'.
+	 * @param string $sPanelID      id attribute of the WooCommerce panel div.
+	 * @param string $sCardModifier tpfw-card--{modifier} accent class: 'annual', 'guest', 'ticket' or 'timeslot'.
+	 * @param string $sKicker       Translated small heading shown above the product name on the preview card.
+	 * @return void
+	 */
+	public function render_qr_tab($sType, $sPanelID, $sCardModifier, $sKicker)
+	{
+		global $post;
+		$aQRColorDefaults = array('label' => '#000000', 'background' => '#FFFFFF', 'foreground' => '#000000');
+		// Named rather than repeated as literals: the reset buttons on these three rows hand the
+		// same values back, so the shipped default has one place to change.
+		$sBackgroundHexColor = $aQRColorDefaults['background'];
+		$sForegroundHexColor = $aQRColorDefaults['foreground'];
+		$sLabelHexColor      = $aQRColorDefaults['label'];
+		$sLabelText          = '';
+		$iLogoID             = '';
+		$sPreviewImage       = '';
+
+		if(file_exists($this->get_preview_qr_upload_dir().$post->ID.'-'.$sType.'-preview.webp'))
+		{
+			$sPreviewImage = $this->get_file_url('preview', $post->ID.'-'.$sType.'-preview');
+		}
+
+		if(get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_background_color', true) != NULL && get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_background_color', true) != "")
+		{
+			$sBackgroundHexColor = get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_background_color', true);
+		}
+
+		if(get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_foreground_color', true) != NULL && get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_foreground_color', true) != "")
+		{
+			$sForegroundHexColor = get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_foreground_color', true);
+		}
+
+		if(get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_label_color', true) != NULL && get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_label_color', true) != "")
+		{
+			$sLabelHexColor = get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_label_color', true);
+		}
+
+		if(get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_label_text', true) != NULL && get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_label_text', true) != "")
+		{
+			$sLabelText = get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_label_text', true);
+		}
+
+		if(get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_logo_id', true) != NULL && get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_logo_id', true) != "")
+		{
+			$iLogoID = get_post_meta($post->ID, '_tpfw_'.$sType.'_qr_logo_id', true);
+		}
+		?>
+		<div id='<?php echo esc_attr($sPanelID); ?>' class='panel woocommerce_options_panel'>
+			<div class="tpfw-qr-layout">
+				<div class="tpfw-card tpfw-card--<?php echo esc_attr($sCardModifier); ?> tpfw-qr-fields-card">
+					<div class="tpfw-card-header">
+						<svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg>
+						<h3 class="tpfw-card-title"><?php echo esc_html__('QR Appearance', 'tickets-passes-for-woocommerce'); ?></h3>
+					</div>
+					<div class="tpfw-card-body">
+						<p class="form-field tpfw-qr-text-field">
+							<label for="tpfw-qr-text"><?php echo esc_html__('Label Text', 'tickets-passes-for-woocommerce'); ?></label>
+							<input type="text" id="tpfw-qr-text" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_label_text" class="tpfw-<?php echo esc_attr($sType); ?>-qr-text" value="<?php echo esc_attr($sLabelText); ?>">
+						</p>
+
+						<p class="form-field">
+							<label for="tpfw-label-color"><?php echo esc_html__('Label Color', 'tickets-passes-for-woocommerce'); ?></label>
+							<span class="tpfw-color-control">
+								<input type="text" id="tpfw-label-color" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_label_color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-label-hexcolor" value="<?php echo esc_attr($sLabelHexColor); ?>">
+								<input type="color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-label-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sLabelHexColor); ?>">
+								<button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['label']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
+							</span>
+						</p>
+
+						<p class="form-field">
+							<label for="tpfw-background-color"><?php echo esc_html__('Background Color', 'tickets-passes-for-woocommerce'); ?></label>
+							<span class="tpfw-color-control">
+								<input type="text" id="tpfw-background-color" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_background_color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-background-hexcolor" value="<?php echo esc_attr($sBackgroundHexColor); ?>">
+								<input type="color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-background-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sBackgroundHexColor); ?>">
+								<button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['background']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
+							</span>
+						</p>
+
+						<p class="form-field">
+							<label for="tpfw-foreground-color"><?php echo esc_html__('Foreground Color', 'tickets-passes-for-woocommerce'); ?></label>
+							<span class="tpfw-color-control">
+								<input type="text" id="tpfw-foreground-color" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_foreground_color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-foreground-hexcolor" value="<?php echo esc_attr($sForegroundHexColor); ?>">
+								<input type="color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-foreground-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sForegroundHexColor); ?>">
+								<button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['foreground']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
+							</span>
+						</p>
+					</div>
+				</div>
+
+				<div class="tpfw-card tpfw-card--<?php echo esc_attr($sCardModifier); ?> tpfw-qr-preview-card">
+					<div class="tpfw-card-header">
+						<svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
+						<h3 class="tpfw-card-title"><?php echo esc_html__('Preview', 'tickets-passes-for-woocommerce'); ?></h3>
+					</div>
+					<div class="tpfw-card-body tpfw-card-body--preview">
+						<div class="tpfw-qr-preview-col">
+							<div class="tpfw-pass-card tpfw-<?php echo esc_attr($sType === 'pass' ? 'pass-own' : $sType.'-pass'); ?>-card" style="--tpfw-pass-fg: <?php echo esc_attr($sForegroundHexColor); ?>; --tpfw-pass-bg: <?php echo esc_attr($sBackgroundHexColor); ?>; --tpfw-pass-header-text: <?php echo esc_attr($this->get_contrast_text_color($sForegroundHexColor)); ?>;">
+								<div class="tpfw-pass-card-header">
+									<span class="tpfw-pass-card-kicker"><?php echo esc_html($sKicker); ?></span>
+									<span class="tpfw-pass-card-name"><?php echo esc_html(get_the_title($post->ID)); ?></span>
+								</div>
+								<div class="tpfw-pass-card-qr">
+									<img class="tpfw-<?php echo esc_attr($sType); ?>-qr-preview-image" src="<?php echo esc_url($sPreviewImage); ?>" alt="">
+									<input type="text" style="display: none" class="tpfw-<?php echo esc_attr($sType); ?>-qr-logo-id" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_logo_id" value="<?php echo esc_attr($iLogoID); ?>">
+								</div>
+							</div>
+
+							<div class="tpfw-button-group">
+								<input type="button" class="button button-primary tpfw-<?php echo esc_attr($sType); ?>-qr-upload" value="<?php echo esc_attr__('Upload Logo', 'tickets-passes-for-woocommerce'); ?>">
+								<input type="button" class="button button-secondary tpfw-<?php echo esc_attr($sType); ?>-qr-remove" value="<?php echo esc_attr__('Remove Logo', 'tickets-passes-for-woocommerce'); ?>" style="<?php echo esc_attr(empty($iLogoID) ? 'display:none;' : ''); ?>">
+								<input type="button" data-attr-postid="<?php echo esc_attr($post->ID); ?>" class="button button-primary tpfw-<?php echo esc_attr($sType); ?>-qr-preview" value="<?php echo esc_attr__('Preview QR', 'tickets-passes-for-woocommerce'); ?>">
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Persists one QR panel's five fields and regenerates its preview image.
+	 *
+	 * Empty fields delete their meta rather than storing an empty string, so the defaults in
+	 * render_qr_tab() apply again. Per-type extras (the pass sales window, the guest pass
+	 * profile image, the timeslot toggles) are not QR fields and stay in each product class's
+	 * save callback next to its call to this.
+	 *
+	 * Note: the pass, guest pass and ticket copies this replaces saved the label colour
+	 * conditional on the label *text* being non-empty - a copy-paste slip only the timeslot
+	 * copy had fixed. The colour now follows its own value everywhere.
+	 *
+	 * @param string $sType   Type key: 'pass', 'guestpass', 'ticket' or 'timeslot'.
+	 * @param int    $iPostID Product id being saved.
+	 * @return void
+	 */
+	public function save_qr_tab($sType, $iPostID)
+	{
+		$aValues = array();
+		foreach(array('label_text', 'label_color', 'background_color', 'foreground_color', 'logo_id') as $sField)
+		{
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
+			$sValue = sanitize_text_field(wp_unslash($_POST['_tpfw_'.$sType.'_qr_'.$sField] ?? ''));
+			if(!empty($sValue))
+			{
+				update_post_meta($iPostID, '_tpfw_'.$sType.'_qr_'.$sField, sanitize_text_field(esc_attr($sValue)));
+			}
+			else
+			{
+				delete_post_meta($iPostID, '_tpfw_'.$sType.'_qr_'.$sField);
+			}
+			$aValues[$sField] = $sValue;
+		}
+
+		$sLogoImageDir = null;
+		if($aValues['logo_id'] != null && $aValues['logo_id'] != "" && $aValues['logo_id'] > 0)
+		{
+			$sLogoImageDir = get_attached_file($aValues['logo_id'], 'medium');
+			if(!file_exists($sLogoImageDir))
+			{
+				$sLogoImageDir = null;
+			}
+		}
+
+		$sPreviewName = $iPostID.'-'.$sType.'-preview';
+		$this->create_qr_code(
+			'Random '.$sType.' Preview Data',
+			300,
+			10,
+			$aValues['label_text'],
+			$sLogoImageDir,
+			$this->hex_to_color($aValues['background_color']),
+			$this->hex_to_color($aValues['foreground_color']),
+			$this->hex_to_color($aValues['label_color']),
+			'preview',
+			$sPreviewName,
+		);
 	}
 
 	/**
@@ -1894,7 +2088,7 @@ class TPFW_Functions
 		// route resolving a user through this method is covered by it.
 		if(!$this->is_api_enabled()) return false;
 
-		$sBase64AuthDecoded = base64_decode(str_replace('Basic ', '', $sBasicAuth));
+		$sBase64AuthDecoded = base64_decode(str_replace('Basic ', '', $sBasicAuth)); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- decoding a standard RFC 7617 Basic Auth header, not obfuscated code.
 		if($sBase64AuthDecoded === false || strpos($sBase64AuthDecoded, ':') === false) return false;
 
 		list($sLogin, $sPassword) = explode(':', $sBase64AuthDecoded, 2);
@@ -2298,18 +2492,263 @@ class TPFW_Functions
 
 
 
+
 	/**
-	 * Public URL of the folder holding the settings-screen QR previews.
+	 * Map of file type => folder name inside the plugin's randomised upload base.
 	 *
-	 * @return string Trailing-slashed URL.
+	 * The type string is what travels in the ?tpfw_file= URL, so it is deliberately short and
+	 * fixed: TPFW_File_Access::serve_file() looks the folder up here rather than taking any part of a
+	 * path from the request.
+	 *
+	 * @var array<string,string>
 	 */
-	public function get_preview_qr_upload_url()
+	const FILE_TYPE_FOLDERS = array(
+		'qr'      => 'qr-codes',
+		'guest'   => 'qr-guest',
+		'preview' => 'qr-preview',
+		'pdf'     => 'qr-pdf',
+		'profile' => 'profile-images',
+	);
+
+	/**
+	 * Trailing-slashed filesystem path of the plugin's upload base.
+	 *
+	 * The base carries a random suffix - uploads/tpfw-a3f9c81b04/ - generated once and kept in
+	 * the tpfw_upload_slug option. Nothing the plugin stores is served as a static file any
+	 * more (see TPFW_File_Access::serve_file()), so the suffix is not the access control; it is there so
+	 * that on a host where the .htaccess below is ignored - nginx, IIS - a caller who somehow
+	 * learns a nano id still has no path to guess.
+	 *
+	 * Self-healing: a site restored from a database-only backup, or one where the option was
+	 * dropped, gets a fresh slug and a fresh folder rather than a fatal.
+	 *
+	 * @return string Trailing-slashed path.
+	 */
+	public function get_upload_base_dir()
 	{
-		$sTPFWProfileIamgeFolder = 'tpfw/qr-preview';
-		return trailingslashit(wp_upload_dir()['baseurl']).$sTPFWProfileIamgeFolder.'/';
+		$sSlug = get_option('tpfw_upload_slug');
+		if(!is_string($sSlug) || !preg_match('/^[a-f0-9]{10}$/', $sSlug))
+		{
+			$sSlug = bin2hex(random_bytes(5));
+			update_option('tpfw_upload_slug', $sSlug, false);
+			$this->migrate_legacy_upload_dir($sSlug);
+		}
+
+		return trailingslashit(wp_upload_dir()['basedir']).'tpfw-'.$sSlug.'/';
 	}
 
+	/**
+	 * Moves a pre-1.2.0 upload folder into the randomised one, once.
+	 *
+	 * Before 1.2.0 everything lived under uploads/tpfw/, and the five folders inside it are
+	 * named exactly as they still are - only the parent changed. So the whole tree moves in a
+	 * single rename() and every QR code, guest pass, PDF, preview and profile photo a shop has
+	 * already issued keeps working. Without this an upgrade silently 404s all of them: the
+	 * files stay where they were while every link the plugin emits points at the new folder.
+	 *
+	 * Only ever reached from the branch that mints a slug, which happens once per site.
+	 *
+	 * ponytail: a straight rename, so it stands down rather than merging if the target already
+	 * exists. Merge the two trees file by file if a site turns up that has run both layouts.
+	 *
+	 * @param string $sSlug The slug that was just generated.
+	 * @return void
+	 */
+	private function migrate_legacy_upload_dir($sSlug)
+	{
+		$sBaseDir = trailingslashit(wp_upload_dir()['basedir']);
+		$sLegacy  = $sBaseDir.'tpfw';
+		$sTarget  = $sBaseDir.'tpfw-'.$sSlug;
 
+		if(!is_dir($sLegacy) || file_exists($sTarget))
+		{
+			return;
+		}
+
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename -- moving a plugin-owned folder inside wp_upload_dir(); WP_Filesystem is for credentialed user-initiated writes and has no atomic directory move.
+		if(!rename($sLegacy, $sTarget))
+		{
+			return;
+		}
+
+		// Before 1.2.0 the profile setting was saved with 'tpfw/profile-images/' as its default,
+		// so most upgrading sites hold that string. It points into the folder that has just
+		// moved, and leaving it set would send every photo lookup back to the empty legacy path.
+		// A path the owner deliberately chose is a different thing and is left alone.
+		$aSettings = get_option('tpfw_general_settings_options');
+		if(is_array($aSettings) && isset($aSettings['sProfileUploadPath'])
+			&& trim((string)$aSettings['sProfileUploadPath'], '/') === 'tpfw/profile-images')
+		{
+			$aSettings['sProfileUploadPath'] = '';
+			update_option('tpfw_general_settings_options', $aSettings);
+		}
+	}
+
+	/**
+	 * Filesystem path of one file-type folder, created and hardened on first use.
+	 *
+	 * @param string $sType One of the FILE_TYPE_FOLDERS keys.
+	 * @return string Trailing-slashed path, or '' for an unknown type.
+	 */
+	public function get_upload_dir_for_type($sType)
+	{
+		if(!isset(self::FILE_TYPE_FOLDERS[$sType]))
+		{
+			return '';
+		}
+
+		// The profile folder is the one an owner can relocate from General Settings, so it is
+		// resolved separately and may sit outside the randomised base entirely.
+		$sDir = ($sType === 'profile') ? $this->get_profile_image_upload_dir() : $this->get_upload_base_dir().self::FILE_TYPE_FOLDERS[$sType].'/';
+
+		// The base gets guarded as well as the folder inside it, so a host that honours
+		// .htaccess denies the whole tree rather than each leaf individually.
+		$sBase = $this->get_upload_base_dir();
+		if(!file_exists($sBase))
+		{
+			wp_mkdir_p($sBase);
+		}
+
+		if(!file_exists($sDir))
+		{
+			wp_mkdir_p($sDir);
+		}
+
+		// Deliberately not limited to the folder-creation branch above. A folder that already
+		// existed - one an owner pointed the profile setting at, or one left by an earlier
+		// version - would otherwise never get its guards, and a deleted .htaccess would never
+		// come back. protect_upload_dir() writes only what is missing, so the steady-state cost
+		// is a pair of file_exists() calls.
+		$this->protect_upload_dir($sBase);
+		$this->protect_upload_dir($sDir);
+
+		return $sDir;
+	}
+
+	/**
+	 * Writes the belt-and-braces static-access guards into an upload folder.
+	 *
+	 * These are a second layer, not the mechanism: access control lives in
+	 * TPFW_File_Access::serve_file(). Apache and LiteSpeed honour the .htaccess; nginx and IIS ignore it
+	 * and fall back to the randomised base path plus the index.php that stops directory
+	 * listing. The Header directive is guarded because mod_headers is not guaranteed - an
+	 * unguarded one is a 500 on the whole site.
+	 *
+	 * @param string $sDir Trailing-slashed path of an existing folder.
+	 * @return void
+	 */
+	public function protect_upload_dir($sDir)
+	{
+		if(!is_dir($sDir))
+		{
+			return;
+		}
+
+		if(!file_exists($sDir.'.htaccess'))
+		{
+			$sRules = "Options -Indexes\n"
+				. "<IfModule mod_authz_core.c>\n\tRequire all denied\n</IfModule>\n"
+				. "<IfModule !mod_authz_core.c>\n\tOrder deny,allow\n\tDeny from all\n</IfModule>\n"
+				. "<IfModule mod_headers.c>\n\tHeader set X-Robots-Tag \"noindex, nofollow\"\n</IfModule>\n";
+			file_put_contents($sDir.'.htaccess', $sRules); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- writing a plugin-owned guard file into wp_upload_dir(); WP_Filesystem is for credentialed user-initiated writes.
+		}
+
+		if(!file_exists($sDir.'index.php'))
+		{
+			file_put_contents($sDir.'index.php', "<?php\n// Silence is golden.\n"); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- see above.
+		}
+	}
+
+	/**
+	 * The HMAC key behind every signed file URL, created once and kept in an option.
+	 *
+	 * Separate from the WordPress salts on purpose: rotating this invalidates every QR link the
+	 * plugin has ever emailed, so it must not be tied to a key an owner may rotate for an
+	 * unrelated reason.
+	 *
+	 * @return string
+	 */
+	private function get_file_secret()
+	{
+		$sSecret = get_option('tpfw_file_secret');
+		if(!is_string($sSecret) || strlen($sSecret) < 32)
+		{
+			$sSecret = bin2hex(random_bytes(32));
+			update_option('tpfw_file_secret', $sSecret, false);
+		}
+
+		return $sSecret;
+	}
+
+	/**
+	 * Signs a file request.
+	 *
+	 * @param string $sType   File type key.
+	 * @param string $sName   Base filename without extension - a nano id, or a preview name.
+	 * @param int    $iExpiry Unix timestamp the token stops working at; 0 never expires.
+	 * @return string Hex HMAC.
+	 */
+	public function sign_file_token($sType, $sName, $iExpiry = 0)
+	{
+		return hash_hmac('sha256', $sType.'|'.$sName.'|'.(int)$iExpiry, $this->get_file_secret());
+	}
+
+	/**
+	 * Constant-time check of a signed file request.
+	 *
+	 * @param string $sType   File type key.
+	 * @param string $sName   Base filename without extension.
+	 * @param int    $iExpiry Expiry carried in the URL.
+	 * @param string $sToken  Token carried in the URL.
+	 * @return bool
+	 */
+	public function verify_file_token($sType, $sName, $iExpiry, $sToken)
+	{
+		if(!is_string($sToken) || $sToken === '')
+		{
+			return false;
+		}
+
+		if((int)$iExpiry !== 0 && (int)$iExpiry < time())
+		{
+			return false;
+		}
+
+		return hash_equals($this->sign_file_token($sType, $sName, (int)$iExpiry), $sToken);
+	}
+
+	/**
+	 * URL that serves one stored file through TPFW_File_Access::serve_file().
+	 *
+	 * Two shapes come out of here. With $bSigned the URL carries an HMAC and needs no session,
+	 * which is what a QR image in an email requires - the mail client has no cookies. Without
+	 * it the URL is bare and serve_file() resolves the caller's own login, which is what the My
+	 * Account PDF and profile links use, so that a forwarded link is worth nothing.
+	 *
+	 * @param string $sType    File type key.
+	 * @param string $sName    Base filename without extension.
+	 * @param string $sExt     Extension without the dot, for the download filename only.
+	 * @param bool   $bSigned  Whether to append an HMAC.
+	 * @param int    $iTTL     Seconds the signature stays valid; 0 never expires.
+	 * @return string
+	 */
+	public function get_file_url($sType, $sName, $sExt = 'webp', $bSigned = false, $iTTL = 0)
+	{
+		$aArgs = array(
+			'tpfw_file' => $sType,
+			'id'        => $sName,
+			'ext'       => $sExt,
+		);
+
+		if($bSigned)
+		{
+			$iExpiry      = ($iTTL > 0) ? time() + (int)$iTTL : 0;
+			$aArgs['exp'] = $iExpiry;
+			$aArgs['t']   = $this->sign_file_token($sType, $sName, $iExpiry);
+		}
+
+		return add_query_arg($aArgs, home_url('/'));
+	}
 
 	/**
 	 * Filesystem path of the folder holding the settings-screen QR previews.
@@ -2318,42 +2757,31 @@ class TPFW_Functions
 	 */
 	public function get_preview_qr_upload_dir()
 	{
-		$sTPFWProfileIamgeFolder = 'tpfw/qr-preview';
-		return trailingslashit(wp_upload_dir()['basedir']).$sTPFWProfileIamgeFolder.'/';
+		return $this->get_upload_dir_for_type('preview');
 	}
 
-
-
-	/**
-	 * Public URL of the pass holder profile image folder.
-	 *
-	 * @return string Trailing-slashed URL.
-	 */
-	public function get_profile_image_upload_url()
-	{
-		$sTPFWProfileIamgeFolder = 'tpfw/profile-images';
-		return trailingslashit(wp_upload_dir()['baseurl']).$sTPFWProfileIamgeFolder.'/';
-	}
 	/**
 	 * URL of a pass holder's profile photo, or the shared placeholder.
 	 *
-	 * Same placeholder fallback as the My Account page and the printed pass PDF, but as a URL
-	 * instead of a base64 data URI - this is going straight into a JSON API response.
+	 * The signed form is used here because the one caller is the scanner check-in response, and
+	 * the scanner may be an external app authenticating with Basic Auth - its <img> tag carries
+	 * no login cookie, so an ownership check would leave the door staff looking at a broken
+	 * image. The signature is short-lived for the same reason it exists: the URL is a bearer
+	 * token, and a door scan does not need one that outlives the shift.
 	 *
 	 * @param string $sNanoID           Pass nano id the image is named after.
-	 * @param string $sProfileImageType File extension of the uploaded image; empty for none.
+	 * @param string $sProfileImageType File extension of the uploaded image; empty when there is none.
 	 * @return string
 	 */
 	public function get_profile_photo_url($sNanoID, $sProfileImageType)
 	{
 		if(!empty($sProfileImageType))
 		{
-			return $this->get_profile_image_upload_url() . $sNanoID . '.' . $sProfileImageType;
+			return $this->get_file_url('profile', $sNanoID, $sProfileImageType, true, 4 * HOUR_IN_SECONDS);
 		}
+
 		return TPFW_PLUGIN_URL . 'images/avatar-placeholder.webp';
 	}
-
-
 
 	/**
 	 * Filesystem path of the profile image folder, honouring the custom path in General Settings.
@@ -2364,15 +2792,15 @@ class TPFW_Functions
 	{
 		$settingsOptions = get_option('tpfw_general_settings_options');
 		$sUploadBaseDir  = trailingslashit(wp_upload_dir()['basedir']);
+
 		if(isset($settingsOptions['sProfileUploadPath']) && !empty($settingsOptions['sProfileUploadPath']) && $settingsOptions['sProfileUploadPath'] != "")
 		{
 			// Re-sanitised on the way out as well as on the way in. The settings screen already
 			// strips this down to an allowlist, but a stored option is not a trusted source - it
-			// can predate that validation or be written by anything else with DB access, and this
+			// can predate the validation, or be written by anything else with DB access, and the
 			// value is concatenated into a filesystem path.
 			$sProfileUploadPath = preg_replace('#[^a-zA-Z0-9_\-/]#', '', (string)$settingsOptions['sProfileUploadPath']);
 			$sProfileUploadPath = trim(str_replace('..', '', $sProfileUploadPath), '/');
-
 			if($sProfileUploadPath !== '')
 			{
 				return $sUploadBaseDir.$sProfileUploadPath.'/';
@@ -2380,23 +2808,8 @@ class TPFW_Functions
 		}
 
 		// Also the fallback when the configured path sanitises down to nothing.
-		return $sUploadBaseDir.'tpfw/profile-images/';
+		return $this->get_upload_base_dir().'profile-images/';
 	}
-
-	
-
-	/**
-	 * Public URL of the ticket/pass QR code folder.
-	 *
-	 * @return string Trailing-slashed URL.
-	 */
-	public function get_qr_upload_url()
-	{
-		$sTPFWQRCodeFolder 		= 'tpfw/qr-codes';
-		return trailingslashit(wp_upload_dir()['baseurl']).$sTPFWQRCodeFolder.'/';
-	}
-
-
 
 	/**
 	 * Filesystem path of the ticket/pass QR code folder.
@@ -2405,24 +2818,8 @@ class TPFW_Functions
 	 */
 	public function get_qr_upload_dir()
 	{
-		$sTPFWQRCodeFolder 		= 'tpfw/qr-codes';
-		return trailingslashit(wp_upload_dir()['basedir']).$sTPFWQRCodeFolder.'/';
+		return $this->get_upload_dir_for_type('qr');
 	}
-
-
-	
-	/**
-	 * Public URL of the guest pass QR code folder.
-	 *
-	 * @return string Trailing-slashed URL.
-	 */
-	public function get_guest_upload_url()
-	{
-		$sTPFWQRCodeFolder 		= 'tpfw/qr-guest';
-		return trailingslashit(wp_upload_dir()['baseurl']).$sTPFWQRCodeFolder.'/';
-	}
-
-
 
 	/**
 	 * Filesystem path of the guest pass QR code folder.
@@ -2431,25 +2828,8 @@ class TPFW_Functions
 	 */
 	public function get_guest_upload_dir()
 	{
-		$sWpContentDir          = trailingslashit(wp_upload_dir()['basedir']);
-		$sTPFWQRCodeFolder 		= 'tpfw/qr-guest';
-		return $sWpContentDir . $sTPFWQRCodeFolder . '/';
+		return $this->get_upload_dir_for_type('guest');
 	}
-
-
-
-	/**
-	 * Public URL of the generated PDF folder.
-	 *
-	 * @return string Trailing-slashed URL.
-	 */
-	public function get_pdf_upload_url()
-	{
-		$sTPFWQRCodeFolder 		= 'tpfw/qr-pdf';
-		return trailingslashit(wp_upload_dir()['baseurl']).$sTPFWQRCodeFolder.'/';
-	}
-
-
 
 	/**
 	 * Filesystem path of the generated PDF folder.
@@ -2458,9 +2838,9 @@ class TPFW_Functions
 	 */
 	public function get_pdf_upload_dir()
 	{
-		$sTPFWQRCodeFolder 		= 'tpfw/qr-pdf';
-		return trailingslashit(wp_upload_dir()['basedir']).$sTPFWQRCodeFolder.'/';
+		return $this->get_upload_dir_for_type('pdf');
 	}
+
 	/**
 	 * Runs a check-in under a MySQL named lock keyed on the nano id.
 	 *
@@ -4101,10 +4481,10 @@ class TPFW_Functions
 		$qrCode = new QrCode(
 			data                : $sQRData,
 			encoding            : new Encoding('UTF-8'),
-			errorCorrectionLevel: ErrorCorrectionLevel::Low,
+			errorCorrectionLevel: new ErrorCorrectionLevelLow(),
 			size                : $iSize,
 			margin              : $iMargin,
-			roundBlockSizeMode  : RoundBlockSizeMode::Margin,
+			roundBlockSizeMode  : new RoundBlockSizeModeMargin(),
 			foregroundColor     : $oForegroundColor,//new Color(0, 0, 0),
 			backgroundColor     : $oBackgroundColor//new Color(255, 255, 255)
 		);

@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\Eye;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use BaconQrCode\Renderer\Path\Path;

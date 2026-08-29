@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Bacon;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use BaconQrCode\Encoder\Encoder;

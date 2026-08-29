@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\Module;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use BaconQrCode\Encoder\ByteMatrix;
@@ -19,7 +18,12 @@ final class RoundnessModule implements ModuleInterface
     public const MEDIUM = .5;
     public const SOFT = .25;
 
-    public function __construct(private float $intensity)
+    /**
+     * @var float
+     */
+    private $intensity;
+
+    public function __construct(float $intensity)
     {
         if ($intensity <= 0 || $intensity > 1) {
             throw new InvalidArgumentException('Intensity must between 0 (exclusive) and 1 (inclusive)');

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Logo;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 final class Logo implements LogoInterface

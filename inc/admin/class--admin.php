@@ -6,13 +6,10 @@ defined('ABSPATH') or die('No script kiddies please!');
  * Adds a metabox to any order holding a TPFW product, letting an administrator force the
  * issue or cancellation of its tickets and passes without moving the order's status.
  *
- * @package Ticket_Timeslot_Pass_Products
+ * @package Tickets_Passes_For_WooCommerce
  */
 class TPFW_Admin
 {
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
 	protected $sPrefix;
 	protected $oFunctions;
 	protected $oPassWCProduct;
@@ -20,20 +17,14 @@ class TPFW_Admin
 	protected $oTimeslotTicketWCProduct;
 
 	/**
-	 * @param string                     $sTextDomain              Translation text domain.
 	 * @param string                     $sPrefix                  Option/handle prefix for the plugin ('tpfw').
-	 * @param string                     $sPluginName              Human readable plugin name.
-	 * @param string                     $sPluginNameTag           Slugified plugin name.
 	 * @param TPFW_Functions              $oFunctions               Shared helper instance.
 	 * @param TPFW_Pass_WC_Product|null   $oPassWCProduct           Null when passes are disabled in settings.
 	 * @param TPFW_Ticket_WC_Product|null $oTicketWCProduct         Null when tickets are disabled in settings.
 	 * @param TPFW_Timeslot_Ticket_WC_Product|null $oTimeslotTicketWCProduct Null when timeslot tickets are disabled.
 	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag, $oFunctions, $oPassWCProduct, $oTicketWCProduct, $oTimeslotTicketWCProduct) 
+	public function __construct($sPrefix, $oFunctions, $oPassWCProduct, $oTicketWCProduct, $oTimeslotTicketWCProduct) 
 	{
-		$this->sPluginName              = $sPluginName;
-		$this->sPluginNameTag           = $sPluginNameTag;
-		$this->sTextDomain              = $sTextDomain;
 		$this->sPrefix                  = $sPrefix;
 		$this->oFunctions               = $oFunctions;
 		$this->oPassWCProduct           = $oPassWCProduct;
@@ -51,7 +42,6 @@ class TPFW_Admin
 	private function load_admin_dependencies() 
 	{
 		add_action('admin_enqueue_scripts', array($this, 'enqueue_script_admin'));
-		add_action('admin_enqueue_scripts', array($this, 'enqueue_css_admin'));
 		add_action('add_meta_boxes', array($this, 'tpfw_order_meta_box'), 10, 2);
 		add_action('wp_ajax_tpfw_ajax_admin_cancel_tpfw_order', array($this, 'ajax_admin_cancel_tpfw_order_callback'));
 		add_action('wp_ajax_tpfw_ajax_admin_create_tpfw_order', array($this, 'ajax_admin_create_tpfw_order_callback'));
@@ -88,21 +78,6 @@ class TPFW_Admin
 
 
 
-    /**
-     * Enqueues the order screen stylesheet, scoped to the WooCommerce orders page only.
-     *
-     * @return void
-     */
-    public function enqueue_css_admin()
-    {
-		global $pagenow;
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if(isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'] ?? '')) == 'wc-orders')
-		{
-			wp_enqueue_style($this->sPrefix.'admin', plugins_url('', __FILE__).'/css/admin.css', array(), filemtime(dirname(__FILE__).'/css/admin.css'));
-		}
-    }
 	/**
 	 * Adds the TPFW actions metabox to any order containing at least one ticket, timeslot
 	 * ticket or pass line item.
@@ -205,9 +180,9 @@ class TPFW_Admin
 		// the general settings (see TPFW_Main::load_dependencies()), while this metabox shows
 		// for an order containing ANY of the three - so calling them unguarded fataled the
 		// whole request the moment a site had, say, only tickets enabled.
-		if($this->oPassWCProduct)            { $this->oPassWCProduct->tpfw_woocommerce_order_cancelled_pass_callback($iOrderID); }
-		if($this->oTicketWCProduct)          { $this->oTicketWCProduct->tpfw_woocommerce_order_cancelled_ticket_callback($iOrderID); }
-		if($this->oTimeslotTicketWCProduct)  { $this->oTimeslotTicketWCProduct->tpfw_woocommerce_order_cancelled_timeslot_ticket_callback($iOrderID); }
+		if($this->oPassWCProduct)            { $this->oPassWCProduct->order_cancelled($iOrderID); }
+		if($this->oTicketWCProduct)          { $this->oTicketWCProduct->order_cancelled($iOrderID); }
+		if($this->oTimeslotTicketWCProduct)  { $this->oTimeslotTicketWCProduct->order_cancelled($iOrderID); }
 
 		$response['sMessage'] = __('Pass\'s cancelled for order', 'tickets-passes-for-woocommerce');
 		wp_send_json_success($response);
@@ -239,9 +214,9 @@ class TPFW_Admin
 		$iOrderID = absint(wp_unslash($_POST['order_id'] ?? ''));
 
 		// Null-guarded for the same reason as the cancel handler above.
-		if($this->oPassWCProduct)            { $this->oPassWCProduct->tpfw_woocommerce_order_completed_pass_callback($iOrderID); }
-		if($this->oTicketWCProduct)          { $this->oTicketWCProduct->tpfw_woocommerce_order_completed_ticket_callback($iOrderID); }
-		if($this->oTimeslotTicketWCProduct)  { $this->oTimeslotTicketWCProduct->tpfw_woocommerce_order_completed_timeslot_ticket_callback($iOrderID); }
+		if($this->oPassWCProduct)            { $this->oPassWCProduct->order_completed($iOrderID); }
+		if($this->oTicketWCProduct)          { $this->oTicketWCProduct->order_completed($iOrderID); }
+		if($this->oTimeslotTicketWCProduct)  { $this->oTimeslotTicketWCProduct->order_completed($iOrderID); }
 		
 		$response['sMessage'] = __('Tickets, Timeslot Tickets & Pass\'s created for order', 'tickets-passes-for-woocommerce');
 		wp_send_json_success($response);

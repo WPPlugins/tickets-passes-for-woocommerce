@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\Image;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 final class TransformationMatrix
@@ -10,7 +9,7 @@ final class TransformationMatrix
     /**
      * @var float[]
      */
-    private array $values;
+    private $values;
 
     public function __construct()
     {

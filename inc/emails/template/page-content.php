@@ -1,5 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- this template is include()d inside a class method, so every variable in it is method-scope, not global.
     // Every entry below matches the exact option keys / editor ids email-settings.js already
     // posts and reads - the label and description text are safe to reword freely, but 'id_suffix'
     // must stay in sync with the class/id names hardcoded in that JS file.

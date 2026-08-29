@@ -1,5 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- this template is include()d inside a class method, so every variable in it is method-scope, not global.
 /**
  * Markup for the Ticket settings page.
  *
@@ -77,7 +78,7 @@ if(isset($settingsOptions['sTicketColorNavTitle']) && $settingsOptions['sTicketC
 }
 
 ?>
-<div class="tpfw-settings-page tpfw-ticket-settings-page">
+<div class="tpfw-settings-page">
     <div class="tpfw-ticket-settings-intro">
         <span class="dashicons dashicons-tickets" aria-hidden="true"></span>
         <div>

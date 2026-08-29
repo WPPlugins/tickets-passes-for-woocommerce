@@ -6,14 +6,10 @@ defined('ABSPATH') or die('No script kiddies please!');
  * Serves the door scanner (check-in and history) and the calendar export for timeslot
  * tickets. See register_routes() for the trust model behind each route.
  *
- * @package Ticket_Timeslot_Pass_Products
+ * @package Tickets_Passes_For_WooCommerce
  */
 class TPFW_API
 {
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
-	protected $sPrefix;
 	protected $oFunctions;
 
 	/**
@@ -28,18 +24,10 @@ class TPFW_API
 	);
 
 	/**
-	 * @param string        $sTextDomain    Translation text domain.
-	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
-	 * @param string        $sPluginName    Human readable plugin name.
-	 * @param string        $sPluginNameTag Slugified plugin name.
 	 * @param TPFW_Functions $oFunctions     Shared helper instance.
 	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag, $oFunctions) 
+	public function __construct($oFunctions) 
 	{
-		$this->sPluginName 		= $sPluginName;
-		$this->sPluginNameTag 	= $sPluginNameTag;
-		$this->sTextDomain 		= $sTextDomain;
-		$this->sPrefix 			= $sPrefix;
 		$this->oFunctions 		= $oFunctions;
 		$this->load_public_dependencies();
 	}
@@ -325,4 +313,6 @@ class TPFW_API
 			'sHexColor' => $aSettingsOptions['status_406'],
 		), 401);
 	}
+
+
 }

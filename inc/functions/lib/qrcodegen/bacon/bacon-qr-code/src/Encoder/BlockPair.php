@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Encoder;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use SplFixedArray;
@@ -13,15 +12,29 @@ use SplFixedArray;
 final class BlockPair
 {
     /**
+     * Data bytes in the block.
+     *
+     * @var SplFixedArray<int>
+     */
+    private $dataBytes;
+
+    /**
+     * Error correction bytes in the block.
+     *
+     * @var SplFixedArray<int>
+     */
+    private $errorCorrectionBytes;
+
+    /**
      * Creates a new block pair.
      *
-     * @param SplFixedArray<int> $dataBytes Data bytes in the block.
-     * @param SplFixedArray<int> $errorCorrectionBytes Error correction bytes in the block.
+     * @param SplFixedArray<int> $data
+     * @param SplFixedArray<int> $errorCorrection
      */
-    public function __construct(
-        private readonly SplFixedArray $dataBytes,
-        private readonly SplFixedArray $errorCorrectionBytes
-    ) {
+    public function __construct(SplFixedArray $data, SplFixedArray $errorCorrection)
+    {
+        $this->dataBytes = $data;
+        $this->errorCorrectionBytes = $errorCorrection;
     }
 
     /**

@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Writer\Result;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use Endroid\QrCode\Matrix\MatrixInterface;
@@ -12,8 +11,8 @@ final class SvgResult extends AbstractResult
 {
     public function __construct(
         MatrixInterface $matrix,
-        private readonly \SimpleXMLElement $xml,
-        private readonly bool $excludeXmlDeclaration = false
+        private \SimpleXMLElement $xml,
+        private bool $excludeXmlDeclaration = false
     ) {
         parent::__construct($matrix);
     }

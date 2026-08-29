@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\RendererStyle;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use BaconQrCode\Exception\RuntimeException;
@@ -10,12 +9,25 @@ use BaconQrCode\Renderer\Color\ColorInterface;
 
 final class EyeFill
 {
-    private static ?EyeFill $inherit = null;
+    /**
+     * @var ColorInterface|null
+     */
+    private $externalColor;
 
-    public function __construct(
-        private readonly ?ColorInterface $externalColor,
-        private readonly ?ColorInterface $internalColor
-    ) {
+    /**
+     * @var ColorInterface|null
+     */
+    private $internalColor;
+
+    /**
+     * @var self|null
+     */
+    private static $inherit;
+
+    public function __construct(?ColorInterface $externalColor, ?ColorInterface $internalColor)
+    {
+        $this->externalColor = $externalColor;
+        $this->internalColor = $internalColor;
     }
 
     public static function uniform(ColorInterface $color) : self

@@ -7,28 +7,19 @@ defined('ABSPATH') or die('No script kiddies please!');
  * Customers never get a separate ticket email: the codes ride along on the order emails
  * WooCommerce already sends, so there is one message to configure and one to receive.
  *
- * @package Ticket_Timeslot_Pass_Products
+ * @package Tickets_Passes_For_WooCommerce
  */
 class TPFW_Emails
 {
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
 	protected $sPrefix;
 	protected $oFunctions;
 
 	/**
-	 * @param string        $sTextDomain    Translation text domain.
 	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
-	 * @param string        $sPluginName    Human readable plugin name.
-	 * @param string        $sPluginNameTag Slugified plugin name.
 	 * @param TPFW_Functions $oFunctions     Shared helper instance.
 	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag, $oFunctions) 
+	public function __construct($sPrefix, $oFunctions) 
 	{
-		$this->sPluginName 		= $sPluginName;
-		$this->sPluginNameTag 	= $sPluginNameTag;
-		$this->sTextDomain 		= $sTextDomain;
 		$this->sPrefix 			= $sPrefix;
 		$this->oFunctions 		= $oFunctions;
 		$this->load_general_dependencies();
@@ -358,7 +349,7 @@ class TPFW_Emails
 								<?php endif; ?>
 							</td>
 							<td style="padding: 20px; border: 1px solid #e0e0e0; text-align: center;">
-								<img src="<?php echo esc_url($this->oFunctions->get_qr_upload_url() . $oQR['qr_id'] . '.webp'); ?>" alt="QR Code" style="width: 150px; height: auto;">
+								<img src="<?php echo esc_url($this->oFunctions->get_file_url('qr', $oQR['qr_id'], 'webp', true)); ?>" alt="QR Code" style="width: 150px; height: auto;">
 							</td>
 						</tr>
 						<?php

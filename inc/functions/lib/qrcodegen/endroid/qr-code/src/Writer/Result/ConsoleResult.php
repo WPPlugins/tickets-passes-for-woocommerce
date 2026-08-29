@@ -3,13 +3,12 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Writer\Result;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use Endroid\QrCode\Color\ColorInterface;
 use Endroid\QrCode\Matrix\MatrixInterface;
 
-final class ConsoleResult extends AbstractResult
+class ConsoleResult extends AbstractResult
 {
     private const TWO_BLOCKS = [
         0 => ' ',

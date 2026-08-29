@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\Module;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use BaconQrCode\Encoder\ByteMatrix;
@@ -14,7 +13,10 @@ use BaconQrCode\Renderer\Path\Path;
  */
 final class SquareModule implements ModuleInterface
 {
-    private static ?SquareModule $instance = null;
+    /**
+     * @var self|null
+     */
+    private static $instance;
 
     private function __construct()
     {

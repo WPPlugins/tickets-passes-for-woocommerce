@@ -2,12 +2,14 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\Path;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 final class Close implements OperationInterface
 {
-    private static ?Close $instance = null;
+    /**
+     * @var self|null
+     */
+    private static $instance;
 
     private function __construct()
     {
@@ -22,14 +24,6 @@ final class Close implements OperationInterface
      * @return self
      */
     public function translate(float $x, float $y) : OperationInterface
-    {
-        return $this;
-    }
-
-    /**
-     * @return self
-     */
-    public function rotate(int $degrees) : OperationInterface
     {
         return $this;
     }

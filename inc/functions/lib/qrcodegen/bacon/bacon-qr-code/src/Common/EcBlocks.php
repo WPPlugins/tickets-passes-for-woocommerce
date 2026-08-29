@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Common;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 /**
@@ -15,14 +14,22 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 final class EcBlocks
 {
     /**
+     * Number of EC codewords per block.
+     *
+     * @var int
+     */
+    private $ecCodewordsPerBlock;
+
+    /**
      * List of EC blocks.
      *
      * @var EcBlock[]
      */
-    private array $ecBlocks;
+    private $ecBlocks;
 
-    public function __construct(private readonly int $ecCodewordsPerBlock, EcBlock ...$ecBlocks)
+    public function __construct(int $ecCodewordsPerBlock, EcBlock ...$ecBlocks)
     {
+        $this->ecCodewordsPerBlock = $ecCodewordsPerBlock;
         $this->ecBlocks = $ecBlocks;
     }
 

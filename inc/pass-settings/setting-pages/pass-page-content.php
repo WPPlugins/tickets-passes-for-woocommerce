@@ -1,5 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- this template is include()d inside a class method, so every variable in it is method-scope, not global.
 /**
  * Markup for the Pass settings page.
  *
@@ -18,12 +19,6 @@ $sPassHintText = __('Add a name for each person this pass covers. You can option
 if(isset($settingsOptions['sPassHintText']) && $settingsOptions['sPassHintText'] != "")
 {
     $sPassHintText = $settingsOptions['sPassHintText'];
-}
-
-$sProfileUploadPath = 'tpfw/profile-images/';
-if(isset($settingsOptions['sProfileUploadPath']) && $settingsOptions['sProfileUploadPath'] != "")
-{
-    $sProfileUploadPath = $settingsOptions['sProfileUploadPath'];
 }
 
 // One place for the shipped defaults: the fallbacks below and the reset button on each
@@ -67,7 +62,7 @@ if(isset($settingsOptions['sPassColorHint']) && $settingsOptions['sPassColorHint
 }
 
 ?>
-<div class="tpfw-settings-page tpfw-pass-settings-page">
+<div class="tpfw-settings-page">
     <div class="tpfw-pass-settings-intro">
         <span class="dashicons dashicons-tickets-alt" aria-hidden="true"></span>
         <div>
@@ -140,19 +135,6 @@ if(isset($settingsOptions['sPassColorHint']) && $settingsOptions['sPassColorHint
                     <input type="color" class="tpfw-pass-color-hint-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sColorHint); ?>">
                     <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['hint']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
-            </td>
-        </tr>
-        <tr class="tpfw-pass-extra-row<?php echo esc_attr($bEnablePassProduct ? '' : ' hide'); ?>">
-            <th scope="row"><?php echo esc_html__('Profile Photo Upload Path', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Where pass profile photos are stored on disk, relative to wp-content/uploads. Keep this outside any publicly executable folder.', 'tickets-passes-for-woocommerce'))); ?></th>
-            <td>
-                <div class="tpfw-upload-path-field">
-                    <span class="tpfw-upload-path-prefix"><?php echo esc_html(trailingslashit(wp_upload_dir()['basedir'])); ?></span>
-                    <input class="tpfw-pass-upload-path" type="text" value="<?php echo esc_attr($sProfileUploadPath); ?>">
-                </div>
-                <p class="tpfw-upload-path-note">
-                    <span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
-                    <?php echo esc_html__('For security, keep this folder outside any publicly executable location and without execution permissions.', 'tickets-passes-for-woocommerce'); ?>
-                </p>
             </td>
         </tr>
     </table>

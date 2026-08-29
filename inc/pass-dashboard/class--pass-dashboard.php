@@ -7,28 +7,19 @@ defined('ABSPATH') or die('No script kiddies please!');
  * The table itself is TPFW_Pass_Table_Dashboard at the bottom of this file; this class owns the
  * menu entry, the assets and the four AJAX row actions.
  *
- * @package Ticket_Timeslot_Pass_Products
+ * @package Tickets_Passes_For_WooCommerce
  */
 class TPFW_Pass_Dashboard
 {
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
 	protected $sPrefix;
 	protected $oFunctions;
 
 	/**
-	 * @param string        $sTextDomain    Translation text domain.
 	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
-	 * @param string        $sPluginName    Human readable plugin name.
-	 * @param string        $sPluginNameTag Slugified plugin name.
 	 * @param TPFW_Functions $oFunctions     Shared helper instance.
 	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag, $oFunctions) 
+	public function __construct($sPrefix, $oFunctions) 
 	{
-		$this->sPluginName 		= $sPluginName;
-		$this->sPluginNameTag 	= $sPluginNameTag;
-		$this->sTextDomain 		= $sTextDomain;
 		$this->sPrefix 			= $sPrefix;
 		$this->oFunctions		= $oFunctions;
 		$this->load_settings_dependencies();
@@ -120,7 +111,7 @@ class TPFW_Pass_Dashboard
 	 */
 	public function page_content()
 	{					     
-		$oPassTableDashboard	= new TPFW_Pass_Table_Dashboard($this->oFunctions, $this->sTextDomain);						
+		$oPassTableDashboard	= new TPFW_Pass_Table_Dashboard($this->oFunctions);						
 		include('template/page-content.php');
 	}
 
@@ -437,16 +428,13 @@ class TPFW_Pass_Table_Dashboard extends WP_List_Table
 {
 	public    $perPage    = 20;
 	protected $oFunctions;
-	protected $sTextDomain;
 
     /**
      * @param TPFW_Functions $oFunctions  Shared helper instance.
-     * @param string        $sTextDomain Text domain for the column labels.
      */
-    function __construct($oFunctions, $sTextDomain)
+    function __construct($oFunctions)
     {
 		$this->oFunctions		= $oFunctions;
-		$this->sTextDomain		= $sTextDomain;
         parent::__construct(array(
             'singular' => 'pass',
             'plural'   => 'passes',
@@ -611,7 +599,7 @@ class TPFW_Pass_Table_Dashboard extends WP_List_Table
         return array(
             'nano_id_raw'               => $oResult->nano_id,
             'buyer_user'                => '<a target="_blank" href="' . esc_url(get_edit_user_link($oOrderBuyerID)) . '">#' . (int) $oOrderBuyerID . ' ' . esc_html($sBuyerDisplayName) . '</a>',
-            'profile_image'             => (!$bIsGuestRow && !empty($oResult->profile_image_type)) ? '<img src="'.esc_url($this->oFunctions->get_profile_image_upload_url() . $oResult->nano_id . '.' . $oResult->profile_image_type).'" class="tpfw-profile-thumb">' : "",
+            'profile_image'             => (!$bIsGuestRow && !empty($oResult->profile_image_type)) ? '<img src="'.esc_url($this->oFunctions->get_file_url('profile', $oResult->nano_id, $oResult->profile_image_type)).'" class="tpfw-profile-thumb">' : "",
             'pass_holder_name'    => esc_html($oResult->firstname . (!empty($oResult->lastname) ? ' ' . mb_substr($oResult->lastname, 0, 1) . '.' : '')),
             'nano_id'                   => $this->oFunctions->get_truncated_id_html($oResult->nano_id, 'tpfw-nano-id'),
             'status'                    => $sStatus,

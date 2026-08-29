@@ -3,84 +3,36 @@ defined('ABSPATH') or die('No script kiddies please!');
 /**
  * The core plugin class.
  *
- * Owns the plugin's identity strings (name, prefix, text domain, version) and decides
- * which subsystems to load based on the site's settings - see load_dependencies().
+ * Owns the option/handle prefix and decides which subsystems to load based on the
+ * site's settings - see load_dependencies().
  * Instantiated once on 'init' by tpfw_init_plugin() and kept in the $tpfw_oMain global.
  *
- * @package Ticket_Timeslot_Pass_Products
+ * @package Tickets_Passes_For_WooCommerce
  * @since   1.0.0
  * @author  Magnus V. <magvej@hotmail.com>
  */
 class TPFW_Main
 {
-	protected $iVersion;
-	protected $sPluginName;
-	protected $sTextDomain;
 	protected $sPrefix;
-	protected $sPluginNameTag;
-
-	protected $oAdmin;
-	protected $oEmails;
-	protected $oPassWCProduct;
-	protected $oTicketWCProduct;
-	protected $oTimeslotTicketWCProduct;
-	protected $oAPI;
-	protected $oScanner;
 	protected $oFunctions;
-	protected $oSettings;
-	protected $oQRSettings;
-	protected $oAPISettings;
-	protected $oPassSettings;
-	protected $oTicketSettings;
-	protected $oTimeslotTicketSettings;
-
-	protected $oCronjobs;
-
-	protected $oTimeslotTicketDashboard;
-
-	protected $oAnalyticsDashboard;
-
-	protected $oTicketDashboard;
-	protected $oTicketMyACcount;
-
-	protected $oPassDashboard;
-	protected $oPassMyACcount;
-
-	protected $oDBInstaller;
-
-
 
 	/**
-	 * Establishes the plugin's identity strings and boots every enabled subsystem.
+	 * Boots every enabled subsystem.
 	 *
 	 * @return void
 	 */
-	public function __construct() 
+	public function __construct()
 	{
-		if(defined('TPFW_VERSION')) 
-		{
-			$this->iVersion = TPFW_VERSION;
-		} 
-		else 
-		{
-			$this->iVersion = '1.0.0';
-		}
-
-		$this->sPluginName  	= 'Tickets & Passes for WooCommerce';
-		$this->sTextDomain  	= 'tickets-passes-for-woocommerce';
-		$this->sPluginNameTag  	= 'ticket-pass-for-woocommerce';
 		$this->sPrefix 			= 'tpfw';
 		$this->load_dependencies();
 	}
 
-
-	
 	/**
 	 * Requires and instantiates the subsystems the site's settings have switched on.
 	 *
-	 * Everything is conditional, and the properties left unset stay null - callers that
-	 * reach across to another subsystem (TPFW_Admin most of all) must null-check rather than
-	 * assume all three product types exist.
+	 * Everything is conditional. Nothing is kept on $this except the shared TPFW_Functions:
+	 * every subsystem registers its own hooks from its constructor, and that registration is
+	 * what keeps it alive - a property pointing at it as well was only ever written to.
 	 *
 	 * Order matters: the DB installer runs first so later classes can rely on their tables,
 	 * and TPFW_Functions is shared by reference into every other class.
@@ -95,10 +47,15 @@ class TPFW_Main
 		add_action('wp_enqueue_scripts', array($this, 'tpfw_cart_checkout_item_meta_styles'), 20);
 
 		require_once dirname( __FILE__ ) . '/inc/db-installer/class--db-installer.php';
-		$this->oDBInstaller				= new TPFW_DB_Installer($this->sPrefix);
+		new TPFW_DB_Installer();
 
 		require_once dirname( __FILE__ ) . '/inc/functions/class--functions.php';
-		$this->oFunctions				= new TPFW_Functions($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag);
+		$this->oFunctions				= new TPFW_Functions($this->sPrefix);
+
+		// Unconditional on purpose. Every QR image, pass photo and ticket PDF is served through
+		// this class, so gating it on a settings toggle would break customers' own tickets.
+		require_once dirname( __FILE__ ) . '/inc/file-access/class--file-access.php';
+		new TPFW_File_Access($this->oFunctions);
 
 		// Either toggle needs the routes: the built-in scanner page is itself a client of the
 		// check-in endpoint. The API toggle is not about whether the routes exist but about who
@@ -108,56 +65,57 @@ class TPFW_Main
 		if($this->oFunctions->is_api_enabled() || $bScannerEnabled)
 		{
 			require_once dirname( __FILE__ ) . '/inc/api/class--api.php';
-			$this->oAPI 				= new TPFW_API($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
+			new TPFW_API($this->oFunctions);
 
 			// Not loading the scanner class at all is what removes both the /check-in/ route and
 			// its menu link.
 			if($bScannerEnabled)
 			{
 				require_once dirname( __FILE__ ) . '/inc/scanner/class--scanner.php';
-				$this->oScanner 		= new TPFW_Scanner($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
+				new TPFW_Scanner($this->sPrefix, $this->oFunctions);
 			}
 		}
 
 		require_once dirname( __FILE__ ) . '/inc/emails/class--emails.php';
-		$this->oEmails 					= new TPFW_Emails($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
+		new TPFW_Emails($this->sPrefix, $this->oFunctions);
 		
 		
+		// TPFW_Admin is the one thing that reaches across to the product classes, and it only
+		// gets them when their type is switched on - so these stay nulls it has to check.
+		$oPassWCProduct = $oTicketWCProduct = $oTimeslotTicketWCProduct = null;
+
 		$aGeneralSettings = get_option('tpfw_general_settings_options');				
 		if(isset($aGeneralSettings['bEnablePassProduct']) && $aGeneralSettings['bEnablePassProduct'] == 1)
 		{
 			require_once dirname( __FILE__ ) . '/inc/pass-wc-product/class--pass-wc-product.php';
-			$this->oPassWCProduct		= new TPFW_Pass_WC_Product($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
+			$oPassWCProduct		= new TPFW_Pass_WC_Product($this->sPrefix, $this->oFunctions);
 								
 			require_once dirname( __FILE__ ) . '/inc/pass-wc-myaccount/class--pass-wc-myaccount.php';
-			$this->oPassMyACcount 	= new TPFW_Pass_WC_MyAccount($this->sTextDomain, $this->sPrefix, __('TPFW - Pass My Account', 'tickets-passes-for-woocommerce'), $this->sPluginNameTag, $this->oFunctions);			
+			new TPFW_Pass_WC_MyAccount($this->sPrefix, $this->oFunctions);			
 		}
 		
 		
 		if(isset($aGeneralSettings['bEnableTicketProduct']) && $aGeneralSettings['bEnableTicketProduct'] == 1)
 		{		
 			require_once dirname( __FILE__ ) . '/inc/ticket-wc-product/class--ticket-wc-product.php';
-			$this->oTicketWCProduct			= new TPFW_Ticket_WC_Product($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);		
+			$oTicketWCProduct			= new TPFW_Ticket_WC_Product($this->sPrefix, $this->oFunctions);		
 		}
 		
 
 		if(isset($aGeneralSettings['bEnableTimeslotProduct']) && $aGeneralSettings['bEnableTimeslotProduct'] == 1)
 		{
 			require_once dirname( __FILE__ ) . '/inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php';
-			$this->oTimeslotTicketWCProduct	= new TPFW_Timeslot_Ticket_WC_Product($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
-						
-			require_once dirname( __FILE__ ) . '/inc/cronjobs/class--cronjobs.php';
-			$this->oCronjobs	= new TPFW_Cronjobs($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
+			$oTimeslotTicketWCProduct	= new TPFW_Timeslot_Ticket_WC_Product($this->sPrefix, $this->oFunctions);
 		}
 		
 
 		if((isset($aGeneralSettings['bEnableTimeslotProduct']) && $aGeneralSettings['bEnableTimeslotProduct'] == 1) || (isset($aGeneralSettings['bEnableTicketProduct']) && $aGeneralSettings['bEnableTicketProduct'] == 1))
 		{						
 			require_once dirname( __FILE__ ) . '/inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php';
-			$this->oTicketMyACcount 		= new TPFW_Ticket_WC_MyAccount($this->sTextDomain, $this->sPrefix, __('TPFW - Ticket MyAccount', 'tickets-passes-for-woocommerce'), $this->sPluginNameTag, $this->oFunctions);					
+			new TPFW_Ticket_WC_MyAccount($this->sPrefix, $this->oFunctions);					
 			
 			require_once dirname( __FILE__ ) . '/inc/cronjobs/class--cronjobs.php';
-			$this->oCronjobs	= new TPFW_Cronjobs($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
+			new TPFW_Cronjobs($this->oFunctions);
 		}		
 
 		if(is_admin())
@@ -165,124 +123,50 @@ class TPFW_Main
 		
 
 			require_once dirname( __FILE__ ) . '/inc/settings/class--settings.php';
-			$this->oSettings 				= new TPFW_Settings($this->sTextDomain, $this->sPrefix, __('TPFW - Settings', 'tickets-passes-for-woocommerce'), $this->sPluginNameTag, $this->oFunctions);
+			new TPFW_Settings($this->sPrefix, $this->oFunctions);
 			
 
 			if(isset($aGeneralSettings['bEnableAnalytics']) && $aGeneralSettings['bEnableAnalytics'] == 1)
 			{		
 				require_once dirname( __FILE__ ) . '/inc/analytics-dashboard/class--analytics-dashboard.php';
-				$this->oAnalyticsDashboard			= new TPFW_Analytics_Dashboard($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);		
+				new TPFW_Analytics_Dashboard($this->sPrefix, $this->oFunctions);		
 			}
 
 			require_once dirname( __FILE__ ) . '/inc/api/class--api-settings.php';
-			$this->oAPISettings 					= new TPFW_API_Settings($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
+			new TPFW_API_Settings($this->sPrefix, $this->oFunctions);
 
 			require_once dirname( __FILE__ ) . '/inc/pass-settings/class--pass-settings.php';
-			$this->oPassSettings 				= new TPFW_Pass_Settings($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
+			new TPFW_Pass_Settings($this->sPrefix, $this->oFunctions);
 
 			require_once dirname( __FILE__ ) . '/inc/ticket-settings/class--ticket-settings.php';
-			$this->oTicketSettings 				= new TPFW_Ticket_Settings($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
+			new TPFW_Ticket_Settings($this->sPrefix, $this->oFunctions);
 
 			require_once dirname( __FILE__ ) . '/inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php';
-			$this->oTimeslotTicketSettings 			= new TPFW_Timeslot_Ticket_Settings($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions);
+			new TPFW_Timeslot_Ticket_Settings($this->sPrefix, $this->oFunctions);
 
 
 			if(isset($aGeneralSettings['bEnableTicketProduct']) && $aGeneralSettings['bEnableTicketProduct'] == 1)
 			{
 				require_once dirname( __FILE__ ) . '/inc/ticket-dashboard/class--ticket-dashboard.php';
-				$this->oTicketDashboard 		= new TPFW_Ticket_Dashboard($this->sTextDomain, $this->sPrefix, __('TPFW - Ticket Dashboard', 'tickets-passes-for-woocommerce'), $this->sPluginNameTag, $this->oFunctions);
+				new TPFW_Ticket_Dashboard($this->sPrefix, $this->oFunctions);
 			}
 			if(isset($aGeneralSettings['bEnableTimeslotProduct']) && $aGeneralSettings['bEnableTimeslotProduct'] == 1)
 			{
 				require_once dirname( __FILE__ ) . '/inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php';
-				$this->oTimeslotTicketDashboard 		= new TPFW_Timeslot_Ticket_Dashboard($this->sTextDomain, $this->sPrefix, __('TPFW - Ticket Dashboard', 'tickets-passes-for-woocommerce'), $this->sPluginNameTag, $this->oFunctions);
+				new TPFW_Timeslot_Ticket_Dashboard($this->sPrefix, $this->oFunctions);
 			}
 
 			if(isset($aGeneralSettings['bEnablePassProduct']) && $aGeneralSettings['bEnablePassProduct'] == 1)
 			{
 				require_once dirname( __FILE__ ) . '/inc/pass-dashboard/class--pass-dashboard.php';
-				$this->oPassDashboard 	= new TPFW_Pass_Dashboard($this->sTextDomain, $this->sPrefix, __('TPFW - Pass Dashboard', 'tickets-passes-for-woocommerce'), $this->sPluginNameTag, $this->oFunctions);
+				new TPFW_Pass_Dashboard($this->sPrefix, $this->oFunctions);
 			}
 						
 			require_once dirname( __FILE__ ) . '/inc/admin/class--admin.php';
-			$this->oAdmin 		= new TPFW_Admin($this->sTextDomain, $this->sPrefix, $this->sPluginName, $this->sPluginNameTag, $this->oFunctions, $this->oPassWCProduct, $this->oTicketWCProduct, $this->oTimeslotTicketWCProduct);	
+			new TPFW_Admin($this->sPrefix, $this->oFunctions, $oPassWCProduct, $oTicketWCProduct, $oTimeslotTicketWCProduct);	
 		}
 	}
-		
 
-
-	/**
-	 * @return string Human readable plugin name.
-	 */
-	public function get_plugin_name()
-	{
-		return $this->sPluginName;
-	}
-
-
-
-	/**
-	 * @return string Plugin version, from TPFW_VERSION.
-	 */
-	public function get_plugin_version() 
-	{
-		return $this->iVersion;
-	}
-
-
-
-	/**
-	 * @return string Translation text domain.
-	 */
-	public function get_plugin_text_domain() 
-	{
-		return $this->sTextDomain;
-	}
-
-
-
-	/**
-	 * @return string Option/handle prefix ('tpfw').
-	 */
-	public function get_plugin_prefix() 
-	{
-		return $this->sPrefix;
-	}
-
-
-
-	/**
-	 * @return TPFW_Admin|null Null outside wp-admin.
-	 */
-	public function get_plugin_admin() 
-	{
-		return $this->oAdmin;
-	}
-
-
-
-	/**
-	 * @return TPFW_Functions The shared helper instance.
-	 */
-	public function get_plugin_function()
-	{
-		return $this->oFunctions;
-	}
-
-	
-
-	/**
-	 * @return TPFW_Settings|null Null outside wp-admin.
-	 */
-	public function get_plugin_settings() 
-	{
-		return $this->oSettings;
-	}
-
-	// The Cart/Checkout blocks render every woocommerce_get_item_data() entry (pass,
-	// ticket and timeslot products all add several - names, ids, start/end, cooldowns)
-	// as inline <span> elements joined with " / ", which reads fine for a single
-	// variation attribute but runs together once a product contributes 4-5 rows.
 	/**
 	 * Forces one line per item meta row in the Cart/Checkout blocks.
 	 *
@@ -298,15 +182,7 @@ class TPFW_Main
 		if(!is_cart() && !is_checkout()) return;
 		wp_add_inline_style('woocommerce-general', '.wc-block-components-product-details>span{display:block}.wc-block-components-product-details>span [aria-hidden="true"]{display:none}');
 	}
-	/**
-	 * Cleans up the item meta shown on the order/thank-you page.
-	 *
-	 * Drops the internal bookkeeping keys the customer has no use for (reservation and
-	 * timeslot ids) and gives the rest translated, human labels.
-	 *
-	 * @param array $formatted_meta Meta objects WooCommerce is about to display.
-	 * @return array The filtered set.
-	 */
+
 	/**
 	 * Gives this plugin's order line meta readable labels wherever WooCommerce prints it.
 	 *
@@ -373,34 +249,28 @@ class TPFW_Main
 	}
 
 	/**
-	 * Filters the order line item meta shown on the thank-you page and in My Account.
+	 * Hides the internal reservation bookkeeping meta on the thank-you page and in My Account.
 	 *
-	 * Hides the internal reservation keys, and swaps the raw tpfw_* meta keys for their
-	 * translated labels. Admin screens are left untouched so the raw keys stay searchable
-	 * there. Callback for woocommerce_order_item_get_formatted_meta_data.
+	 * Labels are not touched here: WC_Order_Item::get_formatted_meta_data() has already run
+	 * display_key through woocommerce_order_item_display_meta_key by the time this filter
+	 * fires. Admin screens are left untouched so the raw keys stay searchable there.
 	 *
-	 * @param array $formatted_meta Meta objects keyed by meta id.
-	 * @return array The filtered set with display keys translated.
+	 * @param array $aFormattedMeta Meta objects keyed by meta id.
+	 * @return array The filtered set.
 	 */
-	public function tpfw_thank_you_page_formatted_meta($formatted_meta)
+	public function tpfw_thank_you_page_formatted_meta($aFormattedMeta)
 	{
-		if(is_admin()) return $formatted_meta;
-		$temp_metas = [];
-        foreach($formatted_meta as $key => $meta) 
-        {
-            if(isset($meta->key) && !in_array($meta->key, ['tpfw_reservation_id', 'tpfw_reservation_time', 'tpfw_timeslot_id']))
-            {
-				if($meta->key == 'tpfw_firstname') 		{ $meta->display_key = __('First Name', 'tickets-passes-for-woocommerce'); }
-				if($meta->key == 'tpfw_lastname') 		{ $meta->display_key = __('Last Name', 'tickets-passes-for-woocommerce'); }
-				if($meta->key == 'tpfw_timeslot_start') { $meta->display_key = __('Start', 'tickets-passes-for-woocommerce'); }
-				if($meta->key == 'tpfw_timeslot_end') 	{ $meta->display_key = __('End', 'tickets-passes-for-woocommerce'); }
-				if($meta->key == 'tpfw_email') 			{ $meta->display_key = __('Email', 'tickets-passes-for-woocommerce'); }
-				if(preg_match('/^tpfw_pass_id_\d+$/', $meta->key)) 	{ $meta->display_key = __('Pass ID', 'tickets-passes-for-woocommerce'); }
-				/* translators: %d: running number of the ticket within the order, e.g. "Ticket ID #2". */
-				if(preg_match('/^tpfw_ticket_id_(\d+)$/', $meta->key, $aTicketIdMatch)) 	{ $meta->display_key = sprintf(__('Ticket ID #%d', 'tickets-passes-for-woocommerce'), $aTicketIdMatch[1]); }
-                $temp_metas[$key] = $meta;
-            }
-        }
-        return $temp_metas;
-    }
+		if(is_admin()) return $aFormattedMeta;
+
+		$aHidden = array('tpfw_reservation_id', 'tpfw_reservation_time', 'tpfw_timeslot_id');
+		foreach($aFormattedMeta as $sKey => $oMeta)
+		{
+			if(!isset($oMeta->key) || in_array($oMeta->key, $aHidden, true))
+			{
+				unset($aFormattedMeta[$sKey]);
+			}
+		}
+
+		return $aFormattedMeta;
+	}
 }

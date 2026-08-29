@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\Image;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use BaconQrCode\Exception\RuntimeException;
@@ -25,22 +24,40 @@ use ImagickPixel;
 
 final class ImagickImageBackEnd implements ImageBackEndInterface
 {
-    private string $imageFormat;
+    /**
+     * @var string
+     */
+    private $imageFormat;
 
-    private int $compressionQuality;
+    /**
+     * @var int
+     */
+    private $compressionQuality;
 
-    private ?Imagick $image;
+    /**
+     * @var Imagick|null
+     */
+    private $image;
 
-    private ?ImagickDraw $draw;
+    /**
+     * @var ImagickDraw|null
+     */
+    private $draw;
 
-    private ?int $gradientCount;
+    /**
+     * @var int|null
+     */
+    private $gradientCount;
 
     /**
      * @var TransformationMatrix[]|null
      */
-    private ?array $matrices;
+    private $matrices;
 
-    private ?int $matrixIndex;
+    /**
+     * @var int|null
+     */
+    private $matrixIndex;
 
     public function __construct(string $imageFormat = 'png', int $compressionQuality = 100)
     {

@@ -2,31 +2,48 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\Module\EdgeIterator;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 final class Edge
 {
     /**
+     * @var bool
+     */
+    private $positive;
+
+    /**
      * @var array<int[]>
      */
-    private array $points = [];
+    private $points = [];
 
     /**
      * @var array<int[]>|null
      */
-    private ?array $simplifiedPoints = null;
+    private $simplifiedPoints;
 
-    private int $minX = PHP_INT_MAX;
+    /**
+     * @var int
+     */
+    private $minX = PHP_INT_MAX;
 
-    private int $minY = PHP_INT_MAX;
+    /**
+     * @var int
+     */
+    private $minY = PHP_INT_MAX;
 
-    private int $maxX = -1;
+    /**
+     * @var int
+     */
+    private $maxX = -1;
 
-    private int $maxY = -1;
+    /**
+     * @var int
+     */
+    private $maxY = -1;
 
-    public function __construct(private readonly bool $positive)
+    public function __construct(bool $positive)
     {
+        $this->positive = $positive;
     }
 
     public function addPoint(int $x, int $y) : void

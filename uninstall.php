@@ -25,6 +25,10 @@ function tpfw_uninstall_site()
 {
 	global $wpdb;
 
+	// Read before the delete loop below: the upload folder is named after this, so losing
+	// it first would leave the files behind with no way to find them.
+	$sUploadSlug = get_option('tpfw_upload_slug');
+
 	$aOptions = array(
 		'tpfw_general_settings_options',
 		'tpfw_email_settings_options',
@@ -33,6 +37,8 @@ function tpfw_uninstall_site()
 		'tpfw_rewrite_version',
 		'tpfw_scanner_rewrite_version', // legacy, superseded by tpfw_rewrite_version
 		'tpfw_scanner_role_version',
+		'tpfw_upload_slug',
+		'tpfw_file_secret',
 	);
 	foreach($aOptions as $sOption)
 	{
@@ -73,7 +79,7 @@ function tpfw_uninstall_site()
 		$wpdb->query($wpdb->prepare('DROP TABLE IF EXISTS %i', $wpdb->prefix.$sTable));
 	}
 
-	tpfw_uninstall_delete_uploads();
+	tpfw_uninstall_delete_uploads($sUploadSlug);
 }
 
 /**
@@ -84,7 +90,7 @@ function tpfw_uninstall_site()
  *
  * @return void
  */
-function tpfw_uninstall_delete_uploads()
+function tpfw_uninstall_delete_uploads($sUploadSlug = '')
 {
 	$aUpload = wp_upload_dir();
 	if(!empty($aUpload['error']) || empty($aUpload['basedir']))
@@ -92,7 +98,13 @@ function tpfw_uninstall_delete_uploads()
 		return;
 	}
 
+	// 'tpfw' is the pre-randomisation folder name, kept here so a site that ran an early
+	// build does not get files orphaned in it.
 	$aDirs = array(trailingslashit($aUpload['basedir']).'tpfw');
+	if(is_string($sUploadSlug) && preg_match('/^[a-f0-9]{10}$/', $sUploadSlug))
+	{
+		$aDirs[] = trailingslashit($aUpload['basedir']).'tpfw-'.$sUploadSlug;
+	}
 
 	$aSettings = get_option('tpfw_general_settings_options');
 	if(is_array($aSettings) && !empty($aSettings['sProfileUploadPath']))

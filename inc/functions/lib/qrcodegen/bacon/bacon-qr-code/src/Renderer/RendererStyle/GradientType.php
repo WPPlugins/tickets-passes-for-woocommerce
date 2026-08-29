@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\RendererStyle;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use DASPRiD\Enum\AbstractEnum;

@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Common;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use BaconQrCode\Exception\InvalidArgumentException;
@@ -19,30 +18,36 @@ class BitMatrix
 {
     /**
      * Width of the bit matrix.
+     *
+     * @var int
      */
-    private int $width;
+    private $width;
 
     /**
      * Height of the bit matrix.
+     *
+     * @var int
      */
-    private ?int $height;
+    private $height;
 
     /**
      * Size in bits of each individual row.
+     *
+     * @var int
      */
-    private int $rowSize;
+    private $rowSize;
 
     /**
      * Bits representation.
      *
      * @var SplFixedArray<int>
      */
-    private SplFixedArray $bits;
+    private $bits;
 
     /**
      * @throws InvalidArgumentException if a dimension is smaller than zero
      */
-    public function __construct(int $width, ?int $height = null)
+    public function __construct(int $width, int $height = null)
     {
         if (null === $height) {
             $height = $width;
@@ -134,7 +139,7 @@ class BitMatrix
     /**
      * A fast method to retrieve one row of data from the matrix as a BitArray.
      */
-    public function getRow(int $y, ?BitArray $row = null) : BitArray
+    public function getRow(int $y, BitArray $row = null) : BitArray
     {
         if (null === $row || $row->getSize() < $this->width) {
             $row = new BitArray($this->width);

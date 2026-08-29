@@ -2,29 +2,63 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\Path;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 final class EllipticArc implements OperationInterface
 {
     private const ZERO_TOLERANCE = 1e-05;
 
-    private float $xRadius;
-    private float $yRadius;
-    private float $xAxisAngle;
+    /**
+     * @var float
+     */
+    private $xRadius;
+
+    /**
+     * @var float
+     */
+    private $yRadius;
+
+    /**
+     * @var float
+     */
+    private $xAxisAngle;
+
+    /**
+     * @var bool
+     */
+    private $largeArc;
+
+    /**
+     * @var bool
+     */
+    private $sweep;
+
+    /**
+     * @var float
+     */
+    private $x;
+
+    /**
+     * @var float
+     */
+    private $y;
 
     public function __construct(
-        float                  $xRadius,
-        float                  $yRadius,
-        float                  $xAxisAngle,
-        private readonly bool  $largeArc,
-        private readonly bool  $sweep,
-        private readonly float $x,
-        private readonly float $y
+        float $xRadius,
+        float $yRadius,
+        float $xAxisAngle,
+        bool $largeArc,
+        bool $sweep,
+        float $x,
+        float $y
     ) {
         $this->xRadius = abs($xRadius);
         $this->yRadius = abs($yRadius);
         $this->xAxisAngle = $xAxisAngle % 360;
+        $this->largeArc = $largeArc;
+        $this->sweep = $sweep;
+        $this->x = $x;
+        $this->y = $y;
     }
 
     public function getXRadius() : float
@@ -75,27 +109,6 @@ final class EllipticArc implements OperationInterface
             $this->sweep,
             $this->x + $x,
             $this->y + $y
-        );
-    }
-
-    /**
-     * @return self
-     */
-    public function rotate(int $degrees) : OperationInterface
-    {
-        $radians = deg2rad($degrees);
-        $sin = sin($radians);
-        $cos = cos($radians);
-        $xr = $this->x * $cos - $this->y * $sin;
-        $yr = $this->x * $sin + $this->y * $cos;
-        return new self(
-            $this->xRadius,
-            $this->yRadius,
-            $this->xAxisAngle,
-            $this->largeArc,
-            $this->sweep,
-            $xr,
-            $yr
         );
     }
 
@@ -167,7 +180,7 @@ final class EllipticArc implements OperationInterface
     /**
      * @return float[]
      */
-    private function calculateCenterPointParameters(float $fromX, float $fromY, float $xAngle): array
+    private function calculateCenterPointParameters(float $fromX, float $fromY, float $xAngle)
     {
         $rX = $this->xRadius;
         $rY = $this->yRadius;

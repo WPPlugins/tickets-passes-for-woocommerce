@@ -1,5 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- this template is include()d inside a class method, so every variable in it is method-scope, not global.
 /**
  * Markup for the Analytics dashboard page.
  *
@@ -138,11 +139,11 @@ $sSelectedProduct = isset($_GET['productid']) ? sanitize_text_field(wp_unslash($
                 </div>
 
                 <p class="tpfw-scale">
-                    <span class="tpfw-scale__end"><?php esc_html_e('Quiet', 'tickets-passes-for-woocommerce'); ?></span>
+                    <span><?php esc_html_e('Quiet', 'tickets-passes-for-woocommerce'); ?></span>
                     <span class="tpfw-scale__ramp" aria-hidden="true">
                         <i style="background:#eceff0"></i><i style="background:#cfe3d4"></i><i style="background:#93c5a1"></i><i style="background:#4e9a68"></i><i style="background:#2e7d32"></i><i style="background:#14532d"></i>
                     </span>
-                    <span class="tpfw-scale__end"><?php esc_html_e('Busy', 'tickets-passes-for-woocommerce'); ?></span>
+                    <span><?php esc_html_e('Busy', 'tickets-passes-for-woocommerce'); ?></span>
                 </p>
             </section>
 

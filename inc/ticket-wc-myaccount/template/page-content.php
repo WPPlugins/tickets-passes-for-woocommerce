@@ -1,5 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- this template is include()d inside a class method, so every variable in it is method-scope, not global.
 /**
  * The Tickets tab on the WooCommerce My Account page.
  *
@@ -10,13 +11,38 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
  * ticket-wc-myaccount.js binds to the classes below by name, so renaming one here disables the
  * matching handler.
  */
-$sTPFWQRCodePath = $this->oFunctions->get_qr_upload_url();
 $aTicketsMerged = array_merge($aUserTickets, $aUserTimeslotTickets);
 
 usort($aTicketsMerged, function($a, $b)
 {
     return strtotime($b->created) - strtotime($a->created);
 });
+
+// The check-in count used to be a COUNT(*) per row inside the render loop below, so a
+// customer holding a full page of tickets paid for twenty extra queries to draw one tab.
+// Both stats tables are read once here instead, grouped, and looked up by nano id.
+global $wpdb;
+$aNanoIDs       = array('ticket' => array(), 'timeslot' => array());
+$aCheckinCounts = array('ticket' => array(), 'timeslot' => array());
+foreach($aTicketsMerged as $oTicketRow)
+{
+    // Only rows from the timeslot_tickets table carry a timeslot_id, and each table keeps
+    // its check-ins in its own stats table.
+    $aNanoIDs[isset($oTicketRow->timeslot_id) ? 'timeslot' : 'ticket'][] = $oTicketRow->nano_id;
+}
+foreach(array('ticket' => 'tpfw_tickets_stats', 'timeslot' => 'tpfw_timeslot_tickets_stats') as $sTicketType => $sStatsTable)
+{
+    if(empty($aNanoIDs[$sTicketType])) { continue; }
+
+    $sNanoIdsPlaceholders = implode(', ', array_fill(0, count($aNanoIDs[$sTicketType]), '%s'));
+    $sCheckinCountsSQL    = $wpdb->prepare(
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sNanoIdsPlaceholders is a "%s, %s, ..." scaffold, not user data; the values are bound via array_merge() below.
+        "SELECT nano_id_fk, COUNT(*) AS used_count FROM %i WHERE deleted IS NULL AND nano_id_fk IN ($sNanoIdsPlaceholders) GROUP BY nano_id_fk",
+        array_merge(array($wpdb->prefix.$sStatsTable), $aNanoIDs[$sTicketType])
+    );
+    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sCheckinCountsSQL is the return value of $wpdb->prepare() above.
+    $aCheckinCounts[$sTicketType] = wp_list_pluck($wpdb->get_results($sCheckinCountsSQL), 'used_count', 'nano_id_fk');
+}
 ?>
 <div class="tpfw-tickets-page">
     <div class="tpfw-tickets-header">
@@ -59,15 +85,12 @@ usort($aTicketsMerged, function($a, $b)
                     $bIsTimeslotTicket = isset($oUserTicket->timeslot_id);
                     $sValidFromLabel = $bIsTimeslotTicket ? __('Start', 'tickets-passes-for-woocommerce') : __('Valid from', 'tickets-passes-for-woocommerce');
                     $sValidToLabel   = $bIsTimeslotTicket ? __('End', 'tickets-passes-for-woocommerce') : __('Valid to', 'tickets-passes-for-woocommerce');
-                    // Same table split as the timeslot_id check above - counts this ticket's
-                    // check-ins so a fully-used ticket can be told apart from one that's simply
-                    // still within its valid window (mirrors the admin dashboard's own logic).
-                    global $wpdb;
-                    $sStatsTableName = $bIsTimeslotTicket ? $wpdb->prefix . 'tpfw_timeslot_tickets_stats' : $wpdb->prefix . 'tpfw_tickets_stats';
-                    $sStatsSQL       = $wpdb->prepare('SELECT COUNT(*) FROM %i WHERE nano_id_fk = %s AND deleted IS NULL', $sStatsTableName, $oUserTicket->nano_id);
-                    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sStatsSQL is the return value of $wpdb->prepare() above.
-                    $iCheckinCount   = (int)$wpdb->get_var($sStatsSQL);
-                    $iUsesLeft       = max(0, (int)$oUserTicket->max_uses - $iCheckinCount);
+                    // Counts this ticket's check-ins so a fully-used ticket can be told apart
+                    // from one that's simply still within its valid window (mirrors the admin
+                    // dashboard's own logic). Pre-fetched above the loop, keyed by nano id.
+                    $aTypeCheckinCounts = $aCheckinCounts[$bIsTimeslotTicket ? 'timeslot' : 'ticket'];
+                    $iCheckinCount      = isset($aTypeCheckinCounts[$oUserTicket->nano_id]) ? (int)$aTypeCheckinCounts[$oUserTicket->nano_id] : 0;
+                    $iUsesLeft          = max(0, (int)$oUserTicket->max_uses - $iCheckinCount);
 
                     $sStatusText     = "";
                     $sStatusModifier = "";
@@ -114,7 +137,7 @@ usort($aTicketsMerged, function($a, $b)
                             <div class="tpfw-ticket-card-stub">
                                 <div class="tpfw-ticket-card-qr">
                                     <?php /* translators: %s: name of the ticket product the QR code belongs to. */ ?>
-                                    <img src="<?php echo esc_url($sTPFWQRCodePath.$oUserTicket->nano_id.'.webp'); ?>" alt="<?php echo esc_attr(sprintf(__('QR code for %s', 'tickets-passes-for-woocommerce'), $sProductName)); ?>" width="112" height="112">
+                                    <img src="<?php echo esc_url($this->oFunctions->get_file_url('qr', $oUserTicket->nano_id, 'webp', true)); ?>" alt="<?php echo esc_attr(sprintf(__('QR code for %s', 'tickets-passes-for-woocommerce'), $sProductName)); ?>" width="112" height="112">
                                 </div>
                                 <span class="tpfw-status-pill tpfw-status-pill--<?php echo esc_attr($sStatusModifier); ?>"><?php echo esc_html($sStatusText); ?></span>
                             </div>

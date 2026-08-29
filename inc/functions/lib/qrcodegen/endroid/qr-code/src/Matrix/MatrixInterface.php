@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Matrix;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 interface MatrixInterface

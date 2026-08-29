@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Writer;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use Endroid\QrCode\Bacon\MatrixFactory;
@@ -15,7 +14,7 @@ use Endroid\QrCode\Writer\Result\ResultInterface;
 
 final class ConsoleWriter implements WriterInterface
 {
-    public function write(QrCodeInterface $qrCode, LogoInterface $logo = null, LabelInterface $label = null, $options = []): ResultInterface
+    public function write(QrCodeInterface $qrCode, LogoInterface|null $logo = null, LabelInterface|null $label = null, $options = []): ResultInterface
     {
         $matrixFactory = new MatrixFactory();
         $matrix = $matrixFactory->create($qrCode);

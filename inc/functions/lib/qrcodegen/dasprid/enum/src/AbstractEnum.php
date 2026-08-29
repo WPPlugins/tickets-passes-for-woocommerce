@@ -2,7 +2,6 @@
 declare(strict_types = 1);
 
 namespace DASPRiD\Enum;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use DASPRiD\Enum\Exception\CloneNotSupportedException;
@@ -222,11 +221,31 @@ abstract class AbstractEnum
     }
 
     /**
+     * Forbid serializing enums.
+     *
+     * @throws SerializeNotSupportedException
+     */
+    final public function __serialize() : array
+    {
+        throw new SerializeNotSupportedException();
+    }
+
+    /**
      * Forbid unserializing enums.
      *
      * @throws UnserializeNotSupportedException
      */
     final public function __wakeup() : void
+    {
+        throw new UnserializeNotSupportedException();
+    }
+
+    /**
+     * Forbid unserializing enums.
+     *
+     * @throws UnserializeNotSupportedException
+     */
+    final public function __unserialize($arg) : void
     {
         throw new UnserializeNotSupportedException();
     }

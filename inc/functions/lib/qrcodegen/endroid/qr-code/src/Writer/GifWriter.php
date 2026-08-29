@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Writer;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use Endroid\QrCode\Label\LabelInterface;
@@ -15,7 +14,7 @@ use Endroid\QrCode\Writer\Result\ResultInterface;
 
 final class GifWriter extends AbstractGdWriter
 {
-    public function write(QrCodeInterface $qrCode, LogoInterface $logo = null, LabelInterface $label = null, array $options = []): ResultInterface
+    public function write(QrCodeInterface $qrCode, LogoInterface|null $logo = null, LabelInterface|null $label = null, array $options = []): ResultInterface
     {
         /** @var GdResult $gdResult */
         $gdResult = parent::write($qrCode, $logo, $label, $options);

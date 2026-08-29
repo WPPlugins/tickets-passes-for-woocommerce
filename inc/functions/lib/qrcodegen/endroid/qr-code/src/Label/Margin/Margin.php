@@ -3,16 +3,15 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Label\Margin;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 final class Margin implements MarginInterface
 {
     public function __construct(
-        private readonly int $top,
-        private readonly int $right,
-        private readonly int $bottom,
-        private readonly int $left
+        private int $top,
+        private int $right,
+        private int $bottom,
+        private int $left
     ) {
     }
 

@@ -7,7 +7,7 @@ defined('ABSPATH') or die('No script kiddies please!');
  * Reads the three *_stats tables rather than the ticket/pass tables - the question the
  * screen answers is how many people came through the door and when, not how many were sold.
  *
- * @package Ticket_Timeslot_Pass_Products
+ * @package Tickets_Passes_For_WooCommerce
  */
 class TPFW_Analytics_Dashboard
 {
@@ -24,24 +24,15 @@ class TPFW_Analytics_Dashboard
 		'TPFW_Product_Pass'            => array('sStatsTable' => 'tpfw_pass_stats',             'sRowTable' => 'tpfw_pass',             'bHasGuestPasses' => true),
 	);
 
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
 	protected $sPrefix;
 	protected $oFunctions;
 
 	/**
-	 * @param string        $sTextDomain    Translation text domain.
 	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
-	 * @param string        $sPluginName    Human readable plugin name.
-	 * @param string        $sPluginNameTag Slugified plugin name.
 	 * @param TPFW_Functions $oFunctions     Shared helper instance.
 	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag, $oFunctions) 
+	public function __construct($sPrefix, $oFunctions) 
 	{
-		$this->sPluginName 		= $sPluginName;
-		$this->sPluginNameTag 	= $sPluginNameTag;
-		$this->sTextDomain 		= $sTextDomain;
 		$this->sPrefix 			= $sPrefix;
 		$this->oFunctions		= $oFunctions;
 		$this->run();
@@ -466,7 +457,7 @@ class TPFW_Analytics_Dashboard
 			$aSQLData[] = $iUserID;
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments and table names built off $wpdb->prefix; every value goes through prepare().
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- query text is assembled from literal fragments and table names built off $wpdb->prefix; the placeholders live inside $sSQL where the sniff cannot count them, and every value goes through prepare().
 		$oPrepared = $wpdb->prepare($sSQL . ';', $aSQLData);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
 		return $wpdb->get_results($oPrepared);

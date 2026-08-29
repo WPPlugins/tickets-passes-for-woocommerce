@@ -44,7 +44,6 @@ jQuery(document).ready(function()
             security                : tpfwParamsPassSettings.aNonces.ajax_save_tpfw_pass_settings,
             bEnablePassProduct: bEnablePassProduct,
             sPassHintText     : jQuery('.tpfw-pass-hint-text').val(),
-            sProfileUploadPath      : jQuery('.tpfw-pass-upload-path').val(),
             sPassColorAccent    : jQuery('.tpfw-pass-color-accent-hexcolor').val(),
             sPassColorText      : jQuery('.tpfw-pass-color-text-hexcolor').val(),
             sPassColorBorder    : jQuery('.tpfw-pass-color-border-hexcolor').val(),

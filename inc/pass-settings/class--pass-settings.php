@@ -7,28 +7,19 @@ defined('ABSPATH') or die('No script kiddies please!');
  * Stores its keys in the shared tpfw_general_settings_options option, alongside the other
  * tabs - see ajax_save_tpfw_pass_settings_callback().
  *
- * @package Ticket_Timeslot_Pass_Products
+ * @package Tickets_Passes_For_WooCommerce
  */
 class TPFW_Pass_Settings
 {
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
 	protected $sPrefix;
 	protected $oFunctions;
 
 	/**
-	 * @param string        $sTextDomain    Translation text domain.
 	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
-	 * @param string        $sPluginName    Human readable plugin name.
-	 * @param string        $sPluginNameTag Slugified plugin name.
 	 * @param TPFW_Functions $oFunctions     Shared helper instance.
 	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag, $oFunctions)
+	public function __construct($sPrefix, $oFunctions)
 	{
-		$this->sPluginName 		= $sPluginName;
-		$this->sPluginNameTag 	= $sPluginNameTag;
-		$this->sTextDomain 		= $sTextDomain;
 		$this->sPrefix 			= $sPrefix;
 		$this->oFunctions		= $oFunctions;
 		$this->run();
@@ -221,28 +212,6 @@ class TPFW_Pass_Settings
 			$sPassHintText = sanitize_textarea_field(wp_unslash($_POST['sPassHintText'] ?? ''));
 		}
 
-		$sProfileUploadPath = 'tpfw/profile-images/';
-		if(isset($_POST['sProfileUploadPath']) && !empty($_POST['sProfileUploadPath']))
-		{
-			$sProfileUploadPath = sanitize_text_field(wp_unslash($_POST['sProfileUploadPath'] ?? ''));
-			$sProfileUploadPath = str_replace('..', '', $sProfileUploadPath);
-			$sProfileUploadPath = preg_replace('#[^a-zA-Z0-9_\-/]#', '', $sProfileUploadPath);
-			$sProfileUploadPath = trim($sProfileUploadPath, '/') . '/';
-		}
-
-		$sProfileBaseDir = trailingslashit(wp_upload_dir()['basedir']);
-
-		if(!file_exists($sProfileBaseDir.$sProfileUploadPath))
-		{
-			wp_mkdir_p($sProfileBaseDir.$sProfileUploadPath);
-		}
-
-		if(!file_exists($sProfileBaseDir.$sProfileUploadPath))
-		{
-			$response['sMessage']              = __('Profile Upload folder/path does not seem to exist on your sever and could not be created automatically', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}
-
 		$aColorDefaults = array(
 			'sPassColorAccent'     => '#000000',
 			'sPassColorText'       => '#000000',
@@ -273,7 +242,6 @@ class TPFW_Pass_Settings
 		$aTPFWSettings = array_merge($aExistingOptions, array(
 			'bEnablePassProduct'  => $bEnablePassProduct,
 			'sPassHintText' 		=> $sPassHintText,
-			'sProfileUploadPath' 		=> $sProfileUploadPath,
 		), $aColors);
 		update_option('tpfw_general_settings_options', $aTPFWSettings);
 

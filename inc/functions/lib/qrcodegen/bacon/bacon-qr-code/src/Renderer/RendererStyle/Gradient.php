@@ -2,18 +2,32 @@
 declare(strict_types = 1);
 
 namespace BaconQrCode\Renderer\RendererStyle;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 use BaconQrCode\Renderer\Color\ColorInterface;
 
 final class Gradient
 {
-    public function __construct(
-        private readonly ColorInterface $startColor,
-        private readonly ColorInterface $endColor,
-        private readonly GradientType   $type
-    ) {
+    /**
+     * @var ColorInterface
+     */
+    private $startColor;
+
+    /**
+     * @var ColorInterface
+     */
+    private $endColor;
+
+    /**
+     * @var GradientType
+     */
+    private $type;
+
+    public function __construct(ColorInterface $startColor, ColorInterface $endColor, GradientType $type)
+    {
+        $this->startColor = $startColor;
+        $this->endColor = $endColor;
+        $this->type = $type;
     }
 
     public function getStartColor() : ColorInterface

@@ -3,16 +3,15 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Color;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 final class Color implements ColorInterface
 {
     public function __construct(
-        private readonly int $red,
-        private readonly int $green,
-        private readonly int $blue,
-        private readonly int $alpha = 0
+        private int $red,
+        private int $green,
+        private int $blue,
+        private int $alpha = 0
     ) {
     }
 

@@ -3,14 +3,13 @@
 declare(strict_types=1);
 
 namespace Endroid\QrCode\Label\Font;
-
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
 final class Font implements FontInterface
 {
     public function __construct(
-        private readonly string $path,
-        private readonly int $size = 16
+        private string $path,
+        private int $size = 16
     ) {
         $this->assertValidPath($path);
     }

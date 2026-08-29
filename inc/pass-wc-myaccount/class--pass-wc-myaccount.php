@@ -7,28 +7,19 @@ defined('ABSPATH') or die('No script kiddies please!');
  * Where a customer finds their pass, its QR, a printable PDF, their guest passes and the
  * profile photo on the pass. Every query here is scoped to the logged-in user in SQL.
  *
- * @package Ticket_Timeslot_Pass_Products
+ * @package Tickets_Passes_For_WooCommerce
  */
 class TPFW_Pass_WC_MyAccount
 {
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
 	protected $sPrefix;
 	protected $oFunctions;
 
 	/**
-	 * @param string        $sTextDomain    Translation text domain.
 	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
-	 * @param string        $sPluginName    Human readable plugin name.
-	 * @param string        $sPluginNameTag Slugified plugin name.
 	 * @param TPFW_Functions $oFunctions     Shared helper instance.
 	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag, $oFunctions) 
+	public function __construct($sPrefix, $oFunctions) 
 	{
-		$this->sPluginName 		= $sPluginName;
-		$this->sPluginNameTag 	= $sPluginNameTag;
-		$this->sTextDomain 		= $sTextDomain;
 		$this->sPrefix 			= $sPrefix;
 		$this->oFunctions		= $oFunctions;
 		$this->run();
@@ -99,9 +90,7 @@ class TPFW_Pass_WC_MyAccount
 			(
 				'sFailedGuestFetch'  => __('Failed to fetch guest passes.', 'tickets-passes-for-woocommerce'),
 				'sImageGuidelines'   => __('Are you sure the image complies with our guidelines? You can NOT change the image afterwards', 'tickets-passes-for-woocommerce'),
-				'sMissedOrderID'     => __('Order ID not found', 'tickets-passes-for-woocommerce'),
 				'sMissedNanoID'      => __('Nano ID not found', 'tickets-passes-for-woocommerce'),
-				'sMissedUserID'      => __('User ID not found', 'tickets-passes-for-woocommerce'),
 				'sMissedRowID'       => __('Row ID not found', 'tickets-passes-for-woocommerce'),
 				'sMissingFileInput'  => __('File input not found', 'tickets-passes-for-woocommerce'),
 				'sOneFileMax'        => __('Please select only one file', 'tickets-passes-for-woocommerce'),
@@ -343,14 +332,7 @@ class TPFW_Pass_WC_MyAccount
 			);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oAnnualGuestPassPrepared is the return value of $wpdb->prepare() above.
 		$aAnnualGuestPassResult                = $wpdb->get_results($oAnnualGuestPassPrepared);
-		$aTempNanoID = array();
-		if(!empty($aAnnualGuestPassResult))
-		{
-			foreach($aAnnualGuestPassResult as $iGuestPassResultKey => $oGuestPassResult)
-			{
-				$aTempNanoID[] = $oGuestPassResult->nano_id;
-			}
-		}
+		$aTempNanoID = wp_list_pluck($aAnnualGuestPassResult, 'nano_id');
 		$_pass_guest_pass_quantity       = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_quantity', true);
 		$_pass_guest_pass_valid_duration = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_valid_duration', true);
 		// There is no separate "guest pass max uses" product field - the commented-out line this
@@ -400,13 +382,13 @@ class TPFW_Pass_WC_MyAccount
 
 		$iProductID            = $oPassResult->product_id;
 		$aGuestPassURL = array();
-		foreach($aTempNanoID as $iGuestPassNanoKey => $sGuestPassNanoID)
+		foreach($aTempNanoID as $sGuestPassNanoID)
 		{
 			if(!file_exists($this->oFunctions->get_guest_upload_dir().''.$sGuestPassNanoID.'.webp'))
 			{			
 				$this->oFunctions->write_scanner_qr($iProductID, 'guestpass', $sGuestPassNanoID);
 			}
-			$aGuestPassURL[] = $this->oFunctions->get_guest_upload_url().''.$sGuestPassNanoID.'.webp';
+			$aGuestPassURL[] = $this->oFunctions->get_file_url('guest', $sGuestPassNanoID, 'webp', true);
 		}
 
 		$response['aGuestPassURL'] = $aGuestPassURL;
@@ -447,15 +429,10 @@ class TPFW_Pass_WC_MyAccount
             wp_send_json_error($response);
 		}
         
-		// order_id used to be required and then loaded with wc_get_order() purely to check it
-		// resolved - it was never compared against the pass row, so it gated nothing that the
-		// "id + user_id + nano_id" ownership lookup below does not already gate properly.
-		if(!isset($_POST['user_id']))
-        {
-			$response['sMessage'] = __('User ID seems to be missing', 'tickets-passes-for-woocommerce');
-            wp_send_json_error($response);
-        }
-		
+		// order_id and user_id used to be required here. Neither gated anything: order_id was
+		// only fed to wc_get_order() to check it resolved and never compared against the pass
+		// row, and the posted user_id was never read - ownership is the "id + user_id +
+		// nano_id" lookup below, which uses get_current_user_id() rather than anything posted.
 		if(!isset($_POST['row_id']))
         {
 			$response['sMessage'] = __('Row ID seems to be missing', 'tickets-passes-for-woocommerce');
@@ -474,7 +451,6 @@ class TPFW_Pass_WC_MyAccount
             wp_send_json_error($response);
 		}
 
-		$_USER_ID                 	= absint(wp_unslash($_POST['user_id'] ?? ''));
 		$_ROW_ID                  	= absint(wp_unslash($_POST['row_id'] ?? ''));
         $_NANO_ID             		= preg_replace('/[^A-Za-z0-9\-]/', '', ((string) sanitize_text_field(wp_unslash($_POST['nano_id'] ?? ''))));
 
@@ -529,8 +505,8 @@ class TPFW_Pass_WC_MyAccount
             wp_send_json_error($response);
 		}
 
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
-		$aImageSize = @getimagesize($_FILES['profile_image']['tmp_name']);		
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.PHP.NoSilencedErrors.Discouraged -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use, and the @ only mutes getimagesize()'s warning on a non-image, which the false check below handles.
+		$aImageSize = @getimagesize($_FILES['profile_image']['tmp_name']);
 		if(!$aImageSize)
 		{
 			$response['sMessage'] = __('Not image or invalid image uploaded', 'tickets-passes-for-woocommerce');
@@ -561,6 +537,16 @@ class TPFW_Pass_WC_MyAccount
         }
 
 		$_pass_profile_image_upload_compression_algo = get_post_meta($oPassResult->product_id, '_tpfw_pass_profile_image_upload_compression_algo', true);
+		// The check further up only refuses the upload when BOTH extensions are missing, so a
+		// host with just one of them still reaches the branch for the other and used to fatal
+		// on the first call into it.
+		if(($_pass_profile_image_upload_compression_algo == 'gd'      && !function_exists('imagecreatefromjpeg')) ||
+		   ($_pass_profile_image_upload_compression_algo == 'imagick' && !class_exists('Imagick')))
+		{
+			$response['sMessage'] = __('The image compression method selected for this product is not available on this server', 'tickets-passes-for-woocommerce');
+			wp_send_json_error($response);
+		}
+
 		if($_pass_profile_image_upload_compression_algo == 'gd')
 		{
 			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.

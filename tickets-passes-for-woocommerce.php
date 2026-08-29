@@ -3,10 +3,10 @@ defined('ABSPATH') or die('No script kiddies please!');
     /*
      *  Plugin Name: Tickets & Passes for WooCommerce
      *  Description: Sell tickets, timeslot bookings and passes with WooCommerce, and check visitors in at the door with a built-in QR scanner.
-     *  Version: 1.0.7
-     *  Requires at least: 6.8
+     *  Version: 1.2.0
+     *  Requires at least: 6.5
      *  Tested up to: 7.1
-     *  Requires PHP: 8.1
+     *  Requires PHP: 8.0
      *  Requires Plugins: woocommerce
      *  Author: Magnus V.
      *  Text Domain: tickets-passes-for-woocommerce
@@ -22,7 +22,7 @@ defined('ABSPATH') or die('No script kiddies please!');
     define('TPFW_PLUGIN_URL',  plugin_dir_url(__FILE__));
 
     // Keep in step with the Version: header above - asset cache-busting keys off it.
-    define('TPFW_VERSION', '1.0.7');
+    define('TPFW_VERSION', '1.2.0');
 
     // Bump to force a one-time rewrite flush on existing sites. See tpfw_maybe_flush_rewrites().
     // 4: the My Account endpoints gained the plugin prefix (/pass -> /tpfw-pass).
@@ -135,11 +135,20 @@ defined('ABSPATH') or die('No script kiddies please!');
             );
         }
 
-        $oDBInstaller = new TPFW_DB_Installer('tpfw');
+        $oDBInstaller = new TPFW_DB_Installer();
         $oDBInstaller->maybe_install();
 
         // Defers the rewrite flush to the next request - see the note above.
         delete_option('tpfw_rewrite_version');
+
+        // Creates the randomised upload base and its guard files up front, so the first customer
+        // order is not the thing that discovers the folder cannot be written.
+        require_once dirname(__FILE__).'/inc/functions/class--functions.php';
+        $oFunctions = new TPFW_Functions('tpfw');
+        foreach(array_keys(TPFW_Functions::FILE_TYPE_FOLDERS) as $sFileType)
+        {
+        	$oFunctions->get_upload_dir_for_type($sFileType);
+        }
     }
 
     register_deactivation_hook(__FILE__, 'tpfw_deactivate_plugin');

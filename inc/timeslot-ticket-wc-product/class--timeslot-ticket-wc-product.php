@@ -19,13 +19,15 @@ defined('ABSPATH') or die('No script kiddies please!');
  * All of these tables are soft deleted (a non-null `deleted` timestamp) rather than purged,
  * so cancelling and reinstating an order keeps the customer's original QR codes working.
  */
-class TPFW_Timeslot_Ticket_WC_Product
+require_once dirname(__FILE__) . '/../product-type/class--product-type.php';
+
+class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
 {
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
-	protected $sPrefix;
-	protected $oFunctions;
+	protected $sType         = 'timeslot';
+	protected $sTable        = 'tpfw_timeslot_tickets';
+	protected $sStatsTable   = 'tpfw_timeslot_tickets_stats';
+	protected $sMetaPrefix   = '_tpfw_timeslot_';
+	protected $sProductClass = 'TPFW_Product_Timeslot_Ticket';
 
 	/** @var string Datepicker init JS built by the add-to-cart template, attached on 'wp_footer'. */
 	protected $sTimeslotDatepickerJS = '';
@@ -34,26 +36,6 @@ class TPFW_Timeslot_Ticket_WC_Product
 	const LOW_SPOTS_THRESHOLD = 3;
 
 	/**
-	 * Wires up the Timeslot Ticket product type.
-	 *
-	 * @param string        $sTextDomain    Translation text domain.
-	 * @param string        $sPrefix        Handle prefix used for registered scripts and styles.
-	 * @param string        $sPluginName    Human readable plugin name.
-	 * @param string        $sPluginNameTag Slug-style plugin name.
-	 * @param TPFW_Functions $oFunctions     Shared helper instance (QR generation, check-ins, recurring slot creation).
-	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag, $oFunctions) 
-	{
-		$this->sPluginName 		= $sPluginName;
-		$this->sPluginNameTag 	= $sPluginNameTag;
-		$this->sTextDomain 		= $sTextDomain;
-		$this->sPrefix 			= $sPrefix;
-		$this->oFunctions		= $oFunctions;
-		$this->load_settings_dependencies();
-	}
-
-    
-	/**
 	 * Registers every WordPress/WooCommerce hook this class owns.
 	 *
 	 * Called once from the constructor; nothing else in the class registers hooks, so this
@@ -61,7 +43,7 @@ class TPFW_Timeslot_Ticket_WC_Product
 	 *
 	 * @return void
 	 */
-	private function load_settings_dependencies()
+	protected function load_settings_dependencies()
 	{
 		add_action('admin_enqueue_scripts',                                         array($this, 'enqueue_script_admin'));
         add_action('wp_enqueue_scripts',                                            array($this, 'tpfw_enqueue_timeslot_datepicker'));
@@ -93,10 +75,10 @@ class TPFW_Timeslot_Ticket_WC_Product
         // Issuing and revoking. Cancelled / refunded / failed must all revoke the ticket,
         // otherwise a refunded customer keeps a scannable QR code. cancel_timeslot_ticket()
         // is idempotent.
-		add_action('woocommerce_order_status_completed',                            array($this, 'tpfw_woocommerce_order_completed_timeslot_ticket_callback'),   10, 1);
-		add_action('woocommerce_order_status_cancelled',                            array($this, 'tpfw_woocommerce_order_cancelled_timeslot_ticket_callback'),   10, 1);
-		add_action('woocommerce_order_status_refunded',                             array($this, 'tpfw_woocommerce_order_cancelled_timeslot_ticket_callback'),   10, 1);
-		add_action('woocommerce_order_status_failed',                               array($this, 'tpfw_woocommerce_order_cancelled_timeslot_ticket_callback'),   10, 1);
+		add_action('woocommerce_order_status_completed',                            array($this, 'order_completed'),   10, 1);
+		add_action('woocommerce_order_status_cancelled',                            array($this, 'order_cancelled'),   10, 1);
+		add_action('woocommerce_order_status_refunded',                             array($this, 'order_cancelled'),   10, 1);
+		add_action('woocommerce_order_status_failed',                               array($this, 'order_cancelled'),   10, 1);
 
         // Reservations: sweep expired ones out of the cart on every path that can reach checkout.
         add_action('woocommerce_checkout_init',                                     array($this, 'tpfw_remove_expired_timeslot_ticket_reservations'));
@@ -203,9 +185,9 @@ class TPFW_Timeslot_Ticket_WC_Product
                     'sNewTimeslot'                    => __('No date yet', 'tickets-passes-for-woocommerce'),
                     /* translators: %d: number of timeslots the current filter is hiding. */
                     'sHiddenByFilter'                 => __('%d hidden by filter', 'tickets-passes-for-woocommerce'),
-                    /* translators: 1: tickets sold. 2: total places. */
                     /* translators: 1: "3 timeslots". 2: tickets sold that day. 3: total places that day. */
                     'sDayMeta'                        => __('%1$s · %2$d of %3$d sold', 'tickets-passes-for-woocommerce'),
+                    /* translators: 1: tickets sold. 2: total places. */
                     'sSoldSummary'                    => __('%1$d of %2$d places sold', 'tickets-passes-for-woocommerce'),
                     /* translators: 1: weekday name. 2: start time. 3: end time. 4: first week number. 5: last week number. 6: places per timeslot. */
                     /* translators: 1: weekday. 2: start time. 3: end time. */
@@ -223,7 +205,7 @@ class TPFW_Timeslot_Ticket_WC_Product
             wp_register_script($this->sPrefix.'air-datepicker', TPFW_PLUGIN_URL . 'lib/air-datepicker/js/air-datepicker.min.js', array(), filemtime(TPFW_PLUGIN_DIR . 'lib/air-datepicker/js/air-datepicker.min.js'), true);
             wp_enqueue_script($this->sPrefix.'air-datepicker');
 
-            wp_register_script($this->sPrefix.'timeslot-ticket-wc-product', plugins_url('', __FILE__).'/js/timeslot-ticket-wc-product.js', array('jquery', $this->sPrefix.'air-datepicker'), filemtime(dirname(__FILE__).'/js/timeslot-ticket-wc-product.js'), true);
+            wp_register_script($this->sPrefix.'timeslot-ticket-wc-product', plugins_url('', __FILE__).'/js/timeslot-ticket-wc-product.js', array('jquery', $this->sPrefix.'air-datepicker', $this->sPrefix.'functions-admin'), filemtime(dirname(__FILE__).'/js/timeslot-ticket-wc-product.js'), true);
             wp_enqueue_script($this->sPrefix.'timeslot-ticket-wc-product');
             wp_localize_script($this->sPrefix.'timeslot-ticket-wc-product', 'tpfwParamsTimeslotTicketWcProduct', $aParams);
 
@@ -330,63 +312,7 @@ class TPFW_Timeslot_Ticket_WC_Product
     }
 
 
-    /**
-     * Picks black or white text for a background colour using a perceived-luminance check.
-     *
-     * Keeps the preview card's header legible whichever foreground colour an admin picks.
-     *
-     * @param string $sHex Colour as '#rrggbb'.
-     * @return string '#1d2327' on light backgrounds, '#ffffff' otherwise.
-     */
-    private function get_contrast_text_color($sHex)
-    {
-        $aRgb = sscanf($sHex, '#%02x%02x%02x');
-        if($aRgb === null || count($aRgb) < 3 || in_array(null, $aRgb, true))
-        {
-            return '#ffffff';
-        }
-        list($iRed, $iGreen, $iBlue) = $aRgb;
-        $fLuminance = (0.299 * $iRed + 0.587 * $iGreen + 0.114 * $iBlue) / 255;
-        return $fLuminance > 0.6 ? '#1d2327' : '#ffffff';
-    }
 
-
-
-    /**
-     * Renders a number+unit duration control that writes its value into a hidden seconds input.
-     *
-     * The hidden input keeps the field's original id and name, so the save handlers and the
-     * show/hide toggle JS - which both target elements by id - work unchanged.
-     *
-     * @param string $sId          Field id and POST name; also the hidden input carrying raw seconds.
-     * @param string $sLabel       Visible label.
-     * @param string $sDescription Optional inline description shown under the label.
-     * @param int    $iSeconds     Current value in seconds.
-     * @param string $sExtraClass  Extra class on the wrapping row, used by the toggle JS.
-     * @return void
-     */
-    private function render_duration_field($sId, $sLabel, $sDescription, $iSeconds, $sExtraClass = '')
-    {
-        ?>
-        <p class="form-field <?php echo esc_attr($sId); ?>_field tpfw-duration-field <?php echo esc_attr($sExtraClass); ?>">
-            <label for="<?php echo esc_attr($sId); ?>_number"><?php echo esc_html($sLabel); ?></label>
-            <span class="tpfw-duration-control">
-                <input type="number" min="1" step="1" class="tpfw-duration-number" id="<?php echo esc_attr($sId); ?>_number" />
-                <select class="tpfw-duration-unit">
-                    <option value="1"><?php echo esc_html__('Seconds', 'tickets-passes-for-woocommerce'); ?></option>
-                    <option value="60"><?php echo esc_html__('Minutes', 'tickets-passes-for-woocommerce'); ?></option>
-                    <option value="3600"><?php echo esc_html__('Hours', 'tickets-passes-for-woocommerce'); ?></option>
-                    <option value="86400"><?php echo esc_html__('Days', 'tickets-passes-for-woocommerce'); ?></option>
-                    <option value="604800"><?php echo esc_html__('Weeks', 'tickets-passes-for-woocommerce'); ?></option>
-                </select>
-            </span>
-            <input type="hidden" class="tpfw-duration-seconds" id="<?php echo esc_attr($sId); ?>" name="<?php echo esc_attr($sId); ?>" value="<?php echo esc_attr($iSeconds); ?>" />
-            <?php if(!empty($sDescription)) : ?>
-            <span class="description"><?php echo esc_html($sDescription); ?></span>
-            <?php endif; ?>
-        </p>
-        <?php
-    }
 
 
 
@@ -399,123 +325,7 @@ class TPFW_Timeslot_Ticket_WC_Product
      */
     public function tpfw_wc_timeslot_ticket_settings_qr_tab_content()
     {
-        global $post;        
-        $aQRColorDefaults = array('label' => '#000000', 'background' => '#FFFFFF', 'foreground' => '#000000');
-        // Named rather than repeated as literals: the reset buttons on these three rows hand the
-        // same values back, so the shipped default has one place to change.
-        $sTimeslotQRBackgroundHexColor = $aQRColorDefaults['background'];
-        $sTimeslotQRForegroundHexColor = $aQRColorDefaults['foreground'];
-        $sTimeslotQRLabelHexColor      = $aQRColorDefaults['label'];
-        $sTimeslotQRText               = '';
-        $sTimeslotQRPlaceholderLogo    = TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp';
-        $sTimeslotQRLogo               = TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp';
-        $iTimeslotQRLogoID             = '';
-        $sTimeslotQRPreviewImage       = '';
-
-
-        if(file_exists($this->oFunctions->get_preview_qr_upload_dir().$post->ID.'-timeslot-preview.webp'))
-        {
-            $sTimeslotQRPreviewImage       = $this->oFunctions->get_preview_qr_upload_url().$post->ID.'-timeslot-preview.webp';
-        }
-
-        if(get_post_meta($post->ID, '_tpfw_timeslot_qr_background_color', true) != NULL && get_post_meta($post->ID, '_tpfw_timeslot_qr_background_color', true) != "")
-        {
-            $sTimeslotQRBackgroundHexColor = get_post_meta($post->ID, '_tpfw_timeslot_qr_background_color', true);    
-        }
-
-        if(get_post_meta($post->ID, '_tpfw_timeslot_qr_foreground_color', true) != NULL && get_post_meta($post->ID, '_tpfw_timeslot_qr_foreground_color', true) != "")
-        {
-            $sTimeslotQRForegroundHexColor = get_post_meta($post->ID, '_tpfw_timeslot_qr_foreground_color', true);    
-        }
-
-        if(get_post_meta($post->ID, '_tpfw_timeslot_qr_label_color', true) != NULL && get_post_meta($post->ID, '_tpfw_timeslot_qr_label_color', true) != "")
-        {
-            $sTimeslotQRLabelHexColor = get_post_meta($post->ID, '_tpfw_timeslot_qr_label_color', true);    
-        }
-
-        if(get_post_meta($post->ID, '_tpfw_timeslot_qr_label_text', true) != NULL && get_post_meta($post->ID, '_tpfw_timeslot_qr_label_text', true) != "")
-        {
-            $sTimeslotQRText = get_post_meta($post->ID, '_tpfw_timeslot_qr_label_text', true);    
-        }
-
-        if(get_post_meta($post->ID, '_tpfw_timeslot_qr_logo_id', true) != NULL && get_post_meta($post->ID, '_tpfw_timeslot_qr_logo_id', true) != "")
-        {
-            $iTimeslotQRLogoID = get_post_meta($post->ID, '_tpfw_timeslot_qr_logo_id', true); 
-            $sTimeslotQRLogo   = wp_get_attachment_image_url($iTimeslotQRLogoID, 'medium');    
-        }
-        
-        ?>
-        <div id='timeslot-ticket_product_settings_qr' class='panel woocommerce_options_panel'>
-            <div class="tpfw-qr-layout">
-                <div class="tpfw-card tpfw-card--timeslot tpfw-qr-fields-card">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('QR Appearance', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <p class="form-field tpfw-qr-text-field">
-                            <label for="tpfw-qr-text"><?php echo esc_html__('Label Text', 'tickets-passes-for-woocommerce'); ?></label>
-                            <input type="text" id="tpfw-qr-text" name="_tpfw_timeslot_qr_label_text" class="tpfw-timeslot-qr-text" value="<?php echo esc_attr($sTimeslotQRText); ?>">
-                        </p>
-
-                        <p class="form-field">
-                            <label for="tpfw-label-color"><?php echo esc_html__('Label Color', 'tickets-passes-for-woocommerce'); ?></label>
-                            <span class="tpfw-color-control">
-                                <input type="text" id="tpfw-label-color" name="_tpfw_timeslot_qr_label_color" class="tpfw-timeslot-qr-label-hexcolor" value="<?php echo esc_attr($sTimeslotQRLabelHexColor); ?>">
-                                <input type="color" class="tpfw-timeslot-qr-label-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sTimeslotQRLabelHexColor); ?>">
-                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['label']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
-                            </span>
-                        </p>
-
-                        <p class="form-field">
-                            <label for="tpfw-background-color"><?php echo esc_html__('Background Color', 'tickets-passes-for-woocommerce'); ?></label>
-                            <span class="tpfw-color-control">
-                                <input type="text" id="tpfw-background-color" name="_tpfw_timeslot_qr_background_color" class="tpfw-timeslot-qr-background-hexcolor" value="<?php echo esc_attr($sTimeslotQRBackgroundHexColor); ?>">
-                                <input type="color" class="tpfw-timeslot-qr-background-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sTimeslotQRBackgroundHexColor); ?>">
-                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['background']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
-                            </span>
-                        </p>
-
-                        <p class="form-field">
-                            <label for="tpfw-foreground-color"><?php echo esc_html__('Foreground Color', 'tickets-passes-for-woocommerce'); ?></label>
-                            <span class="tpfw-color-control">
-                                <input type="text" id="tpfw-foreground-color" name="_tpfw_timeslot_qr_foreground_color" class="tpfw-timeslot-qr-foreground-hexcolor" value="<?php echo esc_attr($sTimeslotQRForegroundHexColor); ?>">
-                                <input type="color" class="tpfw-timeslot-qr-foreground-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sTimeslotQRForegroundHexColor); ?>">
-                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['foreground']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
-                            </span>
-                        </p>
-                    </div>
-                </div>
-
-                <div class="tpfw-card tpfw-card--timeslot tpfw-qr-preview-card">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Preview', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body tpfw-card-body--preview">
-                        <div class="tpfw-qr-preview-col">
-                            <div class="tpfw-pass-card tpfw-timeslot-pass-card" style="--tpfw-pass-fg: <?php echo esc_attr($sTimeslotQRForegroundHexColor); ?>; --tpfw-pass-bg: <?php echo esc_attr($sTimeslotQRBackgroundHexColor); ?>; --tpfw-pass-header-text: <?php echo esc_attr($this->get_contrast_text_color($sTimeslotQRForegroundHexColor)); ?>;">
-                                <div class="tpfw-pass-card-header">
-                                    <span class="tpfw-pass-card-kicker"><?php echo esc_html__('Timeslot Ticket', 'tickets-passes-for-woocommerce'); ?></span>
-                                    <span class="tpfw-pass-card-name"><?php echo esc_html(get_the_title($post->ID)); ?></span>
-                                </div>
-                                <div class="tpfw-pass-card-qr">
-                                    <img class="tpfw-timeslot-qr-preview-image" src="<?php echo esc_url($sTimeslotQRPreviewImage); ?>" alt="">
-                                    <input type="text" style="display: none" class="tpfw-timeslot-qr-logo-id" name="_tpfw_timeslot_qr_logo_id" value="<?php echo esc_attr($iTimeslotQRLogoID); ?>">
-                                </div>
-                            </div>
-
-                            <div class="tpfw-button-group">
-                                <input type="button" class="button button-primary tpfw-timeslot-qr-upload" value="<?php echo esc_attr__('Upload Logo', 'tickets-passes-for-woocommerce'); ?>">
-                                <input type="button" class="button button-secondary tpfw-timeslot-qr-remove" value="<?php echo esc_attr__('Remove Logo', 'tickets-passes-for-woocommerce'); ?>" style="<?php echo esc_attr(empty($iTimeslotQRLogoID) ? 'display:none;' : ''); ?>">
-                                <input type="button" data-attr-postid="<?php echo esc_attr($post->ID); ?>" class="button button-primary tpfw-timeslot-qr-preview" value="<?php echo esc_attr__('Preview QR', 'tickets-passes-for-woocommerce'); ?>">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <?php
+        $this->oFunctions->render_qr_tab('timeslot', 'timeslot-ticket_product_settings_qr', 'timeslot', __('Timeslot Ticket', 'tickets-passes-for-woocommerce'));
     }
     
 
@@ -531,110 +341,32 @@ class TPFW_Timeslot_Ticket_WC_Product
      * @return void
      */
     public function tpfw_wc_timeslot_qr_tab_save($post_id)
-    {  
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_timeslot_qr_label_text = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_qr_label_text'] ?? ''));
-        if(!empty($_timeslot_qr_label_text)) 
-        {
-            update_post_meta($post_id, '_tpfw_timeslot_qr_label_text', sanitize_text_field(esc_attr($_timeslot_qr_label_text)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_timeslot_qr_label_text');
-        }
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_timeslot_qr_label_color = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_qr_label_color'] ?? ''));
-        if(!empty($_timeslot_qr_label_color)) 
-        {
-            update_post_meta($post_id, '_tpfw_timeslot_qr_label_color', sanitize_text_field(esc_attr($_timeslot_qr_label_color)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_timeslot_qr_label_color');
-        }
-        
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_timeslot_qr_background_color = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_qr_background_color'] ?? ''));
-        if(!empty($_timeslot_qr_background_color)) 
-        {
-            update_post_meta($post_id, '_tpfw_timeslot_qr_background_color', sanitize_text_field(esc_attr($_timeslot_qr_background_color)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_timeslot_qr_background_color');
-        }
-        
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_timeslot_qr_foreground_color = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_qr_foreground_color'] ?? ''));
-        if(!empty($_timeslot_qr_foreground_color)) 
-        {
-            update_post_meta($post_id, '_tpfw_timeslot_qr_foreground_color', sanitize_text_field(esc_attr($_timeslot_qr_foreground_color)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_timeslot_qr_foreground_color');
-        }
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_timeslot_qr_logo_id = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_qr_logo_id'] ?? ''));
-        if(!empty($_timeslot_qr_logo_id)) 
-        {
-            update_post_meta($post_id, '_tpfw_timeslot_qr_logo_id', sanitize_text_field(esc_attr($_timeslot_qr_logo_id)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_timeslot_qr_logo_id');
-        }
+    {
+        $this->oFunctions->save_qr_tab('timeslot', $post_id);
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
         $_timeslot_sales_timespan_enable   = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_sales_timespan_enable'] ?? ''));
         if($_timeslot_sales_timespan_enable == 'yes')
         {
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
             $_timeslot_sales_timespan_start       = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_sales_timespan_start'] ?? ''));
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_timeslot_sales_timespan_end         = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_sales_timespan_end'] ?? ''));            
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
+            $_timeslot_sales_timespan_end         = sanitize_text_field(wp_unslash($_POST['_tpfw_timeslot_sales_timespan_end'] ?? ''));
             $_timeslot_sales_timespan_end = $this->oFunctions->clamp_sales_timespan_end($_timeslot_sales_timespan_start, $_timeslot_sales_timespan_end);
             update_post_meta($post_id, '_tpfw_timeslot_sales_timespan_start', sanitize_text_field(esc_attr($_timeslot_sales_timespan_start)));
-            update_post_meta($post_id, '_tpfw_timeslot_sales_timespan_end', sanitize_text_field(esc_attr($_timeslot_sales_timespan_end)));            
+            update_post_meta($post_id, '_tpfw_timeslot_sales_timespan_end', sanitize_text_field(esc_attr($_timeslot_sales_timespan_end)));
             update_post_meta($post_id, '_tpfw_timeslot_sales_timespan_enable', sanitize_text_field(esc_attr($_timeslot_sales_timespan_enable)));
         }
         else
         {
             delete_post_meta($post_id, '_tpfw_timeslot_sales_timespan_start');
-            delete_post_meta($post_id, '_tpfw_timeslot_sales_timespan_end');            
+            delete_post_meta($post_id, '_tpfw_timeslot_sales_timespan_end');
             delete_post_meta($post_id, '_tpfw_timeslot_sales_timespan_enable');
         }
 
         $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_timeslot_show_max_uses');
         // Without a sales window there are no dates to publish.
         $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_timeslot_show_sales_window', $_timeslot_sales_timespan_enable == 'yes');
-
-        $sTimeslotLogoImageDir = null;
-		if($_timeslot_qr_logo_id != null && $_timeslot_qr_logo_id != "" && $_timeslot_qr_logo_id > 0)
-		{
-			$sTimeslotLogoImageDir = get_attached_file($_timeslot_qr_logo_id, 'medium');	                
-			if(!file_exists($sTimeslotLogoImageDir))
-			{
-				$sTimeslotLogoImageDir = null;
-			}
-		}    
-        
-   		
-		$sPreviewTimeslotName = $post_id.'-timeslot-preview';
-		$this->oFunctions->create_qr_code(
-			"Random Timeslot QR Preview Data", 
-			300, 
-			10, 
-			$_timeslot_qr_label_text, 
-			$sTimeslotLogoImageDir, 
-			$this->oFunctions->hex_to_color($_timeslot_qr_background_color), 
-			$this->oFunctions->hex_to_color($_timeslot_qr_foreground_color), 
-			$this->oFunctions->hex_to_color($_timeslot_qr_label_color), 
-			'preview',
-			$sPreviewTimeslotName,
-		);
     }
 
 
@@ -936,14 +668,14 @@ class TPFW_Timeslot_Ticket_WC_Product
                         </div>
                         <div class="tpfw-card-body">
                             <?php
-                                $this->render_duration_field(
+                                $this->oFunctions->render_duration_field(
                                     '_tpfw_timeslot_ticket_before_checkin_duration',
                                     __('Before Checkin Duration', 'tickets-passes-for-woocommerce'),
                                     __('How long before the timeslot\'s start time a ticket can be checked in.', 'tickets-passes-for-woocommerce'),
                                     $iBeforeCheckin
                                 );
 
-                                $this->render_duration_field(
+                                $this->oFunctions->render_duration_field(
                                     '_tpfw_timeslot_ticket_cooldown_sec',
                                     __('Timeslot Ticket Cooldown', 'tickets-passes-for-woocommerce'),
                                     __('The minimum time required between check-ins on a timeslot ticket that allows multiple uses.', 'tickets-passes-for-woocommerce'),
@@ -1105,7 +837,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                                     'value'       => $_timeslot_ticket_reservation_enable,
                                 ));
 
-                                $this->render_duration_field(
+                                $this->oFunctions->render_duration_field(
                                     '_tpfw_timeslot_ticket_reservation_duration',
                                     __('Reservation Duration', 'tickets-passes-for-woocommerce'),
                                     __('How long a timeslot stays reserved for a customer after being added to their cart.', 'tickets-passes-for-woocommerce'),
@@ -1113,7 +845,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                                     $sReservationHideClass
                                 );
 
-                                $this->render_duration_field(
+                                $this->oFunctions->render_duration_field(
                                     '_tpfw_timeslot_ticket_reservation_order_duration',
                                     __('Order Created, Reservation Duration Added', 'tickets-passes-for-woocommerce'),
                                     __('Extra time added to the reservation once an order is created at checkout but not yet paid, to allow time to complete payment.', 'tickets-passes-for-woocommerce'),
@@ -1736,7 +1468,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                 $sColorAccentSoft    = $this->oFunctions->mix_hex_colors($sColorAccent, '#ffffff', 0.85);
                 $sColorAccentHover   = $this->oFunctions->mix_hex_colors($sColorAccent, '#000000', 0.15);
                 $sColorDayNameHover  = $this->oFunctions->mix_hex_colors($sColorDayName, '#000000', 0.15);
-                $sColorAccentFg      = $this->get_contrast_text_color($sColorAccent);
+                $sColorAccentFg      = $this->oFunctions->get_contrast_text_color($sColorAccent);
                 $sColorStyle = sprintf(
                     '--tpfw-accent:%1$s;--tpfw-ink:%2$s;--tpfw-border:%3$s;--tpfw-bg:%4$s;--tpfw-hint:%5$s;--tpfw-accent-soft:%6$s;--tpfw-timeslot-accent:%1$s;--tpfw-timeslot-accent-hover:%7$s;--tpfw-timeslot-dayname:%8$s;--tpfw-timeslot-dayname-hover:%9$s;--tpfw-timeslot-navtitle:%10$s;--tpfw-timeslot-accent-fg:%11$s;',
                     esc_attr($sColorAccent),
@@ -1768,7 +1500,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                         ?>
                         <div class="tpfw-timeslot-stepper" hidden>
                             <button type="button" data-tpfw-step="-1" aria-label="<?php echo esc_attr__('One fewer ticket', 'tickets-passes-for-woocommerce'); ?>">&minus;</button>
-                            <span class="tpfw-timeslot-stepper-value" aria-live="polite" data-tpfw-one="<?php echo esc_attr__('%d ticket', 'tickets-passes-for-woocommerce'); ?>" data-tpfw-many="<?php echo esc_attr__('%d tickets', 'tickets-passes-for-woocommerce'); ?>"></span>
+                            <span class="tpfw-timeslot-stepper-value" aria-live="polite" data-tpfw-one="<?php /* translators: %d: number of tickets. */ echo esc_attr__('%d ticket', 'tickets-passes-for-woocommerce'); ?>" data-tpfw-many="<?php /* translators: %d: number of tickets. */ echo esc_attr__('%d tickets', 'tickets-passes-for-woocommerce'); ?>"></span>
                             <button type="button" data-tpfw-step="1" aria-label="<?php echo esc_attr__('One more ticket', 'tickets-passes-for-woocommerce'); ?>">+</button>
                         </div>
                     </div>
@@ -1782,7 +1514,7 @@ class TPFW_Timeslot_Ticket_WC_Product
                             <span class="tpfw-timeslot-times-label"><?php echo esc_html__('Available Times', 'tickets-passes-for-woocommerce') ?></span>
                             <span class="tpfw-timeslot-times-day is-empty"><?php echo esc_html__('No date selected', 'tickets-passes-for-woocommerce'); ?></span>
                         </div>
-                        <div class="tpfw-timeslot-times-grid" id="timeslot-container">
+                        <div>
                         <?php
                         // These used to be two queries per timeslot, run while rendering the
                         // grid - a product with a season's worth of slots opened hundreds of
@@ -2908,70 +2640,30 @@ class TPFW_Timeslot_Ticket_WC_Product
         }                
     }
 
-    /**
-     * Issues the timeslot tickets on an order once it reaches the "completed" status.
+        /**
+     * Creates this type's rows for one order line - see TPFW_Product_Type::order_completed().
      *
-     * @param int $order_id WooCommerce order id supplied by the status hook.
-     * @return void
+     * @param int           $iOrderID    Order id.
+     * @param int           $iCustomerID Purchasing customer's user id.
+     * @param WC_Order_Item $oOrderItem  Line item being processed.
+     * @return array{sMessage:string,bStatus:bool}
      */
-    public function tpfw_woocommerce_order_completed_timeslot_ticket_callback($order_id)
-	{	        
-        $iOrderID     = $order_id;
-		$oOrder       = wc_get_order($iOrderID);
-		// The empty() guard has to come before get_user_id(): wc_get_order() returns false
-		// for an order that no longer exists, and calling a method on that is a fatal.
-		if(empty($oOrder))
-		{
-			return;
-		}
-		$iOrderUserID = $oOrder->get_user_id();
-        foreach($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
-        {            
-            $oOrderItemProduct = wc_get_product($oOrderItem->get_product_id());                 
-            if(empty($oOrderItemProduct) || $oOrderItemProduct == false || !isset($oOrderItemProduct)) continue;                   
-            if(is_a($oOrderItemProduct, 'TPFW_Product_Timeslot_Ticket'))
-            {                      
-                $oCreateTicketRequest = $this->create_timeslot_ticket($iOrderID, $iOrderUserID, $oOrderItem);                
-                $oOrder->add_order_note($oCreateTicketRequest['sMessage']);
-                $oOrder->add_order_note('-----');
-                $oOrder->save();
-            }                                       
-        } 			
-        
-        return;
+    protected function create_entry($iOrderID, $iCustomerID, $oOrderItem)
+    {
+        return $this->create_timeslot_ticket($iOrderID, $iCustomerID, $oOrderItem);
     }
 
-    /**
-     * Revokes every timeslot ticket on an order that has just been cancelled, refunded or failed.
+        /**
+     * Soft deletes this type's rows for one order line - see TPFW_Product_Type::order_cancelled().
      *
-     * Hooked on all three statuses - see load_settings_dependencies().
-     *
-     * @param int $order_id WooCommerce order id supplied by the status hook.
-     * @return void
+     * @param int           $iOrderID    Order id.
+     * @param int           $iCustomerID Purchasing customer's user id.
+     * @param WC_Order_Item $oOrderItem  Line item being processed.
+     * @return array{sMessage:string,bStatus:bool}
      */
-    public function tpfw_woocommerce_order_cancelled_timeslot_ticket_callback($order_id) 
-	{				
-		$iOrderID     = $order_id;
-		$oOrder       = wc_get_order($iOrderID);
-		// The empty() guard has to come before get_user_id(): wc_get_order() returns false
-		// for an order that no longer exists, and calling a method on that is a fatal.
-		if(empty($oOrder))
-		{
-			return;
-		}
-		$iOrderUserID = $oOrder->get_user_id();
-		
-        foreach($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
-        {
-            $oOrderItemProduct = wc_get_product($oOrderItem->get_product_id());     
-            if(empty($oOrderItemProduct) || $oOrderItemProduct == false || !isset($oOrderItemProduct)) continue;                   
-            if(is_a($oOrderItemProduct, 'TPFW_Product_Timeslot_Ticket'))
-            {                
-                $oCancelTicketRequest = $this->cancel_timeslot_ticket($iOrderID, $iOrderUserID, $oOrderItem);   
-                $oOrder->add_order_note($oCancelTicketRequest['sMessage']);
-                $oOrder->save();
-            }                         
-        }        
+    protected function cancel_entry($iOrderID, $iCustomerID, $oOrderItem)
+    {
+        return $this->cancel_timeslot_ticket($iOrderID, $iCustomerID, $oOrderItem);
     }
 
     /**
@@ -3108,49 +2800,7 @@ class TPFW_Timeslot_Ticket_WC_Product
 	 */
 	public function ajax_settings_preview_timeslot_qr_callback()
 	{
-		$response = array();
-		check_ajax_referer('tpfw_ajax_settings_preview_timeslot_qr', 'security');
-		if(!$this->oFunctions->user_can_manage())
-		{
-			$response['sMessage'] = __('Current user does not have admin privileges', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}
-
-		$sTimeslotLogoImageDir = null;
-		if(sanitize_text_field(wp_unslash($_POST['timeslot_qr_image_id'] ?? '')) != null && sanitize_text_field(wp_unslash($_POST['timeslot_qr_image_id'] ?? '')) != "" && sanitize_text_field(wp_unslash($_POST['timeslot_qr_image_id'] ?? '')) > 0)
-		{
-			$sTimeslotLogoImageDir = get_attached_file(sanitize_text_field(wp_unslash($_POST['timeslot_qr_image_id'] ?? '')), 'medium');	                
-			if(!file_exists($sTimeslotLogoImageDir))
-			{
-				$sTimeslotLogoImageDir = null;
-			}
-		}      
-
-		if(sanitize_text_field(wp_unslash($_POST['post_id'] ?? '')) != null && sanitize_text_field(wp_unslash($_POST['post_id'] ?? '')) != "" && sanitize_text_field(wp_unslash($_POST['post_id'] ?? '')) <= 0)
-		{
-            $response['sMessage'] = __('Could not find the post id', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}      
-
-		$post_id                = sanitize_text_field(wp_unslash($_POST['post_id'] ?? ''));
-		$sPreviewTimeslotName   = $post_id.'-timeslot-preview';
-		$this->oFunctions->create_qr_code(
-			$sPreviewTimeslotName, 
-			300, 
-			10, 
-			sanitize_text_field(wp_unslash($_POST['timeslot_qr_text'] ?? '')), 
-			$sTimeslotLogoImageDir, 
-			$this->oFunctions->hex_to_color(sanitize_text_field(wp_unslash($_POST['timeslot_qr_hex_background_color'] ?? ''))), 
-			$this->oFunctions->hex_to_color(sanitize_text_field(wp_unslash($_POST['timeslot_qr_hex_foreground_color'] ?? ''))), 
-			$this->oFunctions->hex_to_color(sanitize_text_field(wp_unslash($_POST['timeslot_qr_hex_label_color'] ?? ''))), 
-			'preview',
-			$sPreviewTimeslotName,
-		);
-
-        
-		$response['sTimeslotPreviewURL'] = $this->oFunctions->get_preview_qr_upload_url().$sPreviewTimeslotName.'.webp';
-		$response['sMessage']          = __('Timeslot QR code preview image created ', 'tickets-passes-for-woocommerce');
-		wp_send_json_success($response);
+		$this->oFunctions->render_qr_preview('timeslot');
 	}
 
     /**

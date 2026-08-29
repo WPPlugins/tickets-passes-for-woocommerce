@@ -1,5 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- this template is include()d inside a class method, so every variable in it is method-scope, not global.
 /**
  * The Passes tab on the WooCommerce My Account page.
  *
@@ -10,8 +11,6 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
  * (.select-btn / .remove-btn / .upload-btn), the guest-pass modal and the PDF download - so
  * renaming a class in this template silently disables the matching handler.
  */
-$sTPFWProfileImagePath = $this->oFunctions->get_profile_image_upload_url();
-$sTPFWQRCodePath       = $this->oFunctions->get_qr_upload_url();
 ?>
 <div class="tpfw-pass-myaccount-wrap" style="<?php echo esc_attr($sMyAccountColorStyle); ?>">
 <div class="tpfw-pass-page">
@@ -41,7 +40,6 @@ $sTPFWQRCodePath       = $this->oFunctions->get_qr_upload_url();
             <?php
                 foreach ($aUserPass as $iUserPassKey => $oUserUserPass)
                 {
-                    $oOrder            = wc_get_order($oUserUserPass->order_id);
                     $sCustomerName     = $oUserUserPass->firstname . ' ' . $oUserUserPass->lastname;
                     $oProduct          = wc_get_product($oUserUserPass->product_id);
                     if(empty($oProduct)) continue;
@@ -75,13 +73,13 @@ $sTPFWQRCodePath       = $this->oFunctions->get_qr_upload_url();
                     }
 
                     $profileImageType = $oUserUserPass->profile_image_type ?? '';
-                    $sAvatarSrc        = !empty($profileImageType) ? $sTPFWProfileImagePath . $oUserUserPass->nano_id . '.' . $profileImageType : $sPlaceholderImage;
+                    $sAvatarSrc        = !empty($profileImageType) ? $this->oFunctions->get_file_url('profile', $oUserUserPass->nano_id, $profileImageType) : $sPlaceholderImage;
                     ?>
-                    <li class="pass-container tpfw-pass-card" data-attr-rowid="<?php echo esc_attr($oUserUserPass->id);?>" data-attr-nanoid="<?php echo esc_attr($oUserUserPass->nano_id);?>" data-attr-userid="<?php echo esc_attr($oUserUserPass->user_id);?>" data-attr-orderid="<?php echo esc_attr($oUserUserPass->order_id);?>">
+                    <li class="pass-container tpfw-pass-card" data-attr-rowid="<?php echo esc_attr($oUserUserPass->id);?>" data-attr-nanoid="<?php echo esc_attr($oUserUserPass->nano_id);?>">
                         <div class="tpfw-pass-card-stub">
                             <div class="tpfw-pass-card-qr">
                                 <?php /* translators: %s: name of the pass product the QR code belongs to. */ ?>
-                                <img src="<?php echo esc_url($sTPFWQRCodePath . $oUserUserPass->nano_id . '.webp'); ?>" alt="<?php echo esc_attr(sprintf(__('QR code for %s', 'tickets-passes-for-woocommerce'), $sProductName)); ?>" width="112" height="112">
+                                <img src="<?php echo esc_url($this->oFunctions->get_file_url('qr', $oUserUserPass->nano_id, 'webp', true)); ?>" alt="<?php echo esc_attr(sprintf(__('QR code for %s', 'tickets-passes-for-woocommerce'), $sProductName)); ?>" width="112" height="112">
                             </div>
                             <span class="tpfw-status-pill tpfw-status-pill--<?php echo esc_attr($sStatusModifier); ?>"><?php echo esc_html($sStatusText); ?></span>
                         </div>

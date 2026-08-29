@@ -1,5 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
+// phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound -- this template is include()d inside a class method, so every variable in it is method-scope, not global.
 /**
  * Markup for the API settings page.
  *
@@ -88,7 +89,7 @@ $aEndpoints = array(
 );
 
 ?>
-<div class="tpfw-settings-page tpfw-api-settings-page">
+<div class="tpfw-settings-page">
     <div class="tpfw-api-settings-intro">
         <span class="dashicons dashicons-rest-api" aria-hidden="true"></span>
         <div>

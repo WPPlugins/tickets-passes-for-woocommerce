@@ -13,33 +13,15 @@ defined('ABSPATH') or die('No script kiddies please!');
  * soft deleted (a non-null `deleted` timestamp) rather than removed, so cancelling and
  * reinstating an order keeps the customer's original QR codes working.
  */
-class TPFW_Ticket_WC_Product
+require_once dirname(__FILE__) . '/../product-type/class--product-type.php';
+
+class TPFW_Ticket_WC_Product extends TPFW_Product_Type
 {
-	protected $sPluginName;
-	protected $sPluginNameTag;
-	protected $sTextDomain;
-	protected $sPrefix;
-	protected $oFunctions;
-
-	/**
-	 * Wires up the Ticket product type.
-	 *
-	 * @param string       $sTextDomain    Translation text domain.
-	 * @param string       $sPrefix        Handle prefix used for registered scripts and styles.
-	 * @param string       $sPluginName    Human readable plugin name.
-	 * @param string       $sPluginNameTag Slug-style plugin name.
-	 * @param TPFW_Functions $oFunctions    Shared helper instance (QR generation, check-ins, formats).
-	 */
-	public function __construct($sTextDomain, $sPrefix, $sPluginName, $sPluginNameTag, $oFunctions) 
-	{
-		$this->sPluginName 		= $sPluginName;
-		$this->sPluginNameTag 	= $sPluginNameTag;
-		$this->sTextDomain 		= $sTextDomain;
-		$this->sPrefix 			= $sPrefix;
-		$this->oFunctions		= $oFunctions;
-		$this->load_settings_dependencies();
-	}
-
+	protected $sType         = 'ticket';
+	protected $sTable        = 'tpfw_tickets';
+	protected $sStatsTable   = 'tpfw_tickets_stats';
+	protected $sMetaPrefix   = '_tpfw_ticket_';
+	protected $sProductClass = 'TPFW_Product_Ticket';
 
 	/**
 	 * Registers every WordPress/WooCommerce hook this class owns.
@@ -49,19 +31,19 @@ class TPFW_Ticket_WC_Product
 	 *
 	 * @return void
 	 */
-	private function load_settings_dependencies()
+	protected function load_settings_dependencies()
 	{
 		add_action('admin_enqueue_scripts',                         array($this, 'enqueue_script_admin'));
 
 		add_filter('woocommerce_get_item_data',                     array($this, 'tpfw_cart_display_ticket_meta_data'),                 10, 2);
 
-		add_action('woocommerce_order_status_completed',            array($this, 'tpfw_woocommerce_order_completed_ticket_callback'),   10, 1);
+		add_action('woocommerce_order_status_completed',            array($this, 'order_completed'),   10, 1);
 
 		// Cancelled / refunded / failed must all revoke the ticket, otherwise a refunded
 		// customer keeps a scannable QR code. cancel_ticket() is idempotent.
-		add_action('woocommerce_order_status_cancelled',            array($this, 'tpfw_woocommerce_order_cancelled_ticket_callback'),   10, 1);
-		add_action('woocommerce_order_status_refunded',             array($this, 'tpfw_woocommerce_order_cancelled_ticket_callback'),   10, 1);
-		add_action('woocommerce_order_status_failed',               array($this, 'tpfw_woocommerce_order_cancelled_ticket_callback'),   10, 1);
+		add_action('woocommerce_order_status_cancelled',            array($this, 'order_cancelled'),   10, 1);
+		add_action('woocommerce_order_status_refunded',             array($this, 'order_cancelled'),   10, 1);
+		add_action('woocommerce_order_status_failed',               array($this, 'order_cancelled'),   10, 1);
 
 		// Product type registration and the admin product-data UI.
 		add_filter('product_type_selector',                         array($this, 'tpfw_add_ticket_tpfw_product_type'));
@@ -115,7 +97,7 @@ class TPFW_Ticket_WC_Product
                 ),
             );
 
-            wp_register_script($this->sPrefix.'ticket-wc-product', plugins_url('', __FILE__).'/js/ticket-wc-product.js', array('jquery'), filemtime(dirname(__FILE__).'/js/ticket-wc-product.js'), true);
+            wp_register_script($this->sPrefix.'ticket-wc-product', plugins_url('', __FILE__).'/js/ticket-wc-product.js', array('jquery', $this->sPrefix.'functions-admin'), filemtime(dirname(__FILE__).'/js/ticket-wc-product.js'), true);
 	        wp_enqueue_script($this->sPrefix.'ticket-wc-product');
 	        wp_localize_script($this->sPrefix.'ticket-wc-product', 'tpfwParamsTicketWcProduct', $aParams);
 
@@ -379,52 +361,7 @@ class TPFW_Ticket_WC_Product
     }
 
 
-    /**
-     * Picks black or white - whichever reads better as text on top of $sHex - using a simple
-     * perceived-luminance check, so the pass-card mockup's header text stays legible regardless
-     * of which foreground/label colors an admin picks (including same-color defaults).
-     */
-    private function get_contrast_text_color($sHex)
-    {
-        $aRgb = sscanf($sHex, '#%02x%02x%02x');
-        if($aRgb === null || count($aRgb) < 3 || in_array(null, $aRgb, true))
-        {
-            return '#ffffff';
-        }
-        list($iRed, $iGreen, $iBlue) = $aRgb;
-        $fLuminance = (0.299 * $iRed + 0.587 * $iGreen + 0.114 * $iBlue) / 255;
-        return $fLuminance > 0.6 ? '#1d2327' : '#ffffff';
-    }
 
-
-
-    /**
-     * Renders a "form-field"-compatible row with a friendly number+unit control that computes into
-     * a hidden input carrying the raw seconds value under $sId - so existing save handlers and
-     * show/hide toggle JS (which target elements by the field's id/name) keep working unchanged.
-     */
-    private function render_duration_field($sId, $sLabel, $sDescription, $iSeconds, $sExtraClass = '')
-    {
-        ?>
-        <p class="form-field <?php echo esc_attr($sId); ?>_field tpfw-duration-field <?php echo esc_attr($sExtraClass); ?>">
-            <label for="<?php echo esc_attr($sId); ?>_number"><?php echo esc_html($sLabel); ?></label>
-            <span class="tpfw-duration-control">
-                <input type="number" min="1" step="1" class="tpfw-duration-number" id="<?php echo esc_attr($sId); ?>_number" />
-                <select class="tpfw-duration-unit">
-                    <option value="1"><?php echo esc_html__('Seconds', 'tickets-passes-for-woocommerce'); ?></option>
-                    <option value="60"><?php echo esc_html__('Minutes', 'tickets-passes-for-woocommerce'); ?></option>
-                    <option value="3600"><?php echo esc_html__('Hours', 'tickets-passes-for-woocommerce'); ?></option>
-                    <option value="86400"><?php echo esc_html__('Days', 'tickets-passes-for-woocommerce'); ?></option>
-                    <option value="604800"><?php echo esc_html__('Weeks', 'tickets-passes-for-woocommerce'); ?></option>
-                </select>
-            </span>
-            <input type="hidden" class="tpfw-duration-seconds" id="<?php echo esc_attr($sId); ?>" name="<?php echo esc_attr($sId); ?>" value="<?php echo esc_attr($iSeconds); ?>" />
-            <?php if(!empty($sDescription)) : ?>
-            <span class="description"><?php echo esc_html($sDescription); ?></span>
-            <?php endif; ?>
-        </p>
-        <?php
-    }
 
 
 
@@ -437,122 +374,7 @@ class TPFW_Ticket_WC_Product
      */
     public function tpfw_wc_ticket_qr_tab_content()
     {
-        global $post;        
-        $aQRColorDefaults = array('label' => '#000000', 'background' => '#FFFFFF', 'foreground' => '#000000');
-        // Named rather than repeated as literals: the reset buttons on these three rows hand the
-        // same values back, so the shipped default has one place to change.
-        $sTicketQRBackgroundHexColor = $aQRColorDefaults['background'];
-        $sTicketQRForegroundHexColor = $aQRColorDefaults['foreground'];
-        $sTicketQRLabelHexColor      = $aQRColorDefaults['label'];
-        $sTicketQRText               = '';
-        $sTicketQRPlaceholderLogo    = TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp';
-        $sTicketQRLogo               = TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp';
-        $iTicketQRLogoID             = '';
-        $sTicketQRPreviewImage       = '';
-
-
-        if(file_exists($this->oFunctions->get_preview_qr_upload_dir().$post->ID.'-ticket-preview.webp'))
-        {
-            $sTicketQRPreviewImage       = $this->oFunctions->get_preview_qr_upload_url().$post->ID.'-ticket-preview.webp';
-        }
-
-        if(get_post_meta($post->ID, '_tpfw_ticket_qr_background_color', true) != NULL && get_post_meta($post->ID, '_tpfw_ticket_qr_background_color', true) != "")
-        {
-            $sTicketQRBackgroundHexColor = get_post_meta($post->ID, '_tpfw_ticket_qr_background_color', true);    
-        }
-
-        if(get_post_meta($post->ID, '_tpfw_ticket_qr_foreground_color', true) != NULL && get_post_meta($post->ID, '_tpfw_ticket_qr_foreground_color', true) != "")
-        {
-            $sTicketQRForegroundHexColor = get_post_meta($post->ID, '_tpfw_ticket_qr_foreground_color', true);    
-        }
-
-        if(get_post_meta($post->ID, '_tpfw_ticket_qr_label_color', true) != NULL && get_post_meta($post->ID, '_tpfw_ticket_qr_label_color', true) != "")
-        {
-            $sTicketQRLabelHexColor = get_post_meta($post->ID, '_tpfw_ticket_qr_label_color', true);    
-        }
-
-        if(get_post_meta($post->ID, '_tpfw_ticket_qr_label_text', true) != NULL && get_post_meta($post->ID, '_tpfw_ticket_qr_label_text', true) != "")
-        {
-            $sTicketQRText = get_post_meta($post->ID, '_tpfw_ticket_qr_label_text', true);    
-        }
-
-        if(get_post_meta($post->ID, '_tpfw_ticket_qr_logo_id', true) != NULL && get_post_meta($post->ID, '_tpfw_ticket_qr_logo_id', true) != "")
-        {
-            $iTicketQRLogoID = get_post_meta($post->ID, '_tpfw_ticket_qr_logo_id', true); 
-            $sTicketQRLogo   = wp_get_attachment_image_url($iTicketQRLogoID, 'medium');    
-        }
-        ?>
-        <div id='ticket_product_settings_qr' class='panel woocommerce_options_panel'>
-            <div class="tpfw-qr-layout">
-                <div class="tpfw-card tpfw-card--ticket tpfw-qr-fields-card">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('QR Appearance', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <p class="form-field tpfw-qr-text-field">
-                            <label for="tpfw-qr-text"><?php echo esc_html__('Label Text', 'tickets-passes-for-woocommerce'); ?></label>
-                            <input type="text" id="tpfw-qr-text" name="_tpfw_ticket_qr_label_text" class="tpfw-ticket-qr-text" value="<?php echo esc_attr($sTicketQRText); ?>">
-                        </p>
-
-                        <p class="form-field">
-                            <label for="tpfw-label-color"><?php echo esc_html__('Label Color', 'tickets-passes-for-woocommerce'); ?></label>
-                            <span class="tpfw-color-control">
-                                <input type="text" id="tpfw-label-color" name="_tpfw_ticket_qr_label_color" class="tpfw-ticket-qr-label-hexcolor" value="<?php echo esc_attr($sTicketQRLabelHexColor); ?>">
-                                <input type="color" class="tpfw-ticket-qr-label-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sTicketQRLabelHexColor); ?>">
-                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['label']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
-                            </span>
-                        </p>
-
-                        <p class="form-field">
-                            <label for="tpfw-background-color"><?php echo esc_html__('Background Color', 'tickets-passes-for-woocommerce'); ?></label>
-                            <span class="tpfw-color-control">
-                                <input type="text" id="tpfw-background-color" name="_tpfw_ticket_qr_background_color" class="tpfw-ticket-qr-background-hexcolor" value="<?php echo esc_attr($sTicketQRBackgroundHexColor); ?>">
-                                <input type="color" class="tpfw-ticket-qr-background-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sTicketQRBackgroundHexColor); ?>">
-                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['background']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
-                            </span>
-                        </p>
-
-                        <p class="form-field">
-                            <label for="tpfw-foreground-color"><?php echo esc_html__('Foreground Color', 'tickets-passes-for-woocommerce'); ?></label>
-                            <span class="tpfw-color-control">
-                                <input type="text" id="tpfw-foreground-color" name="_tpfw_ticket_qr_foreground_color" class="tpfw-ticket-qr-foreground-hexcolor" value="<?php echo esc_attr($sTicketQRForegroundHexColor); ?>">
-                                <input type="color" class="tpfw-ticket-qr-foreground-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sTicketQRForegroundHexColor); ?>">
-                                <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['foreground']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
-                            </span>
-                        </p>
-                    </div>
-                </div>
-
-                <div class="tpfw-card tpfw-card--ticket tpfw-qr-preview-card">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.5"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Preview', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body tpfw-card-body--preview">
-                        <div class="tpfw-qr-preview-col">
-                            <div class="tpfw-pass-card tpfw-ticket-pass-card" style="--tpfw-pass-fg: <?php echo esc_attr($sTicketQRForegroundHexColor); ?>; --tpfw-pass-bg: <?php echo esc_attr($sTicketQRBackgroundHexColor); ?>; --tpfw-pass-header-text: <?php echo esc_attr($this->get_contrast_text_color($sTicketQRForegroundHexColor)); ?>;">
-                                <div class="tpfw-pass-card-header">
-                                    <span class="tpfw-pass-card-kicker"><?php echo esc_html__('Ticket', 'tickets-passes-for-woocommerce'); ?></span>
-                                    <span class="tpfw-pass-card-name"><?php echo esc_html(get_the_title($post->ID)); ?></span>
-                                </div>
-                                <div class="tpfw-pass-card-qr">
-                                    <img class="tpfw-ticket-qr-preview-image" src="<?php echo esc_url($sTicketQRPreviewImage); ?>" alt="">
-                                    <input type="text" style="display: none" class="tpfw-ticket-qr-logo-id" name="_tpfw_ticket_qr_logo_id" value="<?php echo esc_attr($iTicketQRLogoID); ?>">
-                                </div>
-                            </div>
-
-                            <div class="tpfw-button-group">
-                                <input type="button" class="button button-primary tpfw-ticket-qr-upload" value="<?php echo esc_attr__('Upload Logo', 'tickets-passes-for-woocommerce'); ?>">
-                                <input type="button" class="button button-secondary tpfw-ticket-qr-remove" value="<?php echo esc_attr__('Remove Logo', 'tickets-passes-for-woocommerce'); ?>" style="<?php echo esc_attr(empty($iTicketQRLogoID) ? 'display:none;' : ''); ?>">
-                                <input type="button" data-attr-postid="<?php echo esc_attr($post->ID); ?>" class="button button-primary tpfw-ticket-qr-preview" value="<?php echo esc_attr__('Preview QR', 'tickets-passes-for-woocommerce'); ?>">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <?php
+        $this->oFunctions->render_qr_tab('ticket', 'ticket_product_settings_qr', 'ticket', __('Ticket', 'tickets-passes-for-woocommerce'));
     }
     
 
@@ -566,85 +388,8 @@ class TPFW_Ticket_WC_Product
      * @return void
      */
     public function tpfw_wc_ticket_qr_tab_save($post_id)
-    {  
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_qr_label_text = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_qr_label_text'] ?? ''));
-        if(!empty($_ticket_qr_label_text)) 
-        {
-            update_post_meta($post_id, '_tpfw_ticket_qr_label_text', sanitize_text_field(esc_attr($_ticket_qr_label_text)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_qr_label_text');
-        }
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_qr_label_color = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_qr_label_color'] ?? ''));
-        if(!empty($_ticket_qr_label_text)) 
-        {
-            update_post_meta($post_id, '_tpfw_ticket_qr_label_color', sanitize_text_field(esc_attr($_ticket_qr_label_color)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_qr_label_color');
-        }
-        
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_qr_background_color = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_qr_background_color'] ?? ''));
-        if(!empty($_ticket_qr_background_color)) 
-        {
-            update_post_meta($post_id, '_tpfw_ticket_qr_background_color', sanitize_text_field(esc_attr($_ticket_qr_background_color)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_qr_background_color');
-        }
-        
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_qr_foreground_color = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_qr_foreground_color'] ?? ''));
-        if(!empty($_ticket_qr_foreground_color)) 
-        {
-            update_post_meta($post_id, '_tpfw_ticket_qr_foreground_color', sanitize_text_field(esc_attr($_ticket_qr_foreground_color)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_qr_foreground_color');
-        }
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_qr_logo_id = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_qr_logo_id'] ?? ''));
-        if(!empty($_ticket_qr_logo_id)) 
-        {
-            update_post_meta($post_id, '_tpfw_ticket_qr_logo_id', sanitize_text_field(esc_attr($_ticket_qr_logo_id)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_qr_logo_id');
-        }
-
-        $sTickietLogoImageDir = null;
-		if($_ticket_qr_logo_id != null && $_ticket_qr_logo_id != "" && $_ticket_qr_logo_id > 0)
-		{
-			$sTickietLogoImageDir = get_attached_file($_ticket_qr_logo_id, 'medium');	                
-			if(!file_exists($sTickietLogoImageDir))
-			{
-				$sTickietLogoImageDir = null;
-			}
-		}      
-		
-		$sPreviewTicketName = $post_id.'-ticket-preview';
-		$this->oFunctions->create_qr_code(
-			"Random Ticket Preview Data", 
-			300, 
-			10, 
-			$_ticket_qr_label_text, 
-			$sTickietLogoImageDir, 
-			$this->oFunctions->hex_to_color($_ticket_qr_background_color), 
-			$this->oFunctions->hex_to_color($_ticket_qr_foreground_color), 
-			$this->oFunctions->hex_to_color($_ticket_qr_label_color), 
-			'preview',
-			$sPreviewTicketName,
-		);
+    {
+        $this->oFunctions->save_qr_tab('ticket', $post_id);
     }
 
 
@@ -746,7 +491,7 @@ class TPFW_Ticket_WC_Product
                     </div>
                     <div class="tpfw-card-body">
                         <?php
-                            $this->render_duration_field(
+                            $this->oFunctions->render_duration_field(
                                 '_tpfw_ticket_cooldown_sec',
                                 __('Checkin Cooldown', 'tickets-passes-for-woocommerce'),
                                 __('The minimum time required between check-ins on a ticket that allows multiple uses.', 'tickets-passes-for-woocommerce'),
@@ -928,7 +673,7 @@ class TPFW_Ticket_WC_Product
                                 )
                             );
 
-                            $this->render_duration_field(
+                            $this->oFunctions->render_duration_field(
                                 '_tpfw_ticket_valid_duration',
                                 __('Valid Duration', 'tickets-passes-for-woocommerce'),
                                 __('How long a ticket is valid, from the point of purchase', 'tickets-passes-for-woocommerce'),
@@ -1092,38 +837,17 @@ class TPFW_Ticket_WC_Product
         $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_ticket_show_sales_window', $_ticket_sales_timespan_enable == 'yes');
     }
 
-    /**
-     * Revokes every ticket on an order that has just been cancelled, refunded or failed.
+        /**
+     * Soft deletes this type's rows for one order line - see TPFW_Product_Type::order_cancelled().
      *
-     * Hooked on all three statuses - see load_settings_dependencies(). Only line items whose
-     * product is a TPFW_Product_Ticket are touched, so mixed carts are safe.
-     *
-     * @param int $order_id WooCommerce order id supplied by the status hook.
-     * @return void
+     * @param int           $iOrderID    Order id.
+     * @param int           $iCustomerID Purchasing customer's user id.
+     * @param WC_Order_Item $oOrderItem  Line item being processed.
+     * @return array{sMessage:string,bStatus:bool}
      */
-    public function tpfw_woocommerce_order_cancelled_ticket_callback($order_id)
-	{
-		$iOrderID     = $order_id;
-		$oOrder       = wc_get_order($iOrderID);
-		// The empty() guard has to come before get_user_id(): wc_get_order() returns false for
-		// an order that no longer exists, and calling a method on that is a fatal.
-		if(empty($oOrder))
-        {
-            return;
-        }
-		$iOrderUserID = $oOrder->get_user_id();
-
-        foreach($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
-        {
-            $oOrderItemProduct = wc_get_product($oOrderItem->get_product_id());     
-            if(empty($oOrderItemProduct) || $oOrderItemProduct == false || !isset($oOrderItemProduct)) continue;                   
-            if(is_a($oOrderItemProduct, 'TPFW_Product_Ticket'))
-            {                
-                $oCancelTicketRequest = $this->cancel_ticket($iOrderID, $iOrderUserID, $oOrderItem);   
-                $oOrder->add_order_note($oCancelTicketRequest['sMessage']);
-                $oOrder->save();
-            }                         
-        }        
+    protected function cancel_entry($iOrderID, $iCustomerID, $oOrderItem)
+    {
+        return $this->cancel_ticket($iOrderID, $iCustomerID, $oOrderItem);
     }
 
     /**
@@ -1171,37 +895,17 @@ class TPFW_Ticket_WC_Product
 
 
 
-    /**
-     * Issues the tickets for an order once it reaches the "completed" status.
+        /**
+     * Creates this type's rows for one order line - see TPFW_Product_Type::order_completed().
      *
-     * create_ticket() is idempotent per order line, so a status that flips back and forth
-     * (completed -> refunded -> completed) reuses the existing rows instead of duplicating them.
-     *
-     * @param int $order_id WooCommerce order id supplied by the status hook.
-     * @return void
+     * @param int           $iOrderID    Order id.
+     * @param int           $iCustomerID Purchasing customer's user id.
+     * @param WC_Order_Item $oOrderItem  Line item being processed.
+     * @return array{sMessage:string,bStatus:bool}
      */
-    public function tpfw_woocommerce_order_completed_ticket_callback($order_id)
-	{
-		$iOrderID     = $order_id;
-		$oOrder       = wc_get_order($iOrderID);
-		// Same as the cancel callback: guard before dereferencing, wc_get_order() can return false.
-		if(empty($oOrder))
-        {
-            return;
-        }
-		$iOrderUserID = $oOrder->get_user_id();
-
-        foreach($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
-        {            
-            $oOrderItemProduct = wc_get_product($oOrderItem->get_product_id());                 
-            if(empty($oOrderItemProduct) || $oOrderItemProduct == false || !isset($oOrderItemProduct)) continue;                   
-            if(is_a($oOrderItemProduct, 'TPFW_Product_Ticket'))
-            {                              
-                $oCreateTicketRequest = $this->create_ticket($iOrderID, $iOrderUserID, $oOrderItem);                
-                $oOrder->add_order_note($oCreateTicketRequest['sMessage']);
-                $oOrder->save();
-            }                                       
-        }             
+    protected function create_entry($iOrderID, $iCustomerID, $oOrderItem)
+    {
+        return $this->create_ticket($iOrderID, $iCustomerID, $oOrderItem);
     }
 
     /**
@@ -1317,49 +1021,7 @@ class TPFW_Ticket_WC_Product
 	 */
 	public function ajax_settings_preview_ticket_qr_callback()
 	{
-		$response = array();
-		check_ajax_referer('tpfw_ajax_settings_preview_ticket_qr', 'security');
-		if(!$this->oFunctions->user_can_manage())
-		{
-			$response['sMessage'] = __('Current user does not have admin privileges', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}
-
-		$sTickietLogoImageDir = null;
-		if(sanitize_text_field(wp_unslash($_POST['ticket_qr_image_id'] ?? '')) != null && sanitize_text_field(wp_unslash($_POST['ticket_qr_image_id'] ?? '')) != "" && sanitize_text_field(wp_unslash($_POST['ticket_qr_image_id'] ?? '')) > 0)
-		{
-			$sTickietLogoImageDir = get_attached_file(sanitize_text_field(wp_unslash($_POST['ticket_qr_image_id'] ?? '')), 'medium');	                
-			if(!file_exists($sTickietLogoImageDir))
-			{
-				$sTickietLogoImageDir = null;
-			}
-		}      
-
-		if(sanitize_text_field(wp_unslash($_POST['post_id'] ?? '')) != null && sanitize_text_field(wp_unslash($_POST['post_id'] ?? '')) != "" && sanitize_text_field(wp_unslash($_POST['post_id'] ?? '')) <= 0)
-		{
-            $response['sMessage'] = __('Could not find the post id', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}      
-
-		$post_id            = sanitize_text_field(wp_unslash($_POST['post_id'] ?? ''));
-		$sPreviewTicketName = $post_id.'-ticket-preview';
-		$this->oFunctions->create_qr_code(
-			$sPreviewTicketName, 
-			300, 
-			10, 
-			sanitize_text_field(wp_unslash($_POST['ticket_qr_text'] ?? '')), 
-			$sTickietLogoImageDir, 
-			$this->oFunctions->hex_to_color(sanitize_text_field(wp_unslash($_POST['ticket_qr_hex_background_color'] ?? ''))), 
-			$this->oFunctions->hex_to_color(sanitize_text_field(wp_unslash($_POST['ticket_qr_hex_foreground_color'] ?? ''))), 
-			$this->oFunctions->hex_to_color(sanitize_text_field(wp_unslash($_POST['ticket_qr_hex_label_color'] ?? ''))), 
-			'preview',
-			$sPreviewTicketName,
-		);
-
-
-		$response['sTicketPreviewURL'] = $this->oFunctions->get_preview_qr_upload_url().$sPreviewTicketName.'.webp';
-		$response['sMessage']          = __('Ticket QR code preview image created ', 'tickets-passes-for-woocommerce');
-		wp_send_json_success($response);
+		$this->oFunctions->render_qr_preview('ticket');
 	}
 
     /**
