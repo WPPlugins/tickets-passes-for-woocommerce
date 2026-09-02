@@ -131,10 +131,10 @@ class TPFW_Ticket_WC_MyAccount
 		// Keep "Log out" last - it's already in $items by this point (WooCommerce core
 		// adds it before this filter runs), so appending here would otherwise push it
 		// above the tab being added.
-		$logout = $items['customer-logout'];
+		$logout = $items['customer-logout'] ?? null;
 		unset($items['customer-logout']);
 		$items['tpfw-tickets']          = __('Tickets', 'tickets-passes-for-woocommerce');
-		$items['customer-logout']  = $logout;
+		if($logout !== null) $items['customer-logout'] = $logout;
 		return $items;
 	}
 	/**
@@ -167,7 +167,7 @@ class TPFW_Ticket_WC_MyAccount
 	 * @param int $iOffset Rows to skip.
 	 * @return array
 	 */
-	public function get_user_ticket_orders($iUserID, $iLimit = 20, $iOffset = 0)
+	public function get_user_ticket_orders($iUserID, $iLimit = 200, $iOffset = 0)
 	{
 		global $wpdb;
 		$sTicketTableName = $wpdb->prefix . "tpfw_tickets";
@@ -186,7 +186,7 @@ class TPFW_Ticket_WC_MyAccount
 	 * @param int $iOffset Rows to skip.
 	 * @return array
 	 */
-	public function get_user_timeslot_ticket_orders($iUserID, $iLimit = 20, $iOffset = 0)
+	public function get_user_timeslot_ticket_orders($iUserID, $iLimit = 200, $iOffset = 0)
 	{
 		global $wpdb;
 		$sTicketTableName = $wpdb->prefix . "tpfw_timeslot_tickets";

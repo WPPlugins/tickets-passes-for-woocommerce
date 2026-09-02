@@ -95,7 +95,7 @@ class TPFW_Pass_WC_MyAccount
 				'sMissingFileInput'  => __('File input not found', 'tickets-passes-for-woocommerce'),
 				'sOneFileMax'        => __('Please select only one file', 'tickets-passes-for-woocommerce'),
 				'sMissingFile'       => __('Please select a file', 'tickets-passes-for-woocommerce'),
-				'sFilesizeError'     => __('File size is greater than 5MB', 'tickets-passes-for-woocommerce'),
+				'sFilesizeError'     => __('File size is greater than 8MB', 'tickets-passes-for-woocommerce'),
 				'sFileTypeError'     => __('File type not allowed', 'tickets-passes-for-woocommerce'),
 				'sGuestPass'         => __('Guest Pass', 'tickets-passes-for-woocommerce'),
 				'sGuestPassID'       => __('Guest Pass ID', 'tickets-passes-for-woocommerce'),
@@ -148,10 +148,10 @@ class TPFW_Pass_WC_MyAccount
 		// Keep "Log out" last - it's already in $items by this point (WooCommerce core
 		// adds it before this filter runs), so appending here would otherwise push it
 		// above the tab being added.
-		$logout = $items['customer-logout'];
+		$logout = $items['customer-logout'] ?? null;
 		unset($items['customer-logout']);
 		$items['tpfw-pass']       = __("Passes", 'tickets-passes-for-woocommerce');
-		$items['customer-logout']  = $logout;
+		if($logout !== null) $items['customer-logout'] = $logout;
 		return $items;
 	}
 	/**
@@ -183,11 +183,11 @@ class TPFW_Pass_WC_MyAccount
 	 * @param int $iOffset Rows to skip.
 	 * @return array
 	 */
-	public function get_user_orders($iUserID, $iLimit = 20, $iOffset = 0)
+	public function get_user_orders($iUserID, $iLimit = 200, $iOffset = 0)
 	{
 		global $wpdb;
         $sPassTableName 		= $wpdb->prefix . "tpfw_pass";
-        $sUserPassSQL   		= $wpdb->prepare('SELECT * FROM %i WHERE user_id = %d and parent_nano_id_fk IS NULL AND deleted IS NULL LIMIT %d OFFSET %d', $sPassTableName, $iUserID, $iLimit, $iOffset);
+        $sUserPassSQL   		= $wpdb->prepare('SELECT * FROM %i WHERE user_id = %d and parent_nano_id_fk IS NULL AND deleted IS NULL ORDER BY created DESC, id DESC LIMIT %d OFFSET %d', $sPassTableName, $iUserID, $iLimit, $iOffset);
   		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUserPassSQL is the return value of $wpdb->prepare() above.
   		return $wpdb->get_results($sUserPassSQL);
 	}
@@ -369,7 +369,11 @@ class TPFW_Pass_WC_MyAccount
 					)            
 				);        
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oCreateGuestPassPrepared is the return value of $wpdb->prepare() above.
-				$wpdb->query($oCreateGuestPassPrepared);
+				if($wpdb->query($oCreateGuestPassPrepared) === false)
+				{
+					// A row that was never written must not get a QR code handed out for it.
+					continue;
+				}
 				$aTempNanoID[] = $sGeneratedNanoID;
 			}			  
 		}
@@ -483,12 +487,39 @@ class TPFW_Pass_WC_MyAccount
 			$response['sMessage'] = __('Profile image upload is not enabled for this product', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
 		}
-			
-        if(!isset($_FILES['profile_image']))
-        {            
+
+		// The photo is what door staff compare the holder against, and the customer is told it
+		// cannot be changed afterwards. Hiding the button was the only thing enforcing that; a
+		// hand-built POST could swap the photo at will.
+		if(!empty($oPassResult->profile_image_type))
+		{
+			$response['sMessage'] = __('A profile image has already been uploaded for this pass and cannot be changed.', 'tickets-passes-for-woocommerce');
+            wp_send_json_error($response);
+		}
+
+        if(!isset($_FILES['profile_image']) || !is_array($_FILES['profile_image']))
+        {
 			$response['sMessage'] = __('No image or invalid image uploaded', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
         }
+
+		// PHP reports oversize/partial uploads through 'error' with an empty tmp_name; say so
+		// rather than falling through to a misleading "not an image".
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- PHP's own upload status code, cast to int; there is nothing textual to sanitize.
+		$iUploadError = (int) ($_FILES['profile_image']['error'] ?? UPLOAD_ERR_NO_FILE);
+		if($iUploadError !== UPLOAD_ERR_OK)
+		{
+			$response['sMessage'] = in_array($iUploadError, array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE), true)
+				? __('The uploaded file is too big', 'tickets-passes-for-woocommerce')
+				: __('The upload did not complete. Please try again.', 'tickets-passes-for-woocommerce');
+            wp_send_json_error($response);
+		}
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data.
+		if(empty($_FILES['profile_image']['tmp_name']) || !is_uploaded_file($_FILES['profile_image']['tmp_name']))
+		{
+			$response['sMessage'] = __('No image or invalid image uploaded', 'tickets-passes-for-woocommerce');
+            wp_send_json_error($response);
+		}
 		
 		
 		if(empty(wp_check_filetype(basename(sanitize_file_name(wp_unslash($_FILES['profile_image']['name']))))['ext'])) 
@@ -497,9 +528,17 @@ class TPFW_Pass_WC_MyAccount
             wp_send_json_error($response);
 		} 
 
-		$oFinfo = finfo_open(FILEINFO_MIME_TYPE);	
+		$aAllowedMimeTypes = array('image/jpeg', 'image/png', 'image/webp');
+
+		// The sniffed type is compared against the allowlist, not merely checked for being
+		// non-empty: finfo answers "text/html" just as happily as "image/png", and the only
+		// thing that used to reject it was getimagesize() further down. Both now have to agree.
+		$oFinfo = finfo_open(FILEINFO_MIME_TYPE);
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
-		if(!finfo_file($oFinfo, $_FILES['profile_image']['tmp_name']))
+		$sSniffedMime = $oFinfo ? finfo_file($oFinfo, $_FILES['profile_image']['tmp_name']) : false;
+		// The handle holds an open magic database for the rest of the request otherwise.
+		if($oFinfo) { finfo_close($oFinfo); }
+		if(!$sSniffedMime || !in_array($sSniffedMime, $aAllowedMimeTypes, true))
 		{
 			$response['sMessage'] = __('Not image or invalid image uploaded', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
@@ -513,8 +552,9 @@ class TPFW_Pass_WC_MyAccount
             wp_send_json_error($response);
 		}
 						
-        $aAllowedMimeTypes = array('image/jpeg', 'image/png', 'image/webp');
-        if(!in_array($aImageSize['mime'], $aAllowedMimeTypes))
+        // Second opinion on the same file: finfo above sniffs the magic bytes, this decodes the
+        // image header. A file has to look like an allowed image to both.
+        if(!in_array($aImageSize['mime'], $aAllowedMimeTypes, true))
         {
             $response['sMessage'] = __('File is not an image', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
@@ -540,7 +580,9 @@ class TPFW_Pass_WC_MyAccount
 		// The check further up only refuses the upload when BOTH extensions are missing, so a
 		// host with just one of them still reaches the branch for the other and used to fatal
 		// on the first call into it.
-		if(($_pass_profile_image_upload_compression_algo == 'gd'      && !function_exists('imagecreatefromjpeg')) ||
+		// GD is checked per format too: a GD built without WebP has no imagecreatefromwebp().
+		$sGDReader = array('image/jpeg' => 'imagecreatefromjpeg', 'image/webp' => 'imagecreatefromwebp', 'image/png' => 'imagecreatefrompng');
+		if(($_pass_profile_image_upload_compression_algo == 'gd'      && (!function_exists('imagecreatefromjpeg') || !function_exists($sGDReader[$aImageSize['mime']]))) ||
 		   ($_pass_profile_image_upload_compression_algo == 'imagick' && !class_exists('Imagick')))
 		{
 			$response['sMessage'] = __('The image compression method selected for this product is not available on this server', 'tickets-passes-for-woocommerce');
@@ -579,10 +621,18 @@ class TPFW_Pass_WC_MyAccount
 				$oGDimage = $oGDscaled;
 			}
 
+			// Keep PNG transparency through the re-encode; without these two calls transparent
+			// regions come out black.
+			if($sUploadedFileType == 'png')
+			{
+				imagealphablending($oGDimage, false);
+				imagesavealpha($oGDimage, true);
+			}
+
 			$sTargetPath = $this->oFunctions->get_profile_image_upload_dir() . $_NANO_ID . '.' . $sUploadedFileType;
-			if($sUploadedFileType == 'jpeg')     { imagejpeg($oGDimage, $sTargetPath, 85); }
-			elseif($sUploadedFileType == 'webp') { imagewebp($oGDimage, $sTargetPath, 85); }
-			else                                 { imagepng($oGDimage, $sTargetPath, 8);   }
+			if($sUploadedFileType == 'jpeg')     { $bWritten = imagejpeg($oGDimage, $sTargetPath, 85); }
+			elseif($sUploadedFileType == 'webp') { $bWritten = imagewebp($oGDimage, $sTargetPath, 85); }
+			else                                 { $bWritten = imagepng($oGDimage, $sTargetPath, 8);   }
 
 			// Without this the GD resource stayed allocated for the rest of the request - on a
 			// large upload that is tens of megabytes held past the point it is needed.
@@ -590,24 +640,39 @@ class TPFW_Pass_WC_MyAccount
 		}
 		else if($_pass_profile_image_upload_compression_algo == 'imagick')
 		{
-			$im = new Imagick();
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
-			$im->pingImage($_FILES['profile_image']['tmp_name']);
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
-			$im->readImage($_FILES['profile_image']['tmp_name']);
-			$im->resizeImage(300,300,Imagick::FILTER_CATROM , 1, TRUE); 
-			$im->setImageFormat("webp");
-			$im->setOption('webp:method', '6'); 
-			$im->writeImage($this->oFunctions->get_profile_image_upload_dir() . $_NANO_ID . '.webp');
-			$sUploadedFileType = 'webp';
-			$im->clear();
+			// Imagick throws rather than returning false; an uncaught ImagickException here was a
+			// bare 500 to the customer instead of the JSON error the page knows how to show.
+			try
+			{
+				$im = new Imagick();
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
+				$im->readImage($_FILES['profile_image']['tmp_name']);
+				$im->resizeImage(300,300,Imagick::FILTER_CATROM , 1, TRUE);
+				$im->setImageFormat("webp");
+				$im->setOption('webp:method', '6');
+				$bWritten = $im->writeImage($this->oFunctions->get_profile_image_upload_dir() . $_NANO_ID . '.webp');
+				$sUploadedFileType = 'webp';
+				$im->clear();
+			}
+			catch(Exception $e)
+			{
+				$bWritten = false;
+			}
 		}
 		else
 		{
 			$response['sMessage'] = __('No valid Image compression algo selected for this product', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
 		}
-		
+
+		// The DB row used to be updated whether or not the file was written, which hid the
+		// upload button for good and left a broken image the customer could never replace.
+		if(empty($bWritten))
+		{
+			$response['sMessage'] = __('The image could not be saved. Please try again or contact the shop.', 'tickets-passes-for-woocommerce');
+            wp_send_json_error($response);
+		}
+
 		// Files are named <nano_id>.<ext>, so swapping a PNG for a JPEG left the PNG behind
 		// forever - orphaned, still web-reachable, and never counted against anything.
 		foreach(array('jpeg', 'png', 'webp') as $sStaleType)

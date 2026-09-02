@@ -1,63 +1,38 @@
 <?php
 defined('ABSPATH') or die('No script kiddies please!');
 
+require_once dirname(__FILE__) . '/class--settings-tab.php';
+
 /**
  * General settings tab: the plugin's top-level admin menu and its site-wide options.
  *
  * Owns the 'tpfw' menu every other settings tab and dashboard hangs off, and stores the
  * keys shared across product types (analytics toggle, date format) in
- * tpfw_general_settings_options.
+ * tpfw_general_settings_options. The page shell lives in TPFW_Settings_Tab.
  *
  * @package Tickets_Passes_For_WooCommerce
  */
-class TPFW_Settings
+class TPFW_Settings extends TPFW_Settings_Tab
 {
-	protected $sPrefix;
-	protected $oFunctions;
+	protected $sSlug           = 'tpfw-settings';
+	protected $sTabKey         = 'general';
+	protected $sParent         = 'tpfw';
+	protected $sTemplate       = 'setting-pages/page-content.php';
+	protected $sSaveAction     = 'ajax_save_tpfw_general_settings';
+	protected $sSanitizeMethod = 'sanitize_general_settings';
 
 	/**
-	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
-	 * @param TPFW_Functions $oFunctions     Shared helper instance.
+	 * @param string         $sPrefix    Option/handle prefix for the plugin ('tpfw').
+	 * @param TPFW_Functions $oFunctions Shared helper instance.
 	 */
-	public function __construct($sPrefix, $oFunctions) 
+	public function __construct($sPrefix, $oFunctions)
 	{
-		$this->sPrefix 			= $sPrefix;
-		$this->oFunctions		= $oFunctions;
-		$this->run();
-
+		$this->sMenuLabel = __('Settings', 'tickets-passes-for-woocommerce');
+		parent::__construct($sPrefix, $oFunctions);
 	}
 
-
-	/**
-	 * Registers the admin page, its assets and its save handler.
-	 *
-	 * @return void
-	 */
-	public function run()
-	{
-		add_action('admin_enqueue_scripts', array($this, 'enqueue_script_admin'));
-		
-		add_action('admin_enqueue_scripts', array($this, 'enqueue_css_settings'));
-
-		add_action('admin_init', array($this, 'theme_settings_init'));
-		add_action('admin_menu', array($this, 'add_settings_page'));
-		
-		add_action('wp_ajax_tpfw_ajax_save_tpfw_general_settings', array($this, 'ajax_save_tpfw_general_settings_callback'));
-		
-		add_filter('submenu_file', array($this, 'tpfw_menu_filter'));		
-	}
-
-
-	/**
-	 * Registers the option group so settings_fields() can emit a valid nonce for it.
-	 *
-	 * @return void
-	 */
-	public function theme_settings_init()
-	{		
-		register_setting('tpfw_general_settings_options', 'tpfw_general_settings_options', array('type' => 'array', 'sanitize_callback' => array($this->oFunctions, 'sanitize_general_settings'), 'default' => array()));
-	}
-
+	/** @return string */
+	protected function get_dir() { return dirname(__FILE__); }
 
 	/**
 	 * Hides the auto-generated duplicate of the parent menu from the submenu.
@@ -66,175 +41,73 @@ class TPFW_Settings
 	 * parent has no callback here - the first real submenu is the landing screen - so that
 	 * mirror would be a dead link.
 	 *
-	 * @param string $submenu_file Submenu file WordPress is about to mark current.
-	 * @return string Passed through unchanged; this filter is used only for its side effect.
+	 * @return void
 	 */
-	public function tpfw_menu_filter($submenu_file) 
+	protected function register_extra()
 	{
-		global $plugin_page;	
-		$hidden_submenus = array(
-			'tpfw' => true,
-		);
-	
-		foreach($hidden_submenus as $submenu => $unused) 
+		add_filter('submenu_file', function($submenu_file)
 		{
-			if($unused) remove_submenu_page('tpfw', $submenu);
-		}
-	
-		return $submenu_file;
+			remove_submenu_page('tpfw', 'tpfw');
+			return $submenu_file;
+		});
 	}
 
-
-
 	/**
-	 * Adds the plugin's top-level menu and its Settings entry.
+	 * Adds the plugin's top-level menu, then this tab as its first entry.
 	 *
 	 * @return void
 	 */
-	public function add_settings_page() 
+	public function add_settings_page()
 	{
 		add_menu_page(
-			// page_title, which becomes the browser <title> for every screen under this menu.
-			// It was __('') - an empty msgid, which gettext reserves for file headers, so it
-			// could never be translated and left the admin page title blank.
 			__('Ticket & Passes', 'tickets-passes-for-woocommerce'),
 			__('Ticket & Passes', 'tickets-passes-for-woocommerce'),
 			'manage_woocommerce',
-			'tpfw', //slug
-			"",
+			'tpfw',
+			'',
 			'dashicons-menu-alt3',
 			58
 		);
-
-		add_submenu_page(
-			'tpfw',
-			__('Settings', 'tickets-passes-for-woocommerce'),
-			__('Settings', 'tickets-passes-for-woocommerce'),
-			'manage_woocommerce',
-			'tpfw-settings',
-			array($this, 'theme_settings_page'),
-		);
+		parent::add_settings_page();
 	}
 
-
-
 	/**
-	 * Renders the settings screen.
+	 * Fields the shared settings-tab.js posts for this screen.
 	 *
-	 * @return void
+	 * @return array
 	 */
-	public function theme_settings_page() 
+	protected function get_script_params()
 	{
-		$this->page_content();
-	}
-
-
-
-	/**
-	 * Outputs the shared tab navigation and includes the field markup for this tab.
-	 *
-	 * @return void
-	 */
-	public function page_content()
-	{
-		$this->oFunctions->print_settings_navigation('general');
-		wp_enqueue_media();
-		wp_nonce_field('update-options');
-		settings_fields('tpfw_general_settings_options');
-		$settingsOptions = get_option('tpfw_general_settings_options');		
-		include('setting-pages/page-content.php');		
-	}
-
-
-
-	/**
-	 * Loads this tab's stylesheet, and only on this tab.
-	 *
-	 * @return void
-	 */
-	public function enqueue_css_settings()
-    {
-		global $pagenow;
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if(isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'] ?? '')) == 'tpfw-settings')
-		{
-			wp_enqueue_style($this->sPrefix.'settings', plugins_url('', __FILE__).'/css/settings.css', array(), filemtime(dirname(__FILE__).'/css/settings.css'));
-		}
-	}
-
-
-
-	/**
-	 * Loads this tab's script with its save nonce and translated strings.
-	 *
-	 * @return void
-	 */
-	public function enqueue_script_admin()
-    {
-		global $pagenow;
-        $aParams = array
-        (
-            'aNonces' => $this->oFunctions->get_ajax_nonces(array('ajax_save_tpfw_general_settings')),
-            'translations' => array
-            (
-                'sSaveFailed' => __('Failed to save settings.', 'tickets-passes-for-woocommerce'),
-            ),
-        );
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if(isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'] ?? '')) == 'tpfw-settings')
-    	{
-	        wp_register_script($this->sPrefix.'settings-admin', plugins_url('', __FILE__).'/js/settings-admin.js', array('jquery'), filemtime(dirname(__FILE__).'/js/settings-admin.js'), true);
-	        wp_enqueue_script($this->sPrefix.'settings-admin');
-	        wp_localize_script($this->sPrefix.'settings-admin', 'tpfwParamsSettingsAdmin', $aParams);
-	        $this->oFunctions->enqueue_help_tip_assets();
-    	}
-    }
-
-	/**
-	 * Saves the General settings tab.
-	 *
-	 * Requires the admin nonce and manage_woocommerce. Every value is sanitized before it is
-	 * stored, and the write merges into the existing option rather than replacing it - the
-	 * other tabs keep their own keys in the same option array.
-	 *
-	 * @return void
-	 */
-	public function ajax_save_tpfw_general_settings_callback()
-	{
-		$response = array();
-		check_ajax_referer('tpfw_ajax_save_tpfw_general_settings', 'security');
-		if(!$this->oFunctions->user_can_manage())
-		{
-			$response['sMessage'] = __('Current user does not have admin privileges', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}
-
-		$bEnableAnalytics = 0;
-		if(isset($_POST['bEnableAnalytics']) && !empty($_POST['bEnableAnalytics']))
-		{
-			$bEnableAnalytics = 1;
-		}
-
-		$sDateTimeFormat = 'Y-m-d H:i:s';
-		if(isset($_POST['sDateTimeformat']) && !empty($_POST['sDateTimeformat']))
-		{
-			$sDateTimeFormat = sanitize_text_field(wp_unslash($_POST['sDateTimeformat'] ?? ''));
-		}
-
-		// Merge with the existing option instead of overwriting it outright - the Ticket,
-		// Timeslot Ticket and Pass tabs store their own keys in this same option array,
-		// and this page no longer has fields for those, so a plain overwrite here would wipe
-		// them out.
-		$aExistingOptions = get_option('tpfw_general_settings_options', array());
-		$aTPFWSettings = array_merge($aExistingOptions, array(
-			'bEnableAnalytics'  		=> $bEnableAnalytics,
-			'sDateTimeformat' 			=> $sDateTimeFormat,
+		return array_merge(parent::get_script_params(), array(
+			'sSaveButton' => '.tpfw-admin-general-settings-save',
+			'aFields'     => array(
+				array('sKey' => 'bEnableAnalytics', 'sSelector' => '.tpfw-general-enable-analytics', 'sType' => 'checkbox'),
+				array('sKey' => 'sDateTimeformat',  'sSelector' => '.tpfw-general-datetime-format',  'sType' => 'text'),
+			),
 		));
-		update_option('tpfw_general_settings_options', $aTPFWSettings);
+	}
 
-		$response['sMessage']              = __('General settings have successfully been updated', 'tickets-passes-for-woocommerce');
+	/**
+	 * Saves the analytics toggle and the display date format.
+	 *
+	 * @return void
+	 */
+	public function ajax_save_callback()
+	{
+		$response = $this->guard_ajax();
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- guard_ajax() verified the nonce.
+		$bEnableAnalytics = !empty($_POST['bEnableAnalytics']) ? 1 : 0;
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see above.
+		$sDateTimeFormat = sanitize_text_field(wp_unslash($_POST['sDateTimeformat'] ?? ''));
+		if($sDateTimeFormat === '') $sDateTimeFormat = 'Y-m-d H:i:s';
+
+		$this->merge_general_options(array(
+			'bEnableAnalytics' => $bEnableAnalytics,
+			'sDateTimeformat'  => $sDateTimeFormat,
+		));
+
+		$response['sMessage'] = __('General settings have successfully been updated', 'tickets-passes-for-woocommerce');
 		wp_send_json_success($response);
 	}
 }

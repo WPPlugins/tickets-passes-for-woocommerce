@@ -19,7 +19,11 @@ jQuery(document).ready(function($)
     const $summary = $picker.find('.tpfw-timeslot-picker-summary');
     const $meter   = $picker.find('.tpfw-timeslot-picker-meter > i');
 
-    // Places left on the currently selected slot, or 0 while nothing is selected yet.
+    /**
+     * Places left on the currently selected slot.
+     *
+     * @returns {number} 0 while nothing is selected yet.
+     */
     function selectedCapacity()
     {
         const $selected = $('.single-product-timeslot.selected');
@@ -27,9 +31,14 @@ jQuery(document).ready(function($)
         return $selected.length ? (parseInt($selected.attr('data-timeslot-qty'), 10) || 0) : 0;
     }
 
-    // Keeps the stepper label, its two buttons and the fill bar in step with whatever the
-    // quantity field currently holds - whether that came from the stepper, the theme's own
-    // +/- buttons or someone typing into the field.
+    /**
+     * Keeps the stepper label, its two buttons and the fill bar in step with the quantity field.
+     *
+     * The value may have come from the stepper, the theme's own +/- buttons or someone typing
+     * into the field, so this reads the field rather than tracking clicks.
+     *
+     * @returns {void}
+     */
     function syncQuantity()
     {
         const iMax = selectedCapacity();

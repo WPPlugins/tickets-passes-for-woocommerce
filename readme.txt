@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: woocommerce
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,7 +110,7 @@ Settings live under **Ticket & Passes > Settings** in six tabs. Only the tabs fo
 * **Timeslot Ticket** - enable the product type, the date picker hint text, and seven colours for the date and timeslot picker.
 * **Pass** - enable the product type, the hint text above the person fields, and five colours for the per-person cards.
 * **Scanner / API** - the API switch, the built-in scanner switch, the scanner URL, the three scan-result colours, and an API endpoint reference.
-* **Email** - the five editable templates and their merge tags.
+* **Email** - the six editable templates and their merge tags.
 
 == Frequently Asked Questions ==
 
@@ -214,6 +214,14 @@ repositories.
 
 The three most recent releases are below. The full history is in `changelog.txt` in the plugin folder.
 
+= 1.2.1 =
+* Dashboards: the Tickets, Timeslot Tickets and Passes screens can be sorted by column, filtered by status, and rows cancelled or reset in bulk. Tickets and timeslot tickets can be transferred to another customer, which moves the ticket, emails the new holder their QR code, and notes both parties on the original order.
+* Scanner: a code can be typed or pasted when there is no camera, a flashlight button appears where the phone supports one, and a refusal now stays on screen long enough to read.
+* Timeslot capacity is enforced against sold tickets, live reservations and the line's own quantity at add-to-cart, instead of only after payment. Recurring series now land on the right weekday and keep rolling forward as the setting says.
+* Security: the sales window is enforced when an item is added to the cart, not just by hiding the buy button; a pass photo cannot be replaced once uploaded; the analytics CSV export neutralises spreadsheet formulas; a gifted-pass account gets a one-time "choose your password" link rather than a password in an email.
+* Faster admin dashboards and timeslot product pages, and faster My Account tabs, with new database indexes.
+* Many fixes across emails, QR colours, the date pickers, My Account and the settings screens. The full list is in `changelog.txt`.
+
 = 1.2.0 =
 * The plugin now runs on PHP 8.0 and WordPress 6.5, down from PHP 8.1 and WordPress 6.8. Nothing was given up to reach them: the bundled QR code and PDF libraries moved to versions that still support PHP 8.0, and the codes they draw are identical to the ones before.
 * Security: QR codes, pass profile photos and ticket PDFs are no longer reachable at a public URL. They are stored in a folder with a random name and delivered through the plugin, which checks on every request that the caller either holds a signed link from their own email or is signed in as the person the ticket belongs to. Nothing to configure - no .htaccess editing, and it works the same on Apache, nginx and IIS.
@@ -229,20 +237,12 @@ The three most recent releases are below. The full history is in `changelog.txt`
 
 **Developer note:** the public methods `tpfw_woocommerce_order_completed_pass_callback`, `tpfw_woocommerce_order_cancelled_pass_callback`, `tpfw_woocommerce_order_completed_ticket_callback`, `tpfw_woocommerce_order_cancelled_ticket_callback`, `tpfw_woocommerce_order_completed_timeslot_ticket_callback` and `tpfw_woocommerce_order_cancelled_timeslot_ticket_callback` are renamed to `order_completed()` / `order_cancelled()` on their product classes. Code calling `remove_action()` (or calling these directly) with the old names must be updated. The QR preview AJAX endpoints now answer with `sPreviewURL` instead of the per-type `s*PreviewURL` keys.
 
-= 1.0.8 =
-* Fixed recurring timeslots being built twice and expired reservations being cleared twice on every scheduled run. On a site selling timeslot tickets the plugin started two copies of its scheduler, so every hourly and every minute job ran through twice.
-* Fixed the profile photo upload failing with a blank page on servers that have only one of the two supported image libraries installed. It now says which compression method the product is set to and that the server cannot provide it.
-* Fixed the dates on order lines going unlabelled on the thank-you page and in My Account. A second, shorter list of labels was applied there, and it did not cover the customer-chosen start date, a fixed start date or "Valid to" - those lines showed a bare date. All screens now read the same list.
-* Faster Tickets tab in My Account. The page counted each ticket's check-ins with its own database query, so a customer holding a full page of tickets paid for twenty extra queries to open the tab. It now counts them all in one go.
-* Faster Passes tab in My Account. Every pass card loaded its whole order from the database and then used nothing from it.
-* Settings tabs in wp-admin are now ordinary links. They can be middle-clicked, opened in a new tab, and they still work if a script on the page fails.
-* PDF generation can no longer fetch files from other servers. Every image in a ticket or pass PDF is embedded in the PDF itself, so nothing needed fetching, and the setting that allowed it is now off.
-* The profile photo upload no longer sends your account id and order id with the file. Neither was used to decide anything - who owns the pass is checked against your logged-in session - so they are simply gone.
-* Removed around 450 lines of code that nothing called, including an empty stylesheet that was loaded on every wp-admin screen and a set of unused report queries.
-
 Older releases: see `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 1.2.1 =
+Bulk actions, sorting and status filters on the admin dashboards, ticket transfer to another customer, manual code entry and a flashlight in the scanner. Fixes timeslot capacity being enforced only after payment and recurring series landing on the wrong weekday. Includes several security fixes.
 
 = 1.2.0 =
 Security fix: QR codes, ticket PDFs and pass photos are no longer reachable at a public URL. Existing files move to a protected folder during the update, and links customers already hold keep working. Also lowers the requirements to PHP 8.0 and WordPress 6.5.

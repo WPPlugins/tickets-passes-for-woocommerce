@@ -9,7 +9,7 @@ defined('ABSPATH') or die('No script kiddies please!');
  */
 class TPFW_DB_Installer
 {
-	const DB_VERSION = '1.0.1';
+	const DB_VERSION = '1.0.2';
 
 	/**
 	 * Runs the schema check immediately - the class is only ever instantiated on plugin load.
@@ -230,6 +230,14 @@ class TPFW_DB_Installer
 		{
 			$this->maybe_add_index($sPrefix.$sStatsTable, 'user_created', '(`user_id`, `created`)');
 		}
+
+		// The three admin dashboards page by ORDER BY created DESC, and the product page and
+		// cron filter timeslots by start; neither had an index, so both were full scans.
+		foreach(array('tpfw_tickets', 'tpfw_timeslot_tickets', 'tpfw_pass') as $sRowTable)
+		{
+			$this->maybe_add_index($sPrefix.$sRowTable, 'created', '(`created`)');
+		}
+		$this->maybe_add_index($sPrefix.'tpfw_timeslots', 'product_start', '(`product_id`, `start`)');
 	}
 
 

@@ -34,6 +34,11 @@
 	var elHistoryList  = document.getElementById('tpfw-history-list');
 	var elCancel          = document.getElementById('tpfw-cancel-btn');
 	var elHistoryRefresh  = document.getElementById('tpfw-history-refresh-btn');
+	var elManualForm      = document.getElementById('tpfw-manual-form');
+	var elManualInput     = document.getElementById('tpfw-manual-input');
+	var elTorch           = document.getElementById('tpfw-torch-btn');
+	var oVideoTrack       = null;   // the live camera track, kept for the torch constraint
+	var bTorchOn          = false;
 
 	// Small inline glyphs so the notification reads at a glance without a bare status number
 	// doing all the work. No icon library - two paths is not worth a dependency.
@@ -55,15 +60,18 @@
 	var oPending     = null;  // { sNanoID, bGuest } while LOCKED
 	var iNoticeTimer = null;
 
-	var RESULT_MS = 2500;  // how long the notification stays up before scanning resumes
-	var FRAME_MS  = 100;   // jsQR decode budget - ~10fps is plenty and saves the battery
+	var RESULT_MS         = 2500;  // how long a success notification stays up before scanning resumes
+	var RESULT_REFUSAL_MS = 6000;  // refusals carry a reason staff must read ("outside its window ..."), so they stay longer
+	var FRAME_MS          = 100;   // jsQR decode budget - ~10fps is plenty and saves the battery
 
+	// Same status codes the real API answers with: 200 admitted, 202 refused with a reason,
+	// 401 unknown code.
 	var aDummyResults = [
-		{ iStatus: 200, sMessage: 'Ticket Valid and checked in',   sHexColor: '2e7d32' },
-		{ iStatus: 200, sMessage: 'Pass successfull checked in', sHexColor: '2e7d32', sPhotoURL: cfg.sPlaceholderPhotoURL },
-		{ iStatus: 409, sMessage: 'Already checked in',      sHexColor: 'b8860b' },
-		{ iStatus: 404, sMessage: 'Ticket not found',        sHexColor: 'c0392b' },
-		{ iStatus: 403, sMessage: 'Not valid for today',     sHexColor: 'c0392b' }
+		{ iStatus: 200, sMessage: 'Ticket valid and checked in',   sHexColor: '2e7d32' },
+		{ iStatus: 200, sMessage: 'Pass successfully checked in',  sHexColor: '2e7d32', sPhotoURL: cfg.sPlaceholderPhotoURL },
+		{ iStatus: 202, sMessage: 'Already checked in',            sHexColor: 'b8860b' },
+		{ iStatus: 401, sMessage: 'Ticket not found',              sHexColor: 'c0392b' },
+		{ iStatus: 202, sMessage: 'Not valid for today',           sHexColor: 'c0392b' }
 	];
 
 	/**
@@ -143,10 +151,50 @@
 		if (navigator.vibrate) { navigator.vibrate(iStatusCode === 200 ? 60 : [60, 80, 60]); }
 
 		clearTimeout(iNoticeTimer);
-		iNoticeTimer = setTimeout(function () {
-			elNotice.classList.remove('is-visible');
-			toScanning();
-		}, RESULT_MS);
+		iNoticeTimer = setTimeout(dismissNotice, iStatusCode === 200 ? RESULT_MS : RESULT_REFUSAL_MS);
+	}
+
+	/**
+	 * Hides the result notification now and resumes scanning. Runs on the timer and on a tap.
+	 *
+	 * @returns {void}
+	 */
+	function dismissNotice() {
+		clearTimeout(iNoticeTimer);
+		elNotice.classList.remove('is-visible');
+		if (sState === STATE_RESULT) { toScanning(); }
+	}
+
+	/**
+	 * Checks in a code typed or pasted into the menu's manual field.
+	 *
+	 * Accepts either a full check-in link (the QR contents) or a bare nano id. A bare id is sent
+	 * to the plain route, which resolves guest passes itself.
+	 *
+	 * @param {Event} e Submit event.
+	 * @returns {void}
+	 */
+	function submitManual(e) {
+		e.preventDefault();
+		var sText = String(elManualInput.value || '').trim();
+		if (!sText) { return; }
+
+		var oTarget = window.TPFW_parseCheckinURL(cfg.sCheckinBase, sText);
+		if (!oTarget && /^[A-Za-z0-9]{1,32}$/.test(sText)) {
+			oTarget = { sNanoID: sText, bGuest: false };
+		}
+
+		closeMenu();
+		if (!oTarget) {
+			showNotice(0, S.sManualInvalid, cfg.sErrorColor);
+			return;
+		}
+
+		elManualInput.value = '';
+		dismissNotice();
+		toScanning();
+		toLocked(oTarget);
+		fireCheckin();
 	}
 
 	/**
@@ -198,12 +246,17 @@
 	/**
 	 * Sends the check-in request for the locked code and shows whatever comes back.
 	 *
-	 * In dummy mode it cycles the canned results instead of calling the endpoint.
+	 * Dummy mode only answers when there is nothing real to check in - that is the
+	 * "no camera found, tap Check In to see a sample result" demo, and it has no code to send.
+	 * A code typed into the manual field is a real code with a real answer, so it always goes to
+	 * the endpoint. Testing bDummyMode first meant a hand-typed code was parsed, locked onto and
+	 * then thrown away for the next canned sample - on every device without a camera, which is
+	 * exactly the desk manual entry exists for.
 	 *
 	 * @returns {void}
 	 */
 	function fireCheckin() {
-		if (bDummyMode) {
+		if (bDummyMode && !oPending) {
 			var oFake = aDummyResults[iDummyIndex % aDummyResults.length];
 			iDummyIndex += 1;
 			showNotice(oFake.iStatus, oFake.sMessage, oFake.sHexColor, oFake.sPhotoURL);
@@ -325,13 +378,48 @@
 			video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }
 		}).then(function (oStream) {
 			elVideo.srcObject = oStream;
+			oVideoTrack       = oStream.getVideoTracks()[0] || null;
 			return elVideo.play();
 		}).then(function () {
 			toScanning();
+			offerTorch();
 			loop();
 		}).catch(function () {
 			// No camera device, permission denied, etc. - same reasoning as above.
 			enterDummyMode();
+		});
+	}
+
+	/**
+	 * Shows the flashlight button when the active camera track advertises a torch.
+	 *
+	 * getCapabilities() is missing on some browsers and torch is absent on most front cameras
+	 * and every desktop webcam, so the button stays hidden unless the track says otherwise.
+	 *
+	 * @returns {void}
+	 */
+	function offerTorch() {
+		if (!elTorch || !oVideoTrack || typeof oVideoTrack.getCapabilities !== 'function') { return; }
+		var oCaps = oVideoTrack.getCapabilities();
+		if (!oCaps || !oCaps.torch) { return; }
+		elTorch.hidden = false;
+	}
+
+	/**
+	 * Toggles the camera torch through a track constraint.
+	 *
+	 * @returns {void}
+	 */
+	function toggleTorch() {
+		if (!oVideoTrack) { return; }
+		var bWant = !bTorchOn;
+		oVideoTrack.applyConstraints({ advanced: [{ torch: bWant }] }).then(function () {
+			bTorchOn = bWant;
+			elTorch.setAttribute('aria-pressed', bTorchOn ? 'true' : 'false');
+		}).catch(function () {
+			// The device refused (some only allow torch while recording); hide the control
+			// rather than leave a button that does nothing.
+			elTorch.hidden = true;
 		});
 	}
 
@@ -564,6 +652,10 @@
 		elMenuScrim.addEventListener('click', dismissMenuLevel);
 		elHistoryBtn.addEventListener('click', openHistory);
 		elHistoryBack.addEventListener('click', backToMenuMain);
+		// Tap to dismiss: staff should not have to wait out a six-second refusal they have read.
+		elNotice.addEventListener('click', dismissNotice);
+		if (elManualForm) { elManualForm.addEventListener('submit', submitManual); }
+		if (elTorch) { elTorch.addEventListener('click', toggleTorch); }
 		document.addEventListener('keydown', function (e) {
 			if (e.key === 'Escape' && elMenu.classList.contains('is-open')) { dismissMenuLevel(); }
 		});

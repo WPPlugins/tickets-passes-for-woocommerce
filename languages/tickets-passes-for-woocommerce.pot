@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Tickets & Passes for WooCommerce 1.2.0\n"
+"Project-Id-Version: Tickets & Passes for WooCommerce 1.2.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/tickets-passes-for-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-29T12:40:13+00:00\n"
+"POT-Creation-Date: 2026-09-02T22:01:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: tickets-passes-for-woocommerce\n"
@@ -38,56 +38,56 @@ msgid "Last Name"
 msgstr ""
 
 #: class--main.php:206
-#: inc/functions/class--functions.php:750
-#: inc/pass-wc-product/class--pass-wc-product.php:1633
+#: inc/functions/class--functions.php:828
+#: inc/pass-wc-product/class--pass-wc-product.php:1153
 msgid "Email"
 msgstr ""
 
 #: class--main.php:209
 #: class--main.php:210
-#: inc/functions/class--functions.php:387
-#: inc/functions/class--functions.php:647
-#: inc/functions/class--functions.php:4327
-#: inc/pass-dashboard/class--pass-dashboard.php:485
+#: inc/dashboard/class--dashboard.php:953
+#: inc/functions/class--functions.php:386
+#: inc/functions/class--functions.php:725
+#: inc/functions/class--functions.php:4414
+#: inc/pass-dashboard/class--pass-dashboard.php:182
 #: inc/pass-wc-myaccount/template/page-content.php:102
-#: inc/pass-wc-product/class--pass-wc-product.php:1654
-#: inc/ticket-dashboard/class--ticket-dashboard.php:373
+#: inc/pass-wc-product/class--pass-wc-product.php:1174
+#: inc/ticket-dashboard/class--ticket-dashboard.php:67
 #: inc/ticket-wc-myaccount/template/page-content.php:86
-#: inc/ticket-wc-product/class--ticket-wc-product.php:884
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:368
+#: inc/ticket-wc-product/class--ticket-wc-product.php:481
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:70
 msgid "Valid from"
 msgstr ""
 
 #: class--main.php:211
-#: inc/functions/class--functions.php:391
-#: inc/functions/class--functions.php:651
-#: inc/functions/class--functions.php:4331
-#: inc/pass-dashboard/class--pass-dashboard.php:606
+#: inc/dashboard/class--dashboard.php:954
+#: inc/dashboard/class--dashboard.php:1079
+#: inc/functions/class--functions.php:390
+#: inc/functions/class--functions.php:729
+#: inc/functions/class--functions.php:4418
 #: inc/pass-wc-myaccount/template/page-content.php:106
-#: inc/pass-wc-product/class--pass-wc-product.php:1659
-#: inc/ticket-dashboard/class--ticket-dashboard.php:536
+#: inc/pass-wc-product/class--pass-wc-product.php:1179
 #: inc/ticket-wc-myaccount/template/page-content.php:87
-#: inc/ticket-wc-product/class--ticket-wc-product.php:889
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:538
+#: inc/ticket-wc-product/class--ticket-wc-product.php:486
 msgid "Valid to"
 msgstr ""
 
 #: class--main.php:212
 #: inc/ticket-wc-myaccount/template/page-content.php:86
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:432
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2560
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:434
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2536
 msgid "Start"
 msgstr ""
 
 #: class--main.php:213
 #: inc/ticket-wc-myaccount/template/page-content.php:87
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:434
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2565
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:436
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2541
 msgid "End"
 msgstr ""
 
 #: class--main.php:222
-#: inc/pass-dashboard/class--pass-dashboard.php:483
+#: inc/pass-dashboard/class--pass-dashboard.php:180
 msgid "Pass ID"
 msgstr ""
 
@@ -98,63 +98,59 @@ msgid "Ticket ID #%d"
 msgstr ""
 
 #: inc/admin/class--admin.php:66
-#: inc/pass-dashboard/class--pass-dashboard.php:65
-#: inc/ticket-dashboard/class--ticket-dashboard.php:107
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:62
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:168
+#: inc/dashboard/class--dashboard.php:231
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:170
 msgid "The action could not be completed. Please try again."
 msgstr ""
 
-#: inc/admin/class--admin.php:124
+#: inc/admin/class--admin.php:126
 msgid "TPFW Product Actions"
 msgstr ""
 
-#: inc/admin/class--admin.php:145
+#: inc/admin/class--admin.php:147
 msgid "Tickets, Timeslot Tickets & Pass's"
 msgstr ""
 
-#: inc/admin/class--admin.php:146
+#: inc/admin/class--admin.php:148
 msgid "Create"
 msgstr ""
 
-#: inc/admin/class--admin.php:147
-#: inc/pass-dashboard/class--pass-dashboard.php:595
+#: inc/admin/class--admin.php:149
+#: inc/dashboard/class--dashboard.php:670
+#: inc/dashboard/class--dashboard.php:1055
+#: inc/dashboard/template/page-content.php:35
+#: inc/pass-dashboard/class--pass-dashboard.php:302
 #: inc/pass-wc-myaccount/template/page-content.php:128
-#: inc/scanner/class--scanner.php:293
-#: inc/ticket-dashboard/class--ticket-dashboard.php:562
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:563
+#: inc/scanner/class--scanner.php:298
 msgid "Cancel"
 msgstr ""
 
-#: inc/admin/class--admin.php:167
-#: inc/admin/class--admin.php:204
+#: inc/admin/class--admin.php:169
+#: inc/admin/class--admin.php:206
 #: inc/analytics-dashboard/class--analytics-dashboard.php:166
-#: inc/analytics-dashboard/class--analytics-dashboard.php:243
-#: inc/analytics-dashboard/class--analytics-dashboard.php:330
-#: inc/api/class--api-settings.php:205
-#: inc/emails/class--emails.php:382
-#: inc/functions/class--functions.php:1714
-#: inc/pass-settings/class--pass-settings.php:199
-#: inc/settings/class--settings.php:210
-#: inc/ticket-settings/class--ticket-settings.php:198
-#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:198
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2820
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2871
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2942
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2974
+#: inc/analytics-dashboard/class--analytics-dashboard.php:249
+#: inc/analytics-dashboard/class--analytics-dashboard.php:336
+#: inc/api/class--api-settings.php:74
+#: inc/emails/class--emails.php:311
+#: inc/functions/class--functions.php:1861
+#: inc/settings/class--settings-tab.php:211
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2712
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2763
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2834
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2866
 msgid "Current user does not have admin privileges"
 msgstr ""
 
-#: inc/admin/class--admin.php:173
-#: inc/admin/class--admin.php:210
+#: inc/admin/class--admin.php:175
+#: inc/admin/class--admin.php:212
 msgid "Order ID seems to be missing"
 msgstr ""
 
-#: inc/admin/class--admin.php:187
+#: inc/admin/class--admin.php:189
 msgid "Pass's cancelled for order"
 msgstr ""
 
-#: inc/admin/class--admin.php:221
+#: inc/admin/class--admin.php:223
 msgid "Tickets, Timeslot Tickets & Pass's created for order"
 msgstr ""
 
@@ -169,95 +165,94 @@ msgid "The statistics could not be loaded. Please try again."
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:122
-#: inc/pass-dashboard/class--pass-dashboard.php:570
-#: inc/ticket-dashboard/class--ticket-dashboard.php:547
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:548
+#: inc/dashboard/class--dashboard.php:1052
+#: inc/pass-dashboard/class--pass-dashboard.php:295
 msgid "Checkin"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:124
-#: inc/functions/class--functions.php:4004
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1695
+#: inc/functions/class--functions.php:4091
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1716
 msgid "January"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:125
-#: inc/functions/class--functions.php:4005
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1696
+#: inc/functions/class--functions.php:4092
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1717
 msgid "February"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:126
-#: inc/functions/class--functions.php:4006
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1697
+#: inc/functions/class--functions.php:4093
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1718
 msgid "March"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:127
-#: inc/functions/class--functions.php:4007
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1698
+#: inc/functions/class--functions.php:4094
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1719
 msgid "April"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:128
-#: inc/functions/class--functions.php:4008
-#: inc/functions/class--functions.php:4022
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1699
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1714
+#: inc/functions/class--functions.php:4095
+#: inc/functions/class--functions.php:4109
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1720
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1735
 msgid "May"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:129
-#: inc/functions/class--functions.php:4009
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1700
+#: inc/functions/class--functions.php:4096
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1721
 msgid "June"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:130
-#: inc/functions/class--functions.php:4010
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1701
+#: inc/functions/class--functions.php:4097
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1722
 msgid "July"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:131
-#: inc/functions/class--functions.php:4011
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1702
+#: inc/functions/class--functions.php:4098
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1723
 msgid "August"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:132
-#: inc/functions/class--functions.php:4012
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1703
+#: inc/functions/class--functions.php:4099
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1724
 msgid "September"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:133
-#: inc/functions/class--functions.php:4013
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1704
+#: inc/functions/class--functions.php:4100
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1725
 msgid "October"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:134
-#: inc/functions/class--functions.php:4014
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1705
+#: inc/functions/class--functions.php:4101
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1726
 msgid "November"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:135
-#: inc/functions/class--functions.php:4015
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1706
+#: inc/functions/class--functions.php:4102
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1727
 msgid "December"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:172
 #: inc/analytics-dashboard/class--analytics-dashboard.php:178
-#: inc/analytics-dashboard/class--analytics-dashboard.php:336
 #: inc/analytics-dashboard/class--analytics-dashboard.php:342
+#: inc/analytics-dashboard/class--analytics-dashboard.php:348
 msgid "The start date seems not to be set"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:184
-#: inc/analytics-dashboard/class--analytics-dashboard.php:348
+#: inc/analytics-dashboard/class--analytics-dashboard.php:354
 msgid "The product id seems not to be set, or not an array"
 msgstr ""
 
@@ -274,6 +269,7 @@ msgid "Customer Name"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:215
+#: inc/dashboard/class--dashboard.php:950
 msgid "Product ID"
 msgstr ""
 
@@ -285,52 +281,55 @@ msgstr ""
 msgid "Checkin Date"
 msgstr ""
 
-#: inc/analytics-dashboard/class--analytics-dashboard.php:224
-msgid "Succesful fetched all available data, and transformed to a CSV file"
+#: inc/analytics-dashboard/class--analytics-dashboard.php:226
+msgid "There are no check-ins in the selected range to export"
 msgstr ""
 
-#: inc/analytics-dashboard/class--analytics-dashboard.php:249
-msgid "The year date seems not to be set"
+#: inc/analytics-dashboard/class--analytics-dashboard.php:230
+msgid "Successfully fetched all available data, and transformed to a CSV file"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:255
-msgid "The month date seems not to be set"
+msgid "The year date seems not to be set"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:261
-msgid "The day date seems not to be set"
+msgid "The month date seems not to be set"
 msgstr ""
 
 #: inc/analytics-dashboard/class--analytics-dashboard.php:267
+msgid "The day date seems not to be set"
+msgstr ""
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:273
 msgid "The product id seems not to be set or not an array"
 msgstr ""
 
-#: inc/analytics-dashboard/class--analytics-dashboard.php:311
-#: inc/analytics-dashboard/class--analytics-dashboard.php:396
+#: inc/analytics-dashboard/class--analytics-dashboard.php:317
+#: inc/analytics-dashboard/class--analytics-dashboard.php:402
 msgid "Succesful fetched all available data"
 msgstr ""
 
 #: inc/analytics-dashboard/pages/page-content.php:23
-#: inc/ticket-dashboard/class--ticket-dashboard.php:59
-#: inc/ticket-dashboard/class--ticket-dashboard.php:60
-#: inc/ticket-dashboard/template/page-content.php:4
+#: inc/ticket-dashboard/class--ticket-dashboard.php:32
+#: inc/ticket-dashboard/class--ticket-dashboard.php:34
 #: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:136
 #: inc/ticket-wc-myaccount/template/page-content.php:49
 msgid "Tickets"
 msgstr ""
 
 #: inc/analytics-dashboard/pages/page-content.php:24
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:87
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:88
-#: inc/timeslot-ticket-dashboard/template/page-content.php:4
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:32
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:34
 msgid "Timeslot Tickets"
 msgstr ""
 
 #: inc/analytics-dashboard/pages/page-content.php:25
-#: inc/pass-dashboard/class--pass-dashboard.php:90
+#: inc/pass-dashboard/class--pass-dashboard.php:34
+#: inc/pass-dashboard/class--pass-dashboard.php:36
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:153
 #: inc/pass-wc-myaccount/template/page-content.php:18
-#: inc/pass-wc-product/class--pass-wc-product.php:1718
+#: inc/pass-wc-product/class--pass-wc-product.php:1238
 msgid "Passes"
 msgstr ""
 
@@ -343,14 +342,14 @@ msgid "Year"
 msgstr ""
 
 #: inc/analytics-dashboard/pages/page-content.php:62
-#: inc/functions/class--functions.php:895
-#: inc/functions/class--functions.php:1136
-#: inc/functions/class--functions.php:1199
+#: inc/functions/class--functions.php:977
+#: inc/functions/class--functions.php:1220
+#: inc/functions/class--functions.php:1283
 msgid "Products"
 msgstr ""
 
 #: inc/analytics-dashboard/pages/page-content.php:65
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:957
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:959
 msgid "All"
 msgstr ""
 
@@ -364,83 +363,81 @@ msgstr ""
 msgid "%1$s of %2$s selected"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:107
+#: inc/analytics-dashboard/pages/page-content.php:110
 msgid "Show check-ins"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:114
+#: inc/analytics-dashboard/pages/page-content.php:117
 msgid "Check-ins by day"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:115
+#: inc/analytics-dashboard/pages/page-content.php:118
 msgid "Select a day to break it down by hour."
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:117
+#: inc/analytics-dashboard/pages/page-content.php:120
 msgid "Export year"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:122
-#: inc/ticket-dashboard/class--ticket-dashboard.php:374
+#: inc/analytics-dashboard/pages/page-content.php:125
+#: inc/dashboard/class--dashboard.php:955
+#: inc/pass-dashboard/class--pass-dashboard.php:183
+#: inc/ticket-dashboard/class--ticket-dashboard.php:68
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:69
 msgid "Check-ins"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:126
+#: inc/analytics-dashboard/pages/page-content.php:129
 msgid "Busiest day"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:130
+#: inc/analytics-dashboard/pages/page-content.php:133
 msgid "Days with check-ins"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:138
+#: inc/analytics-dashboard/pages/page-content.php:141
 msgid "No check-ins were recorded for this year and selection."
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:142
+#: inc/analytics-dashboard/pages/page-content.php:145
 msgid "Quiet"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:146
+#: inc/analytics-dashboard/pages/page-content.php:149
 msgid "Busy"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:153
+#: inc/analytics-dashboard/pages/page-content.php:156
 msgid "Check-ins by hour"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:157
+#: inc/analytics-dashboard/pages/page-content.php:160
 msgid "Go to date"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:159
+#: inc/analytics-dashboard/pages/page-content.php:162
 msgid "Export day"
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:166
+#: inc/analytics-dashboard/pages/page-content.php:169
 msgid "Select a day above, or pick a date, to see when people arrived."
 msgstr ""
 
-#: inc/analytics-dashboard/pages/page-content.php:167
+#: inc/analytics-dashboard/pages/page-content.php:170
 msgid "Nobody checked in on this day."
 msgstr ""
 
-#: inc/api/class--api-settings.php:106
-#: inc/api/class--api-settings.php:107
+#: inc/api/class--api-settings.php:33
 msgid "Scanner / API Settings"
 msgstr ""
 
-#: inc/api/class--api-settings.php:158
-msgid "The settings could not be saved. Please try again."
+#. translators: %s: HTTP status the colour is for, e.g. 202
+#: inc/api/class--api-settings.php:108
+#, php-format
+msgid "Status %s color is not a valid HEX format color"
 msgstr ""
 
-#: inc/api/class--api-settings.php:227
-#: inc/api/class--api-settings.php:238
-#: inc/api/class--api-settings.php:249
-msgid "Status 406 color is not a valid HEX format color"
-msgstr ""
-
-#: inc/api/class--api-settings.php:269
+#: inc/api/class--api-settings.php:126
 msgid "Scanner / API Settings have successfully been updated"
 msgstr ""
 
@@ -460,10 +457,11 @@ msgid "Guest Pass could not be found with the given id"
 msgstr ""
 
 #: inc/api/class--api.php:270
+#: inc/api/class--api.php:313
 msgid "Parent Pass could not be found with the given id"
 msgstr ""
 
-#: inc/api/class--api.php:312
+#: inc/api/class--api.php:325
 msgid "Timeslot / Ticket / Pass could not be found with the given id"
 msgstr ""
 
@@ -511,7 +509,7 @@ msgid "No valid credentials, or the guest pass (or its parent pass) could not be
 msgstr ""
 
 #: inc/api/setting-pages/api-page-content.php:73
-msgid "The 50 most recent check-ins performed by the authenticated scanner account, newest first. Use it to fill a history list in your app. Each entry has sTypeKey (ticket, timeslot ticket or pass), sHolderName and sCreatedUTC, an ISO-8601 timestamp carrying the site timezone offset."
+msgid "The 50 most recent check-ins performed by the authenticated scanner account, newest first. Use it to fill a history list in your app. Each entry has sTypeKey (ticket, timeslot, pass or guestpass), sHolderName and sCreatedUTC, an ISO-8601 timestamp carrying the site timezone offset."
 msgstr ""
 
 #: inc/api/setting-pages/api-page-content.php:76
@@ -629,7 +627,7 @@ msgid "Example"
 msgstr ""
 
 #: inc/api/setting-pages/api-page-content.php:158
-msgid "A nano id is 21 characters of A-Z, a-z, 0-9, _ and - . It is the entire contents of the QR code, so your app can pass what the camera decoded straight into the URL."
+msgid "A nano id is 21 characters of A-Z, a-z and 0-9. The QR code itself contains the full check-in URL for this site (…/scanner/checkin/<nano id>, with /guest appended for a guest pass), so your app can either request that URL directly or take the last path segment and build the request against this site's REST base."
 msgstr ""
 
 #: inc/api/setting-pages/api-page-content.php:164
@@ -651,9 +649,9 @@ msgstr ""
 #: inc/api/setting-pages/api-page-content.php:181
 #: inc/api/setting-pages/api-page-content.php:191
 #: inc/api/setting-pages/api-page-content.php:201
-#: inc/functions/class--functions.php:1830
-#: inc/functions/class--functions.php:1839
-#: inc/functions/class--functions.php:1848
+#: inc/functions/class--functions.php:1984
+#: inc/functions/class--functions.php:1993
+#: inc/functions/class--functions.php:2002
 #: inc/pass-settings/setting-pages/pass-page-content.php:96
 #: inc/pass-settings/setting-pages/pass-page-content.php:106
 #: inc/pass-settings/setting-pages/pass-page-content.php:116
@@ -705,67 +703,318 @@ msgstr ""
 msgid "Once per Minute"
 msgstr ""
 
-#: inc/emails/class--emails.php:75
-#: inc/emails/class--emails.php:76
-msgid "Email Settings"
+#: inc/dashboard/class--dashboard.php:132
+#: inc/dashboard/class--dashboard.php:269
+msgid "This action is only allowed for site admins"
 msgstr ""
 
-#: inc/emails/class--emails.php:128
-msgid "Copied!"
+#: inc/dashboard/class--dashboard.php:232
+msgid "Sent"
 msgstr ""
 
-#: inc/emails/class--emails.php:129
-msgid "Settings saved."
+#: inc/dashboard/class--dashboard.php:233
+msgid "Cancel this item? Its QR code will stop working until it is reset."
 msgstr ""
 
-#: inc/emails/class--emails.php:130
-#: inc/pass-settings/class--pass-settings.php:152
-#: inc/settings/class--settings.php:181
-#: inc/ticket-settings/class--ticket-settings.php:151
-#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:151
-msgid "Failed to save settings."
+#: inc/dashboard/class--dashboard.php:234
+msgid "Reset this item? Its recorded check-ins will be cleared."
 msgstr ""
 
-#: inc/emails/class--emails.php:308
-msgid "Purchased Items"
+#: inc/dashboard/class--dashboard.php:235
+msgid "Remove this profile photo? The holder will be able to upload a new one."
 msgstr ""
 
-#: inc/emails/class--emails.php:328
-#: inc/pass-dashboard/class--pass-dashboard.php:487
-#: inc/ticket-dashboard/class--ticket-dashboard.php:375
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:369
+#: inc/dashboard/class--dashboard.php:236
+msgid "Apply this action to every selected row?"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:237
+msgid "Transferred"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:285
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:93
+msgid "Nano ID not found"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:308
+msgid "No matching row found for the provided Nano ID"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:314
+msgid "User with the given ID, was not found"
+msgstr ""
+
+#. translators: %s: email address the ticket or pass was sent to
+#: inc/dashboard/class--dashboard.php:324
+#, php-format
+msgid "Successfully resent to %s"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:340
+msgid "Order not found"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:347
+msgid "The product this ticket was bought from no longer exists"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:354
+msgid "Email Message was empty, so no email was send"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:390
+msgid "No account was found for that email address or user ID. The new holder needs an account on this site first."
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:398
+msgid "No active row was found for the provided Nano ID"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:402
+msgid "That account already holds this item."
+msgstr ""
+
+#. translators: 1: row type ("Ticket"), 2: nano id, 3: previous holder, 4: new holder, 5: admin who did it
+#: inc/dashboard/class--dashboard.php:416
+#, php-format
+msgid "%1$s %2$s transferred from %3$s to %4$s by %5$s."
+msgstr ""
+
+#. translators: %s: new holder's email address
+#: inc/dashboard/class--dashboard.php:427
+#, php-format
+msgid "Transferred and emailed to %s"
+msgstr ""
+
+#. translators: 1: new holder's email address, 2: why the email was not sent
+#: inc/dashboard/class--dashboard.php:429
+#, php-format
+msgid "Transferred to %1$s, but the email could not be sent: %2$s"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:468
+msgid "Successfully reset"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:505
+#: inc/dashboard/class--dashboard.php:986
+#: inc/dashboard/class--dashboard.php:1007
+#: inc/functions/class--functions.php:4492
+#: inc/pass-dashboard/class--pass-dashboard.php:202
+#: inc/pass-dashboard/class--pass-dashboard.php:215
+#: inc/pass-wc-myaccount/template/page-content.php:56
+#: inc/ticket-wc-myaccount/template/page-content.php:99
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:802
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:822
+msgid "Cancelled"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:506
+msgid "Successfully cancelled"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:617
+msgid "Filter by status"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:619
+msgid "All statuses"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:624
+#: inc/dashboard/class--dashboard.php:625
+msgid "Search"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:626
+msgid "Filter"
+msgstr ""
+
+#. translators: %s: number of rows the current search and filter match.
+#: inc/dashboard/class--dashboard.php:641
+#, php-format
+msgid "Download CSV (%s row)"
+msgid_plural "Download CSV (%s rows)"
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/dashboard/class--dashboard.php:671
+#: inc/dashboard/class--dashboard.php:1054
+#: inc/pass-dashboard/class--pass-dashboard.php:300
+msgid "Reset"
+msgstr ""
+
+#. translators: 1: rows cancelled, 2: rows selected
+#: inc/dashboard/class--dashboard.php:730
+#, php-format
+msgid "%1$d of %2$d selected rows cancelled."
+msgstr ""
+
+#. translators: 1: rows reset, 2: rows selected
+#: inc/dashboard/class--dashboard.php:732
+#, php-format
+msgid "%1$d of %2$d selected rows reset."
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:946
+msgid "ID"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:947
+#: inc/pass-dashboard/class--pass-dashboard.php:181
+#: inc/ticket-dashboard/class--ticket-dashboard.php:66
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:68
+msgid "Status"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:948
+msgid "Holder user ID"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:949
+msgid "Holder email"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:951
+#: inc/emails/class--emails.php:256
+#: inc/pass-dashboard/class--pass-dashboard.php:184
+#: inc/ticket-dashboard/class--ticket-dashboard.php:69
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:71
 msgid "Product"
 msgstr ""
 
-#: inc/emails/class--emails.php:331
-#: inc/functions/class--functions.php:914
-#: inc/functions/class--functions.php:1155
-#: inc/functions/class--functions.php:1218
+#: inc/dashboard/class--dashboard.php:952
+msgid "Order ID"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:956
+msgid "Max uses"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:957
+#: inc/pass-dashboard/class--pass-dashboard.php:186
+#: inc/ticket-dashboard/class--ticket-dashboard.php:71
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:73
+msgid "Created"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:987
+#: inc/dashboard/class--dashboard.php:1004
+#: inc/functions/class--functions.php:4488
+#: inc/product-type/class--product-type.php:132
+#: inc/ticket-wc-myaccount/template/page-content.php:104
+msgid "Used"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:988
+#: inc/dashboard/class--dashboard.php:1005
+#: inc/functions/class--functions.php:4490
+#: inc/pass-dashboard/class--pass-dashboard.php:200
+#: inc/pass-dashboard/class--pass-dashboard.php:216
+#: inc/pass-wc-myaccount/template/page-content.php:61
+#: inc/ticket-wc-myaccount/template/page-content.php:109
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2553
+msgid "Expired"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:989
+#: inc/dashboard/class--dashboard.php:1006
+#: inc/functions/class--functions.php:4491
+#: inc/pass-dashboard/class--pass-dashboard.php:201
+#: inc/pass-dashboard/class--pass-dashboard.php:217
+#: inc/pass-wc-myaccount/template/page-content.php:66
+#: inc/ticket-wc-myaccount/template/page-content.php:114
+msgid "Not valid yet"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:990
+#: inc/dashboard/class--dashboard.php:1003
+#: inc/functions/class--functions.php:4487
+#: inc/product-type/class--product-type.php:132
+msgid "Partial"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:991
+#: inc/dashboard/class--dashboard.php:1002
+#: inc/functions/class--functions.php:4486
+#: inc/product-type/class--product-type.php:132
+#: inc/ticket-dashboard/class--ticket-dashboard.php:35
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:35
+msgid "Unused"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:1048
+#: inc/dashboard/template/page-content.php:36
+msgid "Transfer"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:1053
+#: inc/pass-dashboard/class--pass-dashboard.php:301
+msgid "Resend"
+msgstr ""
+
+#: inc/dashboard/class--dashboard.php:1072
+msgid "(deleted product)"
+msgstr ""
+
+#: inc/dashboard/template/page-content.php:29
+msgid "Transfer to another customer"
+msgstr ""
+
+#: inc/dashboard/template/page-content.php:30
+msgid "The new holder must already have an account on this site. They will be emailed the QR code, and a note is added to the original order."
+msgstr ""
+
+#: inc/dashboard/template/page-content.php:31
+msgid "Email address or user ID"
+msgstr ""
+
+#: inc/emails/class--emails.php:34
+msgid "Email Settings"
+msgstr ""
+
+#: inc/emails/class--emails.php:61
+msgid "Copied!"
+msgstr ""
+
+#: inc/emails/class--emails.php:62
+msgid "Failed to save settings."
+msgstr ""
+
+#: inc/emails/class--emails.php:236
+msgid "Purchased Items"
+msgstr ""
+
+#: inc/emails/class--emails.php:259
+#: inc/functions/class--functions.php:996
+#: inc/functions/class--functions.php:1239
+#: inc/functions/class--functions.php:1302
 msgid "Your QR Code"
 msgstr ""
 
-#: inc/emails/class--emails.php:344
-#: inc/functions/class--functions.php:904
-#: inc/functions/class--functions.php:1145
-#: inc/functions/class--functions.php:1208
-#: inc/pass-wc-product/class--pass-wc-product.php:1733
+#: inc/emails/class--emails.php:272
+#: inc/functions/class--functions.php:986
+#: inc/functions/class--functions.php:1229
+#: inc/functions/class--functions.php:1292
+#: inc/pass-wc-product/class--pass-wc-product.php:1253
 msgid "Firstname"
 msgstr ""
 
-#: inc/emails/class--emails.php:345
-#: inc/functions/class--functions.php:905
-#: inc/functions/class--functions.php:1146
-#: inc/functions/class--functions.php:1209
-#: inc/pass-wc-product/class--pass-wc-product.php:1734
+#: inc/emails/class--emails.php:273
+#: inc/functions/class--functions.php:987
+#: inc/functions/class--functions.php:1230
+#: inc/functions/class--functions.php:1293
+#: inc/pass-wc-product/class--pass-wc-product.php:1254
 msgid "Lastname"
 msgstr ""
 
-#: inc/emails/class--emails.php:348
+#: inc/emails/class--emails.php:277
 #: inc/ticket-wc-myaccount/template/page-content.php:191
 msgid "Add to Calendar"
 msgstr ""
 
-#: inc/emails/class--emails.php:417
+#: inc/emails/class--emails.php:346
 msgid "Email Settings have successfully been updated"
 msgstr ""
 
@@ -850,12 +1099,12 @@ msgid "Scanner"
 msgstr ""
 
 #: inc/functions/class--functions.php:289
-#: inc/functions/class--functions.php:532
+#: inc/functions/class--functions.php:610
 msgid "Missing Nano ID"
 msgstr ""
 
 #: inc/functions/class--functions.php:299
-#: inc/functions/class--functions.php:543
+#: inc/functions/class--functions.php:621
 msgid "QR code image does not seem to exist"
 msgstr ""
 
@@ -863,941 +1112,774 @@ msgstr ""
 msgid "Ticket / Timeslot with given Nano ID does not seem to exist"
 msgstr ""
 
-#: inc/functions/class--functions.php:343
+#: inc/functions/class--functions.php:342
 msgid "The product this ticket belongs to no longer exists"
 msgstr ""
 
-#: inc/functions/class--functions.php:356
-#: inc/functions/class--functions.php:586
+#: inc/functions/class--functions.php:355
+#: inc/functions/class--functions.php:664
 msgid "QR code image could not be read"
 msgstr ""
 
-#: inc/functions/class--functions.php:375
-#: inc/functions/class--functions.php:746
-#: inc/functions/class--functions.php:2919
-#: inc/scanner/class--scanner.php:240
-#: inc/ticket-wc-product/class--ticket-wc-product.php:377
+#: inc/functions/class--functions.php:374
+#: inc/functions/class--functions.php:824
+#: inc/functions/class--functions.php:3130
+#: inc/scanner/class--scanner.php:241
+#: inc/ticket-dashboard/class--ticket-dashboard.php:33
+#: inc/ticket-wc-product/class--ticket-wc-product.php:390
 msgid "Ticket"
 msgstr ""
 
-#: inc/functions/class--functions.php:435
+#: inc/functions/class--functions.php:434
 msgid "The ticket PDF could not be generated"
 msgstr ""
 
-#: inc/functions/class--functions.php:441
-#: inc/functions/class--functions.php:699
+#: inc/functions/class--functions.php:440
+#: inc/functions/class--functions.php:777
 msgid "PDF file successfully created and fetched"
 msgstr ""
 
-#: inc/functions/class--functions.php:470
-#: inc/functions/class--functions.php:747
-#: inc/scanner/class--scanner.php:241
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:328
+#: inc/functions/class--functions.php:469
+#: inc/functions/class--functions.php:825
+#: inc/scanner/class--scanner.php:242
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:33
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:330
 msgid "Timeslot Ticket"
 msgstr ""
 
-#: inc/functions/class--functions.php:557
-#: inc/functions/class--functions.php:3777
-#: inc/functions/class--functions.php:3868
+#: inc/functions/class--functions.php:635
+#: inc/functions/class--functions.php:3853
+#: inc/functions/class--functions.php:3945
 msgid "Pass with given Nano ID does not seem to exist"
 msgstr ""
 
-#: inc/functions/class--functions.php:576
+#: inc/functions/class--functions.php:654
 msgid "The product this pass belongs to no longer exists"
 msgstr ""
 
-#: inc/functions/class--functions.php:592
-#: inc/functions/class--functions.php:748
-#: inc/functions/class--functions.php:2931
-#: inc/pass-dashboard/class--pass-dashboard.php:89
-#: inc/pass-dashboard/template/page-content.php:4
+#: inc/functions/class--functions.php:670
+#: inc/functions/class--functions.php:826
+#: inc/functions/class--functions.php:3142
+#: inc/pass-dashboard/class--pass-dashboard.php:35
+#: inc/pass-dashboard/class--pass-dashboard.php:348
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:362
-#: inc/pass-wc-product/class--pass-wc-product.php:308
-#: inc/scanner/class--scanner.php:242
+#: inc/pass-wc-product/class--pass-wc-product.php:318
+#: inc/scanner/class--scanner.php:243
 msgid "Pass"
 msgstr ""
 
-#: inc/functions/class--functions.php:592
-#: inc/pass-dashboard/class--pass-dashboard.php:577
+#: inc/functions/class--functions.php:670
+#: inc/pass-dashboard/class--pass-dashboard.php:298
+#: inc/pass-dashboard/class--pass-dashboard.php:349
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:100
-#: inc/pass-wc-myaccount/template/page-content.php:144
-#: inc/pass-wc-myaccount/template/page-content.php:181
-#: inc/pass-wc-product/class--pass-wc-product.php:294
-#: inc/pass-wc-product/class--pass-wc-product.php:366
-#: inc/scanner/class--scanner.php:243
+#: inc/pass-wc-myaccount/template/page-content.php:146
+#: inc/pass-wc-myaccount/template/page-content.php:183
+#: inc/pass-wc-product/class--pass-wc-product.php:304
+#: inc/pass-wc-product/class--pass-wc-product.php:376
+#: inc/scanner/class--scanner.php:244
 msgid "Guest Pass"
 msgstr ""
 
-#: inc/functions/class--functions.php:693
+#: inc/functions/class--functions.php:771
 msgid "The pass PDF could not be generated"
 msgstr ""
 
-#: inc/functions/class--functions.php:745
+#: inc/functions/class--functions.php:823
 msgid "General"
 msgstr ""
 
-#: inc/functions/class--functions.php:749
+#: inc/functions/class--functions.php:827
 msgid "Scanner / API"
 msgstr ""
 
-#: inc/functions/class--functions.php:754
-#: inc/settings/class--settings.php:100
-#: inc/settings/class--settings.php:101
+#: inc/functions/class--functions.php:832
+#: inc/settings/class--settings.php:63
+#: inc/settings/class--settings.php:64
 msgid "Ticket & Passes"
 msgstr ""
 
-#: inc/functions/class--functions.php:857
+#: inc/functions/class--functions.php:937
 msgid "Ticket ID: "
 msgstr ""
 
-#: inc/functions/class--functions.php:956
-#: inc/functions/class--functions.php:963
-#: inc/functions/class--functions.php:970
-#: inc/functions/class--functions.php:979
-#: inc/functions/class--functions.php:988
-#: inc/functions/class--functions.php:998
+#: inc/functions/class--functions.php:1040
+#: inc/functions/class--functions.php:1047
+#: inc/functions/class--functions.php:1054
+#: inc/functions/class--functions.php:1063
+#: inc/functions/class--functions.php:1072
+#: inc/functions/class--functions.php:1082
 msgid "Hi {{customer_name}},"
 msgstr ""
 
-#: inc/functions/class--functions.php:957
+#: inc/functions/class--functions.php:1041
 msgid "Thanks for your order at {{site_name}}. We will email your QR codes as soon as the order is completed - until then there is nothing you need to do."
 msgstr ""
 
-#: inc/functions/class--functions.php:959
+#: inc/functions/class--functions.php:1043
 msgid "Your tickets and passes will also appear under <a href=\"{{myaccount_url}}\">My Account</a>."
 msgstr ""
 
-#: inc/functions/class--functions.php:964
+#: inc/functions/class--functions.php:1048
 msgid "Your order at {{site_name}} is complete. Your QR codes are below - have them ready at the door."
 msgstr ""
 
-#: inc/functions/class--functions.php:966
+#: inc/functions/class--functions.php:1050
 msgid "You can find them again at any time under <a href=\"{{myaccount_url}}\">My Account</a>."
 msgstr ""
 
-#: inc/functions/class--functions.php:969
+#: inc/functions/class--functions.php:1053
 msgid "Your ticket for {{site_name}} (order #{{order_id}})"
 msgstr ""
 
-#: inc/functions/class--functions.php:971
+#: inc/functions/class--functions.php:1055
 msgid "Here is your ticket again - show the QR code below at the door."
 msgstr ""
 
-#: inc/functions/class--functions.php:974
+#: inc/functions/class--functions.php:1058
 msgid "Ticket ID: {{nano_id}}"
 msgstr ""
 
-#: inc/functions/class--functions.php:975
-#: inc/functions/class--functions.php:984
+#: inc/functions/class--functions.php:1059
+#: inc/functions/class--functions.php:1068
 msgid "You can also find it under <a href=\"{{myaccount_url}}\">My Account</a>."
 msgstr ""
 
-#: inc/functions/class--functions.php:978
+#: inc/functions/class--functions.php:1062
 msgid "Your pass for {{site_name}} (order #{{order_id}})"
 msgstr ""
 
-#: inc/functions/class--functions.php:980
+#: inc/functions/class--functions.php:1064
 msgid "Here is your pass again - show the QR code below at the door."
 msgstr ""
 
-#: inc/functions/class--functions.php:983
+#: inc/functions/class--functions.php:1067
 msgid "Pass ID: {{nano_id}}"
 msgstr ""
 
-#: inc/functions/class--functions.php:987
-#: inc/functions/class--functions.php:997
+#: inc/functions/class--functions.php:1071
+#: inc/functions/class--functions.php:1081
 msgid "{{buyer_name}} has sent you a pass for {{site_name}}"
 msgstr ""
 
-#: inc/functions/class--functions.php:989
-#: inc/functions/class--functions.php:999
+#: inc/functions/class--functions.php:1073
+#: inc/functions/class--functions.php:1083
 msgid "{{buyer_name}} has bought you a pass for {{site_name}}. Show the QR code below at the door."
 msgstr ""
 
-#: inc/functions/class--functions.php:992
+#: inc/functions/class--functions.php:1076
 msgid "We have created an account for you so you can find your pass again at any time:"
 msgstr ""
 
-#: inc/functions/class--functions.php:994
+#: inc/functions/class--functions.php:1078
 msgid "Sign in at <a href=\"{{site_login}}\">{{site_login}}</a> and open <a href=\"{{myaccount_url}}\">My Account</a>."
 msgstr ""
 
-#: inc/functions/class--functions.php:1002
+#: inc/functions/class--functions.php:1086
 msgid "It is also waiting for you under <a href=\"{{myaccount_url}}\">My Account</a>."
 msgstr ""
 
-#: inc/functions/class--functions.php:1045
-#: inc/functions/class--functions.php:1054
-#: inc/functions/class--functions.php:1063
-#: inc/functions/class--functions.php:1076
-#: inc/functions/class--functions.php:1089
-#: inc/functions/class--functions.php:1104
+#: inc/functions/class--functions.php:1129
+#: inc/functions/class--functions.php:1138
+#: inc/functions/class--functions.php:1147
+#: inc/functions/class--functions.php:1160
+#: inc/functions/class--functions.php:1173
+#: inc/functions/class--functions.php:1188
 msgid "Name of your site"
 msgstr ""
 
-#: inc/functions/class--functions.php:1046
-#: inc/functions/class--functions.php:1055
-#: inc/functions/class--functions.php:1064
-#: inc/functions/class--functions.php:1077
-#: inc/functions/class--functions.php:1090
-#: inc/functions/class--functions.php:1105
+#: inc/functions/class--functions.php:1130
+#: inc/functions/class--functions.php:1139
+#: inc/functions/class--functions.php:1148
+#: inc/functions/class--functions.php:1161
+#: inc/functions/class--functions.php:1174
+#: inc/functions/class--functions.php:1189
 msgid "Login URL, to your site"
 msgstr ""
 
-#: inc/functions/class--functions.php:1047
-#: inc/functions/class--functions.php:1056
-#: inc/functions/class--functions.php:1065
-#: inc/functions/class--functions.php:1078
-#: inc/functions/class--functions.php:1091
-#: inc/functions/class--functions.php:1106
+#: inc/functions/class--functions.php:1131
+#: inc/functions/class--functions.php:1140
+#: inc/functions/class--functions.php:1149
+#: inc/functions/class--functions.php:1162
+#: inc/functions/class--functions.php:1175
+#: inc/functions/class--functions.php:1190
 msgid "Site URL"
 msgstr ""
 
-#: inc/functions/class--functions.php:1048
-#: inc/functions/class--functions.php:1057
-#: inc/functions/class--functions.php:1066
-#: inc/functions/class--functions.php:1079
-#: inc/functions/class--functions.php:1092
-#: inc/functions/class--functions.php:1107
+#: inc/functions/class--functions.php:1132
+#: inc/functions/class--functions.php:1141
+#: inc/functions/class--functions.php:1150
+#: inc/functions/class--functions.php:1163
+#: inc/functions/class--functions.php:1176
+#: inc/functions/class--functions.php:1191
 msgid "Direct URL to 'My Account'"
 msgstr ""
 
-#: inc/functions/class--functions.php:1049
-#: inc/functions/class--functions.php:1058
-#: inc/functions/class--functions.php:1067
-#: inc/functions/class--functions.php:1080
-#: inc/functions/class--functions.php:1093
-#: inc/functions/class--functions.php:1094
-#: inc/functions/class--functions.php:1095
-#: inc/functions/class--functions.php:1108
-#: inc/functions/class--functions.php:1109
+#: inc/functions/class--functions.php:1133
+#: inc/functions/class--functions.php:1142
+#: inc/functions/class--functions.php:1151
+#: inc/functions/class--functions.php:1164
+#: inc/functions/class--functions.php:1177
+#: inc/functions/class--functions.php:1178
+#: inc/functions/class--functions.php:1192
+#: inc/functions/class--functions.php:1193
 msgid "Name of the customer"
 msgstr ""
 
-#: inc/functions/class--functions.php:1050
-#: inc/functions/class--functions.php:1059
-#: inc/functions/class--functions.php:1072
-#: inc/functions/class--functions.php:1085
-#: inc/functions/class--functions.php:1100
-#: inc/functions/class--functions.php:1114
+#: inc/functions/class--functions.php:1134
+#: inc/functions/class--functions.php:1143
+#: inc/functions/class--functions.php:1156
+#: inc/functions/class--functions.php:1169
+#: inc/functions/class--functions.php:1184
+#: inc/functions/class--functions.php:1198
 msgid "The product note written on the product, if any"
 msgstr ""
 
-#: inc/functions/class--functions.php:1068
+#: inc/functions/class--functions.php:1152
 msgid "The Nano ID of the Ticket"
 msgstr ""
 
-#: inc/functions/class--functions.php:1069
+#: inc/functions/class--functions.php:1153
 msgid "Ticket QR Image"
 msgstr ""
 
-#: inc/functions/class--functions.php:1070
-#: inc/functions/class--functions.php:1083
-#: inc/functions/class--functions.php:1098
-#: inc/functions/class--functions.php:1112
+#: inc/functions/class--functions.php:1154
+#: inc/functions/class--functions.php:1167
+#: inc/functions/class--functions.php:1182
+#: inc/functions/class--functions.php:1196
 msgid "Direct URL link to the QR code"
 msgstr ""
 
-#: inc/functions/class--functions.php:1071
-#: inc/functions/class--functions.php:1084
-#: inc/functions/class--functions.php:1099
-#: inc/functions/class--functions.php:1113
+#: inc/functions/class--functions.php:1155
+#: inc/functions/class--functions.php:1168
+#: inc/functions/class--functions.php:1183
+#: inc/functions/class--functions.php:1197
 msgid "The ID of the connected Order"
 msgstr ""
 
-#: inc/functions/class--functions.php:1081
-#: inc/functions/class--functions.php:1096
-#: inc/functions/class--functions.php:1110
+#: inc/functions/class--functions.php:1165
+#: inc/functions/class--functions.php:1180
+#: inc/functions/class--functions.php:1194
 msgid "The Nano ID of the Pass"
 msgstr ""
 
-#: inc/functions/class--functions.php:1082
-#: inc/functions/class--functions.php:1097
-#: inc/functions/class--functions.php:1111
+#: inc/functions/class--functions.php:1166
+#: inc/functions/class--functions.php:1181
+#: inc/functions/class--functions.php:1195
 msgid "Pass QR Image"
 msgstr ""
 
-#: inc/functions/class--functions.php:1227
+#: inc/functions/class--functions.php:1179
+msgid "Username of the new account and a link to choose its password"
+msgstr ""
+
+#: inc/functions/class--functions.php:1311
 msgid "Login Details"
 msgstr ""
 
-#: inc/functions/class--functions.php:1235
+#: inc/functions/class--functions.php:1319
 msgid "Username"
 msgstr ""
 
-#: inc/functions/class--functions.php:1243
+#: inc/functions/class--functions.php:1327
 msgid "Password"
 msgstr ""
 
-#: inc/functions/class--functions.php:1681
+#: inc/functions/class--functions.php:1330
+msgid "Choose your password"
+msgstr ""
+
+#: inc/functions/class--functions.php:1828
 msgid "Seconds"
 msgstr ""
 
-#: inc/functions/class--functions.php:1682
+#: inc/functions/class--functions.php:1829
 msgid "Minutes"
 msgstr ""
 
-#: inc/functions/class--functions.php:1683
+#: inc/functions/class--functions.php:1830
 msgid "Hours"
 msgstr ""
 
-#: inc/functions/class--functions.php:1684
+#: inc/functions/class--functions.php:1831
 msgid "Days"
 msgstr ""
 
-#: inc/functions/class--functions.php:1685
+#: inc/functions/class--functions.php:1832
 msgid "Weeks"
 msgstr ""
 
-#: inc/functions/class--functions.php:1732
+#: inc/functions/class--functions.php:1882
 msgid "Could not find the post id"
 msgstr ""
 
-#: inc/functions/class--functions.php:1751
+#: inc/functions/class--functions.php:1901
 msgid "QR code preview image created"
 msgstr ""
 
-#: inc/functions/class--functions.php:1817
+#: inc/functions/class--functions.php:1971
 msgid "QR Appearance"
 msgstr ""
 
-#: inc/functions/class--functions.php:1821
+#: inc/functions/class--functions.php:1975
 msgid "Label Text"
 msgstr ""
 
-#: inc/functions/class--functions.php:1826
+#: inc/functions/class--functions.php:1980
 msgid "Label Color"
 msgstr ""
 
-#: inc/functions/class--functions.php:1835
+#: inc/functions/class--functions.php:1989
 #: inc/pass-settings/setting-pages/pass-page-content.php:121
 #: inc/ticket-settings/setting-pages/ticket-page-content.php:137
 #: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:134
 msgid "Background Color"
 msgstr ""
 
-#: inc/functions/class--functions.php:1844
+#: inc/functions/class--functions.php:1998
 msgid "Foreground Color"
 msgstr ""
 
-#: inc/functions/class--functions.php:1857
+#: inc/functions/class--functions.php:2011
 msgid "Preview"
 msgstr ""
 
-#: inc/functions/class--functions.php:1873
+#: inc/functions/class--functions.php:2027
 msgid "Upload Logo"
 msgstr ""
 
-#: inc/functions/class--functions.php:1874
+#: inc/functions/class--functions.php:2028
 msgid "Remove Logo"
 msgstr ""
 
-#: inc/functions/class--functions.php:1875
+#: inc/functions/class--functions.php:2029
 msgid "Preview QR"
 msgstr ""
 
-#: inc/functions/class--functions.php:2213
+#: inc/functions/class--functions.php:2408
 msgid "Unknown"
 msgstr ""
 
-#: inc/functions/class--functions.php:2876
+#: inc/functions/class--functions.php:3086
 msgid "This code is already being checked in on another scanner. Try again in a moment."
 msgstr ""
 
-#: inc/functions/class--functions.php:2925
+#: inc/functions/class--functions.php:3136
 msgid "Timeslot ticket"
 msgstr ""
 
-#: inc/functions/class--functions.php:2940
+#: inc/functions/class--functions.php:3151
 msgid "Guest pass"
 msgstr ""
 
+#: inc/functions/class--functions.php:3310
+#: inc/functions/class--functions.php:3331
+msgid "The scanned code does not belong to a ticket or pass product"
+msgstr ""
+
 #. translators: 1: ticket, timeslot ticket, pass or guest pass. 2: start of the validity window. 3: end of it.
-#: inc/functions/class--functions.php:3098
+#: inc/functions/class--functions.php:3321
 #, php-format
 msgid "%1$s is outside its validity window (%2$s - %3$s)"
 msgstr ""
 
-#: inc/functions/class--functions.php:3108
-msgid "The scanned code does not belong to a ticket or pass product"
-msgstr ""
-
 #. translators: 1: ticket, timeslot ticket, pass or guest pass. 2: the maximum number of uses.
-#: inc/functions/class--functions.php:3119
+#: inc/functions/class--functions.php:3342
 #, php-format
 msgid "%1$s has already reached its maximum uses (%2$d)"
 msgstr ""
 
 #. translators: %s: ticket, timeslot ticket, pass or guest pass.
-#: inc/functions/class--functions.php:3138
+#: inc/functions/class--functions.php:3361
 #, php-format
 msgid "%s is on cooldown after a previous check-in"
 msgstr ""
 
-#: inc/functions/class--functions.php:3162
+#: inc/functions/class--functions.php:3385
 msgid "The check-in could not be recorded - nobody was let through, try again"
 msgstr ""
 
 #. translators: %s: ticket, timeslot ticket, pass or guest pass.
-#: inc/functions/class--functions.php:3174
+#: inc/functions/class--functions.php:3397
 #, php-format
 msgid "%s is valid and checked in"
 msgstr ""
 
-#: inc/functions/class--functions.php:3394
-#: inc/functions/class--functions.php:3484
-msgid "Timeslot Nano ID seems to be empty"
-msgstr ""
-
-#: inc/functions/class--functions.php:3409
-#: inc/functions/class--functions.php:3499
-msgid "Timeslot Ticket with given Nano ID does not seem to exist"
-msgstr ""
-
-#: inc/functions/class--functions.php:3444
-#: inc/functions/class--functions.php:3466
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2176
-msgid "Timeslot Ticket with ID"
-msgstr ""
-
-#: inc/functions/class--functions.php:3444
-#: inc/functions/class--functions.php:3466
-#: inc/functions/class--functions.php:3628
-#: inc/functions/class--functions.php:3650
-#: inc/functions/class--functions.php:3818
-msgid "has been reset"
-msgstr ""
-
-#: inc/functions/class--functions.php:3539
-#: inc/functions/class--functions.php:3562
-msgid "Cancelled Timeslot Ticket with Nano ID"
-msgstr ""
-
-#: inc/functions/class--functions.php:3578
-#: inc/functions/class--functions.php:3668
+#: inc/functions/class--functions.php:3597
 msgid "Ticket Nano ID seems to be empty"
 msgstr ""
 
-#: inc/functions/class--functions.php:3593
-#: inc/functions/class--functions.php:3683
+#: inc/functions/class--functions.php:3598
 msgid "Ticket with given Nano ID does not seem to exist"
 msgstr ""
 
-#: inc/functions/class--functions.php:3628
-#: inc/functions/class--functions.php:3650
-#: inc/ticket-wc-product/class--ticket-wc-product.php:1308
-msgid "Ticket with ID"
+#. translators: %s: ticket nano id
+#: inc/functions/class--functions.php:3600
+#, php-format
+msgid "Ticket with ID, %s, has been reset"
 msgstr ""
 
-#: inc/functions/class--functions.php:3723
-#: inc/functions/class--functions.php:3746
-msgid "Cancelled Ticket with Nano ID"
+#. translators: %s: ticket nano id
+#: inc/functions/class--functions.php:3602
+#, php-format
+msgid "Cancelled Ticket with Nano ID: %s"
 msgstr ""
 
-#: inc/functions/class--functions.php:3762
-#: inc/functions/class--functions.php:3853
+#: inc/functions/class--functions.php:3609
+msgid "Timeslot Nano ID seems to be empty"
+msgstr ""
+
+#: inc/functions/class--functions.php:3610
+msgid "Timeslot Ticket with given Nano ID does not seem to exist"
+msgstr ""
+
+#. translators: %s: timeslot ticket nano id
+#: inc/functions/class--functions.php:3612
+#, php-format
+msgid "Timeslot Ticket with ID, %s, has been reset"
+msgstr ""
+
+#. translators: %s: timeslot ticket nano id
+#: inc/functions/class--functions.php:3614
+#, php-format
+msgid "Cancelled Timeslot Ticket with Nano ID: %s"
+msgstr ""
+
+#: inc/functions/class--functions.php:3632
+msgid "Unknown ticket type"
+msgstr ""
+
+#: inc/functions/class--functions.php:3838
+#: inc/functions/class--functions.php:3930
 msgid "Pass Nano ID seems to be empty"
 msgstr ""
 
-#: inc/functions/class--functions.php:3818
-#: inc/pass-wc-product/class--pass-wc-product.php:1405
+#: inc/functions/class--functions.php:3895
+#: inc/pass-wc-product/class--pass-wc-product.php:892
 msgid "Pass with ID"
 msgstr ""
 
-#: inc/functions/class--functions.php:3832
-msgid "Resetted Anunalpass with Nano ID"
+#: inc/functions/class--functions.php:3895
+msgid "has been reset"
 msgstr ""
 
-#: inc/functions/class--functions.php:3907
-msgid "Cancelled Pass with ID"
-msgstr ""
-
-#: inc/functions/class--functions.php:3917
-msgid "Cancelled Pass with Nano ID"
-msgstr ""
-
-#: inc/functions/class--functions.php:3977
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:503
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1664
-msgid "Sunday"
-msgstr ""
-
-#: inc/functions/class--functions.php:3978
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:497
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1665
-msgid "Monday"
-msgstr ""
-
-#: inc/functions/class--functions.php:3979
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:498
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1666
-msgid "Tuesday"
-msgstr ""
-
-#: inc/functions/class--functions.php:3980
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:499
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1667
-msgid "Wednesday"
-msgstr ""
-
-#: inc/functions/class--functions.php:3981
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:500
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1668
-msgid "Thursday"
-msgstr ""
-
-#: inc/functions/class--functions.php:3982
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:501
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1669
-msgid "Friday"
-msgstr ""
-
-#: inc/functions/class--functions.php:3983
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:502
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1670
-msgid "Saturday"
-msgstr ""
-
-#: inc/functions/class--functions.php:3986
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1674
-msgid "Sun"
-msgstr ""
-
-#: inc/functions/class--functions.php:3987
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1675
-msgid "Mon"
-msgstr ""
-
-#: inc/functions/class--functions.php:3988
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1676
-msgid "Tue"
-msgstr ""
-
-#: inc/functions/class--functions.php:3989
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1677
-msgid "Wed"
+#: inc/functions/class--functions.php:3909
+msgid "Reset Pass with Nano ID"
 msgstr ""
 
 #: inc/functions/class--functions.php:3990
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1678
+msgid "Cancelled Pass with ID"
+msgstr ""
+
+#: inc/functions/class--functions.php:4004
+msgid "Cancelled Pass with Nano ID"
+msgstr ""
+
+#: inc/functions/class--functions.php:4064
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:505
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1685
+msgid "Sunday"
+msgstr ""
+
+#: inc/functions/class--functions.php:4065
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:499
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1686
+msgid "Monday"
+msgstr ""
+
+#: inc/functions/class--functions.php:4066
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:500
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1687
+msgid "Tuesday"
+msgstr ""
+
+#: inc/functions/class--functions.php:4067
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:501
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1688
+msgid "Wednesday"
+msgstr ""
+
+#: inc/functions/class--functions.php:4068
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:502
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1689
+msgid "Thursday"
+msgstr ""
+
+#: inc/functions/class--functions.php:4069
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:503
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1690
+msgid "Friday"
+msgstr ""
+
+#: inc/functions/class--functions.php:4070
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:504
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1691
+msgid "Saturday"
+msgstr ""
+
+#: inc/functions/class--functions.php:4073
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1695
+msgid "Sun"
+msgstr ""
+
+#: inc/functions/class--functions.php:4074
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1696
+msgid "Mon"
+msgstr ""
+
+#: inc/functions/class--functions.php:4075
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1697
+msgid "Tue"
+msgstr ""
+
+#: inc/functions/class--functions.php:4076
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1698
+msgid "Wed"
+msgstr ""
+
+#: inc/functions/class--functions.php:4077
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1699
 msgid "Thu"
 msgstr ""
 
-#: inc/functions/class--functions.php:3991
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1679
+#: inc/functions/class--functions.php:4078
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1700
 msgid "Fri"
 msgstr ""
 
-#: inc/functions/class--functions.php:3992
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1680
+#: inc/functions/class--functions.php:4079
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1701
 msgid "Sat"
 msgstr ""
 
-#: inc/functions/class--functions.php:3995
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1685
+#: inc/functions/class--functions.php:4082
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1706
 msgid "Su"
 msgstr ""
 
-#: inc/functions/class--functions.php:3996
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1686
+#: inc/functions/class--functions.php:4083
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1707
 msgid "Mo"
 msgstr ""
 
-#: inc/functions/class--functions.php:3997
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1687
+#: inc/functions/class--functions.php:4084
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1708
 msgid "Tu"
 msgstr ""
 
-#: inc/functions/class--functions.php:3998
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1688
+#: inc/functions/class--functions.php:4085
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1709
 msgid "We"
 msgstr ""
 
-#: inc/functions/class--functions.php:3999
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1689
+#: inc/functions/class--functions.php:4086
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1710
 msgid "Th"
 msgstr ""
 
-#: inc/functions/class--functions.php:4000
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1690
+#: inc/functions/class--functions.php:4087
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1711
 msgid "Fr"
 msgstr ""
 
-#: inc/functions/class--functions.php:4001
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1691
+#: inc/functions/class--functions.php:4088
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1712
 msgid "Sa"
 msgstr ""
 
-#: inc/functions/class--functions.php:4018
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1710
+#: inc/functions/class--functions.php:4105
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1731
 msgid "Jan"
 msgstr ""
 
-#: inc/functions/class--functions.php:4019
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1711
+#: inc/functions/class--functions.php:4106
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1732
 msgid "Feb"
 msgstr ""
 
-#: inc/functions/class--functions.php:4020
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1712
+#: inc/functions/class--functions.php:4107
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1733
 msgid "Mar"
 msgstr ""
 
-#: inc/functions/class--functions.php:4021
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1713
+#: inc/functions/class--functions.php:4108
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1734
 msgid "Apr"
 msgstr ""
 
-#: inc/functions/class--functions.php:4023
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1715
+#: inc/functions/class--functions.php:4110
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1736
 msgid "Jun"
 msgstr ""
 
-#: inc/functions/class--functions.php:4024
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1716
+#: inc/functions/class--functions.php:4111
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1737
 msgid "Jul"
 msgstr ""
 
-#: inc/functions/class--functions.php:4025
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1717
+#: inc/functions/class--functions.php:4112
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1738
 msgid "Aug"
 msgstr ""
 
-#: inc/functions/class--functions.php:4026
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1718
+#: inc/functions/class--functions.php:4113
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1739
 msgid "Sep"
 msgstr ""
 
-#: inc/functions/class--functions.php:4027
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1719
+#: inc/functions/class--functions.php:4114
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1740
 msgid "Oct"
 msgstr ""
 
-#: inc/functions/class--functions.php:4028
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1720
+#: inc/functions/class--functions.php:4115
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1741
 msgid "Nov"
 msgstr ""
 
-#: inc/functions/class--functions.php:4029
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1721
+#: inc/functions/class--functions.php:4116
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1742
 msgid "Dec"
 msgstr ""
 
-#: inc/functions/class--functions.php:4031
-#: inc/scanner/class--scanner.php:251
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:156
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1723
+#: inc/functions/class--functions.php:4118
+#: inc/scanner/class--scanner.php:252
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:158
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1744
 msgid "Today"
 msgstr ""
 
-#: inc/functions/class--functions.php:4032
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:157
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1724
+#: inc/functions/class--functions.php:4119
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:159
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1745
 msgid "Clear"
 msgstr ""
 
-#: inc/functions/class--functions.php:4113
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:185
+#: inc/functions/class--functions.php:4200
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:187
 msgid "No date yet"
 msgstr ""
 
-#: inc/functions/class--functions.php:4116
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1509
+#: inc/functions/class--functions.php:4203
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1529
 msgid "Select a date"
 msgstr ""
 
-#: inc/functions/class--functions.php:4118
+#: inc/functions/class--functions.php:4205
 msgid "Pick a start date before adding this to the cart."
 msgstr ""
 
-#: inc/functions/class--functions.php:4297
+#: inc/functions/class--functions.php:4384
 msgid "Maximum uses"
 msgstr ""
 
-#: inc/functions/class--functions.php:4308
+#: inc/functions/class--functions.php:4395
 msgid "Date"
 msgstr ""
 
-#: inc/functions/class--functions.php:4341
+#: inc/functions/class--functions.php:4428
 msgid "Purchasable between"
 msgstr ""
 
 #. translators: 1: first date the product can be bought. 2: last date it can be bought.
-#: inc/functions/class--functions.php:4344
+#: inc/functions/class--functions.php:4431
 #, php-format
 msgid "%1$s - %2$s"
 msgstr ""
 
-#: inc/functions/class--functions.php:4399
-#: inc/ticket-dashboard/class--ticket-dashboard.php:266
-#: inc/ticket-dashboard/class--ticket-dashboard.php:521
-#: inc/ticket-wc-product/class--ticket-wc-product.php:1004
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:258
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:518
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2783
-msgid "Unused"
-msgstr ""
-
-#: inc/functions/class--functions.php:4400
-#: inc/ticket-dashboard/class--ticket-dashboard.php:516
-#: inc/ticket-wc-product/class--ticket-wc-product.php:998
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:513
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2777
-msgid "Partial"
-msgstr ""
-
-#: inc/functions/class--functions.php:4401
-#: inc/ticket-dashboard/class--ticket-dashboard.php:501
-#: inc/ticket-dashboard/class--ticket-dashboard.php:543
-#: inc/ticket-wc-myaccount/template/page-content.php:104
-#: inc/ticket-wc-product/class--ticket-wc-product.php:993
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:498
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:544
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2772
-msgid "Used"
-msgstr ""
-
-#: inc/functions/class--functions.php:4402
-#: inc/pass-dashboard/class--pass-dashboard.php:367
-#: inc/pass-dashboard/class--pass-dashboard.php:521
+#: inc/functions/class--functions.php:4489
+#: inc/pass-dashboard/class--pass-dashboard.php:37
+#: inc/pass-dashboard/class--pass-dashboard.php:199
+#: inc/pass-dashboard/class--pass-dashboard.php:218
 #: inc/pass-wc-myaccount/template/page-content.php:71
 #: inc/ticket-wc-myaccount/template/page-content.php:119
 msgid "Active"
 msgstr ""
 
-#: inc/functions/class--functions.php:4403
-#: inc/pass-dashboard/class--pass-dashboard.php:513
-#: inc/pass-wc-myaccount/template/page-content.php:61
-#: inc/ticket-dashboard/class--ticket-dashboard.php:506
-#: inc/ticket-wc-myaccount/template/page-content.php:109
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:503
-msgid "Expired"
-msgstr ""
-
-#: inc/functions/class--functions.php:4404
-#: inc/pass-dashboard/class--pass-dashboard.php:517
-#: inc/pass-wc-myaccount/template/page-content.php:66
-#: inc/ticket-dashboard/class--ticket-dashboard.php:511
-#: inc/ticket-wc-myaccount/template/page-content.php:114
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:508
-msgid "Not valid yet"
-msgstr ""
-
-#: inc/functions/class--functions.php:4405
-#: inc/pass-dashboard/class--pass-dashboard.php:413
-#: inc/pass-dashboard/class--pass-dashboard.php:509
-#: inc/pass-wc-myaccount/template/page-content.php:56
-#: inc/ticket-dashboard/class--ticket-dashboard.php:302
-#: inc/ticket-dashboard/class--ticket-dashboard.php:496
-#: inc/ticket-dashboard/class--ticket-dashboard.php:543
-#: inc/ticket-wc-myaccount/template/page-content.php:99
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:295
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:493
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:544
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:800
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:820
-msgid "Cancelled"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:134
-#: inc/pass-dashboard/class--pass-dashboard.php:224
-#: inc/pass-dashboard/class--pass-dashboard.php:348
-#: inc/pass-dashboard/class--pass-dashboard.php:393
-#: inc/ticket-dashboard/class--ticket-dashboard.php:139
-#: inc/ticket-dashboard/class--ticket-dashboard.php:246
-#: inc/ticket-dashboard/class--ticket-dashboard.php:284
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:133
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:240
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:276
-msgid "This action is only allowed for site admins"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:140
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:94
-msgid "Row ID not found"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:147
-msgid "Missing Image extension"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:153
-msgid "Invalid image extension"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:159
-#: inc/pass-dashboard/class--pass-dashboard.php:237
-#: inc/ticket-dashboard/class--ticket-dashboard.php:152
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:144
-msgid "User ID not found"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:166
-#: inc/pass-dashboard/class--pass-dashboard.php:244
-#: inc/pass-dashboard/class--pass-dashboard.php:354
-#: inc/pass-dashboard/class--pass-dashboard.php:399
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:93
-#: inc/ticket-dashboard/class--ticket-dashboard.php:159
-#: inc/ticket-dashboard/class--ticket-dashboard.php:252
-#: inc/ticket-dashboard/class--ticket-dashboard.php:290
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:150
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:246
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:282
-msgid "Nano ID not found"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:172
-msgid "Invalid Nano ID"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:179
-#: inc/pass-dashboard/class--pass-dashboard.php:252
-#: inc/ticket-dashboard/class--ticket-dashboard.php:166
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:157
-msgid "User with the given ID, was not found"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:206
-msgid "Pass Profile image have successfully been removed"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:230
-#: inc/ticket-dashboard/class--ticket-dashboard.php:145
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:138
-msgid "Order ID not found"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:271
-#: inc/ticket-dashboard/class--ticket-dashboard.php:184
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:178
-msgid "No matching row found for the provided Nano ID"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:278
-#: inc/ticket-dashboard/class--ticket-dashboard.php:190
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:184
-msgid "Order not found"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:292
+#: inc/pass-dashboard/class--pass-dashboard.php:80
 msgid "No matching order item found for the provided Order Line ID"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:301
-msgid "The product this pass was bought from no longer exists"
+#: inc/pass-dashboard/class--pass-dashboard.php:126
+msgid "Invalid request"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:324
-#: inc/ticket-dashboard/class--ticket-dashboard.php:224
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:218
-msgid "Email Message was empty, so no email was send"
+#: inc/pass-dashboard/class--pass-dashboard.php:133
+msgid "No profile image was found on that pass"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:332
-#: inc/ticket-dashboard/class--ticket-dashboard.php:232
-msgid "Ticket has successfully been resent to"
+#: inc/pass-dashboard/class--pass-dashboard.php:142
+msgid "Pass Profile image have successfully been removed"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:368
-msgid "Pass have successfully been reset"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:414
-msgid "Pass have successfully been cancelled"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:464
-#: inc/pass-dashboard/class--pass-dashboard.php:465
-#: inc/pass-dashboard/class--pass-dashboard.php:466
-#: inc/ticket-dashboard/class--ticket-dashboard.php:354
-#: inc/ticket-dashboard/class--ticket-dashboard.php:355
-#: inc/ticket-dashboard/class--ticket-dashboard.php:356
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:347
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:348
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:349
-msgid "Search"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:480
+#: inc/pass-dashboard/class--pass-dashboard.php:177
 msgid "Buyer"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:481
+#: inc/pass-dashboard/class--pass-dashboard.php:178
 msgid "Profile Image"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:482
+#: inc/pass-dashboard/class--pass-dashboard.php:179
 msgid "Holder Name"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:484
-#: inc/ticket-dashboard/class--ticket-dashboard.php:372
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:366
-msgid "Status"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:486
-msgid "Check-in's"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:488
-#: inc/ticket-dashboard/class--ticket-dashboard.php:376
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:370
+#: inc/pass-dashboard/class--pass-dashboard.php:185
+#: inc/ticket-dashboard/class--ticket-dashboard.php:70
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:72
 msgid "Order"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:489
-#: inc/ticket-dashboard/class--ticket-dashboard.php:377
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:371
-msgid "Created"
-msgstr ""
-
-#: inc/pass-dashboard/class--pass-dashboard.php:490
-#: inc/ticket-dashboard/class--ticket-dashboard.php:378
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:372
+#: inc/pass-dashboard/class--pass-dashboard.php:187
+#: inc/ticket-dashboard/class--ticket-dashboard.php:72
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:74
 msgid "Actions"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:565
+#: inc/pass-dashboard/class--pass-dashboard.php:285
+msgid "(deleted user)"
+msgstr ""
+
+#: inc/pass-dashboard/class--pass-dashboard.php:294
 msgid "Delete Image"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:585
-#: inc/ticket-dashboard/class--ticket-dashboard.php:557
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:558
-msgid "Reset"
+#: inc/pass-dashboard/class--pass-dashboard.php:347
+msgid "Type"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:590
-#: inc/ticket-dashboard/class--ticket-dashboard.php:552
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:553
-msgid "Resend"
+#: inc/pass-dashboard/class--pass-dashboard.php:350
+msgid "Parent pass ID"
 msgstr ""
 
-#: inc/pass-dashboard/class--pass-dashboard.php:828
-#: inc/ticket-dashboard/class--ticket-dashboard.php:530
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:527
-msgid "(deleted product)"
+#: inc/pass-dashboard/class--pass-dashboard.php:351
+msgid "Buyer user ID"
 msgstr ""
 
-#: inc/pass-settings/class--pass-settings.php:100
-#: inc/pass-settings/class--pass-settings.php:101
-#: inc/pass-wc-product/class--pass-wc-product.php:249
+#: inc/pass-dashboard/class--pass-dashboard.php:352
+msgid "Buyer email"
+msgstr ""
+
+#: inc/pass-dashboard/class--pass-dashboard.php:353
+msgid "Holder name"
+msgstr ""
+
+#: inc/pass-settings/class--pass-settings.php:38
+#: inc/pass-wc-product/class--pass-wc-product.php:259
 msgid "Pass Settings"
 msgstr ""
 
-#: inc/pass-settings/class--pass-settings.php:209
+#: inc/pass-settings/class--pass-settings.php:39
 #: inc/pass-settings/setting-pages/pass-page-content.php:18
-#: inc/pass-wc-product/class--pass-wc-product.php:1686
+#: inc/pass-wc-product/class--pass-wc-product.php:1206
 msgid "Add a name for each person this pass covers. You can optionally email someone their own copy of the pass."
 msgstr ""
 
-#: inc/pass-settings/class--pass-settings.php:231
-msgid "One of the pass colors is not a valid HEX format color"
+#: inc/pass-settings/class--pass-settings.php:40
+msgid "Pass settings have successfully been updated"
 msgstr ""
 
-#: inc/pass-settings/class--pass-settings.php:248
-msgid "Pass settings have successfully been updated"
+#: inc/pass-settings/class--pass-settings.php:41
+msgid "One of the pass colors is not a valid HEX format color"
 msgstr ""
 
 #: inc/pass-settings/setting-pages/pass-page-content.php:69
@@ -1878,6 +1960,10 @@ msgstr ""
 msgid "Are you sure the image complies with our guidelines? You can NOT change the image afterwards"
 msgstr ""
 
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:94
+msgid "Row ID not found"
+msgstr ""
+
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:95
 msgid "File input not found"
 msgstr ""
@@ -1891,7 +1977,7 @@ msgid "Please select a file"
 msgstr ""
 
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:98
-msgid "File size is greater than 5MB"
+msgid "File size is greater than 8MB"
 msgstr ""
 
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:99
@@ -1912,14 +1998,14 @@ msgstr ""
 
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:206
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:280
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:416
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:420
 #: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:210
 msgid "Something went wrong"
 msgstr ""
 
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:212
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:286
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:422
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:426
 #: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:216
 msgid "You must be logged in to upload an image"
 msgstr ""
@@ -1927,20 +2013,20 @@ msgstr ""
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:218
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:292
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:298
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:444
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:448
 #: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:222
 msgid "Nano ID seems to be missing"
 msgstr ""
 
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:224
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:438
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:442
 #: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:228
 msgid "Row ID seems to be missing"
 msgstr ""
 
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:246
 #: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:320
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:475
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:479
 msgid "Failed to find pass with the given ID"
 msgstr ""
 
@@ -1948,61 +2034,75 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:379
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:383
 msgid "Error occured when trying to get guest pass's"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:396
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:400
 msgid "Sucessfully fetched all guest pass's."
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:428
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:432
 msgid "Failed to upload iamge"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:450
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:454
 msgid "Compressions functions seems not to be available"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:483
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:487
 msgid "Profile image upload is not enabled for this product"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:489
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:496
+msgid "A profile image has already been uploaded for this pass and cannot be changed."
+msgstr ""
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:502
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:520
 msgid "No image or invalid image uploaded"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:496
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:504
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:512
-msgid "Not image or invalid image uploaded"
-msgstr ""
-
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:519
-msgid "File is not an image"
-msgstr ""
-
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:535
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:513
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:575
 msgid "The uploaded file is too big"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:546
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:514
+msgid "The upload did not complete. Please try again."
+msgstr ""
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:527
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:543
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:551
+msgid "Not image or invalid image uploaded"
+msgstr ""
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:559
+msgid "File is not an image"
+msgstr ""
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:588
 msgid "The image compression method selected for this product is not available on this server"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:560
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:602
 msgid "No valid Image compression for the given mime type"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:566
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:608
 msgid "The image could not be read"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:607
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:664
 msgid "No valid Image compression algo selected for this product"
 msgstr ""
 
-#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:635
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:672
+msgid "The image could not be saved. Please try again or contact the shop."
+msgstr ""
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:700
 msgid "You have successfully uploaded an image to your membership card."
 msgstr ""
 
@@ -2023,8 +2123,7 @@ msgstr ""
 msgid "Product Not Found"
 msgstr ""
 
-#. translators: %s: name of the pass product the QR code belongs to.
-#. translators: %s: name of the ticket product the QR code belongs to.
+#. translators: %s: name of the product the QR code belongs to.
 #: inc/pass-wc-myaccount/template/page-content.php:82
 #: inc/ticket-wc-myaccount/template/page-content.php:140
 #, php-format
@@ -2039,448 +2138,442 @@ msgstr ""
 msgid "Save Photo"
 msgstr ""
 
-#: inc/pass-wc-myaccount/template/page-content.php:157
+#: inc/pass-wc-myaccount/template/page-content.php:159
 #: inc/ticket-wc-myaccount/template/page-content.php:183
 msgid "Download"
 msgstr ""
 
-#: inc/pass-wc-myaccount/template/page-content.php:182
+#: inc/pass-wc-myaccount/template/page-content.php:184
 msgid "Scan one of these codes at check-in."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:105
-#: inc/ticket-wc-product/class--ticket-wc-product.php:92
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:161
+#: inc/pass-wc-product/class--pass-wc-product.php:115
+#: inc/ticket-wc-product/class--ticket-wc-product.php:94
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:163
 msgid "Upload/Insert Logo"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:106
-#: inc/ticket-wc-product/class--ticket-wc-product.php:93
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:162
+#: inc/pass-wc-product/class--pass-wc-product.php:116
+#: inc/ticket-wc-product/class--ticket-wc-product.php:95
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:164
 msgid "Use Selected"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:109
-#: inc/ticket-wc-product/class--ticket-wc-product.php:96
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:169
+#: inc/pass-wc-product/class--pass-wc-product.php:119
+#: inc/ticket-wc-product/class--ticket-wc-product.php:98
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:171
 msgid "The preview could not be generated. Please try again."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:150
+#: inc/pass-wc-product/class--pass-wc-product.php:161
 msgid "Pass Product"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:256
+#: inc/pass-wc-product/class--pass-wc-product.php:266
 msgid "Pass QR"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:263
+#: inc/pass-wc-product/class--pass-wc-product.php:273
 msgid "Guest Pass Settings"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:270
+#: inc/pass-wc-product/class--pass-wc-product.php:280
 msgid "Guest Pass QR"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:360
+#: inc/pass-wc-product/class--pass-wc-product.php:370
 msgid "Guest Passes"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:368
+#: inc/pass-wc-product/class--pass-wc-product.php:378
 msgid "Enable guest pass options for customers who purchase this product."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:374
+#: inc/pass-wc-product/class--pass-wc-product.php:384
 msgid "Number of Guest Pass's"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:378
+#: inc/pass-wc-product/class--pass-wc-product.php:388
 msgid "How many guest passes a customer receives when purchasing this product."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:389
+#: inc/pass-wc-product/class--pass-wc-product.php:399
 msgid "Guest Pass Checkin Cooldown"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:390
+#: inc/pass-wc-product/class--pass-wc-product.php:400
 msgid "The minimum time required between check-ins on a guest pass that allows multiple uses."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:397
+#: inc/pass-wc-product/class--pass-wc-product.php:407
 msgid "Valid After Parent Check-in"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:398
+#: inc/pass-wc-product/class--pass-wc-product.php:408
 msgid "How long after the primary pass is checked in that its guest passes remain valid for check-in."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:426
-#: inc/ticket-wc-product/class--ticket-wc-product.php:411
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:580
-msgid "Product Note"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:427
-#: inc/ticket-wc-product/class--ticket-wc-product.php:412
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:581
-msgid "Max 350 characters"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:435
-#: inc/ticket-wc-product/class--ticket-wc-product.php:420
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:588
-msgid "Note"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:437
-msgid "Shown on the pass PDF, in the customer emails, on the order view and in My Account."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:462
-#: inc/ticket-wc-product/class--ticket-wc-product.php:447
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:614
-msgid "Access & Usage"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:469
-#: inc/ticket-wc-product/class--ticket-wc-product.php:454
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:621
-msgid "Max Uses"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:472
-msgid "The maximum number of times a pass can be checked in before further check-ins are rejected."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:483
-#: inc/pass-wc-product/class--pass-wc-product.php:584
-#: inc/ticket-wc-product/class--ticket-wc-product.php:468
-#: inc/ticket-wc-product/class--ticket-wc-product.php:569
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:635
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:753
-msgid "Show On Product Page"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:484
-#: inc/ticket-wc-product/class--ticket-wc-product.php:469
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:636
-msgid "Enable this to list the maximum number of uses in the details table on the product page."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:505
-#: inc/ticket-wc-product/class--ticket-wc-product.php:490
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:667
-msgid "Check-in Rules"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:511
-#: inc/ticket-wc-product/class--ticket-wc-product.php:496
-msgid "Checkin Cooldown"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:512
-msgid "The minimum time required between check-ins on a pass that allows multiple uses."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:548
-#: inc/ticket-wc-product/class--ticket-wc-product.php:533
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:717
-msgid "Sales Window"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:554
-#: inc/ticket-wc-product/class--ticket-wc-product.php:539
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:723
-msgid "Sales Timespan"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:555
-#: inc/ticket-wc-product/class--ticket-wc-product.php:540
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:724
-msgid "Enable this to restrict purchasing to a specific date range - the product can only be bought while today's date falls within it."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:562
-#: inc/ticket-wc-product/class--ticket-wc-product.php:547
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:731
-msgid "Sales Timespan, Start Date"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:563
-#: inc/ticket-wc-product/class--ticket-wc-product.php:548
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:732
-msgid "The date from which this product can be purchased."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:573
-#: inc/ticket-wc-product/class--ticket-wc-product.php:558
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:742
-msgid "Sales Timespan, End Date"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:574
-#: inc/ticket-wc-product/class--ticket-wc-product.php:559
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:743
-msgid "The date after which this product can no longer be purchased."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:585
-msgid "Enable this to list the dates between which the pass can be bought in the details table on the product page."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:627
-#: inc/ticket-wc-product/class--ticket-wc-product.php:612
-msgid "Validity Window"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:633
-#: inc/pass-wc-product/class--pass-wc-product.php:641
-msgid "Predefined Start Date"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:634
-msgid "Enable this to make the pass valid from a fixed date, instead of the validity period starting the moment it is purchased."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:642
-msgid "The fixed date the pass becomes valid from, regardless of when it was purchased."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:655
-msgid "Customer Selected Start Date"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:656
-msgid "Enable this to let the customer pick the date the pass is valid from, on the product page. Cannot be combined with a predefined start date."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:666
-#: inc/ticket-wc-product/class--ticket-wc-product.php:651
-msgid "Selectable From"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:667
-#: inc/ticket-wc-product/class--ticket-wc-product.php:652
-msgid "The earliest date the customer can pick on the product page."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:680
-#: inc/ticket-wc-product/class--ticket-wc-product.php:665
-msgid "Selectable To"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:681
-#: inc/ticket-wc-product/class--ticket-wc-product.php:666
-msgid "The latest date the customer can pick on the product page."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:693
-#: inc/ticket-wc-product/class--ticket-wc-product.php:678
-msgid "Valid Duration"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:694
-msgid "How long a pass is valid, from the point of purchase."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:702
-#: inc/ticket-wc-product/class--ticket-wc-product.php:687
-msgid "Show Date On Product Page"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:703
-#: inc/ticket-wc-product/class--ticket-wc-product.php:688
-msgid "Enable this to list the predefined date in the details table on the product page."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:715
-#: inc/ticket-wc-product/class--ticket-wc-product.php:700
-msgid "Show Valid from On Product Page"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:716
-msgid "Enable this to list the date the pass becomes valid in the details table on the product page."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:723
-#: inc/ticket-wc-product/class--ticket-wc-product.php:708
-msgid "Show Valid to On Product Page"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:724
-msgid "Enable this to list the date the pass expires in the details table on the product page."
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:756
+#: inc/pass-wc-product/class--pass-wc-product.php:433
 msgid "Not available"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:772
+#: inc/pass-wc-product/class--pass-wc-product.php:437
+msgid "pass"
+msgstr ""
+
+#: inc/pass-wc-product/class--pass-wc-product.php:442
 msgid "Profile Photos"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:778
+#: inc/pass-wc-product/class--pass-wc-product.php:448
 msgid "Profile Image Upload"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:780
+#: inc/pass-wc-product/class--pass-wc-product.php:450
 msgid "Enable profile photo upload for customers who purchase this product."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:786
+#: inc/pass-wc-product/class--pass-wc-product.php:454
 msgid "Image Compression Algorithm"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:790
+#: inc/pass-wc-product/class--pass-wc-product.php:458
 msgid "Controls which library compresses uploaded profile photos. If no options are available, your host has neither the GD nor ImageMagick extension installed, so users won't be able to upload a photo."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:797
+#: inc/pass-wc-product/class--pass-wc-product.php:462
 msgid "Max Image Size (MB)"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:801
+#: inc/pass-wc-product/class--pass-wc-product.php:466
 msgid "The maximum file size, in MB, allowed for an uploaded profile photo."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1040
+#: inc/pass-wc-product/class--pass-wc-product.php:606
 msgid "Pass max usage does not seem to be set"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1049
-#: inc/ticket-wc-product/class--ticket-wc-product.php:1058
+#: inc/pass-wc-product/class--pass-wc-product.php:615
+#: inc/ticket-wc-product/class--ticket-wc-product.php:567
 msgid "is missing a valid duration value"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1315
+#: inc/pass-wc-product/class--pass-wc-product.php:680
+msgid "Could not create a customer account for the gifted pass recipient"
+msgstr ""
+
+#: inc/pass-wc-product/class--pass-wc-product.php:802
 msgid "Pass('s) for order line created"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1355
+#: inc/pass-wc-product/class--pass-wc-product.php:842
 msgid "Pass for this order line already seems to be cancelled"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1405
+#: inc/pass-wc-product/class--pass-wc-product.php:892
 msgid "cancelled from order"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1410
+#: inc/pass-wc-product/class--pass-wc-product.php:897
 msgid "All related Pass's have been cancelled"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1519
-#: inc/ticket-wc-product/class--ticket-wc-product.php:261
+#: inc/pass-wc-product/class--pass-wc-product.php:1015
+#: inc/ticket-wc-product/class--ticket-wc-product.php:264
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2374
+msgid "This product is not available for purchase right now."
+msgstr ""
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1023
+msgid "Please enter a name for every person on this pass."
+msgstr ""
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1030
+msgid "Please enter a first and last name for every person on this pass."
+msgstr ""
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1035
+msgid "Please enter a valid email address for every person you chose to email."
+msgstr ""
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1046
+#: inc/ticket-wc-product/class--ticket-wc-product.php:274
 msgid "Please pick a start date before adding this to the cart."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1532
+#: inc/pass-wc-product/class--pass-wc-product.php:1059
 msgid "Please pick a date within the dates offered for this pass."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1570
-msgid "Missing pass person information"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:1575
-msgid "The quantity selected and the number of passes do not match"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:1626
+#: inc/pass-wc-product/class--pass-wc-product.php:1146
 msgid "Name"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1708
+#: inc/pass-wc-product/class--pass-wc-product.php:1228
 msgid "Select a Start Date"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1709
+#: inc/pass-wc-product/class--pass-wc-product.php:1229
 msgid "Pick the date this pass should be valid from."
 msgstr ""
 
 #. translators: %d: number of people on the pass.
-#: inc/pass-wc-product/class--pass-wc-product.php:1715
+#: inc/pass-wc-product/class--pass-wc-product.php:1235
 #, php-format
 msgid "%d person"
 msgstr ""
 
 #. translators: %d: number of people on the pass.
-#: inc/pass-wc-product/class--pass-wc-product.php:1715
+#: inc/pass-wc-product/class--pass-wc-product.php:1235
 #, php-format
 msgid "%d people"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1723
+#: inc/pass-wc-product/class--pass-wc-product.php:1243
 msgid "One fewer person"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1725
+#: inc/pass-wc-product/class--pass-wc-product.php:1245
 msgid "One more person"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1738
+#: inc/pass-wc-product/class--pass-wc-product.php:1258
 msgid "Email this person their own pass"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1741
+#: inc/pass-wc-product/class--pass-wc-product.php:1261
 msgid "Enter a first and last name."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1743
+#: inc/pass-wc-product/class--pass-wc-product.php:1263
 msgid "Email address"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1744
+#: inc/pass-wc-product/class--pass-wc-product.php:1264
 msgid "Enter a valid email address."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1745
+#: inc/pass-wc-product/class--pass-wc-product.php:1265
 msgid "They get their own copy of the pass at this address."
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1749
+#: inc/pass-wc-product/class--pass-wc-product.php:1269
 msgid "+ Add another person"
 msgstr ""
 
 #. translators: 1: number of people named so far, 2: total number of people on the pass.
-#: inc/pass-wc-product/class--pass-wc-product.php:1754
+#: inc/pass-wc-product/class--pass-wc-product.php:1274
 #, php-format
 msgid "%1$s of %2$s named"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1788
-#: inc/ticket-wc-product/class--ticket-wc-product.php:932
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2713
+#: inc/product-type/class--product-type.php:98
 msgid "Could not find the nano id"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1794
-#: inc/ticket-wc-product/class--ticket-wc-product.php:938
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2719
-msgid "Could not find the user id"
+#: inc/product-type/class--product-type.php:105
+msgid "Could not find the item with the given nano id"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1800
-#: inc/ticket-wc-product/class--ticket-wc-product.php:944
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2725
-msgid "Could not find the max uses"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:1821
-msgid "Could not find the pass with the given nano id"
-msgstr ""
-
-#: inc/pass-wc-product/class--pass-wc-product.php:1828
-#: inc/ticket-wc-product/class--ticket-wc-product.php:972
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2750
+#: inc/product-type/class--product-type.php:111
 msgid "You are not permitted to do this action"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1838
-msgid "Could not check in the pass"
+#: inc/product-type/class--product-type.php:118
+msgid "Could not check in"
 msgstr ""
 
-#: inc/pass-wc-product/class--pass-wc-product.php:1853
-msgid "Pass successfully checked in"
+#: inc/product-type/class--product-type.php:125
+msgid "Successfully checked in"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:179
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:582
+msgid "Product Note"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:180
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:583
+msgid "Max 350 characters"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:187
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:590
+msgid "Note"
+msgstr ""
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:190
+#, php-format
+msgid "Shown on the %s PDF, in the customer emails, on the order view and in My Account."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:201
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:616
+msgid "Access & Usage"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:207
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:623
+msgid "Max Uses"
+msgstr ""
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:211
+#, php-format
+msgid "The maximum number of times a %s can be checked in before further check-ins are rejected."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:216
+#: inc/product-type/class--product-type.php:281
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:637
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:755
+msgid "Show On Product Page"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:217
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:638
+msgid "Enable this to list the maximum number of uses in the details table on the product page."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:227
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:669
+msgid "Check-in Rules"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:233
+msgid "Checkin Cooldown"
+msgstr ""
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:235
+#, php-format
+msgid "The minimum time required between check-ins on a %s that allows multiple uses."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:252
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:719
+msgid "Sales Window"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:258
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:725
+msgid "Sales Timespan"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:259
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:726
+msgid "Enable this to restrict purchasing to a specific date range - the product can only be bought while today's date falls within it."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:264
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:733
+msgid "Sales Timespan, Start Date"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:265
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:734
+msgid "The date from which this product can be purchased."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:272
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:744
+msgid "Sales Timespan, End Date"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:273
+msgid "The last date on which this product can be purchased."
+msgstr ""
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:283
+#, php-format
+msgid "Enable this to list the dates between which the %s can be bought in the details table on the product page."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:307
+msgid "Validity Window"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:313
+#: inc/product-type/class--product-type.php:320
+msgid "Predefined Start Date"
+msgstr ""
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:315
+#, php-format
+msgid "Enable this to make the %s valid from a fixed date, instead of the validity period starting the moment it is purchased."
+msgstr ""
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:322
+#, php-format
+msgid "The fixed date the %s becomes valid from, regardless of when it was purchased."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:331
+msgid "Customer Selected Start Date"
+msgstr ""
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:333
+#, php-format
+msgid "Enable this to let the customer pick the date the %s is valid from, on the product page. Cannot be combined with a predefined start date."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:338
+msgid "Selectable From"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:339
+msgid "The earliest date the customer can pick on the product page."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:347
+msgid "Selectable To"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:348
+msgid "The latest date the customer can pick on the product page."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:356
+msgid "Valid Duration"
+msgstr ""
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:358
+#, php-format
+msgid "How long a %s is valid, from the point of purchase."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:363
+msgid "Show Date On Product Page"
+msgstr ""
+
+#: inc/product-type/class--product-type.php:364
+msgid "Enable this to list the predefined date in the details table on the product page."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:370
+msgid "Show Valid from On Product Page"
+msgstr ""
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:372
+#, php-format
+msgid "Enable this to list the date the %s becomes valid in the details table on the product page."
+msgstr ""
+
+#: inc/product-type/class--product-type.php:378
+msgid "Show Valid to On Product Page"
+msgstr ""
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:380
+#, php-format
+msgid "Enable this to list the date the %s expires in the details table on the product page."
 msgstr ""
 
 #: inc/scanner/class--scanner.php:183
@@ -2492,7 +2585,7 @@ msgid "Log in as someone else"
 msgstr ""
 
 #: inc/scanner/class--scanner.php:230
-#: inc/scanner/class--scanner.php:291
+#: inc/scanner/class--scanner.php:296
 msgid "Starting camera..."
 msgstr ""
 
@@ -2532,71 +2625,95 @@ msgstr ""
 msgid "Session expired - reload this page"
 msgstr ""
 
-#: inc/scanner/class--scanner.php:244
+#: inc/scanner/class--scanner.php:240
+msgid "That is not a ticket code or check-in link from this site."
+msgstr ""
+
+#: inc/scanner/class--scanner.php:245
 msgid "Just now"
 msgstr ""
 
 #. translators: %d: number of minutes since the check-in, e.g. "5m ago".
-#: inc/scanner/class--scanner.php:246
+#: inc/scanner/class--scanner.php:247
 #, php-format
 msgid "%dm ago"
 msgstr ""
 
 #. translators: %d: number of hours since the check-in, e.g. "3h ago".
-#: inc/scanner/class--scanner.php:248
+#: inc/scanner/class--scanner.php:249
 #, php-format
 msgid "%dh ago"
 msgstr ""
 
 #. translators: %d: number of days since the check-in, e.g. "2d ago".
-#: inc/scanner/class--scanner.php:250
+#: inc/scanner/class--scanner.php:251
 #, php-format
 msgid "%dd ago"
 msgstr ""
 
-#: inc/scanner/class--scanner.php:252
+#: inc/scanner/class--scanner.php:253
 msgid "Yesterday"
 msgstr ""
 
-#: inc/scanner/class--scanner.php:276
+#: inc/scanner/class--scanner.php:281
 msgid "Check-in scanner"
 msgstr ""
 
-#: inc/scanner/class--scanner.php:285
-#: inc/scanner/class--scanner.php:304
+#: inc/scanner/class--scanner.php:290
+#: inc/scanner/class--scanner.php:314
 msgid "Menu"
 msgstr ""
 
-#: inc/scanner/class--scanner.php:292
+#: inc/scanner/class--scanner.php:297
+#: inc/scanner/class--scanner.php:338
 msgid "Check In"
 msgstr ""
 
-#: inc/scanner/class--scanner.php:319
+#: inc/scanner/class--scanner.php:302
+msgid "Toggle flashlight"
+msgstr ""
+
+#: inc/scanner/class--scanner.php:329
 msgid "History"
 msgstr ""
 
-#: inc/scanner/class--scanner.php:328
-msgid "Log out"
-msgstr ""
-
-#: inc/scanner/class--scanner.php:336
-msgid "Back"
+#: inc/scanner/class--scanner.php:335
+msgid "Enter a code by hand"
 msgstr ""
 
 #: inc/scanner/class--scanner.php:337
+msgid "Ticket code or link"
+msgstr ""
+
+#: inc/scanner/class--scanner.php:348
+msgid "Log out"
+msgstr ""
+
+#: inc/scanner/class--scanner.php:356
+msgid "Back"
+msgstr ""
+
+#: inc/scanner/class--scanner.php:357
 msgid "Check-in history"
 msgstr ""
 
-#: inc/scanner/class--scanner.php:338
+#: inc/scanner/class--scanner.php:358
 msgid "Refresh history"
 msgstr ""
 
-#: inc/settings/class--settings.php:111
-#: inc/settings/class--settings.php:112
+#: inc/settings/class--settings-tab.php:162
+msgid "The settings could not be saved. Please try again."
+msgstr ""
+
+#: inc/settings/class--settings-tab.php:163
+msgid "Settings saved."
+msgstr ""
+
+#: inc/settings/class--settings.php:30
 msgid "Settings"
 msgstr ""
 
-#: inc/settings/class--settings.php:237
+#: inc/settings/class--settings.php:110
 msgid "General settings have successfully been updated"
 msgstr ""
 
@@ -2624,47 +2741,33 @@ msgstr ""
 msgid "Adds a dashboard showing check-in and sales statistics for tickets, timeslot tickets and passes."
 msgstr ""
 
-#: inc/ticket-dashboard/class--ticket-dashboard.php:201
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:195
-msgid "The product this ticket was bought from no longer exists"
-msgstr ""
-
-#: inc/ticket-dashboard/class--ticket-dashboard.php:267
-msgid "Ticket have successfully been reset"
-msgstr ""
-
-#: inc/ticket-dashboard/class--ticket-dashboard.php:304
-msgid "Ticket have successfully been cancelled"
-msgstr ""
-
-#: inc/ticket-dashboard/class--ticket-dashboard.php:370
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:363
+#: inc/ticket-dashboard/class--ticket-dashboard.php:64
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:65
 msgid "User ID"
 msgstr ""
 
-#: inc/ticket-dashboard/class--ticket-dashboard.php:371
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:365
+#: inc/ticket-dashboard/class--ticket-dashboard.php:65
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:67
 msgid "Ticket ID"
 msgstr ""
 
-#: inc/ticket-settings/class--ticket-settings.php:100
-#: inc/ticket-settings/class--ticket-settings.php:101
-#: inc/ticket-wc-product/class--ticket-wc-product.php:351
+#: inc/ticket-settings/class--ticket-settings.php:40
+#: inc/ticket-wc-product/class--ticket-wc-product.php:364
 msgid "Ticket Settings"
 msgstr ""
 
-#: inc/ticket-settings/class--ticket-settings.php:208
+#: inc/ticket-settings/class--ticket-settings.php:41
 #: inc/ticket-settings/setting-pages/ticket-page-content.php:20
-#: inc/ticket-wc-product/class--ticket-wc-product.php:227
+#: inc/ticket-wc-product/class--ticket-wc-product.php:228
 msgid "Pick the date this ticket should be valid from."
 msgstr ""
 
-#: inc/ticket-settings/class--ticket-settings.php:232
-msgid "One of the ticket colors is not a valid HEX format color"
+#: inc/ticket-settings/class--ticket-settings.php:42
+msgid "Ticket settings have successfully been updated"
 msgstr ""
 
-#: inc/ticket-settings/class--ticket-settings.php:249
-msgid "Ticket settings have successfully been updated"
+#: inc/ticket-settings/class--ticket-settings.php:43
+msgid "One of the ticket colors is not a valid HEX format color"
 msgstr ""
 
 #: inc/ticket-settings/setting-pages/ticket-page-content.php:85
@@ -2754,144 +2857,73 @@ msgstr ""
 msgid "Uses left"
 msgstr ""
 
-#: inc/ticket-wc-product/class--ticket-wc-product.php:118
+#: inc/ticket-wc-product/class--ticket-wc-product.php:120
 msgid "Ticket Product"
 msgstr ""
 
-#: inc/ticket-wc-product/class--ticket-wc-product.php:235
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1491
+#: inc/ticket-wc-product/class--ticket-wc-product.php:236
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1511
 msgid "Select a Date"
 msgstr ""
 
-#: inc/ticket-wc-product/class--ticket-wc-product.php:274
+#: inc/ticket-wc-product/class--ticket-wc-product.php:287
 msgid "Please pick a date within the dates offered for this ticket."
 msgstr ""
 
-#: inc/ticket-wc-product/class--ticket-wc-product.php:356
+#: inc/ticket-wc-product/class--ticket-wc-product.php:369
 msgid "Ticket QR"
 msgstr ""
 
-#: inc/ticket-wc-product/class--ticket-wc-product.php:422
-msgid "Shown on the ticket PDF, in the customer emails, on the order view and in My Account."
+#: inc/ticket-wc-product/class--ticket-wc-product.php:420
+msgid "ticket"
 msgstr ""
 
-#: inc/ticket-wc-product/class--ticket-wc-product.php:457
-msgid "The maximum number of times a ticket can be checked in before further check-ins are rejected."
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:497
-msgid "The minimum time required between check-ins on a ticket that allows multiple uses."
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:570
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:754
-msgid "Enable this to list the dates between which the ticket can be bought in the details table on the product page."
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:618
-#: inc/ticket-wc-product/class--ticket-wc-product.php:626
-msgid "Predefined Date"
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:619
-msgid "Enable this to make the ticket valid from a fixed date, instead of the validity period starting the moment it is purchased."
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:627
-msgid "The fixed date the ticket becomes valid from, regardless of when it was purchased."
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:640
-msgid "Customer Selected Date"
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:641
-msgid "Enable this to let the customer pick the date the ticket is valid from, on the product page. Cannot be combined with a predefined date."
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:679
-msgid "How long a ticket is valid, from the point of purchase"
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:701
-msgid "Enable this to list the date the ticket becomes valid in the details table on the product page."
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:709
-msgid "Enable this to list the date the ticket expires in the details table on the product page."
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:965
-msgid "Could not find the ticket with the given nano id"
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:982
-msgid "Could not check in the ticket"
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:1007
-msgid "Ticket successfully checked in"
-msgstr ""
-
-#: inc/ticket-wc-product/class--ticket-wc-product.php:1048
+#: inc/ticket-wc-product/class--ticket-wc-product.php:557
 msgid "is missing a max usage value"
 msgstr ""
 
-#: inc/ticket-wc-product/class--ticket-wc-product.php:1245
+#: inc/ticket-wc-product/class--ticket-wc-product.php:708
 msgid "Ticket for order line created"
 msgstr ""
 
-#: inc/ticket-wc-product/class--ticket-wc-product.php:1279
+#: inc/ticket-wc-product/class--ticket-wc-product.php:742
 msgid "Ticket for this order line already seems to be cancelled"
 msgstr ""
 
-#: inc/ticket-wc-product/class--ticket-wc-product.php:1308
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2176
+#: inc/ticket-wc-product/class--ticket-wc-product.php:771
+msgid "Ticket with ID"
+msgstr ""
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:771
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2157
 msgid "cancelled"
 msgstr ""
 
-#: inc/ticket-wc-product/class--ticket-wc-product.php:1314
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2195
+#: inc/ticket-wc-product/class--ticket-wc-product.php:777
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2176
 msgid "All related tickets have been cancelled"
 msgstr ""
 
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:226
-msgid "Timeslot Ticket has successfully been resent to"
-msgstr ""
-
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:259
-msgid "Timeslot Ticket have successfully been reset"
-msgstr ""
-
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:297
-msgid "Timeslot ticket have successfully been cancelled"
-msgstr ""
-
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:364
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:66
 msgid "Timeslot ID"
 msgstr ""
 
-#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:367
-msgid "Check-in"
-msgstr ""
-
-#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:100
-#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:101
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:40
 msgid "Timeslot Ticket Settings"
 msgstr ""
 
-#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:208
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:41
 #: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:17
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1462
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1482
 msgid "Pick an available date below, then choose a time."
 msgstr ""
 
-#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:232
-msgid "One of the timeslot ticket colors is not a valid HEX format color"
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:42
+msgid "Timeslot Ticket settings have successfully been updated"
 msgstr ""
 
-#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:249
-msgid "Timeslot Ticket settings have successfully been updated"
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:43
+msgid "One of the timeslot ticket colors is not a valid HEX format color"
 msgstr ""
 
 #: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:82
@@ -2938,494 +2970,494 @@ msgstr ""
 msgid "Color of the calendar's month/year heading (e.g. \"August, 2026\") on the timeslot ticket product page."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:163
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:165
 msgid "Accepting, will also cancel the recurring timeslot and all its timeslots + cancel all the connected timeslot tickets"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:164
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:166
 msgid "Accepting, will cancel the timeslot and also cancel all its connected tickets"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:172
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:174
 msgid "On sale"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:173
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1629
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:175
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1650
 msgid "Sold out"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:174
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:955
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:176
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:957
 msgid "Past"
 msgstr ""
 
 #. translators: %d: number of places still available.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:176
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:178
 #, php-format
 msgid "%d left"
 msgstr ""
 
 #. translators: %d: number of timeslots.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:178
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:180
 #, php-format
 msgid "%d timeslot"
 msgstr ""
 
 #. translators: %d: number of timeslots.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:180
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:182
 #, php-format
 msgid "%d timeslots"
 msgstr ""
 
 #. translators: %d: number of recurring rules.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:182
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:184
 #, php-format
 msgid "%d recurring timeslot"
 msgstr ""
 
 #. translators: %d: number of recurring rules.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:184
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:186
 #, php-format
 msgid "%d recurring timeslots"
 msgstr ""
 
 #. translators: %d: number of timeslots the current filter is hiding.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:187
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:189
 #, php-format
 msgid "%d hidden by filter"
 msgstr ""
 
 #. translators: 1: "3 timeslots". 2: tickets sold that day. 3: total places that day.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:189
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:191
 #, php-format
 msgid "%1$s · %2$d of %3$d sold"
 msgstr ""
 
 #. translators: 1: tickets sold. 2: total places.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:191
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:193
 #, php-format
 msgid "%1$d of %2$d places sold"
 msgstr ""
 
 #. translators: 1: weekday. 2: start time. 3: end time.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:194
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:196
 #, php-format
 msgid "Every %1$s, %2$s–%3$s"
 msgstr ""
 
 #. translators: 1: first week number. 2: last week number. 3: places per timeslot.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:196
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:198
 #, php-format
 msgid "· weeks %1$s–%2$s · %3$s places each"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:300
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:302
 msgid "Timeslot Settings"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:306
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:308
 msgid "Timeslot QR"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:426
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:428
 msgid "Places"
 msgstr ""
 
 #. translators: 1: number of places already sold. 2: input field holding the total number of places.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:444
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:446
 #, php-format
 msgid "%1$s of %2$s sold"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:456
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:458
 msgid "See timeslot tickets"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:457
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:459
 msgid "Cancel timeslot"
 msgstr ""
 
 #. translators: 1: how many timeslots the series has generated. 2: tickets sold across them. 3: total places across them.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:516
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:518
 #, php-format
 msgid "%1$d timeslot · %2$d of %3$d sold"
 msgid_plural "%1$d timeslots · %2$d of %3$d sold"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:521
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:523
 msgid "Force create timeslots"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:522
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:524
 msgid "Cancel recurring timeslot"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:522
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:524
 msgid "Cancel Series"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:528
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:530
 msgid "Weekday"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:536
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:538
 msgid "Week Start"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:540
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:542
 msgid "Week End"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:544
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:546
 msgid "Time Start"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:548
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:550
 msgid "Time End"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:552
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:554
 msgid "Quantity"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:590
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:592
 msgid "A short note shown on the ticket PDF, in the customer emails, on the order view and in My Account. Max 350 characters."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:624
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:626
 msgid "The maximum number of times a timeslot ticket can be checked in before further check-ins are rejected."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:673
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:675
 msgid "Before Checkin Duration"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:674
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:676
 msgid "How long before the timeslot's start time a ticket can be checked in."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:680
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:682
 msgid "Timeslot Ticket Cooldown"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:681
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:683
 msgid "The minimum time required between check-ins on a timeslot ticket that allows multiple uses."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:796
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:816
-msgid "Pending"
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:745
+msgid "The date after which this product can no longer be purchased."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:797
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:817
-msgid "Processing"
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:756
+msgid "Enable this to list the dates between which the ticket can be bought in the details table on the product page."
 msgstr ""
 
 #: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:798
 #: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:818
-msgid "On-Hold"
+msgid "Pending"
 msgstr ""
 
 #: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:799
 #: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:819
-msgid "Completed"
+msgid "Processing"
+msgstr ""
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:800
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:820
+msgid "On-Hold"
 msgstr ""
 
 #: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:801
 #: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:821
-msgid "Refunded"
-msgstr ""
-
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:802
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:822
-msgid "Failed"
+msgid "Completed"
 msgstr ""
 
 #: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:803
 #: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:823
+msgid "Refunded"
+msgstr ""
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:804
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:824
+msgid "Failed"
+msgstr ""
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:805
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:825
 msgid "Checkout-draft"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:829
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:831
 msgid "Reservations"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:835
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:837
 msgid "Enable Timeslot Ticket Reservations"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:836
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:838
 msgid "Enabling this will temporarily reserve a timeslot's available spot for a customer once added to their cart, so it can't be sold to someone else while they checkout."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:842
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:844
 msgid "Reservation Duration"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:843
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:845
 msgid "How long a timeslot stays reserved for a customer after being added to their cart."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:850
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:852
 msgid "Order Created, Reservation Duration Added"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:851
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:853
 msgid "Extra time added to the reservation once an order is created at checkout but not yet paid, to allow time to complete payment."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:860
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:862
 msgid "Delete Reservation, WC Statuses"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:861
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:863
 msgid "Which order statuses cause the reservation to be deleted once its reservation time has passed."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:873
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:875
 msgid "Delete Orderline, WC Statuses"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:874
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:876
 msgid "Which order statuses cause the timeslot ticket to be removed from the order once its reservation time has passed."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:901
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:903
 msgid "Recurring"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:907
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:909
 msgid "Enable Recurring Timeslot Tickets"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:908
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:910
 msgid "Enabling this lets you define a weekly recurring pattern instead of adding individual timeslots one by one - future timeslots are then generated automatically from that pattern."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:915
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:917
 msgid "Recurring Future"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:917
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:919
 msgid "How many weeks ahead of today timeslots should automatically be generated for."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:941
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:943
 msgid "Timeslots"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:943
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:945
 msgid "Add Timeslot"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:944
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:946
 msgid "Add Recurring Timeslot"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:956
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:958
 msgid "Upcoming"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1089
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1091
 msgid "No timeslots yet"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1094
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1096
 msgid "Add a recurring timeslot to generate a weekly pattern of timeslots."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1098
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1100
 msgid "Add a timeslot, or turn on \"Enable Recurring Timeslot Tickets\" above to generate a weekly pattern instead."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1410
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1425
 msgid "Timeslot Ticket Product"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1502
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1462
+msgid "There are no upcoming timeslots for this product right now. Please check back later."
+msgstr ""
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1522
 msgid "One fewer ticket"
 msgstr ""
 
 #. translators: %d: number of tickets.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1503
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1523
 #, php-format
 msgid "%d ticket"
 msgstr ""
 
 #. translators: %d: number of tickets.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1503
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1523
 #, php-format
 msgid "%d tickets"
 msgstr ""
 
 #. translators: %d: number of tickets.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1504
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1524
 msgid "One more ticket"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1514
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1534
 msgid "Available Times"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1515
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1535
 msgid "No date selected"
 msgstr ""
 
 #. translators: 1: time the timeslot ends, e.g. 14:45. 2: how long it lasts, in minutes.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1602
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1623
 #, php-format
 msgid "until %1$s · %2$d min"
 msgstr ""
 
 #. translators: 1: date the timeslot ends. 2: time it ends, e.g. 14:45.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1607
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1628
 #, php-format
 msgid "until %1$s at %2$s"
 msgstr ""
 
 #. translators: %d: number of places still available in this timeslot.
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1634
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1655
 #, php-format
 msgid "%d spot left"
 msgid_plural "%d spots left"
 msgstr[0] ""
 msgstr[1] ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1646
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1667
 msgid "Pick a date to see available times"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1834
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1857
 msgid "Timeslot product, seems to have no timeslots set"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1844
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1867
 msgid "This Timeslot product Requires a reservation ID to be created, but seems to have no reservation ID"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1853
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1876
 msgid "Timeslot ID does not seem to be set"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1871
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1894
 msgid "Unable to find a matching timeslot"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1889
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1916
 msgid "Seems like the maximum number of tickets already created for the following timeslot"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1900
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1927
 msgid "Timeslot Ticket max usage does not seem to be set"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1910
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1937
 msgid "is missing a valid before check-in duration value"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1922
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1949
 msgid "is missing a valid cooldown duration value"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2112
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2093
 msgid "Timeslot Ticket for order line created"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2149
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2130
 msgid "Timeslot Ticket for this order line already seems to be cancelled"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2329
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2157
+msgid "Timeslot Ticket with ID"
+msgstr ""
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2310
 msgid "the reserved timeslot"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2330
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2311
 msgid "The following product was removed because the reservation was no longer valid:"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2382
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2363
 msgid "Please pick a timeslot before adding this to the cart."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2396
-msgid "This product has no bookable timeslots right now."
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2393
+msgid "That timeslot is no longer available. Please pick another one."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2447
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2423
 msgid "Unable to add because of lacking stock/quantity"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2543
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2519
 msgid "Admin only - Timeslot ID"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2551
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2527
 msgid "Admin only - Reservation ID"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2574
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2552
 msgid "Reservation Time Left"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2575
-msgid "seconds"
-msgstr ""
-
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2743
-msgid "Could not find the timeslot ticket with the given nano id"
-msgstr ""
-
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2761
-msgid "Could not check in the timeslot ticket"
-msgstr ""
-
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2786
-msgid "Timeslot ticket successfully checked in"
-msgstr ""
-
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2826
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2877
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2948
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2980
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2718
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2769
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2840
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2872
 msgid "Missing timeslot parameter"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2853
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2745
 msgid "Timeslot and connected tickets cancelled"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2924
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2816
 msgid "Recurring Timeslot and connected timeslot&tickets cancelled"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2955
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2847
 msgid "Recurring timeslot children force created"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3014
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2906
 msgid "Generated timeslots"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3037
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2929
 msgid "No Timeslots Found"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3038
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2930
 msgid "This recurring timeslot have no connected timeslots yet."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3039
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2931
 msgid "Timeslots are automaticly created/updated every hour, if the recurring timeslot have valid settings. You can wait for the next time timeslots are created/updated, or you can force timeslot creation by pressing the \"Force Create\" button next to the timeslot."
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3044
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2936
 msgid "+ Add Manual Timeslot"
 msgstr ""
 
-#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3050
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2942
 msgid "timeslot children fetched"
 msgstr ""
 

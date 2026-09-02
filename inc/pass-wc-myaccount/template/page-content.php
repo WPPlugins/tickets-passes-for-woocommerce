@@ -78,7 +78,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                     <li class="pass-container tpfw-pass-card" data-attr-rowid="<?php echo esc_attr($oUserUserPass->id);?>" data-attr-nanoid="<?php echo esc_attr($oUserUserPass->nano_id);?>">
                         <div class="tpfw-pass-card-stub">
                             <div class="tpfw-pass-card-qr">
-                                <?php /* translators: %s: name of the pass product the QR code belongs to. */ ?>
+                                <?php /* translators: %s: name of the product the QR code belongs to. */ ?>
                                 <img src="<?php echo esc_url($this->oFunctions->get_file_url('qr', $oUserUserPass->nano_id, 'webp', true)); ?>" alt="<?php echo esc_attr(sprintf(__('QR code for %s', 'tickets-passes-for-woocommerce'), $sProductName)); ?>" width="112" height="112">
                             </div>
                             <span class="tpfw-status-pill tpfw-status-pill--<?php echo esc_attr($sStatusModifier); ?>"><?php echo esc_html($sStatusText); ?></span>
@@ -132,7 +132,9 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                                     }
                                 ?>
                                 <?php
-                                    if($_pass_guest_pass_enable = get_post_meta($oProduct->get_id(), '_tpfw_pass_guest_pass_enable', true) == 'yes')
+                                    // Only when the product actually grants some: with a quantity of 0 the button
+                                    // could only ever answer with an error.
+                                    if(get_post_meta($oProduct->get_id(), '_tpfw_pass_guest_pass_enable', true) == 'yes' && (int) get_post_meta($oProduct->get_id(), '_tpfw_pass_guest_pass_quantity', true) > 0)
                                     {
                                         ?>
                                             <button type="button" class="guesspass-btn">

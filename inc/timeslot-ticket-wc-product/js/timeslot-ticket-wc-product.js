@@ -966,8 +966,14 @@ jQuery(document).ready(function()
     // is wired by the shared binder in functions-admin.js.
     tpfwBindQRSection(tpfwParamsTimeslotTicketWcProduct, 'timeslot', '.tpfw-timeslot-pass-card', 'ajax_settings_preview_timeslot_qr');
 
-    // WooCommerce hides pricing for unknown product types, so it has to be forced back on -
-    // both when the type dropdown changes and on initial load of an existing product.
+    /**
+     * Forces the General tab and pricing fields back on for a timeslot ticket product.
+     *
+     * WooCommerce hides pricing for unknown product types, so this runs both when the type
+     * dropdown changes and on initial load of an existing product.
+     *
+     * @returns {void}
+     */
     function tpfwShowTimeslotTicketPanels()
     {
         jQuery('.general_tab').show();

@@ -1,162 +1,74 @@
 <?php
 defined('ABSPATH') or die('No script kiddies please!');
 
+require_once dirname(__FILE__) . '/../settings/class--settings-tab.php';
+
 /**
  * Email Settings tab, and the plugin's two hooks into WooCommerce's own emails.
  *
  * Customers never get a separate ticket email: the codes ride along on the order emails
- * WooCommerce already sends, so there is one message to configure and one to receive.
+ * WooCommerce already sends, so there is one message to configure and one to receive. The
+ * page shell lives in TPFW_Settings_Tab.
  *
  * @package Tickets_Passes_For_WooCommerce
  */
-class TPFW_Emails
+class TPFW_Emails extends TPFW_Settings_Tab
 {
-	protected $sPrefix;
-	protected $oFunctions;
+	protected $sSlug           = 'tpfw-email-settings';
+	protected $sTabKey         = 'emails';
+	protected $sTemplate       = 'template/page-content.php';
+	protected $sScriptFile     = 'js/email-settings.js';
+	protected $sStyleFile      = 'css/email-settings.css';
+	protected $aScriptDeps     = array('postbox');
+	protected $sParamsName     = 'tpfwParamsEmailSettings';
+	protected $sSaveAction     = 'ajax_save_tpfw_email_settings';
+	protected $sOptionName     = 'tpfw_email_settings_options';
+	protected $sSanitizeMethod = 'sanitize_email_settings';
 
 	/**
-	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
-	 * @param TPFW_Functions $oFunctions     Shared helper instance.
+	 * @param string         $sPrefix    Option/handle prefix for the plugin ('tpfw').
+	 * @param TPFW_Functions $oFunctions Shared helper instance.
 	 */
-	public function __construct($sPrefix, $oFunctions) 
+	public function __construct($sPrefix, $oFunctions)
 	{
-		$this->sPrefix 			= $sPrefix;
-		$this->oFunctions 		= $oFunctions;
-		$this->load_general_dependencies();
+		$this->sMenuLabel = __('Email Settings', 'tickets-passes-for-woocommerce');
+		parent::__construct($sPrefix, $oFunctions);
 	}
 
+	/** @return string */
+	protected function get_dir() { return dirname(__FILE__); }
 
 	/**
-	 * Registers the Email Settings tab and the two WooCommerce email filters.
+	 * The two WooCommerce email filters this class exists for.
 	 *
 	 * @return void
 	 */
-	private function load_general_dependencies() 
-	{	
-		add_action('admin_enqueue_scripts', array($this, 'enqueue_script_admin'));
-
-		add_action('admin_enqueue_scripts', array($this, 'enqueue_css_settings'));
-
-		add_action('admin_menu', array($this, 'add_settings_page'));
-		add_action('admin_init', array($this, 'theme_settings_init'));	
-
-		add_action('woocommerce_email_order_details', array($this, 'add_ticket_and_pass_text'), 20, 4);
-		
-		add_action('woocommerce_order_item_get_formatted_meta_data', array($this, 'unset_specific_order_item_meta_data'), 10, 2);	
-		
-		add_action('wp_ajax_tpfw_ajax_save_tpfw_email_settings', array($this, 'ajax_save_tpfw_email_settings_callback'));
-	}
-	
-
-
-	/**
-	 * Registers the option group so settings_fields() can emit a valid nonce for it.
-	 *
-	 * @return void
-	 */
-	public function theme_settings_init()
+	protected function register_extra()
 	{
-		register_setting('tpfw_email_settings_options', 'tpfw_email_settings_options', array('type' => 'array', 'sanitize_callback' => array($this->oFunctions, 'sanitize_email_settings'), 'default' => array()));
+		add_action('woocommerce_email_order_details',                array($this, 'add_ticket_and_pass_text'), 20, 4);
+		add_action('woocommerce_order_item_get_formatted_meta_data', array($this, 'unset_specific_order_item_meta_data'), 10, 2);
 	}
 
-
 	/**
-	 * Adds the Email Settings tab.
+	 * The message editors sit in collapsible metaboxes, which need core's postbox script.
 	 *
-	 * Parented to the never-rendered 'hidden-tpfw' menu: the tab is reached through the strip
-	 * print_settings_navigation() prints, not from the sidebar.
-	 *
-	 * @return void
+	 * @return array
 	 */
-	public function add_settings_page() 
-	{		
-		add_submenu_page(
-			'hidden-tpfw',
-			__('Email Settings', 'tickets-passes-for-woocommerce'),
-			__('Email Settings', 'tickets-passes-for-woocommerce'),
-			'manage_woocommerce',
-			'tpfw-email-settings',
-			array($this, 'theme_settings_page'), 
-		);
-	}
-
-
-	/**
-	 * Renders the Email Settings screen.
-	 *
-	 * @return void
-	 */
-	public function theme_settings_page() 
+	protected function get_script_params()
 	{
-		$this->page_content();
+		wp_enqueue_script('postbox');
+		$aParams = parent::get_script_params();
+		$aParams['translations']['sCopied']     = __('Copied!', 'tickets-passes-for-woocommerce');
+		$aParams['translations']['sSaveFailed'] = __('Failed to save settings.', 'tickets-passes-for-woocommerce');
+		return $aParams;
 	}
 
-	
-
 	/**
-	 * Outputs the tab navigation and includes the field markup.
-	 *
 	 * @return void
 	 */
-	public function page_content()
-	{		
-		$this->oFunctions->print_settings_navigation('emails');		
-		wp_nonce_field('update-options');
-		settings_fields('tpfw_email_settings_options');
-		$settingsOptions = get_option('tpfw_email_settings_options', array());
-		include('template/page-content.php');
-	}
-
-	
-
-	/**
-	 * Loads the tab's script, and only on this tab.
-	 *
-	 * Depends on core's 'postbox' script - the message editors sit in collapsible metaboxes.
-	 *
-	 * @return void
-	 */
-	public function enqueue_script_admin()
-    {
-		global $pagenow;
-        $aParams = array
-        (
-            'aNonces'     => $this->oFunctions->get_ajax_nonces(array('ajax_save_tpfw_email_settings')),
-            // The save notice and the merge-tag "Copied!" flash were hardcoded English in the
-            // script, so they stayed English on a translated site.
-            'translations' => array(
-                'sCopied'     => __('Copied!', 'tickets-passes-for-woocommerce'),
-                'sSaved'      => __('Settings saved.', 'tickets-passes-for-woocommerce'),
-                'sSaveFailed' => __('Failed to save settings.', 'tickets-passes-for-woocommerce'),
-            ),
-        );
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if(isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'] ?? '')) == 'tpfw-email-settings')
-    	{
-	        wp_enqueue_script('postbox');
-	        wp_register_script($this->sPrefix.'email-settings', plugins_url('', __FILE__).'/js/email-settings.js', array('jquery', 'postbox'), filemtime(dirname(__FILE__).'/js/email-settings.js'), true);
-	        wp_enqueue_script($this->sPrefix.'email-settings');
-	        wp_localize_script($this->sPrefix.'email-settings', 'tpfwParamsEmailSettings', $aParams);
-	        $this->oFunctions->enqueue_help_tip_assets();
-    	}
-    }
-
-
-	/**
-	 * Loads the tab's stylesheet, and only on this tab.
-	 *
-	 * @return void
-	 */
-	public function enqueue_css_settings()
-    {
-		global $pagenow;
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if(isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'] ?? '')) == 'tpfw-email-settings')
-		{
-			wp_enqueue_style($this->sPrefix.'email-settings', plugins_url('', __FILE__).'/css/email-settings.css', array(), filemtime(dirname(__FILE__).'/css/email-settings.css'));
-		}
+	public function ajax_save_callback()
+	{
+		$this->ajax_save_tpfw_email_settings_callback();
 	}
 
 	/**
@@ -167,9 +79,10 @@ class TPFW_Emails
 	 * and a way to read a code without the QR. The QR images are rendered separately by
 	 * add_ticket_and_pass_text().
 	 *
-	 * Admin screens keep the meta so staff can still look a code up - except when the admin is
-	 * resending the order details email, where the output is the customer's email and the meta
-	 * must be stripped as usual.
+	 * Admin screens keep the meta so staff can still look a code up, and so do the customer's own
+	 * My Account / order-received pages (is_wc_endpoint_url()), where the order is theirs anyway.
+	 * The exception is the admin resending the order details email: that output is the customer's
+	 * email and the meta is stripped as usual.
 	 *
 	 * @param array         $formatted_meta Meta ready for display.
 	 * @param WC_Order_Item $item           Line the meta belongs to.
@@ -186,7 +99,11 @@ class TPFW_Emails
 		}
 
 		foreach($formatted_meta as $key => $meta)
-		{		
+		{
+			// isset() first: another plugin filtering this list can hand over an entry with no
+			// key at all, and str_contains(null, ...) is a deprecation notice on PHP 8.1+.
+			if(!isset($meta->key)) continue;
+
 			if(str_contains($meta->key, 'tpfw_timeslot_ticket_id_') || str_contains($meta->key, 'tpfw_ticket_id_') || str_contains($meta->key, 'tpfw_pass_id_'))
 			{			
 				unset($formatted_meta[$key]);
@@ -206,7 +123,9 @@ class TPFW_Emails
 	 * The intro text is the admin-configured message with its placeholders substituted. It is
 	 * stored through wp_kses_post() when saved, so it is emitted as markup on purpose.
 	 *
-	 * Timeslot tickets also get an "Add to Calendar" link to the .ics endpoint.
+	 * Timeslot tickets also get an "Add to Calendar" link to the .ics endpoint, when that route is
+	 * registered (API or built-in scanner enabled). Plain-text emails and the admin's copy of an
+	 * email are left untouched.
 	 *
 	 * @param WC_Order $order         Order the email is about.
 	 * @param bool     $sent_to_admin Whether this copy goes to an admin.
@@ -214,12 +133,21 @@ class TPFW_Emails
 	 * @param WC_Email $email         Email being sent.
 	 * @return void
 	 */
-	public function add_ticket_and_pass_text($order, $sent_to_admin, $plain_text, $email) 
+	public function add_ticket_and_pass_text($order, $sent_to_admin, $plain_text, $email)
 	{
 		$oOrder = $order;
-		if ($order == null) 
-		{ 
-			return; 
+		if ($order == null)
+		{
+			return;
+		}
+
+		// WooCommerce fires this hook from its plain-text templates too; a <table> of <img> QR
+		// codes is unreadable there, and the codes are still in the customer's HTML email and
+		// My Account. The admin copy of a "new order" email is a staff notification, not the
+		// customer's confirmation, so it gets neither the greeting nor the codes.
+		if ($plain_text || $sent_to_admin)
+		{
+			return;
 		}
 
 		if (empty($oOrder->get_items())) 
@@ -344,7 +272,8 @@ class TPFW_Emails
 									<?php echo esc_html__('Firstname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($oQR['firstname']); ?><br/>
 									<?php echo esc_html__('Lastname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($oQR['lastname']); ?><br/>
 								<?php endif; ?>
-								<?php if ($oQR['type'] === 'timeslot_ticket'): ?>
+								<?php // The .ics route only exists while TPFW_API is loaded (API or scanner enabled). ?>
+								<?php if ($oQR['type'] === 'timeslot_ticket' && ($this->oFunctions->is_api_enabled() || $this->oFunctions->is_scanner_enabled())): ?>
 									<a href="<?php echo esc_url(rest_url('tpfw/v1/timeslot-ticket/ics/'.$oQR['qr_id'])); ?>"><?php echo esc_html__('Add to Calendar', 'tickets-passes-for-woocommerce'); ?></a><br/>
 								<?php endif; ?>
 							</td>

@@ -136,7 +136,7 @@ foreach(array('ticket' => 'tpfw_tickets_stats', 'timeslot' => 'tpfw_timeslot_tic
                         <li class="ticket-container tpfw-ticket-card" data-attr-nanoid="<?php echo esc_attr($oUserTicket->nano_id); ?>" data-attr-rowid="<?php echo esc_attr($oUserTicket->id); ?>" style="<?php echo esc_attr($sTicketCardStyle); ?>">
                             <div class="tpfw-ticket-card-stub">
                                 <div class="tpfw-ticket-card-qr">
-                                    <?php /* translators: %s: name of the ticket product the QR code belongs to. */ ?>
+                                    <?php /* translators: %s: name of the product the QR code belongs to. */ ?>
                                     <img src="<?php echo esc_url($this->oFunctions->get_file_url('qr', $oUserTicket->nano_id, 'webp', true)); ?>" alt="<?php echo esc_attr(sprintf(__('QR code for %s', 'tickets-passes-for-woocommerce'), $sProductName)); ?>" width="112" height="112">
                                 </div>
                                 <span class="tpfw-status-pill tpfw-status-pill--<?php echo esc_attr($sStatusModifier); ?>"><?php echo esc_html($sStatusText); ?></span>

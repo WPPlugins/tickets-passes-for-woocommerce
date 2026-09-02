@@ -175,7 +175,7 @@ class TPFW_Scanner
 	<meta charset="<?php bloginfo('charset'); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<title><?php echo esc_html__('Access denied', 'tickets-passes-for-woocommerce'); ?></title>
-	<?php wp_print_styles(); ?>
+	<?php wp_print_styles($this->sPrefix.'scanner-access-denied'); ?>
 </head>
 <body>
 	<div>
@@ -224,7 +224,7 @@ class TPFW_Scanner
 			'sCheckinBase'          => $sCheckinBase,
 			'sHistoryBase'          => get_rest_url(null, 'tpfw/v1/scanner/history'),
 			'sNonce'                => wp_create_nonce('wp_rest'),
-			'sErrorColor'           => isset($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : '#c0392b',
+			'sErrorColor'           => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : '#c0392b',
 			'sPlaceholderPhotoURL'  => TPFW_PLUGIN_URL . 'images/avatar-placeholder.webp',
 			'aStrings'     => array(
 				'sStarting'       => __('Starting camera...', 'tickets-passes-for-woocommerce'),
@@ -237,6 +237,7 @@ class TPFW_Scanner
 				'sHistoryEmpty'   => __('No check-ins yet', 'tickets-passes-for-woocommerce'),
 				'sHistoryError'   => __('Could not load history. Tap to try again.', 'tickets-passes-for-woocommerce'),
 				'sSessionExpired' => __('Session expired - reload this page', 'tickets-passes-for-woocommerce'),
+				'sManualInvalid'  => __('That is not a ticket code or check-in link from this site.', 'tickets-passes-for-woocommerce'),
 				'sTypeTicket'     => __('Ticket', 'tickets-passes-for-woocommerce'),
 				'sTypeTimeslot'   => __('Timeslot Ticket', 'tickets-passes-for-woocommerce'),
 				'sTypePass' => __('Pass', 'tickets-passes-for-woocommerce'),
@@ -267,6 +268,10 @@ class TPFW_Scanner
 <!DOCTYPE html>
 <html <?php language_attributes(); ?>>
 <head>
+	<?php // Handles are passed explicitly: the argument-less form fires the wp_print_styles /
+	      // wp_print_scripts actions, which on this standalone document (no wp_enqueue_scripts,
+	      // so wp_enqueue_emoji_styles() never unhooks its back-compat callback) triggers core's
+	      // deprecated print_emoji_styles, plus every other plugin's frontend assets. ?>
 	<meta charset="<?php bloginfo('charset'); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 	<meta name="robots" content="noindex, nofollow">
@@ -274,7 +279,7 @@ class TPFW_Scanner
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="theme-color" content="#101418">
 	<title><?php echo esc_html__('Check-in scanner', 'tickets-passes-for-woocommerce'); ?></title>
-	<?php wp_print_styles(); ?>
+	<?php wp_print_styles($this->sPrefix.'scanner'); ?>
 </head>
 <body>
 	<div id="tpfw-scanner">
@@ -292,6 +297,11 @@ class TPFW_Scanner
 			<button type="button" id="tpfw-checkin-btn" disabled><?php echo esc_html__('Check In', 'tickets-passes-for-woocommerce'); ?></button>
 			<button type="button" id="tpfw-cancel-btn" hidden><?php echo esc_html__('Cancel', 'tickets-passes-for-woocommerce'); ?></button>
 		</div>
+
+		<!-- Only shown once the camera reports torch support; low-light doors are the stated use case. -->
+		<button type="button" id="tpfw-torch-btn" hidden aria-pressed="false" aria-label="<?php echo esc_attr__('Toggle flashlight', 'tickets-passes-for-woocommerce'); ?>" title="<?php echo esc_attr__('Toggle flashlight', 'tickets-passes-for-woocommerce'); ?>">
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v5l-3 3v12H9V10L6 7z"></path><line x1="12" y1="13" x2="12" y2="16"></line></svg>
+		</button>
 
 		<div id="tpfw-notice" role="alert" aria-live="assertive">
 			<div id="tpfw-notice-icon"></div>
@@ -319,6 +329,16 @@ class TPFW_Scanner
 							<?php echo esc_html__('History', 'tickets-passes-for-woocommerce'); ?>
 						</button>
 					</li>
+					<li class="tpfw-menu-manual">
+						<!-- Desk staff with no camera, or a code the camera cannot read: type or paste it. -->
+						<form id="tpfw-manual-form" autocomplete="off">
+							<label for="tpfw-manual-input"><?php echo esc_html__('Enter a code by hand', 'tickets-passes-for-woocommerce'); ?></label>
+							<div class="tpfw-menu-manual-row">
+								<input type="text" id="tpfw-manual-input" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="<?php echo esc_attr__('Ticket code or link', 'tickets-passes-for-woocommerce'); ?>">
+								<button type="submit"><?php echo esc_html__('Check In', 'tickets-passes-for-woocommerce'); ?></button>
+							</div>
+						</form>
+					</li>
 				</ul>
 				<div class="tpfw-menu-foot">
 					<ul>
@@ -344,7 +364,7 @@ class TPFW_Scanner
 		</nav>
 	</div>
 
-	<?php wp_print_scripts(); ?>
+	<?php wp_print_scripts($this->sPrefix.'scanner'); ?>
 </body>
 </html>
 		<?php

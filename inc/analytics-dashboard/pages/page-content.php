@@ -74,9 +74,12 @@ $sSelectedProduct = isset($_GET['productid']) ? sanitize_text_field(wp_unslash($
                     <?php
                         foreach($aProductTypes as $iProductTypeKey => $sProductType)
                         {
+                            // limit -1: the default is posts_per_page (10), which silently hid
+                            // every product past the tenth from the filter.
                             $aProducts = wc_get_products(
                                 array(
-                                    'type' => strtolower($sProductType)
+                                    'type'  => strtolower($sProductType),
+                                    'limit' => -1,
                                 )
                             );
                             if(empty($aProducts)) continue;

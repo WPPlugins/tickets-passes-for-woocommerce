@@ -79,6 +79,11 @@ function tpfw_uninstall_site()
 		$wpdb->query($wpdb->prepare('DROP TABLE IF EXISTS %i', $wpdb->prefix.$sTable));
 	}
 
+	// Product settings (_tpfw_* post meta) and the per-unit ids on order lines (tpfw_* order
+	// item meta) are this plugin's too. Products and orders themselves are left alone.
+	$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like('_tpfw_') . '%'));
+	$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE meta_key LIKE %s', $wpdb->prefix . 'woocommerce_order_itemmeta', $wpdb->esc_like('tpfw_') . '%'));
+
 	tpfw_uninstall_delete_uploads($sUploadSlug);
 }
 

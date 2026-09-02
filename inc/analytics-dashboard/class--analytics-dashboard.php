@@ -221,7 +221,13 @@ class TPFW_Analytics_Dashboard
 			}
 		}
 
-		$response['sMessage']              = __('Succesful fetched all available data, and transformed to a CSV file', 'tickets-passes-for-woocommerce');
+		if(empty($aData))
+		{
+			$response['sMessage'] = __('There are no check-ins in the selected range to export', 'tickets-passes-for-woocommerce');
+			wp_send_json_error($response);
+		}
+
+		$response['sMessage']              = __('Successfully fetched all available data, and transformed to a CSV file', 'tickets-passes-for-woocommerce');
 		$response['sCSV']                  = $this->oFunctions->str_putcsv($aData);
 		wp_send_json_success($response);
 	}
@@ -425,6 +431,8 @@ class TPFW_Analytics_Dashboard
 		$sStatsTable = $wpdb->prefix . $aSource['sStatsTable'];
 		$sRowTable   = $wpdb->prefix . $aSource['sRowTable'];
 
+		// [start 00:00:00, end + 1 day 00:00:00): the end is a date whose whole day counts, and
+		// the exclusive upper bound keeps the first second of the following day out.
 		$aSQLData = array(
 			gmdate('Y-m-d H:i:s', strtotime($sStartDate)),
 			gmdate('Y-m-d H:i:s', strtotime($sEndDate) + 86400),
@@ -434,7 +442,7 @@ class TPFW_Analytics_Dashboard
 		$sSQL .= ' FROM `'.$sStatsTable.'`';
 		$sSQL .= ' INNER JOIN `'.$sRowTable.'` ON `'.$sRowTable.'`.nano_id = `'.$sStatsTable.'`.nano_id_fk';
 		$sSQL .= ' WHERE `'.$sStatsTable.'`.deleted IS NULL';
-		$sSQL .= ' AND `'.$sStatsTable.'`.created >= %s AND `'.$sStatsTable.'`.created <= %s';
+		$sSQL .= ' AND `'.$sStatsTable.'`.created >= %s AND `'.$sStatsTable.'`.created < %s';
 
 		if(!empty($aProductID))
 		{

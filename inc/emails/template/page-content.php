@@ -78,7 +78,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
         <?php
             foreach($aEmailSettings as $sKey => $aMeta):
                 $sBoxId  = 'tpfw-email-' . $aMeta['id_suffix'];
-                $bClosed = $bHasSavedPostboxState ? in_array($sBoxId, $aClosedPostboxes) : true;
+                $bClosed = $bHasSavedPostboxState ? in_array($sBoxId, $aClosedPostboxes, true) : true;
 
                 // Untouched templates prefill with the same default text the senders fall back to,
                 // so what the admin sees here is always what actually goes out.

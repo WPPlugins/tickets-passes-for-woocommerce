@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 /**
  * Markup for the API settings page.
  *
- * Included from TPFW_Api with $settingsOptions already loaded. The two toggles are independent:
+ * Included from TPFW_API_Settings with $settingsOptions already loaded. The two toggles are independent:
  * the scanner one serves /check-in/, the API one lets outside callers authenticate against the
  * endpoints. The scan-result colors are used by both, so their rows show when either is on.
  */
@@ -22,9 +22,9 @@ if(isset($settingsOptions['bEnableScanner']) && !$settingsOptions['bEnableScanne
     $bEnableScanner = false;
 }
 
-// The scan-result colors ship empty - the scanner falls back to its own tones when a shop
-// never picks any (see TPFW_Scanner::enqueue_scripts). Those same tones are what the reset
-// button on each row puts back.
+// Reset-button values for the three colour rows. A blank field is stored as the shipped
+// default by TPFW_API_Settings::ajax_save_tpfw_api_settings_callback(), and the scanner
+// page falls back to its own tone when the option is missing altogether.
 $aColorDefaults = array(
     '200' => '#2e7d32',
     '202' => '#b8860b',
@@ -70,7 +70,7 @@ $aEndpoints = array(
     ),
     array(
         'sPath'      => '/scanner/history',
-        'sSummary'   => __('The 50 most recent check-ins performed by the authenticated scanner account, newest first. Use it to fill a history list in your app. Each entry has sTypeKey (ticket, timeslot ticket or pass), sHolderName and sCreatedUTC, an ISO-8601 timestamp carrying the site timezone offset.', 'tickets-passes-for-woocommerce'),
+        'sSummary'   => __('The 50 most recent check-ins performed by the authenticated scanner account, newest first. Use it to fill a history list in your app. Each entry has sTypeKey (ticket, timeslot, pass or guestpass), sHolderName and sCreatedUTC, an ISO-8601 timestamp carrying the site timezone offset.', 'tickets-passes-for-woocommerce'),
         'sAuth'      => __('Scanner role or manage_woocommerce', 'tickets-passes-for-woocommerce'),
         'aResponses' => array(
             '200' => __('Body carries aHistory, an array of entries. An account that has scanned nothing gets an empty array.', 'tickets-passes-for-woocommerce'),
@@ -154,8 +154,8 @@ $aEndpoints = array(
                         <p><?php echo esc_html__('Every JSON response carries sHexColor, the color configured above for that outcome. Painting your result screen with it means the colors your staff learn to read are set here, in wp-admin, and not baked into the app.', 'tickets-passes-for-woocommerce'); ?></p>
 
                         <h3><?php echo esc_html__('Example', 'tickets-passes-for-woocommerce'); ?></h3>
-                        <pre><code>curl -u scanner:xxxx-xxxx-xxxx-xxxx <?php echo esc_html($sAPIBase); ?>/scanner/checkin/V1StGXR8_Z5jdHi6B-myT</code></pre>
-                        <p class="description"><?php echo esc_html__('A nano id is 21 characters of A-Z, a-z, 0-9, _ and - . It is the entire contents of the QR code, so your app can pass what the camera decoded straight into the URL.', 'tickets-passes-for-woocommerce'); ?></p>
+                        <pre><code>curl -u scanner:xxxx-xxxx-xxxx-xxxx <?php echo esc_html($sAPIBase); ?>/scanner/checkin/V1StGXR8Z5jdHi6BmyTxq</code></pre>
+                        <p class="description"><?php echo esc_html__('A nano id is 21 characters of A-Z, a-z and 0-9. The QR code itself contains the full check-in URL for this site (…/scanner/checkin/<nano id>, with /guest appended for a guest pass), so your app can either request that URL directly or take the last path segment and build the request against this site\'s REST base.', 'tickets-passes-for-woocommerce'); ?></p>
                     </div>
                 </details>
             </td>

@@ -102,7 +102,7 @@ class TPFW_Cronjobs
 		$sUpdateReservationSQL = $wpdb->prepare('	SELECT * FROM %i				
 				WHERE deleted IS NULL AND valid_to <= %s AND order_id IS NOT NULL AND order_line_id IS NOT NULL', $sReservationTableName, $sCurrentDatetime);                                                        
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateReservationSQL is the return value of $wpdb->prepare() above.
-		$oOrderCreatedReservationResult = $wpdb->get_results($sUpdateReservationSQL); 	
+		$oOrderCreatedReservationResult = $wpdb->query($sUpdateReservationSQL); 	
 		if(!empty($oOrderCreatedReservationResult))
 		{
 			foreach($oOrderCreatedReservationResult as $iOrderCreatedReservationKey => $oOrderCreatedReservation)
@@ -115,26 +115,30 @@ class TPFW_Cronjobs
 				// Matches the admin field's own default (product-edit-screen-woocommerce-general-tab) -
 				// an unset/empty setting must not silently mean "never release", otherwise reservations on
 				// products whose admin never touched this field are held forever past their valid_to.
-				if(empty($_timeslot_ticket_reservation_status_delete))
+				if(empty($_timeslot_ticket_reservation_status_delete) || !is_array($_timeslot_ticket_reservation_status_delete))
 				{
 					$_timeslot_ticket_reservation_status_delete = array('on-hold', 'cancelled', 'failed', 'checkout-draft', 'pending', 'processing');
 				}
-				if(in_array($oOrder->get_status(), $_timeslot_ticket_reservation_status_delete))
+				// An order that ended without ever completing (refunded, trashed) is outside both
+				// status lists by default, so its reservation used to be re-fetched here every
+				// minute for ever. Nothing can issue a ticket from it any more, so it is released.
+				$bOrderIsFinished = in_array($oOrder->get_status(), array('refunded', 'trash'), true);
+				if($bOrderIsFinished || in_array($oOrder->get_status(), $_timeslot_ticket_reservation_status_delete, true))
 				{
 					$sUpdateReservationSQL = $wpdb->prepare('	UPDATE %i
 																SET   deleted        = %s, updated = %s
 																WHERE deleted IS NULL AND valid_to <= %s AND reservation_id=%s', $sReservationTableName, $sCurrentDatetime, $sCurrentDatetime, $sCurrentDatetime, $oOrderCreatedReservation->reservation_id);
         			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateReservationSQL is the return value of $wpdb->prepare() above.
-        			$wpdb->get_results($sUpdateReservationSQL);
+        			$wpdb->query($sUpdateReservationSQL);
 				}
 
 				$bOrderChanged                            = false;
 				$_timeslot_ticket_orderline_status_delete = get_post_meta($oOrderCreatedReservation->product_id, '_tpfw_timeslot_ticket_orderline_status_delete', true);
-				if(empty($_timeslot_ticket_orderline_status_delete))
+				if(empty($_timeslot_ticket_orderline_status_delete) || !is_array($_timeslot_ticket_orderline_status_delete))
 				{
 					$_timeslot_ticket_orderline_status_delete = array('on-hold', 'cancelled', 'failed', 'checkout-draft', 'pending', 'processing');
 				}
-				if(in_array($oOrder->get_status(), $_timeslot_ticket_orderline_status_delete))
+				if(in_array($oOrder->get_status(), $_timeslot_ticket_orderline_status_delete, true))
 				{
 					foreach($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
 					{
@@ -161,6 +165,6 @@ class TPFW_Cronjobs
                                                         SET   deleted        = %s, updated = %s
                                                         WHERE deleted IS NULL AND valid_to <= %s AND order_id IS NULL AND order_line_id IS NULL', $sReservationTableName, $sCurrentDatetime, $sCurrentDatetime, $sCurrentDatetime);                                                        
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateReservationSQL is the return value of $wpdb->prepare() above.
-        $wpdb->get_results($sUpdateReservationSQL);                
+        $wpdb->query($sUpdateReservationSQL);                
     }
 }

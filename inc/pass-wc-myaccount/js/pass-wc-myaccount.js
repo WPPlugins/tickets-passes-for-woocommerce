@@ -226,10 +226,11 @@ jQuery(document).ready(function()
         let iFileSize     = oFile.size;
         let sFileType     = oFile.type;
         let aAllowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-        let iAllowedSize  = 5242880;   // 5MB
+        // Matches the server's default cap (8 MB); the product can set its own, which the server
+        // enforces. Convenience only - the server re-checks the size and the real mime type,
+        // since both of these come from the browser and a crafted request never runs this code.
+        let iAllowedSize  = 8 * 1024 * 1024;
 
-        // Convenience only - the server re-checks the size and the real mime type, since both of
-        // these come from the browser and a crafted request never runs this code at all.
         if(iFileSize > iAllowedSize)
         {
             alert(translations.sFilesizeError);

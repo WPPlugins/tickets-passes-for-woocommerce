@@ -26,6 +26,14 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
 	protected $sProductClass = 'TPFW_Product_Pass';
 
 	/**
+	 * True while tpfw_annual_pass_add_to_cart_action() is adding the per-person lines, so the
+	 * add-to-cart hooks those inner calls fire can tell themselves apart from the customer's.
+	 *
+	 * @var bool
+	 */
+	protected $bSplittingCart = false;
+
+	/**
 	 * Registers every WordPress/WooCommerce hook this class owns.
 	 *
 	 * Called once from the constructor; nothing else in the class registers hooks, so this
@@ -93,7 +101,9 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
     {
         global $pagenow;        
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if((isset($pagenow) && ($pagenow == 'post.php' || $pagenow == 'post-new.php'))  && (isset($_GET['action']) && sanitize_text_field(wp_unslash($_GET['action'] ?? '')) == 'edit' || isset($_GET['post_type']) && sanitize_text_field(wp_unslash($_GET['post_type'] ?? '')) == 'product'))
+		// Only the product editor: the old $pagenow + $_GET test also matched every post and page edit screen.
+		$oScreen = function_exists('get_current_screen') ? get_current_screen() : null;
+		if($oScreen && $oScreen->base === 'post' && $oScreen->post_type === 'product')
     	{		
             $aParams = array
             (
@@ -126,13 +136,14 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
      */
     public function enqueue_script_front()
     {
-        wp_enqueue_style($this->sPrefix.'pass.front', plugins_url('', __FILE__).'/css/pass.front.css', array(), filemtime(dirname(__FILE__).'/css/pass.front.css'));
-
+        // Both assets are only for a pass product page; the stylesheet used to load on every
+        // front-end request.
         if(is_product())
         {
             $oProduct = wc_get_product(get_the_ID());
             if(is_a($oProduct, 'TPFW_Product_Pass'))
             {
+                wp_enqueue_style($this->sPrefix.'pass.front', plugins_url('', __FILE__).'/css/pass.front.css', array(), filemtime(dirname(__FILE__).'/css/pass.front.css'));
                 wp_register_script($this->sPrefix.'pass.front', plugins_url('', __FILE__).'/js/pass.front.js', array('jquery'), filemtime(dirname(__FILE__).'/js/pass.front.js'), true);
                 wp_enqueue_script($this->sPrefix.'pass.front');
             }
@@ -208,8 +219,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
         global $post;        
         if(get_post_meta($post->ID, '_tpfw_pass_sales_timespan_enable', true) == 'yes')
         {
-            if(strtotime(get_post_meta($post->ID, '_tpfw_pass_sales_timespan_start', true)) > current_time('timestamp')) return;
-            if(strtotime(get_post_meta($post->ID, '_tpfw_pass_sales_timespan_end', true)) < current_time('timestamp')) return;            
+            if(!$this->oFunctions->is_within_sales_window(get_post_meta($post->ID, '_tpfw_pass_sales_timespan_start', true), get_post_meta($post->ID, '_tpfw_pass_sales_timespan_end', true))) return;
         }
         
         $this->oFunctions->render_product_info_table($post->ID, array(
@@ -409,363 +419,23 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
     
 
     /**
-     * Renders the "Pass Settings" panel: max uses, validity window, sales window, check-in
-     * cooldown and the optional profile photo upload.
+     * Renders the "Pass Settings" panel: the cards shared with tickets plus the profile photo card.
      *
      * @return void
      */
     public function tpfw_wc_pass_settings_tab_content()
     {
         global $post;
+        $bUpload   = $this->meta($post->ID, 'profile_image_upload_enable') == 'yes';
+        $aAlgos    = array();
+        if(function_exists('imagewebp')) $aAlgos['gd']      = 'GD';
+        if(class_exists('Imagick'))      $aAlgos['imagick'] = 'Imagick';
+        if(empty($aAlgos))               $aAlgos['non']     = __('Not available', 'tickets-passes-for-woocommerce');
         ?>
         <div id='pass_product_settings_general' class='panel woocommerce_options_panel'>
             <div class="tpfw-cards tpfw-cards--grid">
-                    <div class="tpfw-card tpfw-card--annual tpfw-card--wide">
-                        <div class="tpfw-card-header">
-                            <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h5"/></svg>
-                            <h3 class="tpfw-card-title"><?php echo esc_html__('Product Note', 'tickets-passes-for-woocommerce'); ?></h3>
-                            <span class="tpfw-card-tag"><?php echo esc_html__('Max 350 characters', 'tickets-passes-for-woocommerce'); ?></span>
-                        </div>
-                        <div class="tpfw-card-body">
-                            <?php
-                                $_pass_note_value = get_post_meta($post->ID, '_tpfw_pass_note', true);
-                                woocommerce_wp_textarea_input(
-                                    array(
-                                        'id'                => '_tpfw_pass_note',
-                                        'label'             => __('Note', 'tickets-passes-for-woocommerce'),
-                                        'value'             => $_pass_note_value,
-                                        'description'       => __('Shown on the pass PDF, in the customer emails, on the order view and in My Account.', 'tickets-passes-for-woocommerce'),
-                                        'custom_attributes' => array(
-                                                            'maxlength' => '350',
-                                        )
-                                    )
-                                );
-                            ?>
-                            <span class="tpfw-note-counter" id="tpfw-pass-note-counter"><?php echo esc_html(mb_strlen($_pass_note_value) . ' / 350'); ?></span>
-                        </div>
-                    </div>
+                <?php $this->render_settings_cards('annual', __('pass', 'tickets-passes-for-woocommerce')); ?>
 
-                <?php
-                    $_pass_max_uses = get_post_meta($post->ID, '_tpfw_pass_max_uses', true);
-                    if(empty($_pass_max_uses))
-                    {
-                        $value = 1;
-                    }
-                    else
-                    {
-                        $value = $_pass_max_uses;
-                    }
-                ?>
-                <div class="tpfw-card tpfw-card--annual">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v6c0 4-3.4 7.2-8 8-4.6-.8-8-4-8-8V7z"/><path d="M9 12l2 2 4-4"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Access & Usage', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <?php
-                            woocommerce_wp_text_input(
-                                array(
-                                    'id'                => '_tpfw_pass_max_uses',
-                                    'label'             => __('Max Uses', 'tickets-passes-for-woocommerce'),
-                                    'type'              => 'number',
-                                    'value'             => $value,
-                                    'description'       => __('The maximum number of times a pass can be checked in before further check-ins are rejected.', 'tickets-passes-for-woocommerce'),
-                                    'custom_attributes' => array(
-                                                        'step' => 'any',
-                                                        'min'  => '1',
-                                                        'max'  => '9999',
-                                    )
-                                )
-                            );
-
-                        woocommerce_wp_checkbox( array(
-                            'id'          => '_tpfw_pass_show_max_uses',
-                            'label'       => __('Show On Product Page', 'tickets-passes-for-woocommerce'),
-                            'description' => __('Enable this to list the maximum number of uses in the details table on the product page.', 'tickets-passes-for-woocommerce'),
-                            'value'       => get_post_meta($post->ID, '_tpfw_pass_show_max_uses', true),
-                        ));
-                        ?>
-                    </div>
-                </div>
-
-                <?php
-                    $_pass_cooldown_sec = get_post_meta($post->ID, '_tpfw_pass_cooldown_sec', true);
-                    if(empty($_pass_cooldown_sec))
-                    {
-                        $iCooldown = 1;
-                    }
-                    else
-                    {
-                        $iCooldown = (int)$_pass_cooldown_sec;
-                    }
-                ?>
-                <div class="tpfw-card tpfw-card--annual">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Check-in Rules', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <?php
-                            $this->oFunctions->render_duration_field(
-                                '_tpfw_pass_cooldown_sec',
-                                __('Checkin Cooldown', 'tickets-passes-for-woocommerce'),
-                                __('The minimum time required between check-ins on a pass that allows multiple uses.', 'tickets-passes-for-woocommerce'),
-                                $iCooldown
-                            );
-                        ?>
-                    </div>
-                </div>
-
-                <?php
-                    $_pass_sales_timespan_enable = get_post_meta($post->ID, '_tpfw_pass_sales_timespan_enable', true);
-                    $_pass_sales_timespan_start = get_post_meta($post->ID, '_tpfw_pass_sales_timespan_start', true);
-                    if(empty($_pass_sales_timespan_start))
-                    {
-                        $sStartValue = gmdate('Y-m-d', current_time('timestamp'));
-                    }
-                    else
-                    {
-                        $sStartValue = $_pass_sales_timespan_start;
-                    }
-
-                    $_pass_sales_timespan_end = get_post_meta($post->ID, '_tpfw_pass_sales_timespan_end', true);
-                    if(empty($_pass_sales_timespan_end))
-                    {
-                        $sEndValue = gmdate('Y-m-d', current_time('timestamp'));
-                    }
-                    else
-                    {
-                        $sEndValue = $_pass_sales_timespan_end;
-                    }
-                    if($sEndValue < $sStartValue)
-                    {
-                        $sEndValue = $sStartValue;
-                    }
-                ?>
-                <div class="tpfw-card tpfw-card--annual">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l2-4h12l2 4"/><path d="M4 8h16v12H4z"/><path d="M9 12h6"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Sales Window', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <?php
-                            woocommerce_wp_checkbox( array(
-                                'id'          => '_tpfw_pass_sales_timespan_enable',
-                                'label'       => __('Sales Timespan', 'tickets-passes-for-woocommerce'),
-                                'description' => __('Enable this to restrict purchasing to a specific date range - the product can only be bought while today\'s date falls within it.', 'tickets-passes-for-woocommerce'),
-                                'value'       => $_pass_sales_timespan_enable,
-                            ));
-
-                            woocommerce_wp_text_input(
-                                array(
-                                        'id'            => '_tpfw_pass_sales_timespan_start',
-                                        'label'         => __('Sales Timespan, Start Date', 'tickets-passes-for-woocommerce'),
-                                        'description'   => __('The date from which this product can be purchased.', 'tickets-passes-for-woocommerce'),
-                                        'value'         => $sStartValue,
-                                        'wrapper_class' => ($_pass_sales_timespan_enable == 'yes' ) ? '' : 'hide',
-                                        'type'          => 'date',
-                                )
-                            );
-
-                            woocommerce_wp_text_input(
-                                array(
-                                        'id'            => '_tpfw_pass_sales_timespan_end',
-                                        'label'         => __('Sales Timespan, End Date', 'tickets-passes-for-woocommerce'),
-                                        'description'   => __('The date after which this product can no longer be purchased.', 'tickets-passes-for-woocommerce'),
-                                        'value'         => $sEndValue,
-                                        'wrapper_class' => ($_pass_sales_timespan_enable == 'yes' ) ? '' : 'hide',
-                                        'type'          => 'date',
-                                        'custom_attributes' => array('min' => $sStartValue),
-                                )
-                            );
-
-                                woocommerce_wp_checkbox( array(
-                                    'id'            => '_tpfw_pass_show_sales_window',
-                                    'label'         => __('Show On Product Page', 'tickets-passes-for-woocommerce'),
-                                    'description'   => __('Enable this to list the dates between which the pass can be bought in the details table on the product page.', 'tickets-passes-for-woocommerce'),
-                                    'value'         => get_post_meta($post->ID, '_tpfw_pass_show_sales_window', true),
-                                    'wrapper_class' => ($_pass_sales_timespan_enable == 'yes' ) ? '' : 'hide',
-                                ));
-                        ?>
-                    </div>
-                </div>
-
-                <?php
-                    $_pass_predefined_start_date_enable = get_post_meta($post->ID, '_tpfw_pass_predefined_start_date_enable', true);
-                    $_pass_user_start_date_enable = get_post_meta($post->ID, '_tpfw_pass_user_start_date_enable', true);
-                    $_pass_predefined_start_date = get_post_meta($post->ID, '_tpfw_pass_predefined_start_date', true);
-                    if(empty($_pass_predefined_start_date))
-                    {
-                        $value = gmdate('Y-m-d', current_time('timestamp'));
-                    }
-                    else
-                    {
-                        $value = $_pass_predefined_start_date;
-                    }
-
-                    // A blank range is not "no limit" here - it is a product that has never had
-                    // the fields saved, so it opens on the same year-long default the picker uses.
-                    $sUserStartDateMin = get_post_meta($post->ID, '_tpfw_pass_user_start_date_min', true);
-                    $sUserStartDateMax = get_post_meta($post->ID, '_tpfw_pass_user_start_date_max', true);
-                    $sToday            = gmdate('Y-m-d', current_time('timestamp'));
-                    if(empty($sUserStartDateMin) || $sUserStartDateMin < $sToday) $sUserStartDateMin = $sToday;
-                    if(empty($sUserStartDateMax) || $sUserStartDateMax < $sUserStartDateMin) $sUserStartDateMax = gmdate('Y-m-d', strtotime('+1 year', current_time('timestamp')));
-
-                    $_pass_valid_duration = get_post_meta($post->ID, '_tpfw_pass_valid_duration', true);
-                    if(empty($_pass_valid_duration))
-                    {
-                        $iValidDuration = 1;
-                    }
-                    else
-                    {
-                        $iValidDuration = (int)$_pass_valid_duration;
-                    }
-                ?>
-                <div class="tpfw-card tpfw-card--annual">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Validity Window', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <?php
-                            woocommerce_wp_checkbox( array(
-                                'id'            => '_tpfw_pass_predefined_start_date_enable',
-                                'label'         => __('Predefined Start Date', 'tickets-passes-for-woocommerce'),
-                                'description'   => __('Enable this to make the pass valid from a fixed date, instead of the validity period starting the moment it is purchased.', 'tickets-passes-for-woocommerce'),
-                                'value'         => $_pass_predefined_start_date_enable,
-                            ));
-
-                            woocommerce_wp_text_input(
-                                array(
-                                        'id'            => '_tpfw_pass_predefined_start_date',
-                                        'label'         => __('Predefined Start Date', 'tickets-passes-for-woocommerce'),
-                                        'description'   => __('The fixed date the pass becomes valid from, regardless of when it was purchased.', 'tickets-passes-for-woocommerce'),
-                                        'value'         => $value,
-                                        'wrapper_class' => ($_pass_predefined_start_date_enable == 'yes' ) ? '' : 'hide',
-                                        'type'          => 'date',
-                                )
-                            );
-
-                                                            // Mutually exclusive with the fixed date above: the pass is valid
-                                // either from a date the shop picked or from one the customer picks,
-                                // never both. The JS unticks whichever was on; the save handler is what
-                                // actually enforces it, so a stale POST cannot store both.
-                                woocommerce_wp_checkbox( array(
-                                    'id'          => '_tpfw_pass_user_start_date_enable',
-                                    'label'       => __('Customer Selected Start Date', 'tickets-passes-for-woocommerce'),
-                                    'description' => __('Enable this to let the customer pick the date the pass is valid from, on the product page. Cannot be combined with a predefined start date.', 'tickets-passes-for-woocommerce'),
-                                    'value'       => $_pass_user_start_date_enable,
-                                ));
-
-                                // Bounds for the product page calendar. Without them it would offer
-                                // every date from today onwards, which is rarely what a dated pass
-                                // wants - so they default to a year's worth rather than to open ended.
-                                woocommerce_wp_text_input(
-                                    array(
-                                            'id'            => '_tpfw_pass_user_start_date_min',
-                                            'label'         => __('Selectable From', 'tickets-passes-for-woocommerce'),
-                                            'description'   => __('The earliest date the customer can pick on the product page.', 'tickets-passes-for-woocommerce'),
-                                            'value'         => $sUserStartDateMin,
-                                            'wrapper_class' => ($_pass_user_start_date_enable == 'yes') ? '' : 'hide',
-                                            'type'          => 'date',
-                                            // A range that opens in the past would offer dates the add-to-cart
-                                            // validation then refuses, so neither end can be set behind today.
-                                            'custom_attributes' => array('min' => $sToday),
-                                    )
-                                );
-
-                                woocommerce_wp_text_input(
-                                    array(
-                                            'id'            => '_tpfw_pass_user_start_date_max',
-                                            'label'         => __('Selectable To', 'tickets-passes-for-woocommerce'),
-                                            'description'   => __('The latest date the customer can pick on the product page.', 'tickets-passes-for-woocommerce'),
-                                            'value'         => $sUserStartDateMax,
-                                            'wrapper_class' => ($_pass_user_start_date_enable == 'yes') ? '' : 'hide',
-                                            'type'          => 'date',
-                                            // Kept in step with the near end by the panel's JS; the save
-                                            // handler is what actually refuses a range that runs backwards.
-                                            'custom_attributes' => array('min' => $sUserStartDateMin),
-                                    )
-                                );
-
-$this->oFunctions->render_duration_field(
-                                '_tpfw_pass_valid_duration',
-                                __('Valid Duration', 'tickets-passes-for-woocommerce'),
-                                __('How long a pass is valid, from the point of purchase.', 'tickets-passes-for-woocommerce'),
-                                $iValidDuration
-                            );
-
-                                // A fixed date is the one thing worth publishing about a dated pass,
-                                // so it replaces the validity window rather than being listed beside it.
-                                woocommerce_wp_checkbox( array(
-                                    'id'            => '_tpfw_pass_show_predefined_date',
-                                    'label'         => __('Show Date On Product Page', 'tickets-passes-for-woocommerce'),
-                                    'description'   => __('Enable this to list the predefined date in the details table on the product page.', 'tickets-passes-for-woocommerce'),
-                                    'value'         => get_post_meta($post->ID, '_tpfw_pass_show_predefined_date', true),
-                                    'wrapper_class' => ($_pass_predefined_start_date_enable == 'yes') ? '' : 'hide',
-                                ));
-
-                                // Only offered when the shop owns the dates and they are a window - a
-                                // customer-picked start date is not known until the pass is bought,
-                                // and a predefined one publishes itself through the row above.
-                                $sHideValidWindow = ($_pass_user_start_date_enable == 'yes' || $_pass_predefined_start_date_enable == 'yes') ? 'hide' : '';
-
-                                woocommerce_wp_checkbox( array(
-                                    'id'            => '_tpfw_pass_show_valid_from',
-                                    'label'         => __('Show Valid from On Product Page', 'tickets-passes-for-woocommerce'),
-                                    'description'   => __('Enable this to list the date the pass becomes valid in the details table on the product page.', 'tickets-passes-for-woocommerce'),
-                                    'value'         => get_post_meta($post->ID, '_tpfw_pass_show_valid_from', true),
-                                    'wrapper_class' => $sHideValidWindow,
-                                ));
-
-                                woocommerce_wp_checkbox( array(
-                                    'id'            => '_tpfw_pass_show_valid_to',
-                                    'label'         => __('Show Valid to On Product Page', 'tickets-passes-for-woocommerce'),
-                                    'description'   => __('Enable this to list the date the pass expires in the details table on the product page.', 'tickets-passes-for-woocommerce'),
-                                    'value'         => get_post_meta($post->ID, '_tpfw_pass_show_valid_to', true),
-                                    'wrapper_class' => $sHideValidWindow,
-                                ));
-                        ?>
-                    </div>
-                </div>
-
-                <?php
-                    $_pass_profile_image_upload_enable = get_post_meta($post->ID, '_tpfw_pass_profile_image_upload_enable', true);
-
-                    $_pass_profile_image_upload_compression_algo = get_post_meta($post->ID, '_tpfw_pass_profile_image_upload_compression_algo', true);
-                    if(empty($_pass_profile_image_upload_compression_algo))
-                    {
-                        $sAlgoValue = 'non';
-                    }
-                    else
-                    {
-                        $sAlgoValue = $_pass_profile_image_upload_compression_algo;
-                    }
-
-                    $aAlgoOptions = [];
-                    if(function_exists('imagewebp'))
-                    {
-                        $aAlgoOptions['gd'] = 'GD';
-                    }
-                    if(class_exists('Imagick'))
-                    {
-                        $aAlgoOptions['imagick'] = 'Imagick';
-                    }
-                    if(empty($aAlgoOptions))
-                    {
-                        $aAlgoOptions['non'] = __('Not available', 'tickets-passes-for-woocommerce');
-                    }
-
-                    $_pass_profile_image_upload_max_size = get_post_meta($post->ID, '_tpfw_pass_profile_image_upload_max_size', true);
-                    if(empty($_pass_profile_image_upload_max_size))
-                    {
-                        $iMaxSizeValue = 8;
-                    }
-                    else
-                    {
-                        $iMaxSizeValue = $_pass_profile_image_upload_max_size;
-                    }
-                ?>
                 <div class="tpfw-card tpfw-card--annual">
                     <div class="tpfw-card-header">
                         <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z"/><circle cx="12" cy="10" r="2.5"/><path d="M7.5 17c1-2.2 2.6-3.2 4.5-3.2s3.5 1 4.5 3.2"/></svg>
@@ -773,39 +443,29 @@ $this->oFunctions->render_duration_field(
                     </div>
                     <div class="tpfw-card-body">
                         <?php
-                            woocommerce_wp_checkbox( array(
+                            woocommerce_wp_checkbox(array(
                                 'id'          => '_tpfw_pass_profile_image_upload_enable',
                                 'label'       => __('Profile Image Upload', 'tickets-passes-for-woocommerce'),
-                                'value'       => $_pass_profile_image_upload_enable,
+                                'value'       => $bUpload ? 'yes' : 'no',
                                 'description' => __('Enable profile photo upload for customers who purchase this product.', 'tickets-passes-for-woocommerce'),
                             ));
-
-                            woocommerce_wp_select(
-                                array(
-                                    'id'                => '_tpfw_pass_profile_image_upload_compression_algo',
-                                    'label'             => __('Image Compression Algorithm', 'tickets-passes-for-woocommerce'),
-                                    'options'           => $aAlgoOptions,
-                                    'value'             => $sAlgoValue,
-                                    'wrapper_class'     => ($_pass_profile_image_upload_enable == 'yes' ) ? '' : 'hide',
-                                    'description'       => __('Controls which library compresses uploaded profile photos. If no options are available, your host has neither the GD nor ImageMagick extension installed, so users won\'t be able to upload a photo.', 'tickets-passes-for-woocommerce'),
-                                )
-                            );
-
-                            woocommerce_wp_text_input(
-                                array(
-                                    'id'                => '_tpfw_pass_profile_image_upload_max_size',
-                                    'label'             => __('Max Image Size (MB)', 'tickets-passes-for-woocommerce'),
-                                    'type'              => 'number',
-                                    'value'             => $iMaxSizeValue,
-                                    'wrapper_class'     => ($_pass_profile_image_upload_enable == 'yes' ) ? '' : 'hide',
-                                    'description'       => __('The maximum file size, in MB, allowed for an uploaded profile photo.', 'tickets-passes-for-woocommerce'),
-                                    'custom_attributes' => array(
-                                                        'step' => 'any',
-                                                        'min'  => '1',
-                                                        'max'  => '1000',
-                                    )
-                                )
-                            );
+                            woocommerce_wp_select(array(
+                                'id'            => '_tpfw_pass_profile_image_upload_compression_algo',
+                                'label'         => __('Image Compression Algorithm', 'tickets-passes-for-woocommerce'),
+                                'options'       => $aAlgos,
+                                'value'         => $this->meta($post->ID, 'profile_image_upload_compression_algo', 'non'),
+                                'wrapper_class' => $bUpload ? '' : 'hide',
+                                'description'   => __('Controls which library compresses uploaded profile photos. If no options are available, your host has neither the GD nor ImageMagick extension installed, so users won\'t be able to upload a photo.', 'tickets-passes-for-woocommerce'),
+                            ));
+                            woocommerce_wp_text_input(array(
+                                'id'                => '_tpfw_pass_profile_image_upload_max_size',
+                                'label'             => __('Max Image Size (MB)', 'tickets-passes-for-woocommerce'),
+                                'type'              => 'number',
+                                'value'             => $this->meta($post->ID, 'profile_image_upload_max_size', 8),
+                                'wrapper_class'     => $bUpload ? '' : 'hide',
+                                'description'       => __('The maximum file size, in MB, allowed for an uploaded profile photo.', 'tickets-passes-for-woocommerce'),
+                                'custom_attributes' => array('step' => '1', 'min' => '1', 'max' => '1000'),
+                            ));
                         ?>
                     </div>
                 </div>
@@ -818,37 +478,12 @@ $this->oFunctions->render_duration_field(
     /**
      * Persists the "Guest Pass QR" panel and regenerates its preview image.
      *
-     * Also saves the profile-photo upload settings, which are rendered on the Pass Settings
-     * panel - harmless, because all four save handlers fire on the same
-     * woocommerce_process_product_meta_tpfw-pass hook and see the whole $_POST.
-     *
      * @param int $post_id Product id being saved.
      * @return void
      */
     public function tpfw_wc_guestpass_qr_tab_save($post_id)
     {
         $this->oFunctions->save_qr_tab('guestpass', $post_id);
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_pass_profile_image_upload_enable = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_profile_image_upload_enable'] ?? ''));
-        update_post_meta($post_id, '_tpfw_pass_profile_image_upload_enable', sanitize_text_field(esc_attr($_pass_profile_image_upload_enable)));
-        if($_pass_profile_image_upload_enable == 'yes')
-        {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_pass_profile_image_upload_compression_algo       = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_profile_image_upload_compression_algo'] ?? ''));
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_pass_profile_image_upload_max_size       = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_profile_image_upload_max_size'] ?? ''));
-            if(!empty($_pass_profile_image_upload_compression_algo))
-            {
-                update_post_meta($post_id, '_tpfw_pass_profile_image_upload_compression_algo', sanitize_text_field(esc_attr($_pass_profile_image_upload_compression_algo)));
-                update_post_meta($post_id, '_tpfw_pass_profile_image_upload_max_size', sanitize_text_field(esc_attr($_pass_profile_image_upload_max_size)));
-            }
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_pass_profile_image_upload_compression_algo');
-            delete_post_meta($post_id, '_tpfw_pass_profile_image_upload_max_size');
-        }
     }
 
 
@@ -856,38 +491,12 @@ $this->oFunctions->render_duration_field(
     /**
      * Persists the "Pass QR" panel and regenerates its preview image.
      *
-     * Also saves the sales window, which is rendered on the Pass Settings panel - see the note
-     * on tpfw_wc_guestpass_qr_tab_save() for why that still works.
-     *
      * @param int $post_id Product id being saved.
      * @return void
      */
     public function tpfw_wc_pass_qr_tab_save($post_id)
     {
         $this->oFunctions->save_qr_tab('pass', $post_id);
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_pass_sales_timespan_enable   = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_sales_timespan_enable'] ?? ''));
-        if($_pass_sales_timespan_enable == 'yes')
-        {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_pass_sales_timespan_start       = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_sales_timespan_start'] ?? ''));
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_pass_sales_timespan_end         = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_sales_timespan_end'] ?? ''));
-            $_pass_sales_timespan_end = $this->oFunctions->clamp_sales_timespan_end($_pass_sales_timespan_start, $_pass_sales_timespan_end);
-            update_post_meta($post_id, '_tpfw_pass_sales_timespan_start', sanitize_text_field(esc_attr($_pass_sales_timespan_start)));
-            update_post_meta($post_id, '_tpfw_pass_sales_timespan_end', sanitize_text_field(esc_attr($_pass_sales_timespan_end)));
-            update_post_meta($post_id, '_tpfw_pass_sales_timespan_enable', sanitize_text_field(esc_attr($_pass_sales_timespan_enable)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_pass_sales_timespan_start');
-            delete_post_meta($post_id, '_tpfw_pass_sales_timespan_end');
-            delete_post_meta($post_id, '_tpfw_pass_sales_timespan_enable');
-        }
-
-        // Without a sales window there are no dates to publish.
-        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_show_sales_window', $_pass_sales_timespan_enable == 'yes');
     }
     
 
@@ -904,26 +513,27 @@ $this->oFunctions->render_duration_field(
     {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
         $_pass_guest_pass_enable = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_guest_pass_enable'] ?? ''));
-        update_post_meta($post_id, '_tpfw_pass_guest_pass_enable', sanitize_text_field(esc_attr($_pass_guest_pass_enable)));
+        update_post_meta($post_id, '_tpfw_pass_guest_pass_enable', $_pass_guest_pass_enable);
         if($_pass_guest_pass_enable == 'yes')
         {            
+            // Whole numbers only: the count is a loop bound and the two durations are seconds.
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_pass_guest_pass_quantity       = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_guest_pass_quantity'] ?? ''));            
+            $_pass_guest_pass_quantity       = absint($_POST['_tpfw_pass_guest_pass_quantity'] ?? 0);
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_guestpass_cooldown_sec               = sanitize_text_field(wp_unslash($_POST['_tpfw_guestpass_cooldown_sec'] ?? ''));
+            $_guestpass_cooldown_sec               = absint($_POST['_tpfw_guestpass_cooldown_sec'] ?? 0);
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_pass_guest_pass_valid_duration = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_guest_pass_valid_duration'] ?? ''));
+            $_pass_guest_pass_valid_duration = absint($_POST['_tpfw_pass_guest_pass_valid_duration'] ?? 0);
             if(!empty($_pass_guest_pass_quantity))
             {
-                update_post_meta($post_id, '_tpfw_pass_guest_pass_quantity', sanitize_text_field(esc_attr($_pass_guest_pass_quantity)));
+                update_post_meta($post_id, '_tpfw_pass_guest_pass_quantity', $_pass_guest_pass_quantity);
             }            
             if(!empty($_guestpass_cooldown_sec))
             {
-                update_post_meta($post_id, '_tpfw_guestpass_cooldown_sec', sanitize_text_field(esc_attr($_guestpass_cooldown_sec)));
+                update_post_meta($post_id, '_tpfw_guestpass_cooldown_sec', $_guestpass_cooldown_sec);
             }
             if(!empty($_pass_guest_pass_valid_duration))
             {
-                update_post_meta($post_id, '_tpfw_pass_guest_pass_valid_duration', sanitize_text_field(esc_attr($_pass_guest_pass_valid_duration)));
+                update_post_meta($post_id, '_tpfw_pass_guest_pass_valid_duration', $_pass_guest_pass_valid_duration);
             }
         }
         else
@@ -936,81 +546,37 @@ $this->oFunctions->render_duration_field(
 
 
     /**
-     * Persists the "Pass Settings" panel (max uses, validity duration, start date, cooldown).
+     * Persists the "Pass Settings" panel: the shared cards plus the profile photo settings.
+     *
+     * The compression method is validated against the libraries the server actually has, so a
+     * product can never be saved pointing at an extension that is not installed.
      *
      * @param int $post_id Product id being saved.
      * @return void
      */
     public function tpfw_wc_pass_settings_tab_save($post_id)
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_pass_note = mb_substr(sanitize_textarea_field(wp_unslash($_POST['_tpfw_pass_note'] ?? '')), 0, 350);
-        if($_pass_note != '')
+        $this->save_settings_cards($post_id);
+
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
+        $bUpload = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_profile_image_upload_enable'] ?? '')) == 'yes';
+        update_post_meta($post_id, '_tpfw_pass_profile_image_upload_enable', $bUpload ? 'yes' : 'no');
+        if($bUpload)
         {
-            update_post_meta($post_id, '_tpfw_pass_note', $_pass_note);
+            $aAvailable = array();
+            if(function_exists('imagewebp')) $aAvailable[] = 'gd';
+            if(class_exists('Imagick'))      $aAvailable[] = 'imagick';
+            $sAlgo = sanitize_key(wp_unslash($_POST['_tpfw_pass_profile_image_upload_compression_algo'] ?? ''));
+            if(in_array($sAlgo, $aAvailable, true))
+            {
+                update_post_meta($post_id, '_tpfw_pass_profile_image_upload_compression_algo', $sAlgo);
+                update_post_meta($post_id, '_tpfw_pass_profile_image_upload_max_size', max(1, absint($_POST['_tpfw_pass_profile_image_upload_max_size'] ?? 8)));
+                return;
+            }
         }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_pass_note');
-        }
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_pass_max_uses = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_max_uses'] ?? ''));
-        if(!empty($_pass_max_uses)) 
-        {
-            update_post_meta($post_id, '_tpfw_pass_max_uses', sanitize_text_field(esc_attr($_pass_max_uses)));
-        }
-
-        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_show_max_uses');
-
-        // Mutually exclusive with the predefined start date below - the customer picks the date or
-        // the shop does, never both. Enforced here so a stale POST cannot store the pair.
-        $bUserStartDate = $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_user_start_date_enable');
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_pass_predefined_start_date_enable = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_predefined_start_date_enable'] ?? ''));
-        $bPredefinedStartDate               = ($_pass_predefined_start_date_enable == 'yes' && !$bUserStartDate);
-
-        // Nothing to publish up front when the date is the customer's to pick, and a predefined
-        // date publishes itself through its own row rather than as a window.
-        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_show_valid_from', !$bUserStartDate && !$bPredefinedStartDate);
-        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_show_valid_to', !$bUserStartDate && !$bPredefinedStartDate);
-        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_pass_show_predefined_date', $bPredefinedStartDate);
-
-        // The range the product page calendar offers, kept only while the customer owns the date.
-        $this->oFunctions->save_customer_date_range(
-            $post_id,
-            $bUserStartDate,
-            '_tpfw_pass_user_start_date_min',
-            '_tpfw_pass_user_start_date_max'
-        );
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_pass_valid_duration = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_valid_duration'] ?? ''));
-        if(!empty($_pass_valid_duration)) 
-        {
-            update_post_meta($post_id, '_tpfw_pass_valid_duration', sanitize_text_field(esc_attr($_pass_valid_duration)));
-        }
-
-        if($bPredefinedStartDate)
-        {
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_pass_predefined_start_date   = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_predefined_start_date'] ?? ''));
-            update_post_meta($post_id, '_tpfw_pass_predefined_start_date', sanitize_text_field(esc_attr($_pass_predefined_start_date)));
-            update_post_meta($post_id, '_tpfw_pass_predefined_start_date_enable', sanitize_text_field(esc_attr($_pass_predefined_start_date_enable)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_pass_predefined_start_date');
-            delete_post_meta($post_id, '_tpfw_pass_predefined_start_date_enable');
-        }   
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_pass_cooldown_sec = sanitize_text_field(wp_unslash($_POST['_tpfw_pass_cooldown_sec'] ?? ''));
-        if(!empty($_pass_cooldown_sec)) 
-        {
-            update_post_meta($post_id, '_tpfw_pass_cooldown_sec', sanitize_text_field(esc_attr($_pass_cooldown_sec)));
-        }
+        delete_post_meta($post_id, '_tpfw_pass_profile_image_upload_compression_algo');
+        delete_post_meta($post_id, '_tpfw_pass_profile_image_upload_max_size');
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
     }
 
 	/**
@@ -1072,9 +638,12 @@ $this->oFunctions->render_duration_field(
             $sPassStatisticTableName = $wpdb->prefix . "tpfw_pass_stats";
             $sCurrentDatetime              = current_time('mysql');
 
+            // Reinstates the guest passes along with the parent (cancel soft-deletes both), so the
+            // guest QR codes the customer already handed out keep working instead of My Account
+            // minting a fresh set.
             $sUpdatePassSQL 		        = $wpdb->prepare('	UPDATE %i
-                                                                    SET deleted = null, updated = %s													
-                                                                    WHERE nano_id = %s', $sPassTableName, $sCurrentDatetime, $oExistsResult->nano_id);
+                                                                    SET deleted = null, updated = %s
+                                                                    WHERE nano_id = %s OR parent_nano_id_fk = %s', $sPassTableName, $sCurrentDatetime, $oExistsResult->nano_id, $oExistsResult->nano_id);
                                                                 
             $sPassStatisticDeleteSQL 		= $wpdb->prepare('	DELETE FROM %i
                                                                     WHERE nano_id_fk = %s', $sPassStatisticTableName, $oExistsResult->nano_id);
@@ -1092,53 +661,7 @@ $this->oFunctions->render_duration_field(
             $oOrderItem->update_meta_data('tpfw_pass_id_1', $oExistsResult->nano_id);                                            
             $oOrderItem->save();
 
-            $sPassLogoImageDir = null;
-            $_pass_qr_logo_id  = get_post_meta($iProductID, '_tpfw_pass_qr_logo_id', true);
-            if($_pass_qr_logo_id != null && $_pass_qr_logo_id != "" && $_pass_qr_logo_id > 0)
-            {
-                $sPassLogoImageDir = get_attached_file($_pass_qr_logo_id, 'medium');	                
-                if(!file_exists($sPassLogoImageDir))
-                {
-                    $sPassLogoImageDir = null;
-                }
-            }          
-    
-            $sPassQRBackgroundHexColor = '#000000';
-            if(get_post_meta($iProductID, '_tpfw_pass_qr_background_color', true) != NULL && get_post_meta($iProductID, '_tpfw_pass_qr_background_color', true) != "")
-            {
-                $sPassQRBackgroundHexColor = get_post_meta($iProductID, '_tpfw_pass_qr_background_color', true);    
-            }
-            
-            $sPassQRForegroundHexColor = '#FFFFFF';
-            if(get_post_meta($iProductID, '_tpfw_pass_qr_foreground_color', true) != NULL && get_post_meta($iProductID, '_tpfw_pass_qr_foreground_color', true) != "")
-            {
-                $sPassQRForegroundHexColor = get_post_meta($iProductID, '_tpfw_pass_qr_foreground_color', true);    
-            }
-            
-            $sPassQRLabelHexColor      = '#000000';
-            if(get_post_meta($iProductID, '_tpfw_pass_qr_label_color', true) != NULL && get_post_meta($iProductID, '_tpfw_pass_qr_label_color', true) != "")
-            {
-                $sPassQRLabelHexColor = get_post_meta($iProductID, '_tpfw_pass_qr_label_color', true);    
-            }
-            
-            $sPassQRText               = "";
-            if(get_post_meta($iProductID, '_tpfw_pass_qr_label_text', true) != NULL && get_post_meta($iProductID, '_tpfw_pass_qr_label_text', true) != "")
-            {
-                $sPassQRText = get_post_meta($iProductID, '_tpfw_pass_qr_label_text', true);    
-            }
-
-            $this->oFunctions->create_qr_code(
-                get_rest_url().'tpfw/v1/scanner/checkin/'.$oExistsResult->nano_id,                
-                300, 
-                10, 
-                $sPassQRText, 
-                $sPassLogoImageDir, 
-                $this->oFunctions->hex_to_color($sPassQRBackgroundHexColor), 
-                $this->oFunctions->hex_to_color($sPassQRForegroundHexColor), 
-                $this->oFunctions->hex_to_color($sPassQRLabelHexColor),
-                'qr',
-                $oExistsResult->nano_id,
-            ); 
+            $this->oFunctions->write_scanner_qr($iProductID, 'pass', $oExistsResult->nano_id);
         }
         else
         {            
@@ -1148,10 +671,20 @@ $this->oFunctions->render_duration_field(
             if($oOrderItem->get_meta('tpfw_email') !== null && $oOrderItem->get_meta('tpfw_email') != "" && filter_var($oOrderItem->get_meta('tpfw_email'), FILTER_VALIDATE_EMAIL))
             {
                 $oUser   = $this->oFunctions->get_pass_user($oOrderItem->get_meta('tpfw_email'));
-                $iUserID = $oUser['iUserID'];		                
+                // get_pass_user() returns false when wp_create_user() fails; the pass then goes to
+                // the buyer rather than being inserted with user_id 0 and a "new user" email with
+                // no password in it.
+                if($oUser === false)
+                {
+                    return array(
+                        'sMessage' => __('Could not create a customer account for the gifted pass recipient', 'tickets-passes-for-woocommerce') . ': ' . $oOrderItem->get_meta('tpfw_email'),
+                        'bStatus'  => false,
+                    );
+                }
+                $iUserID = $oUser['iUserID'];
                 if(!$oUser['bUserExisted'])
                 {			                    
-                    $aReplacementText                   = $this->oFunctions->gifted_pass_email_new_user_replacement(wc_get_order($iOrderID), $sGeneratedNanoID, $oOrderItem->get_name(), $oOrderItem, $oOrderItem->get_meta('tpfw_email'), $oUser['sNewUserPassword']);
+                    $aReplacementText                   = $this->oFunctions->gifted_pass_email_new_user_replacement(wc_get_order($iOrderID), $sGeneratedNanoID, $oOrderItem->get_name(), $oOrderItem, $oOrderItem->get_meta('tpfw_email'), $oUser['sSetPasswordURL']);
                     $aSettingsOptions                   = get_option('tpfw_email_settings_options', array());
                     $gifted_pass_email_new_user_message = $this->oFunctions->get_email_setting('gifted_pass_email_new_user', 'message');
                     $gifted_pass_email_new_user_subject = $this->oFunctions->get_email_setting('gifted_pass_email_new_user', 'subject');
@@ -1260,53 +793,7 @@ $this->oFunctions->render_duration_field(
             $oOrderItem->update_meta_data('tpfw_pass_id_1', $sGeneratedNanoID);                                            
             $oOrderItem->save();
             
-            $sPassLogoImageDir = null;
-            $_pass_qr_logo_id  = get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_logo_id', true);
-            if($_pass_qr_logo_id != null && $_pass_qr_logo_id != "" && $_pass_qr_logo_id > 0)
-            {
-                $sPassLogoImageDir = get_attached_file($_pass_qr_logo_id, 'medium');	                
-                if(!file_exists($sPassLogoImageDir))
-                {
-                    $sPassLogoImageDir = null;
-                }
-            }          
-    
-            $sPassQRBackgroundHexColor = '#000000';
-            if(get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_background_color', true) != NULL && get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_background_color', true) != "")
-            {
-                $sPassQRBackgroundHexColor = get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_background_color', true);    
-            }
-            
-            $sPassQRForegroundHexColor = '#FFFFFF';
-            if(get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_foreground_color', true) != NULL && get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_foreground_color', true) != "")
-            {
-                $sPassQRForegroundHexColor = get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_foreground_color', true);    
-            }
-            
-            $sPassQRLabelHexColor      = '#000000';
-            if(get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_label_color', true) != NULL && get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_label_color', true) != "")
-            {
-                $sPassQRLabelHexColor = get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_label_color', true);    
-            }
-            
-            $sPassQRText               = "";
-            if(get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_label_text', true) != NULL && get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_label_text', true) != "")
-            {
-                $sPassQRText = get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_qr_label_text', true);    
-            }
-    
-            $this->oFunctions->create_qr_code(
-                get_rest_url().'tpfw/v1/scanner/checkin/'.$sGeneratedNanoID,                
-                300, 
-                10, 
-                $sPassQRText, 
-                $sPassLogoImageDir, 
-                $this->oFunctions->hex_to_color($sPassQRBackgroundHexColor), 
-                $this->oFunctions->hex_to_color($sPassQRForegroundHexColor), 
-                $this->oFunctions->hex_to_color($sPassQRLabelHexColor),
-                'qr',
-                $sGeneratedNanoID
-            );  
+            $this->oFunctions->write_scanner_qr($oOrderItem->get_product_id(), 'pass', $sGeneratedNanoID);
         }
 
     
@@ -1499,7 +986,14 @@ $this->oFunctions->render_duration_field(
 
     
     /**
-     * Blocks the add-to-cart when the customer picks the start date but has not picked one.
+     * Server-side add-to-cart checks for a pass.
+     *
+     * Runs before WooCommerce writes anything to the cart, so a refusal here leaves the cart
+     * untouched - unlike tpfw_annual_pass_add_to_cart_action(), which fires after the line
+     * already exists. Checks, in order: the sales window (the buy button is hidden outside it,
+     * but a direct POST is not), that every one of the requested persons has a first and last
+     * name (and an email where the email toggle is on), and - when the customer picks the start
+     * date - that a valid date inside the offered range was posted.
      *
      * @param bool $passed           Whether validation has passed so far.
      * @param int  $product_id       Product being added.
@@ -1510,11 +1004,44 @@ $this->oFunctions->render_duration_field(
     {
         $oProduct = wc_get_product($product_id);
         if(!is_a($oProduct, 'TPFW_Product_Pass')) return $passed;
+
+        // The per-person lines added by tpfw_annual_pass_add_to_cart_action() come back through
+        // this filter too; they carry no persons[] and have already been checked.
+        if($this->bSplittingCart) return $passed;
+
+        if(get_post_meta($product_id, '_tpfw_pass_sales_timespan_enable', true) == 'yes'
+            && !$this->oFunctions->is_within_sales_window(get_post_meta($product_id, '_tpfw_pass_sales_timespan_start', true), get_post_meta($product_id, '_tpfw_pass_sales_timespan_end', true)))
+        {
+            wc_add_notice(__('This product is not available for purchase right now.', 'tickets-passes-for-woocommerce'), 'error');
+            return false;
+        }
+
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies its own add-to-cart nonce; this only reads the posted roster.
+        $aPersons = map_deep(wp_unslash($_POST['persons'] ?? array()), 'sanitize_text_field');
+        if(!is_array($aPersons) || count($aPersons) != max(1, absint($request_quantity)))
+        {
+            wc_add_notice(__('Please enter a name for every person on this pass.', 'tickets-passes-for-woocommerce'), 'error');
+            return false;
+        }
+        foreach($aPersons as $aPerson)
+        {
+            if(!is_array($aPerson) || trim($aPerson['firstname'] ?? '') === '' || trim($aPerson['lastname'] ?? '') === '')
+            {
+                wc_add_notice(__('Please enter a first and last name for every person on this pass.', 'tickets-passes-for-woocommerce'), 'error');
+                return false;
+            }
+            if(isset($aPerson['emailchecked']) && !is_email($aPerson['email'] ?? ''))
+            {
+                wc_add_notice(__('Please enter a valid email address for every person you chose to email.', 'tickets-passes-for-woocommerce'), 'error');
+                return false;
+            }
+        }
+
         if(get_post_meta($product_id, '_tpfw_pass_user_start_date_enable', true) != 'yes') return $passed;
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies its own add-to-cart nonce; this only reads the posted date.
         $sStartDate = sanitize_text_field(wp_unslash($_POST['tpfw-start-date'] ?? ''));
-        if($sStartDate === '' || strtotime($sStartDate) === false)
+        if(!$this->oFunctions->is_valid_ymd($sStartDate))
         {
             wc_add_notice(__('Please pick a start date before adding this to the cart.', 'tickets-passes-for-woocommerce'), 'error');
             return false;
@@ -1549,60 +1076,53 @@ $this->oFunctions->render_duration_field(
      * @param int    $variation_id     Variation id (unused for passes).
      * @param array  $variation        Variation attributes (unused for passes).
      * @param array  $cart_item_data   Custom cart item data.
-     * @return array The unmodified $cart_item_data.
-     * @throws Exception When the person rows are missing or do not match the quantity.
+     * @return void
      */
     public function tpfw_annual_pass_add_to_cart_action($cart_id, $product_id, $request_quantity, $variation_id, $variation, $cart_item_data )
-    {                        
-        $oCart        = WC()->cart;		
-        $oProduct     = wc_get_product($product_id);    
-        if(is_a($oProduct, 'TPFW_Product_Pass'))
+    {
+        $oCart        = WC()->cart;
+        $oProduct     = wc_get_product($product_id);
+        if(!is_a($oProduct, 'TPFW_Product_Pass')) return;
+        if(is_admin() && !defined('DOING_AJAX')) return;
+        // The per-person add_to_cart() calls below re-fire this same hook. The flag is what
+        // stops the recursion; did_action() counting (the old guard) also tripped whenever any
+        // other plugin had added to the cart earlier in the same request, which left the
+        // original unnamed quantity-N line in place.
+        if($this->bSplittingCart) return;
+
+        // The roster was validated in tpfw_pass_add_to_cart_validation() before the cart was
+        // touched; what is left here is the split itself.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies its own add-to-cart nonce; this only reads the posted roster.
+        $aPersons = map_deep(wp_unslash($_POST['persons'] ?? array()), 'sanitize_text_field');
+        if(!is_array($aPersons) || empty($aPersons)) return;
+
+        // The same picked date applies to every person on this add-to-cart, so read it once.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies its own add-to-cart nonce; this only reads the posted date.
+        $sCustomerStartDate = sanitize_text_field(wp_unslash($_POST['tpfw-start-date'] ?? ''));
+
+        $this->bSplittingCart = true;
+        try
         {
-            if ((is_admin() && !defined('DOING_AJAX'))) return;
-            // The per-person add_to_cart() calls below re-fire this same hook. did_action() is
-            // what stops the recursion - a remove_action() here cannot, because the callback was
-            // registered as array($this, ...) and there is no handle to match it by inside the method.
-            if (did_action('woocommerce_add_to_cart') >= 2) return;
-
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- read-only input used to decide what to display; no state is changed.
-            if(empty($_POST['persons']) || !isset($_POST['persons']))
+            foreach($aPersons as $oPerson)
             {
-                throw new Exception(esc_html__('Missing pass person information', 'tickets-passes-for-woocommerce'));
-            }
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- read-only input used to decide what to display; no state is changed.
-            if(count(map_deep(wp_unslash($_POST['persons'] ?? array()), 'sanitize_text_field')) != $request_quantity)
-            {
-                throw new Exception(esc_html__('The quantity selected and the number of passes do not match', 'tickets-passes-for-woocommerce'));
-            }
-
-
-            
-            // The same picked date applies to every person on this add-to-cart, so read it once.
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies its own add-to-cart nonce; this only reads the posted date.
-            $sCustomerStartDate = sanitize_text_field(wp_unslash($_POST['tpfw-start-date'] ?? ''));
-
-// phpcs:ignore WordPress.Security.NonceVerification.Missing -- read-only input used to decide what to display; no state is changed.
-            foreach(map_deep(wp_unslash($_POST['persons'] ?? array()), 'sanitize_text_field') as $iPersonKey => $oPerson)
-            {
-                if(empty($oPerson['firstname']) || !isset($oPerson['firstname']) || $oPerson['firstname'] == "") continue;
-                if(empty($oPerson['lastname']) || !isset($oPerson['lastname']) || $oPerson['lastname'] == "") continue;
-                
-                $aCartData = array();				
+                $aCartData = array(
+                    'unique_key' => md5(microtime().wp_rand()),
+                    'firstname'  => sanitize_text_field($oPerson['firstname'] ?? ''),
+                    'lastname'   => sanitize_text_field($oPerson['lastname'] ?? ''),
+                );
                 if(isset($oPerson['emailchecked']))
                 {
-                    if(empty($oPerson['email']) || !isset($oPerson['email']) || $oPerson['email'] == "") continue;
-                    $aCartData['email'] = sanitize_email($oPerson['email']);
+                    $aCartData['email'] = sanitize_email($oPerson['email'] ?? '');
                 }
-
-                $aCartData['unique_key'] = md5(microtime().wp_rand());
-                $aCartData['firstname']  = sanitize_text_field($oPerson['firstname']);
-                $aCartData['lastname']   = sanitize_text_field($oPerson['lastname']);
-                if($sCustomerStartDate !== '') $aCartData['tpfw_start_date'] = $sCustomerStartDate;	                
-                $oCart->add_to_cart($product_id, 1, $variation_id, array(), $aCartData);				
-            }			
-            $oCart->remove_cart_item($cart_id);			
-        }		
-        return $cart_item_data;
+                if($sCustomerStartDate !== '') $aCartData['tpfw_start_date'] = $sCustomerStartDate;
+                $oCart->add_to_cart($product_id, 1, $variation_id, array(), $aCartData);
+            }
+            $oCart->remove_cart_item($cart_id);
+        }
+        finally
+        {
+            $this->bSplittingCart = false;
+        }
     }
 
     /**
@@ -1775,85 +1295,8 @@ $this->oFunctions->render_duration_field(
      */
     public function ajax_checkin_pass_callback()
     {
-        // Every early return below only fills in sMessage; the outcome itself rides on
-        // wp_send_json_error(), so a rejected check-in can no longer be mistaken for a
-        // successful one by a payload that forgot to say which it was.
-        $response = array();
-        check_ajax_referer('tpfw_ajax_checkin_pass', 'security');
-
-        // A nano id is a random string, so the old "<= 0" numeric test was never true and
-        // this guard never fired - an absent nano_id also raised an undefined-index warning.
-        if(!isset($_POST['nano_id']) || sanitize_text_field(wp_unslash($_POST['nano_id'] ?? '')) === '')
-		{
-            $response['sMessage'] = __('Could not find the nano id', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		} 
-        
-        if(sanitize_text_field(wp_unslash($_POST['user_id'] ?? '')) != null && sanitize_text_field(wp_unslash($_POST['user_id'] ?? '')) != "" && sanitize_text_field(wp_unslash($_POST['user_id'] ?? '')) <= 0)
-		{
-            $response['sMessage'] = __('Could not find the user id', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		} 
-
-        if(sanitize_text_field(wp_unslash($_POST['max_uses'] ?? '')) != null && sanitize_text_field(wp_unslash($_POST['max_uses'] ?? '')) != "" && sanitize_text_field(wp_unslash($_POST['max_uses'] ?? '')) <= 0)
-		{
-            $response['sMessage'] = __('Could not find the max uses', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		} 
-
-        $max_uses = sanitize_text_field(wp_unslash($_POST['max_uses'] ?? ''));
-        $user_id  = sanitize_text_field(wp_unslash($_POST['user_id'] ?? ''));
-        $nano_id  = sanitize_text_field(wp_unslash($_POST['nano_id'] ?? ''));
-
-        global $wpdb;        
-		$sPassPrepared = $wpdb->prepare(
-			'SELECT * FROM %i WHERE nano_id = %s and deleted IS NULL;',
-			array(
-				$wpdb->prefix . 'tpfw_pass',
-				$nano_id,
-			)
-			);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sPassPrepared is the return value of $wpdb->prepare() above.
-		$aPassResult   = $wpdb->get_results($sPassPrepared);   
-		
-		if(!is_array($aPassResult) || empty($aPassResult))
-		{
-            $response['sMessage'] = __('Could not find the pass with the given nano id', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-        }
-        
-        $oPassResult = $aPassResult[0];        
-        if(!$this->oFunctions->user_can_manage() && $oPassResult->user_id != get_current_user_id())
-		{
-            $response['sMessage'] = __('You are not permitted to do this action', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-        }
-        
-		$aData                         = $this->oFunctions->checkin_pass($wpdb, $oPassResult, get_current_user_id(), true);
-		// checkin_pass() returns a WP_REST_Response on failure (lock contention, cooldown,
-		// max uses) - that was being silently discarded and success reported unconditionally.
-		if(is_a($aData, 'WP_REST_Response'))
-		{
-			$aErrorData            = $aData->get_data();
-			$response['sMessage']  = $aErrorData['sMessage'] ?? __('Could not check in the pass', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}
-		$sPassStatisticTableName = $wpdb->prefix . "tpfw_pass_stats";
-		// COUNT(*), not SELECT *: this only ever needed the number, and the rows it used to
-		// pull back grow with every scan of a high max_uses ticket or pass.
-		$sStatisticSQL                 = $wpdb->prepare('SELECT COUNT(*) FROM %i WHERE nano_id_fk = %s AND deleted IS NULL', $sPassStatisticTableName, $nano_id);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sStatisticSQL is the return value of $wpdb->prepare() above.
-		$iUsedCount             = (int)$wpdb->get_var($sStatisticSQL);
-        $bMaxUsesReached    = false;
-        if($iUsedCount >= $max_uses)
-        {            
-            $bMaxUsesReached    = true;
-        }
-		
-		$response['sMessage']        = __('Pass successfully checked in', 'tickets-passes-for-woocommerce');
-		$response['sNewUses']        = $iUsedCount . ' / ' . $max_uses;
-		$response['bMaxUsesReached'] = $bMaxUsesReached;
-		wp_send_json_success($response);
+        // Shared with the other product types - see TPFW_Product_Type::ajax_checkin_callback().
+        $this->ajax_checkin_callback();
     }
 
 	/**

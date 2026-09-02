@@ -329,9 +329,8 @@ class TPFW_Functions
 		}
 		
 
-		$sTPFWProfileImagePath = $this->get_profile_image_upload_dir();
-		$oProduct             = wc_get_product($oTicketOrTimeslotResult->product_id);
-		$sDateTimeFormat      = $this->get_datetime_format('date');
+		$oProduct        = wc_get_product($oTicketOrTimeslotResult->product_id);
+		$sDateTimeFormat = $this->get_datetime_format('datetime');
 
 		// wc_get_product() returns false for a product that has since been deleted or trashed,
 		// and the template below calls ->get_name() on it unconditionally - a deleted product
@@ -385,11 +384,11 @@ class TPFW_Functions
 								<tr>
 									<td class="valid-from">
 										<div class="date-label"><?php echo esc_html__('Valid from', 'tickets-passes-for-woocommerce'); ?></div>
-										<div class="date-value"><?php echo esc_html($oTicketOrTimeslotResult->valid_from); ?></div>
+										<div class="date-value"><?php echo esc_html(gmdate($sDateTimeFormat, strtotime($oTicketOrTimeslotResult->valid_from))); ?></div>
 									</td>
 									<td class="valid-to">
 										<div class="date-label"><?php echo esc_html__('Valid to', 'tickets-passes-for-woocommerce'); ?></div>
-										<div class="date-value"><?php echo esc_html($oTicketOrTimeslotResult->valid_to); ?></div>
+										<div class="date-value"><?php echo esc_html(gmdate($sDateTimeFormat, strtotime($oTicketOrTimeslotResult->valid_to))); ?></div>
 									</td>
 								</tr>
 							</table>
@@ -446,9 +445,9 @@ class TPFW_Functions
 	/**
 	 * Builds an RFC 5545 VCALENDAR string for a timeslot ticket, for the "Add to calendar" link.
 	 *
-	 * valid_from/valid_to are written with gmdate() at ticket creation, so strtotime() on them
-	 * here already yields UTC - no timezone conversion needed, just format and append the ICS
-	 * "Z" (UTC) suffix.
+	 * valid_from/valid_to are site-local wall-clock datetimes (they derive from the admin-typed
+	 * timeslot start and are compared against current_time() everywhere), so they are parsed in
+	 * the site timezone and converted to UTC before the ICS "Z" suffix is appended.
 	 *
 	 * @param string $sNanoID Timeslot ticket nano id.
 	 * @return string|false The .ics body, or false when the ticket does not exist.
@@ -478,8 +477,8 @@ class TPFW_Functions
 			'BEGIN:VEVENT',
 			'UID:'.$sNanoID.'@'.wp_parse_url(home_url(), PHP_URL_HOST),
 			'DTSTAMP:'.gmdate('Ymd\THis\Z'),
-			'DTSTART:'.gmdate('Ymd\THis\Z', strtotime($oTicket->valid_from)),
-			'DTEND:'.gmdate('Ymd\THis\Z', strtotime($oTicket->valid_to)),
+			'DTSTART:'.$this->local_to_ics_utc($oTicket->valid_from),
+			'DTEND:'.$this->local_to_ics_utc($oTicket->valid_to),
 			'SUMMARY:'.$this->ics_escape_text($sSummary),
 			'LOCATION:'.$this->ics_escape_text(get_bloginfo('name')),
 			'END:VEVENT',
@@ -490,6 +489,85 @@ class TPFW_Functions
 	}
 
 
+
+	/**
+	 * Edit-screen URL for an order under either order storage.
+	 *
+	 * post.php?post=ID only works with the legacy post table; under HPOS the screen is
+	 * admin.php?page=wc-orders. WooCommerce knows which one is active, so ask it.
+	 *
+	 * @param int $iOrderID Order id.
+	 * @return string
+	 */
+	public function get_order_edit_url($iOrderID)
+	{
+		$oOrder = wc_get_order((int) $iOrderID);
+		return $oOrder ? $oOrder->get_edit_order_url() : admin_url('post.php?post=' . (int) $iOrderID . '&action=edit');
+	}
+
+	/**
+	 * Whether "now" falls inside a product's sales window.
+	 *
+	 * Shared by the three product types' add-to-cart button and add-to-cart validation, so the
+	 * button and the server agree. The end date is inclusive of its whole day: "purchasable until
+	 * 2026-09-30" means the customer can still buy at 23:59 on the 30th. Blank or unparsable ends
+	 * are treated as open.
+	 *
+	 * @param string $sStart 'Y-m-d' the window opens on, or ''.
+	 * @param string $sEnd   'Y-m-d' the window closes on (inclusive), or ''.
+	 * @return bool
+	 */
+	public function is_within_sales_window($sStart, $sEnd)
+	{
+		$iNow = current_time('timestamp');
+		if($sStart !== '' && $sStart !== null && strtotime($sStart) !== false && strtotime($sStart) > $iNow)
+		{
+			return false;
+		}
+		if($sEnd !== '' && $sEnd !== null && strtotime($sEnd) !== false && strtotime($sEnd . ' 23:59:59') < $iNow)
+		{
+			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Whether a string is a real calendar date in the exact 'Y-m-d' form the plugin stores.
+	 *
+	 * strtotime() alone accepts "tomorrow", "2026-09-02T10:00" and much else, which then fails the
+	 * lexical range comparisons the date pickers rely on.
+	 *
+	 * @param string $sDate Candidate.
+	 * @return bool
+	 */
+	public function is_valid_ymd($sDate)
+	{
+		if(!is_string($sDate) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $sDate))
+		{
+			return false;
+		}
+		$oDate = DateTime::createFromFormat('Y-m-d', $sDate);
+		return $oDate !== false && $oDate->format('Y-m-d') === $sDate;
+	}
+
+	/**
+	 * Converts a site-local 'Y-m-d H:i:s' datetime to the ICS UTC form 'Ymd\THis\Z'.
+	 *
+	 * @param string $sLocalDatetime Site-local datetime as stored in the plugin's tables.
+	 * @return string
+	 */
+	public function local_to_ics_utc($sLocalDatetime)
+	{
+		try
+		{
+			$oDate = new DateTime($sLocalDatetime, wp_timezone());
+		}
+		catch(Exception $e)
+		{
+			$oDate = new DateTime('now', wp_timezone());
+		}
+		return $oDate->setTimezone(new DateTimeZone('UTC'))->format('Ymd\THis\Z');
+	}
 
 	/**
 	 * Escapes a value for an ICS text field (backslash, comma, semicolon, newline).
@@ -511,7 +589,7 @@ class TPFW_Functions
 	 * folder - and includes the holder's profile photo when one has been uploaded.
 	 *
 	 * @param string $sNanoID Pass nano id.
-	 * @param string $sType   'qr' for the QR image, anything else for the PDF.
+	 * @param string $sType   Which QR image to embed: 'qr' reads the pass folder, anything else the guest-pass folder. A PDF is always produced.
 	 * @return array bSuccess, sMessage and - on success - the download URL and filename.
 	 */
 	public function create_fetch_pass_pdf_qr($sNanoID, $sType = 'qr')
@@ -721,7 +799,7 @@ class TPFW_Functions
 		$bProductEditScreen = ($oScreen !== null && $oScreen->base === 'post' && $oScreen->post_type === 'product');
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if($bProductEditScreen || (isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && in_array(sanitize_text_field(wp_unslash($_GET['page'] ?? '')), array('tpfw-settings', 'tpfw-ticket-settings', 'tpfw-timeslot-ticket-settings', 'tpfw-pass-settings', 'tpfw-api-settings', 'tpfw-email-settings'))))
+		if($bProductEditScreen || (isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && in_array(sanitize_text_field(wp_unslash($_GET['page'] ?? '')), array('tpfw-settings', 'tpfw-ticket-settings', 'tpfw-timeslot-ticket-settings', 'tpfw-pass-settings', 'tpfw-api-settings', 'tpfw-email-settings'), true)))
     	{
 	        wp_register_script($this->sPrefix.'functions-admin', plugins_url('', __FILE__).'/js/functions-admin.js', array('jquery'), filemtime(dirname(__FILE__).'/js/functions-admin.js'), true);
 	        wp_enqueue_script($this->sPrefix.'functions-admin');
@@ -760,8 +838,8 @@ class TPFW_Functions
 					</a>
 				<?php endforeach; ?>
 			</h2>
-		</div>
 		<?php
+		// .wrap is deliberately left open: each *-page-content.php template closes it.
 	}
 
 	/**
@@ -833,7 +911,9 @@ class TPFW_Functions
 			'{{site_url}}'      => get_site_url(),
 			'{{site_login}}'    => wp_login_url(),
 			'{{myaccount_url}}' => get_permalink(get_option('woocommerce_myaccount_page_id')),
-			'{{customer_name}}' => $oOrder->get_billing_first_name() . ' ' . $oOrder->get_billing_last_name(),
+			// Escaped: the template body is HTML and only passes wp_kses_post(), which would keep
+			// an <a href> a customer typed into their billing name.
+			'{{customer_name}}' => esc_html($oOrder->get_billing_first_name() . ' ' . $oOrder->get_billing_last_name()),
 		);
 	}
 
@@ -863,7 +943,9 @@ class TPFW_Functions
 			'{{site_url}}'      => get_site_url(),
 			'{{site_login}}'    => wp_login_url(),
 			'{{myaccount_url}}' => get_permalink(get_option('woocommerce_myaccount_page_id')),
-			'{{customer_name}}' => $oOrder->get_billing_first_name() . ' ' . $oOrder->get_billing_last_name(),
+			// Escaped: the template body is HTML and only passes wp_kses_post(), which would keep
+			// an <a href> a customer typed into their billing name.
+			'{{customer_name}}' => esc_html($oOrder->get_billing_first_name() . ' ' . $oOrder->get_billing_last_name()),
 			'{{nano_id}}' 		=> $sNanoID,
 			'{{qr_code_image}}' => $sImageHtml,
 			'{{qr_code_link}}' 	=> $this->get_file_url('qr', $sNanoID, 'webp', true),
@@ -923,7 +1005,9 @@ class TPFW_Functions
 			'{{site_url}}'      => get_site_url(),
 			'{{site_login}}'    => wp_login_url(),
 			'{{myaccount_url}}' => get_permalink(get_option('woocommerce_myaccount_page_id')),
-			'{{customer_name}}' => $oOrder->get_billing_first_name() . ' ' . $oOrder->get_billing_last_name(),
+			// Escaped: the template body is HTML and only passes wp_kses_post(), which would keep
+			// an <a href> a customer typed into their billing name.
+			'{{customer_name}}' => esc_html($oOrder->get_billing_first_name() . ' ' . $oOrder->get_billing_last_name()),
 			'{{nano_id}}' 		=> $sNanoID,
 			'{{qr_code_image}}' => $sImageHtml,
 			'{{qr_code_link}}' 	=> $this->get_file_url($sQrType, $sNanoID, 'webp', true),
@@ -1092,7 +1176,7 @@ class TPFW_Functions
 											'{{myaccount_url}}'          => __('Direct URL to \'My Account\'', 'tickets-passes-for-woocommerce'),
 											'{{customer_name}}'          => __('Name of the customer', 'tickets-passes-for-woocommerce'),
 											'{{buyer_name}}'             => __('Name of the customer', 'tickets-passes-for-woocommerce'),
-											'{{new_user_login_details}}' => __('Name of the customer', 'tickets-passes-for-woocommerce'),
+											'{{new_user_login_details}}' => __('Username of the new account and a link to choose its password', 'tickets-passes-for-woocommerce'),
 											'{{nano_id}}'                => __('The Nano ID of the Pass', 'tickets-passes-for-woocommerce'),
 											'{{qr_code_image}}'          => __('Pass QR Image', 'tickets-passes-for-woocommerce'),
 											'{{qr_code_link}}'           => __('Direct URL link to the QR code', 'tickets-passes-for-woocommerce'),
@@ -1179,18 +1263,18 @@ class TPFW_Functions
 	/**
 	 * Placeholder map for a gifted pass that also created an account for the recipient.
 	 *
-	 * Adds {{new_user_login_details}} - the username and generated password table - on top of
-	 * what the existing-user variant provides.
+	 * Adds {{new_user_login_details}} - the username and a "set your password" link - on top of
+	 * what the existing-user variant provides. No password is ever placed in the email.
 	 *
 	 * @param WC_Order      $oOrder          Order the pass was bought on.
 	 * @param string        $sNanoID         Pass nano id.
 	 * @param string        $sProductName    Product name shown in the details table.
 	 * @param WC_Order_Item $oOrderLine      Order line carrying the recipient's name.
 	 * @param string        $sUsername       Login for the account just created.
-	 * @param string        $sRandomPassword Generated password for that account.
+	 * @param string        $sSetPasswordURL One-time set-password link for that account.
 	 * @return array Placeholder => replacement value.
 	 */
-	public function gifted_pass_email_new_user_replacement($oOrder, $sNanoID, $sProductName, $oOrderLine, $sUsername, $sRandomPassword)
+	public function gifted_pass_email_new_user_replacement($oOrder, $sNanoID, $sProductName, $oOrderLine, $sUsername, $sSetPasswordURL)
 	{	
 		ob_start();
 			echo '<table style="width:100%; border-collapse: collapse;">';
@@ -1239,14 +1323,11 @@ class TPFW_Functions
 			echo '</td>';
 			echo '</tr>';
 			echo '<tr>';
-			echo '<td style="padding: 8px;">';		
-			echo esc_html__('Password', 'tickets-passes-for-woocommerce');	
+			echo '<td style="padding: 8px;">';
+			echo esc_html__('Password', 'tickets-passes-for-woocommerce');
 			echo '</td>';
-			echo '<td style="padding: 8px;">';		
-			// Escaped even though get_pass_user() generates alphanumeric-only passwords: the
-			// caller supplies this string, and a password whose characters get eaten by the
-			// mail client's HTML parser is one the customer cannot log in with.
-			echo esc_html($sRandomPassword);
+			echo '<td style="padding: 8px;">';
+			echo '<a href="' . esc_url($sSetPasswordURL) . '">' . esc_html__('Choose your password', 'tickets-passes-for-woocommerce') . '</a>';
 			echo '</td>';
 			echo '</tr>';
 		
@@ -1273,8 +1354,12 @@ class TPFW_Functions
 	/**
 	 * Resolves the WordPress account a pass belongs to, creating one when the address is new.
 	 *
+	 * A new account is created with a random password that is never sent anywhere; the recipient
+	 * gets a one-time set-password link instead (the same mechanism as "Lost your password?"),
+	 * so no credential ever travels in plain text through email.
+	 *
 	 * @param string $sEmail Holder's email address.
-	 * @return array|false iUserID plus bUserExisted (and sNewUserPassword for a new account), or
+	 * @return array|false iUserID plus bUserExisted (and sSetPasswordURL for a new account), or
 	 *                     false when the account could not be created.
 	 */
 	public function get_pass_user($sEmail)
@@ -1288,7 +1373,7 @@ class TPFW_Functions
 			);
 		}
 
-		$sRandomPassword = wp_generate_password(18, false);
+		$sRandomPassword = wp_generate_password(24, true, true);
 		$mUserID         = wp_create_user($sEmail, $sRandomPassword, $sEmail);
 
 		// wp_create_user() returns a WP_Error - which is an OBJECT, and therefore truthy -
@@ -1301,10 +1386,16 @@ class TPFW_Functions
 			return false;
 		}
 
+		$oNewUser        = get_user_by('ID', (int) $mUserID);
+		$mResetKey       = $oNewUser ? get_password_reset_key($oNewUser) : false;
+		$sSetPasswordURL = (is_string($mResetKey) && $oNewUser)
+			? network_site_url('wp-login.php?action=rp&key=' . rawurlencode($mResetKey) . '&login=' . rawurlencode($oNewUser->user_login), 'login')
+			: wp_lostpassword_url();
+
 		return array(
-			'iUserID'          => (int)$mUserID,
-			'bUserExisted'     => false,
-			'sNewUserPassword' => $sRandomPassword,
+			'iUserID'         => (int)$mUserID,
+			'bUserExisted'    => false,
+			'sSetPasswordURL' => $sSetPasswordURL,
 		);
 	}
 	/**
@@ -1350,7 +1441,7 @@ class TPFW_Functions
 	 * admin-triggered resend endpoints instead, and lives there now.
 	 *
 	 * @param string       $sEmail       Recipient address; rejected unless it validates.
-	 * @param string       $sSubject     Subject line; rejected over 150 characters.
+	 * @param string       $sSubject     Subject line; trimmed to 150 characters.
 	 * @param string       $sMessage     HTML body, inserted between the WC header and footer.
 	 * @param array|string $sHeaders     Headers, see build_mail_headers().
 	 * @param array|string $aAttachments Attachment paths passed straight to the mailer.
@@ -1363,10 +1454,9 @@ class TPFW_Functions
 			return false;
 		}
 
-		if(strlen($sSubject) > 150)
-		{
-			return false;
-		}
+		// Trimmed rather than refused: a long site name in "Your ticket for {{site_name}}" used
+		// to make every resend silently return false with nothing logged.
+		$sSubject = mb_substr($sSubject, 0, 150);
 
 		if(!class_exists('WC_Emails'))
 		{
@@ -1408,9 +1498,31 @@ class TPFW_Functions
 	public function delete_qr_code($sQRCode)
 	{
 		$sFilePath = $this->get_qr_upload_dir().$sQRCode.'.webp';
-		if(!file_exists($sFilePath)) 
+		if(!file_exists($sFilePath))
 		{
-			return false;			
+			return false;
+		}
+		wp_delete_file($sFilePath);
+		return true;
+	}
+
+	/**
+	 * Deletes a guest pass's generated QR image.
+	 *
+	 * Guest codes live in their own folder, so delete_qr_code() above never touched them - a
+	 * cancelled pass left every guest image it had issued on disk, still fetchable by anyone
+	 * holding the signed link that was mailed out. The check-in itself was always refused, but
+	 * the image had no business surviving the pass it belongs to.
+	 *
+	 * @param string $sNanoID Guest pass nano id the .webp is named after.
+	 * @return bool False when there was no such file.
+	 */
+	public function delete_guest_qr_code($sNanoID)
+	{
+		$sFilePath = $this->get_guest_upload_dir().$sNanoID.'.webp';
+		if(!file_exists($sFilePath))
+		{
+			return false;
 		}
 		wp_delete_file($sFilePath);
 		return true;
@@ -1498,7 +1610,7 @@ class TPFW_Functions
 		$iLogoID   = (int)get_post_meta($iProductID, $sPrefix . 'logo_id', true);
 		if($iLogoID > 0)
 		{
-			$sLogoPath = get_attached_file($iLogoID, 'medium');
+			$sLogoPath = get_attached_file($iLogoID);
 			if(!$sLogoPath || !file_exists($sLogoPath)) { $sLogoPath = null; }
 		}
 
@@ -1539,7 +1651,7 @@ class TPFW_Functions
 	 * @param object $oLabelColor      Label text colour object from hex_to_color().
 	 * @param string $sType            'qr', 'guest' or 'preview' - picks the target directory.
 	 * @param string $sFileName        File name without extension, normally the NanoID.
-	 * @return string|false Path to the written image, or false on failure.
+	 * @return bool True when the image was written, false when the QR library threw.
 	 */
 	public function create_qr_code($sQRData, $iSize, $iMargin, $sLabelText, $sFullLogoPath, $oBackgroundColor, $oForegroundColor, $oLabelColor, $sType, $sFileName)
 	{
@@ -1568,20 +1680,35 @@ class TPFW_Functions
 
 
 	/**
-	 * Turns a #rrggbb string into the QR library's Color object, or a random colour when empty.
+	 * Turns a hex colour string into the QR library's Color object.
 	 *
-	 * @param string $sHexString Hex colour, with leading #.
+	 * Accepts #rrggbb and #rgb, with or without the leading #. An empty value yields a random
+	 * colour (the preview needs *something* to draw with); anything else that is not a hex
+	 * colour yields black. The library's Color constructor is typed `int`, so handing it the
+	 * nulls sscanf() returns for a malformed string used to throw a TypeError in the middle
+	 * of a product save or an order completion.
+	 *
+	 * @param string $sHexString Hex colour, e.g. '#1a2b3c', '#abc' or 'abc'.
 	 * @return Color
 	 */
 	public function hex_to_color($sHexString)
-	{		
-		include_once dirname(__FILE__).'/lib/qrcodegen/autoload.php';    		
+	{
+		include_once dirname(__FILE__).'/lib/qrcodegen/autoload.php';
 		if($sHexString == "" || $sHexString == null)
 		{
-			return new Color(wp_rand(0, 255), wp_rand(0, 255), wp_rand(0, 255));		
+			return new Color(wp_rand(0, 255), wp_rand(0, 255), wp_rand(0, 255));
 		}
-		list($iRed, $iGreen, $iBlue) = sscanf($sHexString, "#%02x%02x%02x");
-		return new Color($iRed, $iGreen, $iBlue);		
+		$sHex = sanitize_hex_color(strpos($sHexString, '#') === 0 ? $sHexString : '#'.$sHexString);
+		if(!$sHex)
+		{
+			return new Color(0, 0, 0);
+		}
+		$sHex = ltrim($sHex, '#');
+		if(strlen($sHex) === 3)
+		{
+			$sHex = $sHex[0].$sHex[0].$sHex[1].$sHex[1].$sHex[2].$sHex[2];
+		}
+		return new Color(hexdec(substr($sHex, 0, 2)), hexdec(substr($sHex, 2, 2)), hexdec(substr($sHex, 4, 2)));
 	}
 
 
@@ -1592,22 +1719,42 @@ class TPFW_Functions
 	 * Used by the analytics CSV exports. Writes through php://temp rather than a real file so
 	 * nothing has to be cleaned up afterwards.
 	 *
-	 * @param array $data Rows; the keys of the first row become the header.
+	 * Cells that start with =, +, -, @ or a tab/CR are prefixed with a single quote so a
+	 * customer name like "=HYPERLINK(...)" cannot become a live formula when the export is
+	 * opened in Excel or LibreOffice (CSV injection).
+	 *
+	 * @param array $data Rows; the keys of the first row become the header. Empty yields ''.
 	 * @return string CSV text.
 	 */
-	public function str_putcsv($data) 
+	public function str_putcsv($data)
 	{
-        # Generate CSV data from array
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- php://temp is an in-memory stream, not a file path; WP_Filesystem has no equivalent.
-		$fh = fopen('php://temp', 'rw'); # don't create a file, attempt
-                                         # to use memory instead
-										
-        # write out the headers
-        fputcsv($fh, array_keys(current($data)));
-        # write out the data
-        foreach($data as $row) 
+		if(empty($data) || !is_array(current($data)))
 		{
-            fputcsv($fh, $row);
+			return '';
+		}
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- php://temp is an in-memory stream, not a file path; WP_Filesystem has no equivalent.
+		$fh = fopen('php://temp', 'w+');
+
+		$fnNeutralise = function($mCell)
+		{
+			if(is_string($mCell) && $mCell !== '' && strpbrk($mCell[0], "=+-@\t\r") !== false)
+			{
+				return "'".$mCell;
+			}
+			return $mCell;
+		};
+
+		// The $escape argument is passed explicitly, and empty. PHP 8.4 deprecates leaving it out
+		// because its default - a backslash escape - is a PHP invention no CSV reader implements;
+		// RFC 4180 escapes a quote by doubling it, which is what an empty $escape produces. Left
+		// implicit, this emitted a deprecation notice on every export, and an export writes its
+		// body straight to the browser, so on a site with display_errors on that notice landed
+		// inside the downloaded file.
+        fputcsv($fh, array_keys(current($data)), ',', '"', '');
+        foreach($data as $row)
+		{
+            fputcsv($fh, array_map($fnNeutralise, $row), ',', '"', '');
         }
         rewind($fh);	
         $csv = stream_get_contents($fh);		
@@ -1715,19 +1862,22 @@ class TPFW_Functions
 			wp_send_json_error($response);
 		}
 
+		// absint(), not the posted string: this is fed to get_attached_file(), which expects an
+		// attachment id, and the loose "> 0" it replaces let any non-numeric string through.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- check_ajax_referer() above verified the nonce.
 		$sLogoImageDir = null;
-		$sLogoImageID  = sanitize_text_field(wp_unslash($_POST[$sType.'_qr_image_id'] ?? ''));
-		if($sLogoImageID != null && $sLogoImageID != "" && $sLogoImageID > 0)
+		$iLogoImageID  = absint($_POST[$sType.'_qr_image_id'] ?? 0);
+		if($iLogoImageID > 0)
 		{
-			$sLogoImageDir = get_attached_file($sLogoImageID, 'medium');
-			if(!file_exists($sLogoImageDir))
+			$sLogoImageDir = get_attached_file($iLogoImageID);
+			if(!$sLogoImageDir || !file_exists($sLogoImageDir))
 			{
 				$sLogoImageDir = null;
 			}
 		}
 
-		$post_id = sanitize_text_field(wp_unslash($_POST['post_id'] ?? ''));
-		if($post_id != null && $post_id != "" && $post_id <= 0)
+		$post_id = absint($_POST['post_id'] ?? 0);
+		if($post_id <= 0)
 		{
 			$response['sMessage'] = __('Could not find the post id', 'tickets-passes-for-woocommerce');
 			wp_send_json_error($response);
@@ -1769,6 +1919,10 @@ class TPFW_Functions
 	public function render_qr_tab($sType, $sPanelID, $sCardModifier, $sKicker)
 	{
 		global $post;
+		// The panel is only ever rendered inside the product edit screen, where $post exists.
+		// Bailing rather than dereferencing null keeps a third-party call site from fataling.
+		if(empty($post)) { return; }
+
 		$aQRColorDefaults = array('label' => '#000000', 'background' => '#FFFFFF', 'foreground' => '#000000');
 		// Named rather than repeated as literals: the reset buttons on these three rows hand the
 		// same values back, so the shipped default has one place to change.
@@ -1818,32 +1972,32 @@ class TPFW_Functions
 					</div>
 					<div class="tpfw-card-body">
 						<p class="form-field tpfw-qr-text-field">
-							<label for="tpfw-qr-text"><?php echo esc_html__('Label Text', 'tickets-passes-for-woocommerce'); ?></label>
-							<input type="text" id="tpfw-qr-text" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_label_text" class="tpfw-<?php echo esc_attr($sType); ?>-qr-text" value="<?php echo esc_attr($sLabelText); ?>">
+							<label for="tpfw-<?php echo esc_attr($sType); ?>-qr-text"><?php echo esc_html__('Label Text', 'tickets-passes-for-woocommerce'); ?></label>
+							<input type="text" id="tpfw-<?php echo esc_attr($sType); ?>-qr-text" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_label_text" class="tpfw-<?php echo esc_attr($sType); ?>-qr-text" value="<?php echo esc_attr($sLabelText); ?>">
 						</p>
 
 						<p class="form-field">
-							<label for="tpfw-label-color"><?php echo esc_html__('Label Color', 'tickets-passes-for-woocommerce'); ?></label>
+							<label for="tpfw-<?php echo esc_attr($sType); ?>-label-color"><?php echo esc_html__('Label Color', 'tickets-passes-for-woocommerce'); ?></label>
 							<span class="tpfw-color-control">
-								<input type="text" id="tpfw-label-color" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_label_color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-label-hexcolor" value="<?php echo esc_attr($sLabelHexColor); ?>">
+								<input type="text" id="tpfw-<?php echo esc_attr($sType); ?>-label-color" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_label_color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-label-hexcolor" value="<?php echo esc_attr($sLabelHexColor); ?>">
 								<input type="color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-label-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sLabelHexColor); ?>">
 								<button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['label']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
 							</span>
 						</p>
 
 						<p class="form-field">
-							<label for="tpfw-background-color"><?php echo esc_html__('Background Color', 'tickets-passes-for-woocommerce'); ?></label>
+							<label for="tpfw-<?php echo esc_attr($sType); ?>-background-color"><?php echo esc_html__('Background Color', 'tickets-passes-for-woocommerce'); ?></label>
 							<span class="tpfw-color-control">
-								<input type="text" id="tpfw-background-color" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_background_color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-background-hexcolor" value="<?php echo esc_attr($sBackgroundHexColor); ?>">
+								<input type="text" id="tpfw-<?php echo esc_attr($sType); ?>-background-color" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_background_color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-background-hexcolor" value="<?php echo esc_attr($sBackgroundHexColor); ?>">
 								<input type="color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-background-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sBackgroundHexColor); ?>">
 								<button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['background']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
 							</span>
 						</p>
 
 						<p class="form-field">
-							<label for="tpfw-foreground-color"><?php echo esc_html__('Foreground Color', 'tickets-passes-for-woocommerce'); ?></label>
+							<label for="tpfw-<?php echo esc_attr($sType); ?>-foreground-color"><?php echo esc_html__('Foreground Color', 'tickets-passes-for-woocommerce'); ?></label>
 							<span class="tpfw-color-control">
-								<input type="text" id="tpfw-foreground-color" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_foreground_color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-foreground-hexcolor" value="<?php echo esc_attr($sForegroundHexColor); ?>">
+								<input type="text" id="tpfw-<?php echo esc_attr($sType); ?>-foreground-color" name="_tpfw_<?php echo esc_attr($sType); ?>_qr_foreground_color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-foreground-hexcolor" value="<?php echo esc_attr($sForegroundHexColor); ?>">
 								<input type="color" class="tpfw-<?php echo esc_attr($sType); ?>-qr-foreground-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sForegroundHexColor); ?>">
 								<button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aQRColorDefaults['foreground']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
 							</span>
@@ -1905,9 +2059,21 @@ class TPFW_Functions
 		{
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
 			$sValue = sanitize_text_field(wp_unslash($_POST['_tpfw_'.$sType.'_qr_'.$sField] ?? ''));
+			// Validate by shape: colours must be hex, the logo id an attachment id. A value that
+			// fails is dropped rather than stored, so hex_to_color() never sees garbage later.
+			if(str_ends_with($sField, '_color'))
+			{
+				$sValue = (string) sanitize_hex_color($sValue);
+			}
+			elseif($sField === 'logo_id')
+			{
+				$sValue = absint($sValue) > 0 ? (string) absint($sValue) : '';
+			}
 			if(!empty($sValue))
 			{
-				update_post_meta($iPostID, '_tpfw_'.$sType.'_qr_'.$sField, sanitize_text_field(esc_attr($sValue)));
+				// Stored raw: escaping belongs at output. esc_attr() here used to write "&amp;"
+				// into the label text, which the QR renderer then printed literally.
+				update_post_meta($iPostID, '_tpfw_'.$sType.'_qr_'.$sField, $sValue);
 			}
 			else
 			{
@@ -1919,7 +2085,7 @@ class TPFW_Functions
 		$sLogoImageDir = null;
 		if($aValues['logo_id'] != null && $aValues['logo_id'] != "" && $aValues['logo_id'] > 0)
 		{
-			$sLogoImageDir = get_attached_file($aValues['logo_id'], 'medium');
+			$sLogoImageDir = get_attached_file($aValues['logo_id']);
 			if(!file_exists($sLogoImageDir))
 			{
 				$sLogoImageDir = null;
@@ -1987,15 +2153,35 @@ class TPFW_Functions
 	 *
 	 * @return array bEnableAPI, bEnableScanner and the status_200/202/406 colours.
 	 */
-	public function get_api_settings_options()
+	public function get_api_settings_options($bDefaultsOnly = false)
 	{
-		return get_option('tpfw_api_settings_options', array(
+		$aDefaults = array(
 			'bEnableAPI'     => 0,
 			'bEnableScanner' => 1,
 			'status_200'     => '#00a32a',
 			'status_202'     => '#dba617',
 			'status_406'     => '#d63638',
-		));
+		);
+		if($bDefaultsOnly)
+		{
+			return $aDefaults;
+		}
+		$aSaved = get_option('tpfw_api_settings_options', false);
+		if(!is_array($aSaved))
+		{
+			return $aDefaults;
+		}
+		// Only the colours are back-filled. The two toggles are deliberately left absent when a
+		// pre-toggle save never wrote them: is_api_enabled()/is_scanner_enabled() read a missing
+		// key as "on", and merging a 0 in here would switch an upgraded site's API off.
+		foreach(array('status_200', 'status_202', 'status_406') as $sColorKey)
+		{
+			if(empty($aSaved[$sColorKey]))
+			{
+				$aSaved[$sColorKey] = $aDefaults[$sColorKey];
+			}
+		}
+		return $aSaved;
 	}
 	/**
 	 * Whether the built-in scanner page should be served.
@@ -2063,7 +2249,16 @@ class TPFW_Functions
 	 */
 	public function get_basic_auth_user($sBasicAuth)
 	{
-		if(!isset($sBasicAuth) || $sBasicAuth == null || $sBasicAuth == "")
+		// Some hosts hand Basic credentials to PHP as PHP_AUTH_USER/PHP_AUTH_PW and never expose
+		// an Authorization header. WordPress core's Application Password login reads those and
+		// would have signed the caller in, letting the cookie branch below accept an outside
+		// caller with "Enable API" switched off. Rebuild the header so it takes the Basic path.
+		if(empty($sBasicAuth) && !empty($_SERVER['PHP_AUTH_USER']))
+		{
+			$sBasicAuth = 'Basic ' . base64_encode(sanitize_text_field(wp_unslash($_SERVER['PHP_AUTH_USER'])) . ':' . wp_unslash($_SERVER['PHP_AUTH_PW'] ?? '')); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- RFC 7617 header rebuilt from the server vars; the password is handed to wp_authenticate() verbatim, as it must be.
+		}
+
+		if(empty($sBasicAuth))
 		{
 			// No Basic header: fall back to the logged-in cookie user, which is how the
 			// built-in scanner page at /check-in/ authenticates - it is same-origin and
@@ -2457,24 +2652,30 @@ class TPFW_Functions
 	{
 		$id           = '';
 		$alphabet_len = strlen($alphabet);
-		if ($entropy === false || $entropy == 'balanced') 
+		// Strict comparisons: under loose comparison `true == 'balanced'` is true, so passing
+		// true used to fall into the balanced branch instead of the full masked one.
+		if ($entropy === false || $entropy === 'balanced')
 		{
-			$tolen = $entropy == 'balanced' ? $len / 2 : $len;
-			for($i = 0; $i < $tolen; $i++) 
+			$tolen = $entropy === 'balanced' ? $len / 2 : $len;
+			for($i = 0; $i < $tolen; $i++)
 			{
 				$id .= $alphabet[random_int(0, $alphabet_len - 1)];
 			}
-			if($entropy != 'balanced') 
+			if($entropy !== 'balanced')
 			{
 				return $id;
 			}
 		}
-	
+
+		// Rejection sampling: mask each byte down to the next power of two above the alphabet
+		// size and keep it only when it indexes a real character. $step bytes per round is
+		// enough, on average, to fill the id; draw that many, not $len, or the loop reads past
+		// the end of the buffer.
 		$mask = (2 << (int) (log($alphabet_len - 1) / M_LN2)) - 1;
 		$step = (int) ceil(1.6 * $mask * $len / $alphabet_len);
-		while (true) 
+		while (true)
 		{
-			$bytes = unpack('C*', random_bytes($len));
+			$bytes = unpack('C*', random_bytes($step));
 			for ($i = 1; $i <= $step; $i++) 
 			{
 				$byte = $bytes[$i]&$mask;    
@@ -2597,6 +2798,14 @@ class TPFW_Functions
 			return '';
 		}
 
+		// Per-request memo: a pass PDF download resolves this four times and every served
+		// image once, each costing an option read, wp_upload_dir() and six stat calls.
+		static $aResolved = array();
+		if(isset($aResolved[$sType]))
+		{
+			return $aResolved[$sType];
+		}
+
 		// The profile folder is the one an owner can relocate from General Settings, so it is
 		// resolved separately and may sit outside the randomised base entirely.
 		$sDir = ($sType === 'profile') ? $this->get_profile_image_upload_dir() : $this->get_upload_base_dir().self::FILE_TYPE_FOLDERS[$sType].'/';
@@ -2622,6 +2831,7 @@ class TPFW_Functions
 		$this->protect_upload_dir($sBase);
 		$this->protect_upload_dir($sDir);
 
+		$aResolved[$sType] = $sDir;
 		return $sDir;
 	}
 
@@ -2907,7 +3117,8 @@ class TPFW_Functions
 	 * table is the difference and checkin_row() is the single implementation.
 	 *
 	 * @param string $sType One of ticket, timeslot, pass, guestpass.
-	 * @return array sStatsTable, sProductClass (null skips the check), sCooldownMeta, sNoun.
+	 * @return array|null sStatsTable, sProductClass (null skips the check), sCooldownMeta and
+	 *                    sNoun, or null for a type this method does not know.
 	 */
 	private function get_checkin_rules($sType)
 	{
@@ -2941,7 +3152,7 @@ class TPFW_Functions
 			),
 		);
 
-		return $aRules[$sType];
+		return $aRules[$sType] ?? null;
 	}
 
 
@@ -3089,6 +3300,18 @@ class TPFW_Functions
 	{
 		$aRules    = $this->get_checkin_rules($sType);
 		$aSettings = $this->get_api_settings_options();
+
+		// An unknown type has no stats table to write to and no cooldown to read, so there is no
+		// safe way to "mostly" check it in - refuse rather than let the missing rules read as
+		// "no rules apply".
+		if($aRules === null)
+		{
+			return new WP_REST_Response(array(
+				'sMessage'  => __('The scanned code does not belong to a ticket or pass product', 'tickets-passes-for-woocommerce'),
+				'sHexColor' => $aSettings['status_406'],
+			), 401);
+		}
+
 		$sNoun     = $aRules['sNoun'];
 
 		if(!$bManual && (strtotime($oRow->valid_from) > current_time('timestamp') || current_time('timestamp') > strtotime($oRow->valid_to)))
@@ -3231,8 +3454,9 @@ class TPFW_Functions
 	 *
 	 * Runs both from cron (no argument - every series whose end date is still ahead and that has
 	 * not been touched in the last 30 minutes) and from the admin "force create" button for one
-	 * series. Each series is filled forward to the product's configured number of future weeks,
-	 * never past the series end date, and manually created slots are left out of the count.
+	 * series. Each series is filled forward to the product's configured number of weeks ahead of
+	 * today, never past the series end date; slots that already exist (generated or manual) are
+	 * skipped, and strays left behind by a moved week window are retired unless they sold.
 	 *
 	 * @param string|int|null $sRecurringTimeslotID Series to fill, or null for the cron sweep.
 	 * @return void
@@ -3275,7 +3499,7 @@ class TPFW_Functions
 				if($_timeslot_ticket_recurring_enable != 'yes') continue;
 				
 				$_timeslot_ticket_recurring_future = (int)get_post_meta($oRecurringTimeslot->product_id, '_tpfw_timeslot_ticket_recurring_future', true);
-				if($_timeslot_ticket_recurring_future === NULL || $_timeslot_ticket_recurring_future == "") continue;
+				if($_timeslot_ticket_recurring_future <= 0) continue;
 
 				// start/end already carry a datetime (e.g. "2027-08-11 00:00:00") - appending
 				// slot_start/slot_end onto them (as this used to do) built an unparsable string
@@ -3304,71 +3528,48 @@ class TPFW_Functions
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sRetireStrayTimeslotsSQL is the return value of $wpdb->prepare() above.
 				$wpdb->query($sRetireStrayTimeslotsSQL);
 
-				$sRecurringChildTimeslotsSQL = $wpdb->prepare('	SELECT * FROM %i
-															WHERE deleted IS NULL AND manual = 0 AND timeslot_recurring_id_fk = %s
-															ORDER BY start DESC', $sTimeslotTableName,
+				// Every child the series already has (manual ones included, so a hand-made slot at
+				// the same time is not doubled), keyed by start so the walk below can skip it.
+				$sRecurringChildTimeslotsSQL = $wpdb->prepare('	SELECT start FROM %i
+															WHERE deleted IS NULL AND timeslot_recurring_id_fk = %s', $sTimeslotTableName,
 						$oRecurringTimeslot->id
 				);
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sRecurringChildTimeslotsSQL is the return value of $wpdb->prepare() above.
-				$aRecurringChildTimeslotsResult = $wpdb->get_results($sRecurringChildTimeslotsSQL);				
-				if(empty($aRecurringChildTimeslotsResult) || !isset($aRecurringChildTimeslotsResult))
-				{				
-					for ($x = 0; $x < $_timeslot_ticket_recurring_future; $x++)
-					{
-						$iFutureTimeslot = strtotime($sRecurringStartDate . ' ' . $oRecurringTimeslot->slot_start . ' +'. $x .' weeks');
-						if($iFutureTimeslot >= strtotime($sRecurringEndDate)) continue;
-						if($iFutureTimeslot > strtotime(gmdate('Y-m-d', strtotime($oRecurringTimeslot->start . ' +'. $_timeslot_ticket_recurring_future .' weeks')))) continue;
+				$aExistingStarts = array_flip((array) $wpdb->get_col($sRecurringChildTimeslotsSQL));
 
-						$sCreateFutureTimeslotPrepared = $wpdb->prepare(
+				// Walk the rule week by week from its first occurrence. A slot is created when it
+				// is still ahead, inside the series window, within the product's "weeks ahead of
+				// today" horizon, and not already there. Because the horizon is measured from
+				// today rather than from the series start, the series keeps rolling forward on
+				// every run instead of stopping once the first N weeks exist.
+				$iNow       = current_time('timestamp');
+				$iHorizon   = strtotime('+'.$_timeslot_ticket_recurring_future.' weeks', $iNow);
+				$iSeriesEnd = strtotime($sRecurringEndDate);
+				for($iFutureTimeslot = strtotime($sRecurringStartDate . ' ' . $oRecurringTimeslot->slot_start); $iFutureTimeslot < $iSeriesEnd && $iFutureTimeslot <= $iHorizon; $iFutureTimeslot = strtotime('+1 week', $iFutureTimeslot))
+				{
+					if($iFutureTimeslot < $iNow) continue;
+					$sSlotStart = gmdate('Y-m-d H:i:s', $iFutureTimeslot);
+					if(isset($aExistingStarts[$sSlotStart])) continue;
+
+					$sCreateFutureTimeslotPrepared = $wpdb->prepare(
 						'INSERT INTO %i (id, product_id, user_id, start, end, available_slots, timeslot_recurring_id_fk, created, updated)
-															VALUES (%s, %d, %d, %s, %s, %d, %s, %s, %s);',
+						 VALUES (%s, %d, %d, %s, %s, %d, %s, %s, %s);',
 						array(
-				$sTimeslotTableName,
-								$this->generateNanoId(),
-								$oRecurringTimeslot->product_id,
-								$oRecurringTimeslot->user_id,
-								gmdate('Y-m-d H:i:s', $iFutureTimeslot),
-								gmdate('Y-m-d H:i:s', $iFutureTimeslot + $iSlotDurationSec),
-								$oRecurringTimeslot->available_slots,
-								$oRecurringTimeslot->id,								
-								$sCurrentDatetime, 
-								$sCurrentDatetime
-							)            
-						);       
-						// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sCreateFutureTimeslotPrepared is the return value of $wpdb->prepare() above.
-						$wpdb->query($sCreateFutureTimeslotPrepared);  											
-					}					  
+							$sTimeslotTableName,
+							$this->generateNanoId(),
+							$oRecurringTimeslot->product_id,
+							$oRecurringTimeslot->user_id,
+							$sSlotStart,
+							gmdate('Y-m-d H:i:s', $iFutureTimeslot + $iSlotDurationSec),
+							$oRecurringTimeslot->available_slots,
+							$oRecurringTimeslot->id,
+							$sCurrentDatetime,
+							$sCurrentDatetime
+						)
+					);
+					// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sCreateFutureTimeslotPrepared is the return value of $wpdb->prepare() above.
+					$wpdb->query($sCreateFutureTimeslotPrepared);
 				}
-				else
-				{		
-					if(count($aRecurringChildTimeslotsResult) < $_timeslot_ticket_recurring_future)
-					{
-						for ($x = 1; $x <= ($_timeslot_ticket_recurring_future-count($aRecurringChildTimeslotsResult)); $x++) 
-						{							
-							$iFutureTimeslot = strtotime($aRecurringChildTimeslotsResult[0]->start . ' +'. $x .' weeks');
-							if($iFutureTimeslot >= strtotime($sRecurringEndDate)) continue;
-							if($iFutureTimeslot > strtotime(gmdate('Y-m-d', strtotime($oRecurringTimeslot->start . ' +'. $_timeslot_ticket_recurring_future .' weeks')))) continue;
-							$sCreateFutureTimeslotPrepared = $wpdb->prepare(
-								'INSERT INTO %i (id, product_id, user_id, start, end, available_slots, timeslot_recurring_id_fk, created, updated)
-																		VALUES (%s, %d, %d, %s, %s, %d, %s, %s, %s);',
-								array(
-				$sTimeslotTableName,
-										$this->generateNanoId(),
-										$oRecurringTimeslot->product_id,
-										$oRecurringTimeslot->user_id,
-										gmdate('Y-m-d H:i:s', $iFutureTimeslot),
-										gmdate('Y-m-d H:i:s', $iFutureTimeslot + $iSlotDurationSec),
-										$oRecurringTimeslot->available_slots,
-										$oRecurringTimeslot->id,																		
-										$sCurrentDatetime, 
-										$sCurrentDatetime
-									)            
-								);       							
-							// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sCreateFutureTimeslotPrepared is the return value of $wpdb->prepare() above.
-							$wpdb->query($sCreateFutureTimeslotPrepared);  
-						}
-					}
-				}			
 			}
 		}
 	}
@@ -3376,191 +3577,228 @@ class TPFW_Functions
 	
 
 	/**
-	 * Clears every recorded check-in for a timeslot ticket so it becomes unused again.
+	 * Per-type table names, order-line meta prefix and message strings shared by the ticket and
+	 * timeslot ticket reset/cancel helpers.
 	 *
-	 * Soft-deletes the rows in timeslot_tickets_stats rather than removing them, notes the reset
-	 * on the order when the order still exists, and leaves the nano id and QR image untouched so
-	 * the customer's existing ticket keeps working.
+	 * These used to be four ~90-line copies of the same body that differed only in these values,
+	 * which is how the timeslot copies came to re-key order-line meta under the wrong prefix.
+	 *
+	 * @param string $sType 'ticket' or 'timeslot'.
+	 * @return array|null sTable, sStatsTable, sMetaPrefix, sQRType and the message strings, or null.
+	 */
+	private function get_ticket_type_rules($sType)
+	{
+		$aRules = array(
+			'ticket' => array(
+				'sTable'       => 'tpfw_tickets',
+				'sStatsTable'  => 'tpfw_tickets_stats',
+				'sMetaPrefix'  => 'tpfw_ticket_id_',
+				'sQRType'      => 'ticket',
+				'sEmptyID'     => __('Ticket Nano ID seems to be empty', 'tickets-passes-for-woocommerce'),
+				'sNotFound'    => __('Ticket with given Nano ID does not seem to exist', 'tickets-passes-for-woocommerce'),
+				/* translators: %s: ticket nano id */
+				'sResetNote'   => __('Ticket with ID, %s, has been reset', 'tickets-passes-for-woocommerce'),
+				/* translators: %s: ticket nano id */
+				'sCancelNote'  => __('Cancelled Ticket with Nano ID: %s', 'tickets-passes-for-woocommerce'),
+			),
+			'timeslot' => array(
+				'sTable'       => 'tpfw_timeslot_tickets',
+				'sStatsTable'  => 'tpfw_timeslot_tickets_stats',
+				'sMetaPrefix'  => 'tpfw_timeslot_ticket_id_',
+				'sQRType'      => 'timeslot',
+				'sEmptyID'     => __('Timeslot Nano ID seems to be empty', 'tickets-passes-for-woocommerce'),
+				'sNotFound'    => __('Timeslot Ticket with given Nano ID does not seem to exist', 'tickets-passes-for-woocommerce'),
+				/* translators: %s: timeslot ticket nano id */
+				'sResetNote'   => __('Timeslot Ticket with ID, %s, has been reset', 'tickets-passes-for-woocommerce'),
+				/* translators: %s: timeslot ticket nano id */
+				'sCancelNote'  => __('Cancelled Timeslot Ticket with Nano ID: %s', 'tickets-passes-for-woocommerce'),
+			),
+		);
+		return $aRules[$sType] ?? null;
+	}
+
+	/**
+	 * Loads the row a reset/cancel acts on, or the error envelope to return when it cannot.
+	 *
+	 * @param string $sType   'ticket' or 'timeslot'.
+	 * @param string $sNanoID Nano id.
+	 * @return array Either {aRules, oRow} or {bSuccess:false, sMessage}.
+	 */
+	private function load_ticket_row($sType, $sNanoID)
+	{
+		$aRules = $this->get_ticket_type_rules($sType);
+		if($aRules === null)
+		{
+			return array('bSuccess' => false, 'sMessage' => __('Unknown ticket type', 'tickets-passes-for-woocommerce'));
+		}
+		if(empty($sNanoID))
+		{
+			return array('bSuccess' => false, 'sMessage' => $aRules['sEmptyID']);
+		}
+
+		global $wpdb;
+		$oRow = $wpdb->get_row($wpdb->prepare('SELECT * FROM %i WHERE nano_id = %s LIMIT 1', $wpdb->prefix . $aRules['sTable'], $sNanoID));
+		if(empty($oRow))
+		{
+			return array('bSuccess' => false, 'sMessage' => $aRules['sNotFound']);
+		}
+
+		return array('aRules' => $aRules, 'oRow' => $oRow);
+	}
+
+	/**
+	 * The per-unit ticket ids stored on an order line, in the order they were written.
+	 *
+	 * Both prefixes are collected regardless of type: a line only ever carries one family, and
+	 * a line that was mis-keyed by an older version is healed by the next renumbering.
+	 *
+	 * @param WC_Order_Item $oOrderLine Line to read.
+	 * @return array Meta key => nano id.
+	 */
+	private function get_line_ticket_ids($oOrderLine)
+	{
+		$aIDs = array();
+		foreach((array) $oOrderLine->get_meta_data() as $oMeta)
+		{
+			if(str_starts_with($oMeta->key, 'tpfw_ticket_id_') || str_starts_with($oMeta->key, 'tpfw_timeslot_ticket_id_'))
+			{
+				$aIDs[$oMeta->key] = $oMeta->value;
+			}
+		}
+		return $aIDs;
+	}
+
+	/**
+	 * Clears every recorded check-in for a ticket or timeslot ticket so it becomes unused again.
+	 *
+	 * Hard-deletes the rows in the stats table, un-deletes the ticket row, puts its id back on
+	 * the order line when it had been removed by a cancel, notes the reset on the order when the
+	 * order still exists, and redraws the QR image so a cancelled code works again.
+	 *
+	 * @param string $sType   'ticket' or 'timeslot'.
+	 * @param string $sNanoID Nano id.
+	 * @return array bSuccess and sMessage.
+	 */
+	private function reset_ticket_row($sType, $sNanoID)
+	{
+		$aLoaded = $this->load_ticket_row($sType, $sNanoID);
+		if(isset($aLoaded['bSuccess'])) return $aLoaded;
+		$aRules = $aLoaded['aRules'];
+		$oRow   = $aLoaded['oRow'];
+
+		global $wpdb;
+		$sCurrentDatetime = current_time('mysql');
+
+		// wc_get_order() returns false when the order has since been deleted. The ticket row
+		// still has to be reset in that case, so the order bookkeeping is simply skipped.
+		$oOrder = wc_get_order((int) $oRow->order_id);
+		if($oOrder && !empty($oOrder->get_items()))
+		{
+			foreach($oOrder->get_items() as $oOrderLine)
+			{
+				if($oOrderLine->get_id() != (int) $oRow->order_line_id) continue;
+
+				$aExisting = $this->get_line_ticket_ids($oOrderLine);
+				if(!in_array($sNanoID, $aExisting, true))
+				{
+					$oOrderLine->add_meta_data($aRules['sMetaPrefix'] . (count($aExisting) + 1), $sNanoID);
+					$oOrderLine->save();
+				}
+				$oOrder->add_order_note(sprintf($aRules['sResetNote'], $sNanoID));
+				$oOrder->save();
+			}
+		}
+
+		$wpdb->query($wpdb->prepare('UPDATE %i SET deleted = NULL, updated = %s WHERE nano_id = %s', $wpdb->prefix . $aRules['sTable'], $sCurrentDatetime, $sNanoID));
+		$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE nano_id_fk = %s', $wpdb->prefix . $aRules['sStatsTable'], $sNanoID));
+
+		$this->write_scanner_qr((int) $oRow->product_id, $aRules['sQRType'], $sNanoID);
+
+		return array(
+			'bSuccess' => true,
+			'sMessage' => sprintf($aRules['sResetNote'], $sNanoID),
+		);
+	}
+
+	/**
+	 * Cancels a ticket or timeslot ticket: soft-deletes the row and its check-ins, takes its id
+	 * off the order line (renumbering the ids that remain), removes the QR image and notes the order.
+	 *
+	 * @param string $sType   'ticket' or 'timeslot'.
+	 * @param string $sNanoID Nano id.
+	 * @return array bSuccess and sMessage.
+	 */
+	private function cancel_ticket_row($sType, $sNanoID)
+	{
+		$aLoaded = $this->load_ticket_row($sType, $sNanoID);
+		if(isset($aLoaded['bSuccess'])) return $aLoaded;
+		$aRules = $aLoaded['aRules'];
+		$oRow   = $aLoaded['oRow'];
+
+		global $wpdb;
+		$sCurrentDatetime = current_time('mysql');
+
+		$oOrder = wc_get_order((int) $oRow->order_id);
+		if($oOrder && !empty($oOrder->get_items()))
+		{
+			foreach($oOrder->get_items() as $oOrderLine)
+			{
+				if($oOrderLine->get_id() != (int) $oRow->order_line_id) continue;
+
+				$aExisting = $this->get_line_ticket_ids($oOrderLine);
+				if(!empty($aExisting))
+				{
+					foreach(array_keys($aExisting) as $sMetaKey)
+					{
+						$oOrderLine->delete_meta_data($sMetaKey);
+					}
+					// Renumber the survivors under this type's own prefix, 1..n with no gaps: the
+					// emails and the order-completion path walk the ids by index.
+					$iIndex = 1;
+					foreach($aExisting as $sExistingNanoID)
+					{
+						if($sExistingNanoID === $sNanoID) continue;
+						$oOrderLine->add_meta_data($aRules['sMetaPrefix'] . $iIndex, $sExistingNanoID);
+						$iIndex++;
+					}
+					$oOrderLine->save();
+				}
+				$oOrder->add_order_note(sprintf($aRules['sCancelNote'], $sNanoID));
+				$oOrder->save();
+			}
+		}
+
+		$wpdb->query($wpdb->prepare('UPDATE %i SET deleted = %s, updated = %s WHERE nano_id = %s', $wpdb->prefix . $aRules['sTable'], $sCurrentDatetime, $sCurrentDatetime, $sNanoID));
+		$wpdb->query($wpdb->prepare('UPDATE %i SET deleted = %s, updated = %s WHERE nano_id_fk = %s', $wpdb->prefix . $aRules['sStatsTable'], $sCurrentDatetime, $sCurrentDatetime, $sNanoID));
+
+		$this->delete_qr_code($sNanoID);
+
+		return array(
+			'bSuccess' => true,
+			'sMessage' => sprintf($aRules['sCancelNote'], $sNanoID),
+		);
+	}
+
+	/**
+	 * Clears every recorded check-in for a timeslot ticket so it becomes unused again.
 	 *
 	 * @param string $sNanoID Timeslot ticket nano id.
 	 * @return array bSuccess and sMessage.
 	 */
 	public function reset_timeslot_ticket($sNanoID)
 	{
-		if(!isset($sNanoID) || empty($sNanoID) || $sNanoID == "")
-		{
-			return array(
-				'bSuccess'  => false,
-				'sMessage' => __('Timeslot Nano ID seems to be empty', 'tickets-passes-for-woocommerce'),
-			);
-		}
-
-		global $wpdb;
-		$sTicketTableName           = $wpdb->prefix . "tpfw_timeslot_tickets";
-		$sTicketStatisticTableName  = $wpdb->prefix . "tpfw_timeslot_tickets_stats";
-		$sTimeslotTicketExistSQL    = $wpdb->prepare('	SELECT * FROM %i												
-														WHERE nano_id = %s LIMIT 1', $sTicketTableName, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTimeslotTicketExistSQL is the return value of $wpdb->prepare() above.
-		$aTimeslotTicketExistResult = $wpdb->get_results($sTimeslotTicketExistSQL);
-		if(empty($aTimeslotTicketExistResult))
-		{
-			return array(
-				'bSuccess'  => false,
-				'sMessage' => __('Timeslot Ticket with given Nano ID does not seem to exist', 'tickets-passes-for-woocommerce'),
-			);
-		}
-		$oTimeslotTicketExistResult = $aTimeslotTicketExistResult[0];
-		
-		$iProductID   = (int)$oTimeslotTicketExistResult->product_id;		
-		$iOrderID     = (int)$oTimeslotTicketExistResult->order_id;		
-		$oOrder       = wc_get_order($iOrderID);		
-		// wc_get_order() returns false when the order has since been deleted. The ticket/pass
-		// rows still have to be reset or cancelled in that case, so skip the order bookkeeping
-		// rather than fatalling on it.
-		if($oOrder && !empty($oOrder->get_items()))
-		{			
-			foreach($oOrder->get_items() as $iOrderLineKey => $oOrderLine)
-			{								
-				if($oOrderLine->get_id() == (int)$oTimeslotTicketExistResult->order_line_id)
-				{
-					$aTempTicketMetaData = array();
-					if(!empty($oOrderLine->get_meta_data()))
-					{
-						foreach($oOrderLine->get_meta_data() as $iMetaKey => $aMetaData)
-						{
-							if($aMetaData->value == $sNanoID)
-							{
-								break 2;
-							}
-							if(str_contains($aMetaData->key, 'tpfw_ticket_id_') || str_contains($aMetaData->key, 'tpfw_timeslot_ticket_id_')) 
-							{		
-								$aTempTicketMetaData[] = $aMetaData->value;														
-							}
-						}												
-					}
-					$oOrderLine->add_meta_data(('tpfw_ticket_id_'.(count($aTempTicketMetaData)+1)), $sNanoID);						
-					$oOrderLine->save();
-					
-					$oOrder->add_order_note(__('Timeslot Ticket with ID', 'tickets-passes-for-woocommerce') . ', ' .$sNanoID . ' - ' . __('has been reset', 'tickets-passes-for-woocommerce'));
-					$oOrder->save();
-				}
-			}
-		}
-		
-		$sCurrentDatetime 			= current_time('mysql');
-		$sUpdateTicketSQL 		= $wpdb->prepare('	UPDATE %i
-													SET deleted = null, updated = %s
-													WHERE nano_id = %s', $sTicketTableName, $sCurrentDatetime, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateTicketSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sUpdateTicketSQL);
-		
-		$sTicketStatisticDeleteSQL 		= $wpdb->prepare('	DELETE FROM %i															
-															WHERE nano_id_fk = %s', $sTicketStatisticTableName, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketStatisticDeleteSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sTicketStatisticDeleteSQL);
-
-		$this->write_scanner_qr($iProductID, 'timeslot', $sNanoID);
-
-		return array(
-			'bSuccess'  => true,
-			'sMessage' => __('Timeslot Ticket with ID', 'tickets-passes-for-woocommerce') . ', ' .$sNanoID . ', ' . __('has been reset', 'tickets-passes-for-woocommerce'),
-		);
+		return $this->reset_ticket_row('timeslot', $sNanoID);
 	}
-
-
 
 	/**
 	 * Cancels a timeslot ticket: soft-deletes the row, removes the QR image and notes the order.
 	 *
 	 * @param string $sNanoID Timeslot ticket nano id.
-	 * @return array bStatus/bSuccess and sMessage.
+	 * @return array bSuccess (bool) and sMessage (string).
 	 */
 	public function cancel_timeslot_ticket($sNanoID)
 	{
-		if(!isset($sNanoID) || empty($sNanoID) || $sNanoID == "")
-		{
-			return array(
-				'bSuccess'  => false,
-				'sMessage' => __('Timeslot Nano ID seems to be empty', 'tickets-passes-for-woocommerce'),
-			);
-		}
-	
-		global $wpdb;
-		$sTicketTableName           = $wpdb->prefix . "tpfw_timeslot_tickets";
-		$sTicketStatisticTableName  = $wpdb->prefix . "tpfw_timeslot_tickets_stats";
-		$sTimeslotTicketExistSQL    = $wpdb->prepare('	SELECT * FROM %i												
-														WHERE nano_id = %s LIMIT 1', $sTicketTableName, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTimeslotTicketExistSQL is the return value of $wpdb->prepare() above.
-		$aTimeslotTicketExistResult = $wpdb->get_results($sTimeslotTicketExistSQL);
-		if(empty($aTimeslotTicketExistResult))
-		{
-			return array(
-				'bSuccess'  => false,
-				'sMessage' => __('Timeslot Ticket with given Nano ID does not seem to exist', 'tickets-passes-for-woocommerce'),
-			);
-		}
-		$oTimeslotTicketExistResult = $aTimeslotTicketExistResult[0];
-		
-		$iOrderID     = (int)$oTimeslotTicketExistResult->order_id;
-		$iOrderlineID = (int)$oTimeslotTicketExistResult->order_line_id;	
-		$oOrder       = wc_get_order($iOrderID);
-		// wc_get_order() returns false when the order has since been deleted. The ticket/pass
-		// rows still have to be reset or cancelled in that case, so skip the order bookkeeping
-		// rather than fatalling on it.
-		if($oOrder && !empty($oOrder->get_items()))
-		{
-			foreach($oOrder->get_items() as $iOrderLineKey => $oOrderLine)
-			{				
-				if($oOrderLine->get_id() == $iOrderlineID)
-				{
-					if(!empty($oOrderLine->get_meta_data()))
-					{
-						$aTempTicketMetaData = array();
-						foreach($oOrderLine->get_meta_data() as $iMetaKey => $aMetaData)
-						{
-							if(str_contains($aMetaData->key, 'tpfw_ticket_id_') || str_contains($aMetaData->key, 'tpfw_timeslot_ticket_id_')) 
-							{								
-								if($sNanoID != $aMetaData->value)
-								{
-									$aTempTicketMetaData[] = $aMetaData->value;
-								}
-								$oOrderLine->delete_meta_data($aMetaData->key);
-							}
-						}
-						$oOrderLine->save();
-						if(empty($aTempTicketMetaData)) continue;
-						foreach($aTempTicketMetaData as $iMetaDataKey => $sTicketNanoID)
-						{
-							$oOrderLine->add_meta_data(('tpfw_ticket_id_'.($iMetaDataKey+1)), $sTicketNanoID);
-						}					
-						$oOrderLine->save();	
-					}
-					
-					$oOrder->add_order_note(__('Cancelled Timeslot Ticket with Nano ID', 'tickets-passes-for-woocommerce') . ': ' . $sNanoID);
-					$oOrder->save();
-				}
-			}
-		}
-		
-		$sCurrentDatetime 				= current_time('mysql');
-		$sUpdateTicketSQL 				= $wpdb->prepare('	UPDATE %i
-															SET deleted = %s, updated = %s
-															WHERE nano_id = %s', $sTicketTableName, $sCurrentDatetime, $sCurrentDatetime, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateTicketSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sUpdateTicketSQL);
-	
-		$sTicketStatisticUpdateSQL 		= $wpdb->prepare('	UPDATE %i
-															SET deleted = %s, updated = %s
-															WHERE nano_id_fk = %s', $sTicketStatisticTableName, $sCurrentDatetime, $sCurrentDatetime, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketStatisticUpdateSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sTicketStatisticUpdateSQL);
-	
-		$this->delete_qr_code($sNanoID);
-	
-		return array(
-			'bSuccess'  => true,
-			'sMessage' => __('Cancelled Timeslot Ticket with Nano ID', 'tickets-passes-for-woocommerce') . ': ' . $sNanoID,
-		);
+		return $this->cancel_ticket_row('timeslot', $sNanoID);
 	}
 
 	/**
@@ -3571,180 +3809,18 @@ class TPFW_Functions
 	 */
 	public function reset_ticket($sNanoID)
 	{
-		if(!isset($sNanoID) || empty($sNanoID) || $sNanoID == "")
-		{
-			return array(
-				'bSuccess'  => false,
-				'sMessage' => __('Ticket Nano ID seems to be empty', 'tickets-passes-for-woocommerce'),
-			);
-		}
-
-		global $wpdb;
-		$sTicketTableName           = $wpdb->prefix . "tpfw_tickets";
-		$sTicketStatisticTableName  = $wpdb->prefix . "tpfw_tickets_stats";
-		$sTicketExistSQL    = $wpdb->prepare('	SELECT * FROM %i												
-														WHERE nano_id = %s LIMIT 1', $sTicketTableName, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketExistSQL is the return value of $wpdb->prepare() above.
-		$aTicketExistResult = $wpdb->get_results($sTicketExistSQL);
-		if(empty($aTicketExistResult))
-		{
-			return array(
-				'bSuccess'  => false,
-				'sMessage' => __('Ticket with given Nano ID does not seem to exist', 'tickets-passes-for-woocommerce'),
-			);
-		}
-		$oTicketExistResult = $aTicketExistResult[0];
-		
-		$iProductID   = (int)$oTicketExistResult->product_id;		
-		$iOrderID     = (int)$oTicketExistResult->order_id;		
-		$oOrder       = wc_get_order($iOrderID);
-		// wc_get_order() returns false when the order has since been deleted. The ticket/pass
-		// rows still have to be reset or cancelled in that case, so skip the order bookkeeping
-		// rather than fatalling on it.
-		if($oOrder && !empty($oOrder->get_items()))
-		{			
-			foreach($oOrder->get_items() as $iOrderLineKey => $oOrderLine)
-			{								
-				if($oOrderLine->get_id() == (int)$oTicketExistResult->order_line_id)
-				{
-					$aTempTicketMetaData = array();
-					if(!empty($oOrderLine->get_meta_data()))
-					{
-						foreach($oOrderLine->get_meta_data() as $iMetaKey => $aMetaData)
-						{
-							if($aMetaData->value == $sNanoID)
-							{
-								break 2;
-							}
-							if(str_contains($aMetaData->key, 'tpfw_ticket_id_') || str_contains($aMetaData->key, 'tpfw_timeslot_ticket_id_')) 
-							{		
-								$aTempTicketMetaData[] = $aMetaData->value;														
-							}
-						}												
-					}
-					$oOrderLine->add_meta_data(('tpfw_ticket_id_'.(count($aTempTicketMetaData)+1)), $sNanoID);						
-					$oOrderLine->save();
-					
-					$oOrder->add_order_note(__('Ticket with ID', 'tickets-passes-for-woocommerce') . ', ' . $sNanoID . ', ' . __('has been reset', 'tickets-passes-for-woocommerce'));
-					$oOrder->save();
-				}
-			}
-		}
-		
-		$sCurrentDatetime 					= current_time('mysql');
-		$sUpdateTicketSQL 					= $wpdb->prepare('	UPDATE %i
-																SET deleted = null, updated = %s
-																WHERE nano_id = %s', $sTicketTableName, $sCurrentDatetime, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateTicketSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sUpdateTicketSQL);
-		
-		$sTicketStatisticDeleteSQL 			= $wpdb->prepare('	DELETE FROM %i															
-																WHERE nano_id_fk = %s', $sTicketStatisticTableName, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketStatisticDeleteSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sTicketStatisticDeleteSQL);
-
-		$this->write_scanner_qr($iProductID, 'ticket', $sNanoID);
-
-		return array(
-			'bSuccess'  => true,
-			'sMessage' => __('Ticket with ID', 'tickets-passes-for-woocommerce') . ', ' .$sNanoID . ', ' . __('has been reset', 'tickets-passes-for-woocommerce'),
-		);
+		return $this->reset_ticket_row('ticket', $sNanoID);
 	}
-
-
 
 	/**
 	 * Cancels a ticket: soft-deletes the row, removes the QR image and notes the order.
 	 *
 	 * @param string $sNanoID Ticket nano id.
-	 * @return array bStatus/bSuccess and sMessage.
+	 * @return array bSuccess (bool) and sMessage (string).
 	 */
 	public function cancel_ticket($sNanoID)
 	{
-		if(!isset($sNanoID) || empty($sNanoID) || $sNanoID == "")
-		{
-			return array(
-				'bSuccess'  => false,
-				'sMessage' => __('Ticket Nano ID seems to be empty', 'tickets-passes-for-woocommerce'),
-			);
-		}
-	
-		global $wpdb;
-		$sTicketTableName           = $wpdb->prefix . "tpfw_tickets";
-		$sTicketStatisticTableName  = $wpdb->prefix . "tpfw_tickets_stats";
-		$sTicketExistSQL    = $wpdb->prepare('	SELECT * FROM %i												
-														WHERE nano_id = %s LIMIT 1', $sTicketTableName, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketExistSQL is the return value of $wpdb->prepare() above.
-		$aTicketExistResult = $wpdb->get_results($sTicketExistSQL);
-		if(empty($aTicketExistResult))
-		{
-			return array(
-				'bSuccess'  => false,
-				'sMessage' => __('Ticket with given Nano ID does not seem to exist', 'tickets-passes-for-woocommerce'),
-			);
-		}
-		$oTicketExistResult = $aTicketExistResult[0];
-		
-		$iOrderID     = (int)$oTicketExistResult->order_id;
-		$iOrderlineID = (int)$oTicketExistResult->order_line_id;	
-		$oOrder       = wc_get_order($iOrderID);
-		// wc_get_order() returns false when the order has since been deleted. The ticket/pass
-		// rows still have to be reset or cancelled in that case, so skip the order bookkeeping
-		// rather than fatalling on it.
-		if($oOrder && !empty($oOrder->get_items()))
-		{
-			foreach($oOrder->get_items() as $iOrderLineKey => $oOrderLine)
-			{				
-				if($oOrderLine->get_id() == $iOrderlineID)
-				{
-					if(!empty($oOrderLine->get_meta_data()))
-					{
-						$aTempTicketMetaData = array();
-						foreach($oOrderLine->get_meta_data() as $iMetaKey => $aMetaData)
-						{
-							if(str_contains($aMetaData->key, 'tpfw_ticket_id_') || str_contains($aMetaData->key, 'tpfw_timeslot_ticket_id_')) 
-							{								
-								if($sNanoID != $aMetaData->value)
-								{
-									$aTempTicketMetaData[] = $aMetaData->value;
-								}
-								$oOrderLine->delete_meta_data($aMetaData->key);
-							}
-						}
-						$oOrderLine->save();
-						if(empty($aTempTicketMetaData)) continue;
-						foreach($aTempTicketMetaData as $iMetaDataKey => $sTicketNanoID)
-						{
-							$oOrderLine->add_meta_data(('tpfw_ticket_id_'.($iMetaDataKey+1)), $sTicketNanoID);
-						}						
-						$oOrderLine->save();
-					}
-					
-					$oOrder->add_order_note(__('Cancelled Ticket with Nano ID', 'tickets-passes-for-woocommerce') . ': ' . $sNanoID);
-					$oOrder->save();
-				}
-			}
-		}
-		
-		$sCurrentDatetime 				= current_time('mysql');
-		$sUpdateTicketSQL 				= $wpdb->prepare('	UPDATE %i
-															SET deleted = %s, updated = %s
-															WHERE nano_id = %s', $sTicketTableName, $sCurrentDatetime, $sCurrentDatetime, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateTicketSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sUpdateTicketSQL);
-	
-		$sTicketStatisticUpdateSQL 		= $wpdb->prepare('	UPDATE %i
-															SET deleted = %s, updated = %s
-															WHERE nano_id_fk = %s', $sTicketStatisticTableName, $sCurrentDatetime, $sCurrentDatetime, $sNanoID);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketStatisticUpdateSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sTicketStatisticUpdateSQL);
-	
-		$this->delete_qr_code($sNanoID);
-	
-		return array(
-			'bSuccess'  => true,
-			'sMessage' => __('Cancelled Ticket with Nano ID', 'tickets-passes-for-woocommerce') . ': ' . $sNanoID,
-		);
+		return $this->cancel_ticket_row('ticket', $sNanoID);
 	}
 
 	/**
@@ -3789,12 +3865,12 @@ class TPFW_Functions
 													SET deleted = null, updated = %s
 													WHERE nano_id = %s OR parent_nano_id_fk = %s', $sPassTableName, $sCurrentDatetime, $sNanoID, $sNanoID);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdatePassSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sUpdatePassSQL);
+		$wpdb->query($sUpdatePassSQL);
 
 		$sPassStatisticDeleteSQL 		= $wpdb->prepare('	DELETE FROM %i
 													WHERE nano_id_fk = %s OR nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s)', $sPassStatisticTableName, $sNanoID, $sPassTableName, $sNanoID);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sPassStatisticDeleteSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sPassStatisticDeleteSQL);
+		$wpdb->query($sPassStatisticDeleteSQL);
 		
 		// wc_get_order() returns false when the order has since been deleted. The ticket/pass
 		// rows still have to be reset or cancelled in that case, so skip the order bookkeeping
@@ -3805,7 +3881,8 @@ class TPFW_Functions
 			{
 				if($oOrderLine->get_id() == $iOrderlineID)
 				{
-					$oOrderLine->add_meta_data('tpfw_pass_id_1', $sNanoID);
+					// update, not add: a second reset must not leave two tpfw_pass_id_1 rows behind.
+					$oOrderLine->update_meta_data('tpfw_pass_id_1', $sNanoID);
 					$oOrderLine->save();
 				}
 			}
@@ -3829,7 +3906,7 @@ class TPFW_Functions
 
 		return array(
 			'bSuccess'    => true,
-			'sMessage'   => __('Resetted Anunalpass with Nano ID', 'tickets-passes-for-woocommerce') . ': ' . $sNanoID,
+			'sMessage'   => __('Reset Pass with Nano ID', 'tickets-passes-for-woocommerce') . ': ' . $sNanoID,
 			'iMaxUses'   => $oPassExistResult->max_uses,
 			'aGuestUses' => $aGuestUses,
 		);
@@ -3842,7 +3919,7 @@ class TPFW_Functions
 	 * the order.
 	 *
 	 * @param string $sNanoID Pass nano id.
-	 * @return array bStatus/bSuccess and sMessage.
+	 * @return array bSuccess (bool) and sMessage (string).
 	 */
 	public function cancel_pass($sNanoID)
 	{
@@ -3875,23 +3952,29 @@ class TPFW_Functions
 		$oOrder 					= wc_get_order($iOrderID);
 		$sCurrentDatetime 			= current_time('mysql');
 
+		// Read before the UPDATE below cancels them, so the guest images can be cleaned up with
+		// the pass they hang off rather than being left behind in the guest folder.
+		$sGuestNanoIDsSQL = $wpdb->prepare('SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s', $sPassTableName, $sNanoID);
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sGuestNanoIDsSQL is the return value of $wpdb->prepare() above.
+		$aGuestNanoIDs = (array) $wpdb->get_col($sGuestNanoIDsSQL);
+
 		$sUpdatePassSQL 						= $wpdb->prepare('	UPDATE %i
-																	SET deleted = %s
-																	WHERE nano_id = %s OR parent_nano_id_fk = %s', $sPassTableName, $sCurrentDatetime, $sNanoID, $sNanoID);
+																	SET deleted = %s, updated = %s
+																	WHERE nano_id = %s OR parent_nano_id_fk = %s', $sPassTableName, $sCurrentDatetime, $sCurrentDatetime, $sNanoID, $sNanoID);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdatePassSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sUpdatePassSQL);
+		$wpdb->query($sUpdatePassSQL);
 		
 		$sPassStatisticUpdateSQL 			= $wpdb->prepare('	UPDATE %i
 																	SET deleted = %s, updated = %s
 																	WHERE nano_id_fk = %s', $sPassStatisticTableName, $sCurrentDatetime, $sCurrentDatetime, $sNanoID);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sPassStatisticUpdateSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sPassStatisticUpdateSQL);
+		$wpdb->query($sPassStatisticUpdateSQL);
 
 		$sGuestPassStatisticUpdateSQL 			= $wpdb->prepare('	UPDATE %i
 																	SET deleted = %s, updated = %s
 																	WHERE nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s)', $sPassStatisticTableName, $sCurrentDatetime, $sCurrentDatetime, $sPassTableName, $sNanoID);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sGuestPassStatisticUpdateSQL is the return value of $wpdb->prepare() above.
-		$wpdb->get_results($sGuestPassStatisticUpdateSQL);
+		$wpdb->query($sGuestPassStatisticUpdateSQL);
 															
 		// wc_get_order() returns false when the order has since been deleted. The ticket/pass
 		// rows still have to be reset or cancelled in that case, so skip the order bookkeeping
@@ -3911,6 +3994,10 @@ class TPFW_Functions
 		}
 
 		$this->delete_qr_code($sNanoID);
+		foreach($aGuestNanoIDs as $sGuestNanoID)
+		{
+			$this->delete_guest_qr_code($sGuestNanoID);
+		}
 
 		return array(
 			'bSuccess'  => true,

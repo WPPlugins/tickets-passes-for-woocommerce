@@ -166,8 +166,14 @@ jQuery(document).ready(function()
         }
     })
 
-    // WooCommerce hides pricing for unknown product types, so it has to be forced back on -
-    // both when the type dropdown changes and on initial load of an existing ticket.
+    /**
+     * Forces the General tab and pricing fields back on for a ticket product.
+     *
+     * WooCommerce hides pricing for unknown product types, so this runs both when the type
+     * dropdown changes and on initial load of an existing product.
+     *
+     * @returns {void}
+     */
     function tpfwShowTicketPanels()
     {
         jQuery('.general_tab').show();

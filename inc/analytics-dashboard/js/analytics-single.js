@@ -511,7 +511,9 @@ jQuery(document).ready(function()
 				action    : 'tpfw_ajax_fetch_yearly_checkin_stats',
 				security  : tpfwParamsAnalyticsSingle.aNonces.ajax_fetch_yearly_checkin_stats,
 				sStartDate: jQuery('#analytics-year').val()+'-01-01',
-				sEndDate  : (parseInt(jQuery('#analytics-year').val())+1)+'-01-01',
+				// Inclusive end: the server widens it by a day itself, so next year's 1 January
+				// used to be counted into this year's 1 January bucket.
+				sEndDate  : jQuery('#analytics-year').val()+'-12-31',
 				aProductID: getSelectedAnalyticsProductIds(),
 			},
 			dataType: 'JSON',

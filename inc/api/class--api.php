@@ -59,7 +59,7 @@ class TPFW_API
 		// The route regex alone accepts any length of \w, so a multi-kilobyte "nano id" reached
 		// the database on every request. Declaring it as an arg lets the REST layer reject
 		// anything that is not shaped like a real nano id (generateNanoId() emits 21 chars from
-		// [A-Za-z0-9_-]) with a 400, before a single query runs.
+		// [A-Za-z0-9]; the route's \w+ already excludes "-") with a 400, before a single query runs.
 		$aNanoIDArgs = array(
 			'nano_id' => array(
 				'required'          => true,
@@ -301,7 +301,20 @@ class TPFW_API
 
 			// The pass table holds guest passes too, and they have their own cooldown setting -
 			// scanning one at the plain route used to apply the parent product's pass cooldown.
-			if($sType === 'pass' && !empty($oRow->parent_nano_id_fk)) $sType = 'guestpass';
+			// The parent must still be live, exactly as the /guest route insists, so dropping
+			// the "/guest" suffix cannot dodge that rule.
+			if($sType === 'pass' && !empty($oRow->parent_nano_id_fk))
+			{
+				$sType = 'guestpass';
+				if(!$this->get_row_by_nano_id($wpdb, 'tpfw_pass', $oRow->parent_nano_id_fk))
+				{
+					$aSettingsOptions = $this->oFunctions->get_api_settings_options();
+					return new WP_REST_Response(array(
+						'sMessage'  => __('Parent Pass could not be found with the given id', 'tickets-passes-for-woocommerce'),
+						'sHexColor' => $aSettingsOptions['status_406'],
+					), 401);
+				}
+			}
 
 			return $this->checkin_response($this->oFunctions->checkin($wpdb, $sType, $oRow, get_current_user_id()));
 		}

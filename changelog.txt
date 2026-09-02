@@ -2,6 +2,77 @@
 
 Full release history for Tickets & Passes for WooCommerce. The three most recent releases are also listed in readme.txt.
 
+= 1.2.1 =
+* New: the Tickets, Timeslot Tickets and Passes dashboards have a "Download CSV" button. It exports every row the current search and status filter match - not just the page on screen - as plain text, with the holder, product, order, validity window and check-in count on each row. Passes also carry the buyer, the holder name and their guest passes. Cells that would otherwise be read as a spreadsheet formula are neutralised.
+* Fixed the CSV exports emitting a PHP 8.4 deprecation notice, which on a site with display_errors on was written into the downloaded file. Quotes are now escaped by doubling, as RFC 4180 requires, rather than with a backslash no spreadsheet reads.
+* Fixed the scanner's "Enter a code by hand" returning a sample result instead of really checking the code in, on any device without a camera - which is exactly the desk the feature exists for. A typed code now always goes to the server; the sample result is only for the Check In button when no code is waiting.
+* Security: the sales window ("Purchasable between") is now enforced when an item is added to the cart, not only by hiding the buy button, on all three product types. The window's last day is now included in full.
+* Security: a pass profile photo can no longer be replaced with a hand-built request once one has been uploaded, matching what the customer is told.
+* Security: the admin "Resend" buttons send to the account the ticket or pass belongs to, taken from the database row rather than from the request.
+* Security: a customer's billing name is escaped before it is placed into the order confirmation and resend emails, so a name containing a link cannot render as one.
+* Security: the analytics CSV export neutralises cells that begin with =, +, - or @, so a customer name cannot become a live spreadsheet formula.
+* Security: a guest pass scanned at the plain check-in URL now requires its parent pass to exist, exactly as the /guest URL does.
+* Security: Basic Auth credentials arriving as PHP_AUTH_USER/PHP_AUTH_PW (some hosts never expose an Authorization header) are now treated as an outside caller and refused while "Enable API" is off.
+* Fixed timeslot capacity being enforced only against live reservations at add-to-cart, and only against "sold >= capacity" at order completion: a line of three could be issued with one seat left, and with reservations off nothing was checked until after payment. Sold tickets, live reservations and the line's own quantity are now all counted, and an elapsed timeslot is refused at add-to-cart instead of after payment.
+* Fixed recurring timeslots landing on the wrong weekday in most years. Week numbers now resolve as ISO-8601 weeks.
+* Fixed recurring timeslot series stopping after their first N weeks instead of rolling forward N weeks ahead of today, as the setting says.
+* Fixed the "Delete Reservation / Delete Orderline, WC Statuses" multi-selects never saving; the cron always used the defaults.
+* Fixed a manually added timeslot under a recurring rule being retired by the next scheduled run when it sat outside the rule's week window.
+* Fixed a one-week recurring rule (start week equal to end week) being silently dropped on save.
+* Fixed the front-end timeslot date picker selecting the wrong day in browsers west of UTC.
+* Fixed the pass roster being checked only after the item was already in the cart: an incomplete roster left an unnamed line behind. Every person is now validated before the cart is touched, and a rejected row is reported instead of silently dropped.
+* Fixed resetting or cancelling a single timeslot ticket re-keying the order line's remaining tickets under the plain ticket key, which hid them from the emails and from a later cancel.
+* Fixed a QR colour that was not a six-digit hex value causing a fatal error on product save, on QR preview and on order completion. Colours are validated on save and the QR renderer accepts #rgb and #rrggbb.
+* Fixed the QR label text being stored HTML-encoded, so "&" printed as "&amp;" inside the QR image.
+* Fixed reinstating a refunded-then-completed pass leaving its guest passes cancelled, so My Account minted a new set and the guest codes already handed out stopped working.
+* Fixed a gifted pass whose recipient account could not be created being inserted with no owner.
+* Fixed the dashboards showing the whole table's page count while searching (the Passes dashboard counted guest passes too), rows being listed oldest-first within each page, order links 404ing under HPOS, and the Passes dashboard fatalling when a buyer's account had been deleted.
+* Fixed the yearly analytics counting the following year's 1 January into the selected year, the CSV export fatalling when the range had no check-ins, and the product filter showing at most ten products per type.
+* Fixed the Scanner / API settings screen reporting the 202 and 200 colour fields as "406", and a blank colour leaving the scanner's result banner with no background.
+* Fixed the timeslot ticket "Add to Calendar" link being sent with both the API and scanner switched off, when the address it points to does not exist, and calendar events landing off by the site's UTC offset.
+* Fixed the QR-code table being injected into plain-text emails and the customer greeting being sent in the admin's copy of a new-order email.
+* Fixed the ticket PDF printing raw database timestamps where the pass PDF prints the shop's date format.
+* Fixed the settings screens' content rendering outside the WordPress page wrapper.
+* Fixed the profile photo upload updating the database when the file could not be written (hiding the upload button for good), an Imagick failure returning a bare 500, a GD build without WebP support fatalling on a WebP upload, PNG transparency turning black, and an oversize upload reporting "not an image".
+* Fixed the order actions metabox only appearing with HPOS order storage.
+* Fixed the pass reset writing a duplicate order-line meta row on every reset, and the pass cancel not stamping its "updated" column.
+* Fixed the My Account passes list having no defined order.
+* Fixed the nano id generator's masked mode reading past its random buffer, and `true` being treated as 'balanced'.
+* Fixed the admin product-tab assets loading on every post and page editor rather than only on products.
+* Text: "Resetted Anunalpass", "Ticket has successfully been resent" on the Passes dashboard, and the timeslot dashboard appending an ellipsis to every product name.
+* Security: a gifted pass that creates an account for its recipient no longer emails a password. The email carries a one-time "choose your password" link instead, the same mechanism as "Lost your password?".
+* Scanner: a code can now be typed or pasted from the menu, for a desk without a camera or a code the camera will not read. A refusal stays on screen for six seconds instead of two and a half, and any result can be tapped away.
+* Dashboards: Cancel, Reset and Remove photo ask for confirmation first; Resend now says "Sent" on the button when the email went out; rows whose order has since been deleted are listed instead of silently dropped.
+* Timeslot product page: says "no upcoming timeslots" instead of rendering nothing, and the cart's "Reservation Time Left" reads "5 mins" rather than a raw (sometimes negative) number of seconds.
+* My Account: the Guest Pass button is hidden when the product grants none; the passes and tickets tabs list up to 200 items instead of 20.
+* Email settings save now works with the visual editor switched off or on its "Text" tab.
+* Colour reset buttons on the product QR tabs repaint the preview card immediately.
+* The four QR tabs on a pass product no longer share duplicate field ids, so each label focuses its own field.
+* A resend whose subject exceeds 150 characters is trimmed instead of silently not sent.
+* Faster admin dashboards and timeslot product pages: indexes added on the created and timeslot start columns (database version 1.0.2, applied on the next load).
+* Removed the unused media-library scripts from the General and Pass settings screens, the stray Settings-API nonce fields printed outside any form, and the pass product stylesheet from every non-pass page.
+* Uninstall with TPFW_REMOVE_ALL_DATA now also removes the plugin's product settings and order-line ids.
+* New: tickets and timeslot tickets can be transferred to another customer from their dashboards. The Transfer button asks for the new holder's email address or user ID (they need an account on the site), moves the ticket to that account, emails them the QR code with the resend template, and adds a note to the original order naming both parties and the admin who did it.
+* Scanner: the result notice now slides in with a plain ease-out instead of a bounce.
+* Internal: the Ticket Settings and Pass Settings product tabs (Product Note, Access & Usage, Check-in Rules, Sales Window, Validity Window) are one renderer and one save handler on the product-type base instead of two copies; the pass profile-photo settings moved into the Pass Settings save, and its compression method is validated against the libraries the server actually has.
+* Dashboards: the Tickets, Timeslot Tickets and Passes screens can now be sorted by column, filtered by status (Unused, Partial, Used, Expired, Not valid yet, Cancelled; Active, Expired, Not valid yet, Cancelled for passes), and rows can be cancelled or reset in bulk with a checkbox column. The Passes search also matches holder names.
+* Scanner: a flashlight button appears on phones whose camera supports one.
+* Customers checking their own ticket in from My Account now respect its validity window; only staff may check in outside it.
+* Timeslot reservations on refunded or trashed orders are released instead of being re-examined every minute for ever.
+* Internal: the three dashboard screens are one shared implementation (menu, assets, list table, row actions, bulk actions, one script and one stylesheet) instead of three copies; the six settings tabs share one page shell and, for the three product-type tabs, one save handler and one script; the three product types share one QR writer and one manual check-in handler. About 2,400 lines of duplicated code removed.
+* Internal: the ticket and timeslot ticket reset/cancel helpers are one implementation instead of four copies, with a test covering the order-line renumbering they share.
+* Fixed the check-in scanner page triggering a "Function print_emoji_styles is deprecated" notice. The page asked WordPress for every registered stylesheet and script instead of naming its own, which also pulled in the assets of every other active plugin.
+* Security: an uploaded pass profile photo now has to look like a JPEG, PNG or WebP to both of the checks it goes through, rather than only to the second one.
+* Security: the QR preview endpoint validates the posted logo id as an attachment id instead of passing the raw value on.
+* Fixed cancelling a pass leaving its guest passes' QR images on disk, still reachable through the signed links that had been emailed out. They are deleted with the pass now.
+* Fixed the thank-you page and My Account order view hiding order line details belonging to other plugins.
+* Fixed a deprecation notice on PHP 8.1 and newer when another plugin adds an order line detail with no key.
+* A check-in of an unrecognised type is now refused outright rather than proceeding with no rules to check against.
+* Internal: reservation and pass writes use $wpdb->query() rather than asking a result set back from an UPDATE or DELETE, and the remaining loose in_array() comparisons are strict.
+* Developer note: `TPFW_Ticket_Dashboard`, `TPFW_Timeslot_Ticket_Dashboard` and `TPFW_Pass_Dashboard` now extend `TPFW_Dashboard`; their list tables extend `TPFW_Dashboard_Table`. The per-screen `tpfwParams*Dashboard` script objects are replaced by one `tpfwParamsDashboard`, and row-action buttons carry `data-kind`/`data-action` instead of per-type classes. The settings classes extend `TPFW_Settings_Tab` (`TPFW_Type_Settings_Tab` for Ticket, Timeslot Ticket and Pass) and localize `tpfwParamsSettingsTab`; `theme_settings_page()`/`theme_settings_init()` are gone. The product classes' `ajax_checkin_*_callback()` methods delegate to `TPFW_Product_Type::ajax_checkin_callback()`.
+* Developer note: `TPFW_Functions::get_pass_user()` returns `sSetPasswordURL` instead of `sNewUserPassword`, and `gifted_pass_email_new_user_replacement()` takes that URL as its last argument.
+* Developer note: `TPFW_Functions::get_api_settings_options()` now back-fills empty colour keys with the defaults and accepts `true` to return the defaults; new helpers `is_within_sales_window()`, `is_valid_ymd()`, `get_order_edit_url()` and `local_to_ics_utc()`. `cancel_entry()` on the ticket and timeslot classes now returns `bStatus => true` on success, as documented.
+
 = 1.2.0 =
 * The plugin now runs on PHP 8.0 and WordPress 6.5, down from PHP 8.1 and WordPress 6.8. Nothing was given up to reach them: the bundled QR code and PDF libraries moved to versions that still support PHP 8.0, and the codes they draw are identical to the ones before.
 * Security: QR codes, pass profile photos and ticket PDFs are no longer reachable at a public URL. They are stored in a folder with a random name and delivered through the plugin, which checks on every request that the caller either holds a signed link from their own email or is signed in as the person the ticket belongs to. Nothing to configure - no .htaccess editing, and it works the same on Apache, nginx and IIS.

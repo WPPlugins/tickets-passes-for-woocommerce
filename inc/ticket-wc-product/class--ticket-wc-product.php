@@ -81,7 +81,9 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
     {
         global $pagenow;        
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if((isset($pagenow) && ($pagenow == 'post.php' || $pagenow == 'post-new.php'))  && (isset($_GET['action']) && sanitize_text_field(wp_unslash($_GET['action'] ?? '')) == 'edit' || isset($_GET['post_type']) && sanitize_text_field(wp_unslash($_GET['post_type'] ?? '')) == 'product'))
+		// Only the product editor: the old $pagenow + $_GET test also matched every post and page edit screen.
+		$oScreen = function_exists('get_current_screen') ? get_current_screen() : null;
+		if($oScreen && $oScreen->base === 'post' && $oScreen->post_type === 'product')
     	{		
             $aParams = array
             (
@@ -196,8 +198,7 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
 
         if(get_post_meta($post->ID, '_tpfw_ticket_sales_timespan_enable', true) == 'yes')
         {
-            if(strtotime(get_post_meta($post->ID, '_tpfw_ticket_sales_timespan_start', true)) > current_time('timestamp')) return;
-            if(strtotime(get_post_meta($post->ID, '_tpfw_ticket_sales_timespan_end', true)) < current_time('timestamp')) return;
+            if(!$this->oFunctions->is_within_sales_window(get_post_meta($post->ID, '_tpfw_ticket_sales_timespan_start', true), get_post_meta($post->ID, '_tpfw_ticket_sales_timespan_end', true))) return;
         }
 
         // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook, fired here so the stock add-to-cart template renders for this product type.
@@ -241,7 +242,11 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
 
 
     /**
-     * Blocks the add-to-cart when the customer picks the start date but has not picked one.
+     * Server-side add-to-cart checks for a ticket: the sales window, and - when the customer
+     * picks the start date - that a valid date inside the offered range was posted.
+     *
+     * The buy button is hidden outside the sales window, but a direct POST is not, so the window
+     * is enforced here as well.
      *
      * @param bool $passed           Whether validation has passed so far.
      * @param int  $product_id       Product being added.
@@ -252,11 +257,19 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
     {
         $oProduct = wc_get_product($product_id);
         if(!is_a($oProduct, 'TPFW_Product_Ticket')) return $passed;
+
+        if(get_post_meta($product_id, '_tpfw_ticket_sales_timespan_enable', true) == 'yes'
+            && !$this->oFunctions->is_within_sales_window(get_post_meta($product_id, '_tpfw_ticket_sales_timespan_start', true), get_post_meta($product_id, '_tpfw_ticket_sales_timespan_end', true)))
+        {
+            wc_add_notice(__('This product is not available for purchase right now.', 'tickets-passes-for-woocommerce'), 'error');
+            return false;
+        }
+
         if(get_post_meta($product_id, '_tpfw_ticket_user_start_date_enable', true) != 'yes') return $passed;
 
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies its own add-to-cart nonce; this only reads the posted date.
         $sStartDate = sanitize_text_field(wp_unslash($_POST['tpfw-start-date'] ?? ''));
-        if($sStartDate === '' || strtotime($sStartDate) === false)
+        if(!$this->oFunctions->is_valid_ymd($sStartDate))
         {
             wc_add_notice(__('Please pick a start date before adding this to the cart.', 'tickets-passes-for-woocommerce'), 'error');
             return false;
@@ -395,446 +408,30 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
 
 
     /**
-     * Renders the "Ticket Settings" panel: max uses, validity window, sales window and cooldown.
+     * Renders the "Ticket Settings" panel: the cards shared with passes.
      *
      * @return void
      */
     public function tpfw_wc_ticket_settings_tab_content()
     {
-        global $post;
         ?>
         <div id='ticket_product_settings_general' class='panel woocommerce_options_panel'>
             <div class="tpfw-cards tpfw-cards--grid">
-                <div class="tpfw-card tpfw-card--ticket tpfw-card--wide">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h5"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Product Note', 'tickets-passes-for-woocommerce'); ?></h3>
-                        <span class="tpfw-card-tag"><?php echo esc_html__('Max 350 characters', 'tickets-passes-for-woocommerce'); ?></span>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <?php
-                            $_ticket_note_value = get_post_meta($post->ID, '_tpfw_ticket_note', true);
-                            woocommerce_wp_textarea_input(
-                                array(
-                                    'id'                => '_tpfw_ticket_note',
-                                    'label'             => __('Note', 'tickets-passes-for-woocommerce'),
-                                    'value'             => $_ticket_note_value,
-                                    'description'       => __('Shown on the ticket PDF, in the customer emails, on the order view and in My Account.', 'tickets-passes-for-woocommerce'),
-                                    'custom_attributes' => array(
-                                                        'maxlength' => '350',
-                                    )
-                                )
-                            );
-                        ?>
-                        <span class="tpfw-note-counter" id="tpfw-ticket-note-counter"><?php echo esc_html(mb_strlen($_ticket_note_value) . ' / 350'); ?></span>
-                    </div>
-                </div>
-
-                <?php
-                    $_ticket_max_uses = get_post_meta($post->ID, '_tpfw_ticket_max_uses', true);
-                    if(empty($_ticket_max_uses))
-                    {
-                        $value = 1;
-                    }
-                    else
-                    {
-                        $value = $_ticket_max_uses;
-                    }
-                ?>
-                <div class="tpfw-card tpfw-card--ticket">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4v6c0 4-3.4 7.2-8 8-4.6-.8-8-4-8-8V7z"/><path d="M9 12l2 2 4-4"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Access & Usage', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <?php
-                            woocommerce_wp_text_input(
-                                array(
-                                    'id'                => '_tpfw_ticket_max_uses',
-                                    'label'             => __('Max Uses', 'tickets-passes-for-woocommerce'),
-                                    'type'              => 'number',
-                                    'value'             => $value,
-                                    'description'       => __('The maximum number of times a ticket can be checked in before further check-ins are rejected.', 'tickets-passes-for-woocommerce'),
-                                    'custom_attributes' => array(
-                                                        'step' => 'any',
-                                                        'min'  => '1',
-                                                        'max'  => '9999999999',
-                                    )
-                                )
-                            );
-
-                            woocommerce_wp_checkbox( array(
-                                'id'          => '_tpfw_ticket_show_max_uses',
-                                'label'       => __('Show On Product Page', 'tickets-passes-for-woocommerce'),
-                                'description' => __('Enable this to list the maximum number of uses in the details table on the product page.', 'tickets-passes-for-woocommerce'),
-                                'value'       => get_post_meta($post->ID, '_tpfw_ticket_show_max_uses', true),
-                            ));
-                        ?>
-                    </div>
-                </div>
-
-                <?php
-                    $_ticket_cooldown_sec = get_post_meta($post->ID, '_tpfw_ticket_cooldown_sec', true);
-                    if(empty($_ticket_cooldown_sec))
-                    {
-                        $iCooldown = 1;
-                    }
-                    else
-                    {
-                        $iCooldown = (int)$_ticket_cooldown_sec;
-                    }
-                ?>
-                <div class="tpfw-card tpfw-card--ticket">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Check-in Rules', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <?php
-                            $this->oFunctions->render_duration_field(
-                                '_tpfw_ticket_cooldown_sec',
-                                __('Checkin Cooldown', 'tickets-passes-for-woocommerce'),
-                                __('The minimum time required between check-ins on a ticket that allows multiple uses.', 'tickets-passes-for-woocommerce'),
-                                $iCooldown
-                            );
-                        ?>
-                    </div>
-                </div>
-
-                <?php
-                    $_ticket_sales_timespan_enable = get_post_meta($post->ID, '_tpfw_ticket_sales_timespan_enable', true);
-                    $_ticket_sales_timespan_start = get_post_meta($post->ID, '_tpfw_ticket_sales_timespan_start', true);
-                    if(empty($_ticket_sales_timespan_start))
-                    {
-                        $sStartValue = gmdate('Y-m-d', current_time('timestamp'));
-                    }
-                    else
-                    {
-                        $sStartValue = $_ticket_sales_timespan_start;
-                    }
-
-                    $_ticket_sales_timespan_end = get_post_meta($post->ID, '_tpfw_ticket_sales_timespan_end', true);
-                    if(empty($_ticket_sales_timespan_end))
-                    {
-                        $sEndValue = gmdate('Y-m-d', current_time('timestamp'));
-                    }
-                    else
-                    {
-                        $sEndValue = $_ticket_sales_timespan_end;
-                    }
-                    if($sEndValue < $sStartValue)
-                    {
-                        $sEndValue = $sStartValue;
-                    }
-                ?>
-                <div class="tpfw-card tpfw-card--ticket">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8l2-4h12l2 4"/><path d="M4 8h16v12H4z"/><path d="M9 12h6"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Sales Window', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <?php
-                            woocommerce_wp_checkbox( array(
-                                'id'          => '_tpfw_ticket_sales_timespan_enable',
-                                'label'       => __('Sales Timespan', 'tickets-passes-for-woocommerce'),
-                                'description' => __('Enable this to restrict purchasing to a specific date range - the product can only be bought while today\'s date falls within it.', 'tickets-passes-for-woocommerce'),
-                                'value'       => $_ticket_sales_timespan_enable,
-                            ));
-
-                            woocommerce_wp_text_input(
-                                array(
-                                        'id'            => '_tpfw_ticket_sales_timespan_start',
-                                        'label'         => __('Sales Timespan, Start Date', 'tickets-passes-for-woocommerce'),
-                                        'description'   => __('The date from which this product can be purchased.', 'tickets-passes-for-woocommerce'),
-                                        'value'         => $sStartValue,
-                                        'wrapper_class' => ($_ticket_sales_timespan_enable == 'yes' ) ? '' : 'hide',
-                                        'type'          => 'date',
-                                )
-                            );
-
-                            woocommerce_wp_text_input(
-                                array(
-                                        'id'            => '_tpfw_ticket_sales_timespan_end',
-                                        'label'         => __('Sales Timespan, End Date', 'tickets-passes-for-woocommerce'),
-                                        'description'   => __('The date after which this product can no longer be purchased.', 'tickets-passes-for-woocommerce'),
-                                        'value'         => $sEndValue,
-                                        'wrapper_class' => ($_ticket_sales_timespan_enable == 'yes' ) ? '' : 'hide',
-                                        'type'          => 'date',
-                                        'custom_attributes' => array('min' => $sStartValue),
-                                )
-                            );
-
-                            woocommerce_wp_checkbox( array(
-                                'id'            => '_tpfw_ticket_show_sales_window',
-                                'label'         => __('Show On Product Page', 'tickets-passes-for-woocommerce'),
-                                'description'   => __('Enable this to list the dates between which the ticket can be bought in the details table on the product page.', 'tickets-passes-for-woocommerce'),
-                                'value'         => get_post_meta($post->ID, '_tpfw_ticket_show_sales_window', true),
-                                'wrapper_class' => ($_ticket_sales_timespan_enable == 'yes' ) ? '' : 'hide',
-                            ));
-                        ?>
-                    </div>
-                </div>
-
-                <?php
-                    $_ticket_predefined_start_date_enable = get_post_meta($post->ID, '_tpfw_ticket_predefined_start_date_enable', true);
-                    $_ticket_user_start_date_enable = get_post_meta($post->ID, '_tpfw_ticket_user_start_date_enable', true);
-                    $_ticket_predefined_start_date = get_post_meta($post->ID, '_tpfw_ticket_predefined_start_date', true);
-                    if(empty($_ticket_predefined_start_date))
-                    {
-                        $value = gmdate('Y-m-d', current_time('timestamp'));
-                    }
-                    else
-                    {
-                        $value = $_ticket_predefined_start_date;
-                    }
-
-                    // A blank range is not "no limit" here - it is a product that has never had
-                    // the fields saved, so it opens on the same year-long default the picker uses.
-                    $sUserStartDateMin = get_post_meta($post->ID, '_tpfw_ticket_user_start_date_min', true);
-                    $sUserStartDateMax = get_post_meta($post->ID, '_tpfw_ticket_user_start_date_max', true);
-                    $sToday = gmdate('Y-m-d', current_time('timestamp'));
-                    if(empty($sUserStartDateMin) || $sUserStartDateMin < $sToday) $sUserStartDateMin = $sToday;
-                    if(empty($sUserStartDateMax) || $sUserStartDateMax < $sUserStartDateMin) $sUserStartDateMax = gmdate('Y-m-d', strtotime('+1 year', current_time('timestamp')));
-
-                    $_ticket_valid_duration = get_post_meta($post->ID, '_tpfw_ticket_valid_duration', true);
-                    if(empty($_ticket_valid_duration))
-                    {
-                        $iValidDuration = 1;
-                    }
-                    else
-                    {
-                        $iValidDuration = (int)$_ticket_valid_duration;
-                    }
-                ?>
-                <div class="tpfw-card tpfw-card--ticket">
-                    <div class="tpfw-card-header">
-                        <svg class="tpfw-card-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
-                        <h3 class="tpfw-card-title"><?php echo esc_html__('Validity Window', 'tickets-passes-for-woocommerce'); ?></h3>
-                    </div>
-                    <div class="tpfw-card-body">
-                        <?php
-                            woocommerce_wp_checkbox( array(
-                                'id'          => '_tpfw_ticket_predefined_start_date_enable',
-                                'label'       => __('Predefined Date', 'tickets-passes-for-woocommerce'),
-                                'description' => __('Enable this to make the ticket valid from a fixed date, instead of the validity period starting the moment it is purchased.', 'tickets-passes-for-woocommerce'),
-                                'value'       => $_ticket_predefined_start_date_enable,
-                            ));
-
-                            woocommerce_wp_text_input(
-                                array(
-                                        'id'            => '_tpfw_ticket_predefined_start_date',
-                                        'label'         => __('Predefined Date', 'tickets-passes-for-woocommerce'),
-                                        'description' => __('The fixed date the ticket becomes valid from, regardless of when it was purchased.', 'tickets-passes-for-woocommerce'),
-                                        'value'         => $value,
-                                        'wrapper_class' => ($_ticket_predefined_start_date_enable == 'yes' ) ? '' : 'hide',
-                                        'type'          => 'date',
-                                )
-                            );
-
-                            // Mutually exclusive with the fixed date above: the ticket is valid
-                            // either from a date the shop picked or from one the customer picks,
-                            // never both. The JS unticks whichever was on; the save handler is what
-                            // actually enforces it, so a stale POST cannot store both.
-                            woocommerce_wp_checkbox( array(
-                                'id'          => '_tpfw_ticket_user_start_date_enable',
-                                'label'       => __('Customer Selected Date', 'tickets-passes-for-woocommerce'),
-                                'description' => __('Enable this to let the customer pick the date the ticket is valid from, on the product page. Cannot be combined with a predefined date.', 'tickets-passes-for-woocommerce'),
-                                'value'       => $_ticket_user_start_date_enable,
-                            ));
-
-                            // Bounds for the product page calendar. Without them it would offer
-                            // every date from today onwards, which is rarely what a dated event
-                            // wants - so they default to a year's worth rather than to open ended.
-                            woocommerce_wp_text_input(
-                                array(
-                                        'id'            => '_tpfw_ticket_user_start_date_min',
-                                        'label'         => __('Selectable From', 'tickets-passes-for-woocommerce'),
-                                        'description'   => __('The earliest date the customer can pick on the product page.', 'tickets-passes-for-woocommerce'),
-                                        'value'         => $sUserStartDateMin,
-                                        'wrapper_class' => ($_ticket_user_start_date_enable == 'yes') ? '' : 'hide',
-                                        'type'          => 'date',
-                                        // A range that opens in the past would offer dates the add-to-cart
-                                        // validation then refuses, so neither end can be set behind today.
-                                        'custom_attributes' => array('min' => $sToday),
-                                )
-                            );
-
-                            woocommerce_wp_text_input(
-                                array(
-                                        'id'            => '_tpfw_ticket_user_start_date_max',
-                                        'label'         => __('Selectable To', 'tickets-passes-for-woocommerce'),
-                                        'description'   => __('The latest date the customer can pick on the product page.', 'tickets-passes-for-woocommerce'),
-                                        'value'         => $sUserStartDateMax,
-                                        'wrapper_class' => ($_ticket_user_start_date_enable == 'yes') ? '' : 'hide',
-                                        'type'          => 'date',
-                                        // Kept in step with the near end by the panel's JS; the save
-                                        // handler is what actually refuses a range that runs backwards.
-                                        'custom_attributes' => array('min' => $sUserStartDateMin),
-                                )
-                            );
-
-                            $this->oFunctions->render_duration_field(
-                                '_tpfw_ticket_valid_duration',
-                                __('Valid Duration', 'tickets-passes-for-woocommerce'),
-                                __('How long a ticket is valid, from the point of purchase', 'tickets-passes-for-woocommerce'),
-                                $iValidDuration
-                            );
-
-                            // A fixed date is the one thing worth publishing about a dated ticket,
-                            // so it replaces the validity window rather than being listed beside it.
-                            woocommerce_wp_checkbox( array(
-                                'id'            => '_tpfw_ticket_show_predefined_date',
-                                'label'         => __('Show Date On Product Page', 'tickets-passes-for-woocommerce'),
-                                'description'   => __('Enable this to list the predefined date in the details table on the product page.', 'tickets-passes-for-woocommerce'),
-                                'value'         => get_post_meta($post->ID, '_tpfw_ticket_show_predefined_date', true),
-                                'wrapper_class' => ($_ticket_predefined_start_date_enable == 'yes') ? '' : 'hide',
-                            ));
-
-                            // Only offered when the shop owns the dates and they are a window - a
-                            // customer-picked start date is not known until the ticket is bought,
-                            // and a predefined one publishes itself through the row above.
-                            $sHideValidWindow = ($_ticket_user_start_date_enable == 'yes' || $_ticket_predefined_start_date_enable == 'yes') ? 'hide' : '';
-
-                            woocommerce_wp_checkbox( array(
-                                'id'            => '_tpfw_ticket_show_valid_from',
-                                'label'         => __('Show Valid from On Product Page', 'tickets-passes-for-woocommerce'),
-                                'description'   => __('Enable this to list the date the ticket becomes valid in the details table on the product page.', 'tickets-passes-for-woocommerce'),
-                                'value'         => get_post_meta($post->ID, '_tpfw_ticket_show_valid_from', true),
-                                'wrapper_class' => $sHideValidWindow,
-                            ));
-
-                            woocommerce_wp_checkbox( array(
-                                'id'            => '_tpfw_ticket_show_valid_to',
-                                'label'         => __('Show Valid to On Product Page', 'tickets-passes-for-woocommerce'),
-                                'description'   => __('Enable this to list the date the ticket expires in the details table on the product page.', 'tickets-passes-for-woocommerce'),
-                                'value'         => get_post_meta($post->ID, '_tpfw_ticket_show_valid_to', true),
-                                'wrapper_class' => $sHideValidWindow,
-                            ));
-                        ?>
-                    </div>
-                </div>
-
+                <?php $this->render_settings_cards('ticket', __('ticket', 'tickets-passes-for-woocommerce')); ?>
             </div>
         </div>
         <?php
     }
     
     /**
-     * Persists the "Ticket Settings" panel.
-     *
-     * The two toggles clear their dependent dates when switched off, so a disabled window can
-     * never leave stale dates behind that a later re-enable would silently reuse.
+     * Persists the "Ticket Settings" panel - see TPFW_Product_Type::save_settings_cards().
      *
      * @param int $post_id Product id being saved.
      * @return void
      */
     public function tpfw_wc_ticket_settings_tab_save($post_id)
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_note = mb_substr(sanitize_textarea_field(wp_unslash($_POST['_tpfw_ticket_note'] ?? '')), 0, 350);
-        if($_ticket_note != '')
-        {
-            update_post_meta($post_id, '_tpfw_ticket_note', $_ticket_note);
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_note');
-        }
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_max_uses = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_max_uses'] ?? ''));
-        if(!empty($_ticket_max_uses)) 
-        {
-            update_post_meta($post_id, '_tpfw_ticket_max_uses', sanitize_text_field(esc_attr($_ticket_max_uses)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_max_uses');
-        }
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_valid_duration = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_valid_duration'] ?? ''));
-        if(!empty($_ticket_valid_duration)) 
-        {
-            update_post_meta($post_id, '_tpfw_ticket_valid_duration', sanitize_text_field(esc_attr($_ticket_valid_duration)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_valid_duration');
-        }
-        
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_cooldown_sec = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_cooldown_sec'] ?? ''));
-        if(!empty($_ticket_cooldown_sec)) 
-        {
-            update_post_meta($post_id, '_tpfw_ticket_cooldown_sec', sanitize_text_field(esc_attr($_ticket_cooldown_sec)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_cooldown_sec');
-        }
-
-        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_ticket_show_max_uses');
-
-        // The customer picking the date wins over a predefined one, so the two can never both
-        // end up stored even if a stale form posts both.
-        $bUserStartDate = $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_ticket_user_start_date_enable');
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_predefined_start_date_enable   = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_predefined_start_date_enable'] ?? ''));
-        $bPredefinedStartDate                   = ($_ticket_predefined_start_date_enable == 'yes' && !$bUserStartDate);
-
-        // The range the product page calendar offers, kept only while the customer owns the date.
-        $this->oFunctions->save_customer_date_range(
-            $post_id,
-            $bUserStartDate,
-            '_tpfw_ticket_user_start_date_min',
-            '_tpfw_ticket_user_start_date_max'
-        );
-
-        // Nothing to publish up front when the date is the customer's to pick, and a predefined
-        // date publishes itself through its own row rather than as a window.
-        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_ticket_show_valid_from', !$bUserStartDate && !$bPredefinedStartDate);
-        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_ticket_show_valid_to', !$bUserStartDate && !$bPredefinedStartDate);
-        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_ticket_show_predefined_date', $bPredefinedStartDate);
-
-        if($bPredefinedStartDate)
-        {
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_ticket_predefined_start_date   = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_predefined_start_date'] ?? ''));
-            update_post_meta($post_id, '_tpfw_ticket_predefined_start_date', sanitize_text_field(esc_attr($_ticket_predefined_start_date)));
-            update_post_meta($post_id, '_tpfw_ticket_predefined_start_date_enable', sanitize_text_field(esc_attr($_ticket_predefined_start_date_enable)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_predefined_start_date');
-            delete_post_meta($post_id, '_tpfw_ticket_predefined_start_date_enable');
-        }    
-        
-
-
-        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-        $_ticket_sales_timespan_enable   = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_sales_timespan_enable'] ?? ''));
-        if($_ticket_sales_timespan_enable == 'yes')
-        {
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_ticket_sales_timespan_start       = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_sales_timespan_start'] ?? ''));
-            // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-            $_ticket_sales_timespan_end         = sanitize_text_field(wp_unslash($_POST['_tpfw_ticket_sales_timespan_end'] ?? ''));            
-            $_ticket_sales_timespan_end = $this->oFunctions->clamp_sales_timespan_end($_ticket_sales_timespan_start, $_ticket_sales_timespan_end);
-            update_post_meta($post_id, '_tpfw_ticket_sales_timespan_start', sanitize_text_field(esc_attr($_ticket_sales_timespan_start)));
-            update_post_meta($post_id, '_tpfw_ticket_sales_timespan_end', sanitize_text_field(esc_attr($_ticket_sales_timespan_end)));            
-            update_post_meta($post_id, '_tpfw_ticket_sales_timespan_enable', sanitize_text_field(esc_attr($_ticket_sales_timespan_enable)));
-        }
-        else
-        {
-            delete_post_meta($post_id, '_tpfw_ticket_sales_timespan_start');
-            delete_post_meta($post_id, '_tpfw_ticket_sales_timespan_end');
-            delete_post_meta($post_id, '_tpfw_ticket_sales_timespan_enable');
-        }
-
-        // Without a sales window there are no dates to publish.
-        $this->oFunctions->save_checkbox_meta($post_id, '_tpfw_ticket_show_sales_window', $_ticket_sales_timespan_enable == 'yes');
+        $this->save_settings_cards($post_id);
     }
 
         /**
@@ -919,96 +516,8 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
      */
     public function ajax_checkin_ticket_callback()
     {
-        // Every early return below only fills in sMessage; the outcome itself rides on
-        // wp_send_json_error(), so a rejected check-in can no longer be mistaken for a
-        // successful one by a payload that forgot to say which it was.
-        $response = array();
-        check_ajax_referer('tpfw_ajax_checkin_ticket', 'security');
-
-        // A nano id is a random string, so the old "<= 0" numeric test was never true and
-        // this guard never fired - an absent nano_id also raised an undefined-index warning.
-        if(!isset($_POST['nano_id']) || sanitize_text_field(wp_unslash($_POST['nano_id'] ?? '')) === '')
-		{
-            $response['sMessage'] = __('Could not find the nano id', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		} 
-        
-        if(sanitize_text_field(wp_unslash($_POST['user_id'] ?? '')) != null && sanitize_text_field(wp_unslash($_POST['user_id'] ?? '')) != "" && sanitize_text_field(wp_unslash($_POST['user_id'] ?? '')) <= 0)
-		{
-            $response['sMessage'] = __('Could not find the user id', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		} 
-
-        if(sanitize_text_field(wp_unslash($_POST['max_uses'] ?? '')) != null && sanitize_text_field(wp_unslash($_POST['max_uses'] ?? '')) != "" && sanitize_text_field(wp_unslash($_POST['max_uses'] ?? '')) <= 0)
-		{
-            $response['sMessage'] = __('Could not find the max uses', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		} 
-
-        $max_uses = sanitize_text_field(wp_unslash($_POST['max_uses'] ?? ''));
-        $user_id  = sanitize_text_field(wp_unslash($_POST['user_id'] ?? ''));
-        $nano_id  = sanitize_text_field(wp_unslash($_POST['nano_id'] ?? ''));
-
-        global $wpdb;        
-		$sTicketPrepared = $wpdb->prepare(
-			'SELECT * FROM %i WHERE nano_id = %s and deleted IS NULL;',
-			array(
-				$wpdb->prefix . 'tpfw_tickets',
-				$nano_id,
-			)
-			);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketPrepared is the return value of $wpdb->prepare() above.
-		$aTicketResult   = $wpdb->get_results($sTicketPrepared);   
-		
-		if(!is_array($aTicketResult) || empty($aTicketResult))
-		{
-            $response['sMessage'] = __('Could not find the ticket with the given nano id', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-        }
-        
-        $oTicketResult = $aTicketResult[0];        
-        if(!$this->oFunctions->user_can_manage() && $oTicketResult->user_id != get_current_user_id())
-		{
-            $response['sMessage'] = __('You are not permitted to do this action', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-        }
-        
-        $aData                     = $this->oFunctions->checkin_ticket($wpdb, $oTicketResult, get_current_user_id(), true);
-		// checkin_ticket() returns a WP_REST_Response on failure (lock contention, cooldown,
-		// max uses) - that was being silently discarded and success reported unconditionally.
-		if(is_a($aData, 'WP_REST_Response'))
-		{
-			$aErrorData            = $aData->get_data();
-			$response['sMessage']  = $aErrorData['sMessage'] ?? __('Could not check in the ticket', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}
-		$sTicketStatisticTableName = $wpdb->prefix . "tpfw_tickets_stats";
-		// COUNT(*), not SELECT *: this only ever needed the number, and the rows it used to
-		// pull back grow with every scan of a high max_uses ticket or pass.
-		$sStatisticSQL             = $wpdb->prepare('SELECT COUNT(*) FROM %i WHERE nano_id_fk = %s AND deleted IS NULL', $sTicketStatisticTableName, $nano_id);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sStatisticSQL is the return value of $wpdb->prepare() above.
-		$iUsedCount         = (int)$wpdb->get_var($sStatisticSQL);
-        if($iUsedCount >= $max_uses)
-        {
-            $sStatusLabel 		= __('Used', 'tickets-passes-for-woocommerce');
-            $bMaxUsesReached    = true;
-        }
-        else if($iUsedCount < $max_uses && $iUsedCount >= 1)
-        {
-            $sStatusLabel 		= __('Partial', 'tickets-passes-for-woocommerce');
-            $bMaxUsesReached    = false;
-        }
-        else
-        {
-            $bMaxUsesReached    = false;
-            $sStatusLabel 		= __('Unused', 'tickets-passes-for-woocommerce');
-        }
-
-		$response['sMessage']        = __('Ticket successfully checked in', 'tickets-passes-for-woocommerce');
-		$response['sNewStatus']      = $this->oFunctions->get_status_pill_html($sStatusLabel);
-		$response['sNewUses']        = $iUsedCount . ' / ' . $max_uses;
-		$response['bMaxUsesReached'] = $bMaxUsesReached;
-		wp_send_json_success($response);
+        // Shared with the other product types - see TPFW_Product_Type::ajax_checkin_callback().
+        $this->ajax_checkin_callback();
     }
 
 	/**
@@ -1189,54 +698,8 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
             foreach(array_unique($aTempTicketReset) as $iTempTicketKey => $sTicketNanoID)
             {
                 $oOrderItem->add_meta_data('tpfw_ticket_id_'.((int)$iTempTicketKey+1), $sTicketNanoID);
-                $iProductID          = $oOrderItem->get_product_id();
-                $sTicketLogoImageDir = null;
-                $_ticket_qr_logo_id  = get_post_meta($iProductID, '_tpfw_ticket_qr_logo_id', true);
-                if($_ticket_qr_logo_id != null && $_ticket_qr_logo_id != "" && $_ticket_qr_logo_id > 0)
-                {
-                    $sTicketLogoImageDir = get_attached_file($_ticket_qr_logo_id, 'medium');	                
-                    if(!file_exists($sTicketLogoImageDir))
-                    {
-                        $sTicketLogoImageDir = null;
-                    }
-                }          
-        
-                $sTicketQRBackgroundHexColor = '#000000';
-                if(get_post_meta($iProductID, '_tpfw_ticket_qr_background_color', true) != NULL && get_post_meta($iProductID, '_tpfw_ticket_qr_background_color', true) != "")
-                {
-                    $sTicketQRBackgroundHexColor = get_post_meta($iProductID, '_tpfw_ticket_qr_background_color', true);    
-                }
-                
-                $sTicketQRForegroundHexColor = '#FFFFFF';
-                if(get_post_meta($iProductID, '_tpfw_ticket_qr_foreground_color', true) != NULL && get_post_meta($iProductID, '_tpfw_ticket_qr_foreground_color', true) != "")
-                {
-                    $sTicketQRForegroundHexColor = get_post_meta($iProductID, '_tpfw_ticket_qr_foreground_color', true);    
-                }
-                
-                $sTicketQRLabelHexColor      = '#000000';
-                if(get_post_meta($iProductID, '_tpfw_ticket_qr_label_color', true) != NULL && get_post_meta($iProductID, '_tpfw_ticket_qr_label_color', true) != "")
-                {
-                    $sTicketQRLabelHexColor = get_post_meta($iProductID, '_tpfw_ticket_qr_label_color', true);    
-                }
-                
-                $sTicketQRText               = "";
-                if(get_post_meta($iProductID, '_tpfw_ticket_qr_label_text', true) != NULL && get_post_meta($iProductID, '_tpfw_ticket_qr_label_text', true) != "")
-                {
-                    $sTicketQRText = get_post_meta($iProductID, '_tpfw_ticket_qr_label_text', true);    
-                }
-        
-                $this->oFunctions->create_qr_code(
-                    get_rest_url().'tpfw/v1/scanner/checkin/'.$sTicketNanoID,                
-                    300, 
-                    10, 
-                    $sTicketQRText, 
-                    $sTicketLogoImageDir, 
-                    $this->oFunctions->hex_to_color($sTicketQRBackgroundHexColor), 
-                    $this->oFunctions->hex_to_color($sTicketQRForegroundHexColor), 
-                    $this->oFunctions->hex_to_color($sTicketQRLabelHexColor),
-                    'qr',
-                    $sTicketNanoID
-                );  
+                $iProductID = $oOrderItem->get_product_id();
+                $this->oFunctions->write_scanner_qr($iProductID, 'ticket', $sTicketNanoID);
             }
             $oOrderItem->save();
         }

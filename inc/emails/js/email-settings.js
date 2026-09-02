@@ -100,6 +100,24 @@ jQuery(document).ready(function($)
         copyToClipboard();
     });
 
+    /**
+     * Current content of one wp_editor() field.
+     *
+     * Reads the TinyMCE instance only while it is the active view. When the editor is on its
+     * "Text" tab, or the user has disabled the visual editor altogether (no instance at all),
+     * the textarea is the source of truth - reading TinyMCE there returned stale content or
+     * threw and silently broke the save.
+     *
+     * @param {string} sID Editor id.
+     * @returns {string}
+     */
+    function editorContent(sID)
+    {
+        var oEditor = window.tinyMCE ? tinyMCE.get(sID) : null;
+        if(oEditor && !oEditor.isHidden()) return oEditor.getContent();
+        return $('#' + sID).val() || '';
+    }
+
     $('.tpfw-admin-email-settings-save').on('click', function()
     {
         var oThis      = $(this);
@@ -110,20 +128,20 @@ jQuery(document).ready(function($)
         {
             action                                 : 'tpfw_ajax_save_tpfw_email_settings',
             security                               : tpfwParamsEmailSettings.aNonces.ajax_save_tpfw_email_settings,
-            wc_confirmation_email_message          : tinyMCE.get('email-setting-wc-confirmation-message').getContent(),
-            wc_completed_email_message             : tinyMCE.get('email-setting-wc-completed-message').getContent(),
+            wc_confirmation_email_message          : editorContent('email-setting-wc-confirmation-message'),
+            wc_completed_email_message             : editorContent('email-setting-wc-completed-message'),
 
             resend_ticket_email_subject            : $('.email-setting-resend-ticket-subject').val(),
-            resend_ticket_email_message            : tinyMCE.get('email-setting-resend-ticket-message').getContent(),
+            resend_ticket_email_message            : editorContent('email-setting-resend-ticket-message'),
 
             resend_pass_email_subject              : $('.email-setting-resend-pass-subject').val(),
-            resend_pass_email_message              : tinyMCE.get('email-setting-resend-pass-message').getContent(),
+            resend_pass_email_message              : editorContent('email-setting-resend-pass-message'),
 
             gifted_pass_email_new_user_subject     : $('.email-setting-gifted-pass-new-user-subject').val(),
-            gifted_pass_email_new_user_message     : tinyMCE.get('email-setting-gifted-pass-new-user-message').getContent(),
+            gifted_pass_email_new_user_message     : editorContent('email-setting-gifted-pass-new-user-message'),
 
             gifted_pass_email_existing_user_subject: $('.email-setting-gifted-pass-existing-user-subject').val(),
-            gifted_pass_email_existing_user_message: tinyMCE.get('email-setting-gifted-pass-existing-user-message').getContent(),
+            gifted_pass_email_existing_user_message: editorContent('email-setting-gifted-pass-existing-user-message'),
         }
 
         oThis.css('pointer-events', 'none');

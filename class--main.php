@@ -262,10 +262,13 @@ class TPFW_Main
 	{
 		if(is_admin()) return $aFormattedMeta;
 
+		// isset() && in_array(), not ||: a meta object without a key belongs to some other
+		// plugin's filter and is none of this one's business - dropping it hid rows this
+		// plugin never wrote.
 		$aHidden = array('tpfw_reservation_id', 'tpfw_reservation_time', 'tpfw_timeslot_id');
 		foreach($aFormattedMeta as $sKey => $oMeta)
 		{
-			if(!isset($oMeta->key) || in_array($oMeta->key, $aHidden, true))
+			if(isset($oMeta->key) && in_array($oMeta->key, $aHidden, true))
 			{
 				unset($aFormattedMeta[$sKey]);
 			}

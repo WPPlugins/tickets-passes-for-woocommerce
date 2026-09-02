@@ -67,8 +67,9 @@ class TPFW_Admin
             ),
         );
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if(isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'] ?? '')) == 'wc-orders')
+		// Both order edit screens: HPOS (admin.php?page=wc-orders) and the legacy post table (post.php, shop_order).
+		$oScreen = function_exists('get_current_screen') ? get_current_screen() : null;
+		if($oScreen && in_array($oScreen->id, array('woocommerce_page_wc-orders', 'shop_order'), true))
     	{
 	        wp_register_script($this->sPrefix.'admin-single', plugins_url('', __FILE__).'/js/admin-single.js', array('jquery'), filemtime(dirname(__FILE__).'/js/admin-single.js'), true);
 	        wp_enqueue_script($this->sPrefix.'admin-single');
@@ -83,15 +84,16 @@ class TPFW_Admin
 	 * ticket or pass line item.
 	 *
 	 * Accepts either a WP_Post or a WC_Order as $post so the callback works under both the
-	 * legacy post table and HPOS, where WooCommerce passes the order object directly.
+	 * legacy post table (screen 'shop_order', WP_Post) and HPOS (screen
+	 * 'woocommerce_page_wc-orders', WC_Order).
 	 *
 	 * @param string           $post_type Current screen id.
 	 * @param WP_Post|WC_Order $post      The order being edited.
 	 * @return void
 	 */
-	public function tpfw_order_meta_box($post_type, $post) 
-	{		
-		if($post_type != 'woocommerce_page_wc-orders') { return; }	
+	public function tpfw_order_meta_box($post_type, $post)
+	{
+		if(!in_array($post_type, array('woocommerce_page_wc-orders', 'shop_order'), true)) { return; }
 		
 		if(is_a($post, 'WP_Post'))
 		{
@@ -123,7 +125,7 @@ class TPFW_Admin
 				'tpfw_custom_action_meta_box',
 				__( 'TPFW Product Actions', 'tickets-passes-for-woocommerce'),
 				array($this, 'tpfw_meta_box_html'),
-				'woocommerce_page_wc-orders',
+				$post_type,
 				'side',
 				'high',				
 			);		
@@ -132,13 +134,13 @@ class TPFW_Admin
 	/**
 	 * Renders the metabox body: a Create and a Cancel button carrying the order id.
 	 *
-	 * @param WC_Order $post          The order being edited.
-	 * @param array    $callback_args Metabox args (unused).
+	 * @param WP_Post|WC_Order $post          The order being edited (WP_Post on the legacy screen).
+	 * @param array            $callback_args Metabox args (unused).
 	 * @return void
 	 */
-	function tpfw_meta_box_html($post, $callback_args)
+	public function tpfw_meta_box_html($post, $callback_args)
 	{
-		$iOrderID = $post->get_id();
+		$iOrderID = is_a($post, 'WP_Post') ? $post->ID : $post->get_id();
 		?>
 			<div class="order-tpfw-attribution-metabox">
 				<div class="woocommerce-tpfw-order-attribution-pass-container">

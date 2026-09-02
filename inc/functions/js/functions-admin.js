@@ -9,8 +9,13 @@
  */
 jQuery(document).on('click', '.tpfw-color-reset', function()
 {
-    jQuery(this).closest('.tpfw-color-field, .tpfw-color-control').find('input').val(jQuery(this).attr('data-tpfw-default'));
-})
+    var sDefault = jQuery(this).attr('data-tpfw-default');
+    var oRow     = jQuery(this).closest('.tpfw-color-field, .tpfw-color-control');
+    oRow.find('input[type="color"]').val(sDefault);
+    // change on the hex field is what each screen's own script listens to, so firing it here
+    // repaints the live preview card as well as the input.
+    oRow.find('input[type="text"]').val(sDefault).trigger('change');
+});
 
 /**
  * Picks black or white text for a given background colour.
