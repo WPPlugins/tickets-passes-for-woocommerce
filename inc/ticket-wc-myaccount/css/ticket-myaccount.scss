@@ -85,6 +85,8 @@
 .ticket-container.tpfw-ticket-card {
     display: flex;
     align-items: stretch;
+    // The grid's gap is the spacing; a theme's default <li> margin would double it.
+    margin: 0;
     border: 1px solid var(--tpfw-line);
     border-radius: 10px;
     background-color: var(--tpfw-surface);
@@ -212,11 +214,9 @@
     }
 }
 
-// Scoped under .tpfw-tickets-page - this stylesheet loads on every frontend page
-// (not just the Tickets page), and the Pass My Account page defines its own
-// ".tpfw-status-pill" with the same modifier names. Without this scope, whichever
-// stylesheet happens to load last on a page silently wins for both, since the
-// selectors would otherwise be identical.
+// Scoped under .tpfw-tickets-page: the Pass My Account page defines its own
+// ".tpfw-status-pill" with the same modifier names, and a theme that pulls both tabs
+// onto one page would otherwise let whichever stylesheet loads last win for both.
 .tpfw-tickets-page .tpfw-status-pill {
     display: inline-flex;
     align-items: center;
@@ -321,46 +321,11 @@
     }
 }
 
-// WooCommerce Cart/Checkout blocks render each item-data field (Name, Email, Valid From,
-// Valid To, ...) as an inline span joined to the next by a " / " separator span. Force every
-// field onto its own line and drop the separators instead. Scoped with the ">" child combinator
-// because WC Blocks reuses the same "__name" class for the inner label span of every field
-// (e.g. "Valid From" label) - without it, a field literally named "Name" would collide with
-// that generic label class and the rule would wrongly apply everywhere.
-.wc-block-components-product-details > span {
-    display: block;
-}
-
-.wc-block-components-product-details > span > span[aria-hidden="true"] {
-    display: none;
-}
-
-.woocommerce-MyAccount-navigation-link--tpfw-tickets > a::before {
-    content: "";
-    display: inline-block;
-    width: 1.05em;
-    height: 1.05em;
-    margin-right: .5em;
-    vertical-align: -.18em;
-    background-color: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v1.75a1.75 1.75 0 0 0 0 3.5v1.75a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-1.75a1.75 1.75 0 0 0 0-3.5V8.5Z'/%3E%3Cpath d='M9.5 7v10' stroke-dasharray='2.5 2.5'/%3E%3C/svg%3E") no-repeat center / contain;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8'%3E%3Cpath d='M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v1.75a1.75 1.75 0 0 0 0 3.5v1.75a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-1.75a1.75 1.75 0 0 0 0-3.5V8.5Z'/%3E%3Cpath d='M9.5 7v10' stroke-dasharray='2.5 2.5'/%3E%3C/svg%3E") no-repeat center / contain;
-}
-
 .tpfw-ticket-card-note {
     margin: 0 0 12px;
     padding: 10px 12px;
     border-left: 3px solid var(--tpfw-ticket-accent, #cccccc);
     background: var(--tpfw-ticket-accent-soft, #f7f7f7);
-    font-size: 13px;
-    line-height: 1.45;
-}
-
-.tpfw-order-item-note {
-    margin-top: 8px;
-    padding: 8px 10px;
-    border-left: 3px solid rgba(0, 0, 0, .15);
-    background: rgba(0, 0, 0, .04);
     font-size: 13px;
     line-height: 1.45;
 }

@@ -109,6 +109,8 @@ abstract class TPFW_Dashboard
 		// Same reason: a CSV download has to send its own headers and body, so it cannot run
 		// once the admin page has started printing.
 		add_action('load-' . $sHook, array($this, 'maybe_export_csv'));
+		// And the same again for a row's PDF, which ends in a redirect to the file.
+		add_action('load-' . $sHook, array($this, 'maybe_download_pdf'));
 	}
 
 	/**
@@ -155,6 +157,74 @@ abstract class TPFW_Dashboard
 	public function get_export_url()
 	{
 		return wp_nonce_url(add_query_arg('tpfw_export', 'csv'), 'tpfw_export_' . $this->sSlug);
+	}
+
+	/**
+	 * Renders one row's printable PDF and hands it over, when a Download link was followed.
+	 *
+	 * The same PDF the holder gets from My Account, built by the same helper - it is rendered on
+	 * demand and cached in the uploads folder, so the first click on a row costs a render and
+	 * every later one does not. The browser is then pointed at the file's own URL, where
+	 * TPFW_File_Access streams it as an attachment.
+	 *
+	 * A plain link rather than the AJAX the row's other actions use, because a file cannot come
+	 * back through admin-ajax as a row patch, and there is nothing on the row to patch anyway.
+	 *
+	 * @return void Exits with the file when downloading, otherwise returns.
+	 */
+	public function maybe_download_pdf()
+	{
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check only; the nonce is verified on the next line before anything is read or sent.
+		if(!isset($_GET['tpfw_pdf'])) return;
+
+		check_admin_referer('tpfw_pdf_' . $this->sSlug);
+		if(!$this->oFunctions->user_can_manage())
+		{
+			wp_die(esc_html__('This action is only allowed for site admins', 'tickets-passes-for-woocommerce'), '', array('response' => 403));
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- check_admin_referer() above has verified the request.
+		$sNanoID = sanitize_text_field(wp_unslash($_GET['tpfw_pdf'] ?? ''));
+
+		global $wpdb;
+		// Looked up in this screen's own table, so the id in the URL decides which row is
+		// rendered but never which kind of document comes out.
+		$oRow = $wpdb->get_row($wpdb->prepare('SELECT * FROM %i WHERE nano_id = %s', $wpdb->prefix . $this->sTable, $sNanoID));
+		if(!$oRow)
+		{
+			wp_die(esc_html__('No matching row found for the provided Nano ID', 'tickets-passes-for-woocommerce'), '', array('response' => 404, 'back_link' => true));
+		}
+
+		$aResult = $this->render_row_pdf($oRow);
+		if(empty($aResult['bSuccess']))
+		{
+			wp_die(esc_html($aResult['sMessage']), '', array('response' => 500, 'back_link' => true));
+		}
+
+		wp_safe_redirect($aResult['sDownloadURL']);
+		exit;
+	}
+
+	/**
+	 * Renders one row's PDF. Ticket-shaped screens share this one; the pass screen overrides it.
+	 *
+	 * @param object $oRow Row from this screen's table.
+	 * @return array bSuccess, sMessage and - on success - sDownloadURL and sFilename.
+	 */
+	protected function render_row_pdf($oRow)
+	{
+		return $this->oFunctions->create_fetch_ticket_pdf_qr($oRow->nano_id);
+	}
+
+	/**
+	 * URL that downloads one row's PDF.
+	 *
+	 * @param string $sNanoID Row's nano id.
+	 * @return string Nonced URL.
+	 */
+	public function get_pdf_url($sNanoID)
+	{
+		return wp_nonce_url(add_query_arg('tpfw_pdf', $sNanoID), 'tpfw_pdf_' . $this->sSlug);
 	}
 
 	/**
@@ -1032,7 +1102,31 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	}
 
 	/**
-	 * The four standard row actions for a ticket-shaped row.
+	 * The Download action for one row, or '' when the row has no QR image.
+	 *
+	 * The PDF is drawn around the row's QR code, so a row whose code was never written has
+	 * nothing to hand over - the action is left off it rather than offered and then failing on
+	 * the click. That is one stat per row on the page, which is what makes it honest: the QR
+	 * folder is the only place that knows.
+	 *
+	 * A link, not one of the AJAX buttons above: it ends in a file, not in a changed row.
+	 *
+	 * @param object $oResult Database row.
+	 * @param string $sQRType File type key of the folder its QR lives in: 'qr', or 'guest' for a guest pass.
+	 * @return string
+	 */
+	protected function download_button($oResult, $sQRType = 'qr')
+	{
+		if(!file_exists($this->oFunctions->get_upload_dir_for_type($sQRType) . $oResult->nano_id . '.webp'))
+		{
+			return '';
+		}
+
+		return '<a class="button button-secondary tpfw-btn tpfw-btn--download" href="' . esc_url($this->oDashboard->get_pdf_url($oResult->nano_id)) . '">' . esc_html__('Download', 'tickets-passes-for-woocommerce') . '</a>';
+	}
+
+	/**
+	 * The standard row actions for a ticket-shaped row.
 	 *
 	 * @param object $oResult     Database row.
 	 * @param string $sStatusSlug From derive_ticket_status().
@@ -1051,6 +1145,7 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 		return '<div class="tpfw-actions">'
 			. $this->action_button('checkin', 'ajax_checkin_' . $this->oDashboard->get_checkin_key(), __('Checkin', 'tickets-passes-for-woocommerce'), $aIDs, in_array($sStatusSlug, array('cancelled', 'used'), true))
 			. $this->action_button('resend',  'ajax_admin_resend_' . $sKey, __('Resend', 'tickets-passes-for-woocommerce'), $aIDs, $bCancelled)
+			. $this->download_button($oResult)
 			. $this->action_button('reset',   'ajax_admin_reset_'  . $sKey, __('Reset', 'tickets-passes-for-woocommerce'),  $aIDs)
 			. $this->action_button('cancel',  'ajax_admin_cancel_' . $sKey, __('Cancel', 'tickets-passes-for-woocommerce'), $aIDs, $bCancelled)
 			. $sTransfer

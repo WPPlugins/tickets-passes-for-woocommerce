@@ -2,7 +2,16 @@
 
 Full release history for Tickets & Passes for WooCommerce. The three most recent releases are also listed in readme.txt.
 
+= 1.2.2 =
+* New: every row on the Tickets, Timeslot Tickets and Passes dashboards has a "Download" action, which hands you the same printable PDF the holder gets from My Account - their ticket or pass with its QR code on it. A customer who cannot find their email can now be helped from the screen you are already looking at, without resending anything. Guest passes get their own, on the row under the pass they belong to.
+* The action only appears on rows whose QR code was actually issued, rather than being offered on every row and failing on the click. The PDF is drawn the first time it is asked for and kept, so a second download of the same ticket is immediate.
+
 = 1.2.1 =
+* Front end assets now load only where they are used: nothing on ordinary pages, the product page stylesheet only when a product shows its details list or start date picker, and each My Account tab's stylesheet and script only on that tab. Other My Account pages get just the two menu icons inline.
+* Fixed the Cart and Checkout blocks running a ticket's "Valid from" and "Valid to" (and a pass's names) together on one line on Storefront and any other theme that drops WooCommerce's general stylesheet - the rule is now carried by the blocks' own stylesheets.
+* The Timeslot Ticket calendar no longer restyles every air-datepicker on the page, only its own.
+* The product page cards work on dark themes: the sunk strips, error washes and calendar hover cells are now mixed from the shop's chosen background colour instead of being fixed light tones, the Timeslot calendar's text colours follow the settings instead of being fixed dark greys, and the product details list ("Maximum uses", "Date") now wears the same colours as the picker beside it instead of always being white.
+* Product page fields and buttons reset the padding, shadows and margins themes commonly put on every input, button, label and list item, so the cards look the same across themes without custom CSS.
 * New: the Tickets, Timeslot Tickets and Passes dashboards have a "Download CSV" button. It exports every row the current search and status filter match - not just the page on screen - as plain text, with the holder, product, order, validity window and check-in count on each row. Passes also carry the buyer, the holder name and their guest passes. Cells that would otherwise be read as a spreadsheet formula are neutralised.
 * Fixed the CSV exports emitting a PHP 8.4 deprecation notice, which on a site with display_errors on was written into the downloaded file. Quotes are now escaped by doubling, as RFC 4180 requires, rather than with a backslash no spreadsheet reads.
 * Fixed the scanner's "Enter a code by hand" returning a sample result instead of really checking the code in, on any device without a camera - which is exactly the desk the feature exists for. A typed code now always goes to the server; the sample result is only for the Check In button when no code is waiting.

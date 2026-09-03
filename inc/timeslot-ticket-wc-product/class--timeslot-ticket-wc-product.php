@@ -1485,7 +1485,9 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                     $sTimeslotHintText = $aGeneralSettings['sTimeslotHintText'];
                 }
 
-                $sColorAccentSoft    = $this->oFunctions->mix_hex_colors($sColorAccent, '#ffffff', 0.85);
+                // Toward the card's own background, not white: on a dark card a white-mixed
+                // tint read as a pale slab behind the selected time.
+                $sColorAccentSoft    = $this->oFunctions->mix_hex_colors($sColorAccent, $sColorBackground, 0.85);
                 $sColorAccentHover   = $this->oFunctions->mix_hex_colors($sColorAccent, '#000000', 0.15);
                 $sColorDayNameHover  = $this->oFunctions->mix_hex_colors($sColorDayName, '#000000', 0.15);
                 $sColorAccentFg      = $this->oFunctions->get_contrast_text_color($sColorAccent);
@@ -1812,7 +1814,7 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                         'sales_enable'  => '_tpfw_timeslot_sales_timespan_enable',
                         'sales_start'   => '_tpfw_timeslot_sales_timespan_start',
                         'sales_end'     => '_tpfw_timeslot_sales_timespan_end',
-                    ));
+                    ), $this->oFunctions->get_front_color_style('sTimeslotColor'));
 
                     // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- WooCommerce core hook, fired here so the stock add-to-cart template renders for this product type.
                     do_action('woocommerce_simple_add_to_cart');

@@ -225,6 +225,9 @@
 .tpfw-actions .tpfw-btn--cancel:hover { background: #a92323; color: #fff; }
 .tpfw-actions .tpfw-btn--transfer { border-color: #2271b1; color: #2271b1; }
 .tpfw-actions .tpfw-btn--transfer:hover { background: #2271b1; color: #fff; }
+/* The one action that is a link rather than a button, so it has to be told not to underline. */
+.tpfw-actions .tpfw-btn--download { border-color: #0f6f6f; color: #0f6f6f; text-decoration: none; }
+.tpfw-actions .tpfw-btn--download:hover { background: #0f6f6f; color: #fff; }
 
 /* Transfer dialog: native <dialog>, styled to sit with the rest of wp-admin. */
 .tpfw-dialog {

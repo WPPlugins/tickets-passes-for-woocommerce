@@ -55,19 +55,37 @@ class TPFW_Ticket_WC_MyAccount
 	
 
 	/**
-	 * Loads the tab's stylesheet on My Account pages.
+	 * Whether the current request is the Tickets tab itself, rather than any other My Account page.
+	 *
+	 * Not is_wc_endpoint_url(): that only knows WooCommerce's own endpoints, and this one is
+	 * registered straight through add_rewrite_endpoint().
+	 *
+	 * @return bool
+	 */
+	private function is_tickets_tab()
+	{
+		global $wp;
+		return is_account_page() && isset($wp->query_vars['tpfw-tickets']);
+	}
+	/**
+	 * Loads the tab's stylesheet on the Tickets tab, and just its menu icon on the other
+	 * My Account pages.
 	 *
 	 * @return void
 	 */
 	public function enqueue_css_ticket()
     {
-		if(is_account_page() || is_wc_endpoint_url('order-received'))
+		if(!is_account_page()) return;
+
+		$this->oFunctions->add_front_inline_style('.woocommerce-MyAccount-navigation-link--tpfw-tickets>a::before{content:"";display:inline-block;width:1.05em;height:1.05em;margin-right:.5em;vertical-align:-.18em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'black\' stroke-width=\'1.8\'%3E%3Cpath d=\'M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v1.75a1.75 1.75 0 0 0 0 3.5v1.75a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-1.75a1.75 1.75 0 0 0 0-3.5V8.5Z\'/%3E%3Cpath d=\'M9.5 7v10\' stroke-dasharray=\'2.5 2.5\'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'black\' stroke-width=\'1.8\'%3E%3Cpath d=\'M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v1.75a1.75 1.75 0 0 0 0 3.5v1.75a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-1.75a1.75 1.75 0 0 0 0-3.5V8.5Z\'/%3E%3Cpath d=\'M9.5 7v10\' stroke-dasharray=\'2.5 2.5\'/%3E%3C/svg%3E") no-repeat center/contain}');
+
+		if($this->is_tickets_tab())
     	{
 	        wp_enqueue_style($this->sPrefix.'ticket-myaccount', plugins_url('', __FILE__).'/css/ticket-myaccount.css', array(), filemtime(dirname(__FILE__).'/css/ticket-myaccount.css'));
 		}
 	}
 	/**
-	 * Loads the tab's script on My Account pages.
+	 * Loads the tab's script on the Tickets tab.
 	 *
 	 * Hooked to 'wp_footer' rather than 'wp_enqueue_scripts' so it lands after the markup the
 	 * script binds to.
@@ -75,8 +93,9 @@ class TPFW_Ticket_WC_MyAccount
 	 * @return void
 	 */
 	public function enqueue_script_ticket()
-    {		
-		global $pagenow;
+    {
+		if(!$this->is_tickets_tab()) return;
+
         $aParams = array
         (
 			'aNonces'     => $this->oFunctions->get_ajax_nonces(array('ajax_fetch_downloabable_ticket_pdf')),
@@ -88,12 +107,9 @@ class TPFW_Ticket_WC_MyAccount
 				'sDownloadFailed' => __('The ticket could not be downloaded. Please try again.', 'tickets-passes-for-woocommerce'),
 			),
         );
-		if(is_account_page())
-    	{			
-	        wp_register_script($this->sPrefix.'ticket-wc-myaccount', plugins_url('', __FILE__).'/js/ticket-wc-myaccount.js', array('jquery'), filemtime(dirname(__FILE__).'/js/ticket-wc-myaccount.js'), true);
-	        wp_enqueue_script($this->sPrefix.'ticket-wc-myaccount');
-	        wp_localize_script($this->sPrefix.'ticket-wc-myaccount', 'tpfwParamsTicketWcMyaccount', $aParams);
-    	}
+        wp_register_script($this->sPrefix.'ticket-wc-myaccount', plugins_url('', __FILE__).'/js/ticket-wc-myaccount.js', array('jquery'), filemtime(dirname(__FILE__).'/js/ticket-wc-myaccount.js'), true);
+        wp_enqueue_script($this->sPrefix.'ticket-wc-myaccount');
+        wp_localize_script($this->sPrefix.'ticket-wc-myaccount', 'tpfwParamsTicketWcMyaccount', $aParams);
     }
 	/**
 	 * Registers the /tpfw-tickets My Account endpoint.

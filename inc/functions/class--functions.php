@@ -30,6 +30,9 @@ class TPFW_Functions
 	// stash_front_inline_script() for why it cannot be attached at render time.
 	protected $sFrontInlineJS = '';
 
+	// Whether the order line note's rule has been queued yet - one order can print many notes.
+	protected $bOrderNoteStyled = false;
+
 	// Bumped only if the scanner role's capabilities change, to re-run add_role() once.
 	// 2: the role slug gained the plugin prefix ('scanner' -> 'tpfw_scanner'). Bumping this is
 	// what gets the renamed role created on sites that already had version 1 registered.
@@ -76,19 +79,43 @@ class TPFW_Functions
 	 * Scoped to the Mini Cart on purpose: the Cart and Checkout blocks already render the same
 	 * data as a real list, one row per line.
 	 *
-	 * Inline rather than a stylesheet of its own - two rules do not warrant a file and a request.
+	 * Attached to the Mini Cart block's own stylesheet, so it only prints on a page that
+	 * renders the block instead of on every front end page.
 	 *
 	 * @return void
 	 */
 	public function enqueue_front_inline_styles()
 	{
-		wp_register_style($this->sPrefix.'front', false, array(), TPFW_VERSION);
-		wp_enqueue_style($this->sPrefix.'front');
 		wp_add_inline_style(
-			$this->sPrefix.'front',
+			'wc-blocks-style-mini-cart',
 			'.wc-block-mini-cart-items .wc-block-components-product-details{display:flex;flex-direction:column;}'
 			.'.wc-block-mini-cart-items .wc-block-components-product-details > span > span:not([class]){display:none;}'
 		);
+	}
+
+	/**
+	 * Adds a few rules to the shared front end handle, registering it on first use.
+	 *
+	 * For rules too small to be worth a file and a request of their own (a menu icon, a note
+	 * box). The handle is only enqueued once something is added, so a page that needs nothing
+	 * prints nothing.
+	 *
+	 * Rules added while the page body renders need a handle of their own: the shared one may
+	 * already have been printed in the head, and nothing can be attached to a printed handle.
+	 * A handle first enqueued mid-page is printed with the late styles in the footer.
+	 *
+	 * @param string $sCSS    Rules to print.
+	 * @param string $sHandle Handle suffix; 'front' for anything queued on 'wp_enqueue_scripts'.
+	 * @return void
+	 */
+	public function add_front_inline_style($sCSS, $sHandle = 'front')
+	{
+		if(!wp_style_is($this->sPrefix.$sHandle, 'registered'))
+		{
+			wp_register_style($this->sPrefix.$sHandle, false, array(), TPFW_VERSION);
+		}
+		wp_enqueue_style($this->sPrefix.$sHandle);
+		wp_add_inline_style($this->sPrefix.$sHandle, $sCSS);
 	}
 
 
@@ -120,6 +147,14 @@ class TPFW_Functions
 		if($sNote == '')
 		{
 			return;
+		}
+
+		// Styled from here rather than from 'wp_enqueue_scripts', so an order without a note
+		// prints nothing. Enqueued mid-page, the rule lands in the footer with the late styles.
+		if(!$this->bOrderNoteStyled)
+		{
+			$this->bOrderNoteStyled = true;
+			$this->add_front_inline_style('.tpfw-order-item-note{margin-top:8px;padding:8px 10px;border-left:3px solid rgba(0,0,0,.15);background:rgba(0,0,0,.04);font-size:13px;line-height:1.45}', 'order-note');
 		}
 
 		echo '<div class="tpfw-order-item-note">' . nl2br(esc_html($sNote)) . '</div>';
@@ -4123,9 +4158,10 @@ class TPFW_Functions
 	/**
 	 * Loads the shared front end product page assets, and the date picker where one is needed.
 	 *
-	 * The stylesheet is cheap and always wanted on a plugin product page (it carries the product
-	 * info table). The picker library is only pulled in for a Ticket/Pass whose start date the
-	 * customer picks themselves, so a product without that option costs nothing extra.
+	 * The stylesheet carries the product info list and the customer start date picker, so it is
+	 * only loaded when the product shows at least one of them. The picker library is only pulled
+	 * in for a Ticket/Pass whose start date the customer picks themselves, so a product without
+	 * that option costs nothing extra.
 	 *
 	 * @return void
 	 */
@@ -4138,11 +4174,14 @@ class TPFW_Functions
 		if(empty($oProduct)) return;
 		if(!is_a($oProduct, 'TPFW_Product_Ticket') && !is_a($oProduct, 'TPFW_Product_Pass') && !is_a($oProduct, 'TPFW_Product_Timeslot_Ticket')) return;
 
+		$sMetaPrefix = $this->get_customer_start_date_meta_prefix($oProduct);
+		$bPicker     = $sMetaPrefix !== '' && get_post_meta($post->ID, $sMetaPrefix.'_user_start_date_enable', true) == 'yes';
+
+		if(!$bPicker && !$this->product_shows_info_rows($post->ID, is_a($oProduct, 'TPFW_Product_Timeslot_Ticket') ? '_tpfw_timeslot' : $sMetaPrefix)) return;
+
 		wp_enqueue_style($this->sPrefix.'front-product', plugins_url('css/front-product.css', __FILE__), array(), filemtime(dirname(__FILE__).'/css/front-product.css'));
 
-		$sMetaPrefix = $this->get_customer_start_date_meta_prefix($oProduct);
-		if($sMetaPrefix === '') return;
-		if(get_post_meta($post->ID, $sMetaPrefix.'_user_start_date_enable', true) != 'yes') return;
+		if(!$bPicker) return;
 
 		wp_enqueue_style($this->sPrefix.'air-datepicker', TPFW_PLUGIN_URL.'lib/air-datepicker/css/air-datepicker.min.css', array(), filemtime(TPFW_PLUGIN_DIR.'lib/air-datepicker/css/air-datepicker.min.css'));
 		wp_register_script($this->sPrefix.'air-datepicker', TPFW_PLUGIN_URL.'lib/air-datepicker/js/air-datepicker.min.js', array(), filemtime(TPFW_PLUGIN_DIR.'lib/air-datepicker/js/air-datepicker.min.js'), true);
@@ -4150,6 +4189,26 @@ class TPFW_Functions
 		// render_customer_start_date_picker() builds, which needs jQuery and the library first.
 		wp_register_script($this->sPrefix.'front-datepicker', false, array('jquery', $this->sPrefix.'air-datepicker'), TPFW_VERSION, true);
 		wp_enqueue_script($this->sPrefix.'front-datepicker');
+	}
+
+	/**
+	 * Whether any of the product's opt-in "show on product page" rows is switched on.
+	 *
+	 * The toggles alone: a row may still come out empty (a "Date" row with no fixed date set),
+	 * in which case the stylesheet loads for nothing, but that is the rare edge and cheaper than
+	 * running the full row logic twice per page.
+	 *
+	 * @param int    $iProductID  Product being viewed.
+	 * @param string $sMetaPrefix '_tpfw_ticket', '_tpfw_pass' or '_tpfw_timeslot'.
+	 * @return bool
+	 */
+	private function product_shows_info_rows($iProductID, $sMetaPrefix)
+	{
+		foreach(array('show_max_uses', 'show_predefined_date', 'show_valid_from', 'show_valid_to', 'show_sales_window') as $sToggle)
+		{
+			if(get_post_meta($iProductID, $sMetaPrefix.'_'.$sToggle, true) == 'yes') return true;
+		}
+		return false;
 	}
 
 	/**
@@ -4365,13 +4424,15 @@ class TPFW_Functions
 	 * show the same table and only their meta key names differ, so the names are passed in rather
 	 * than the renderer being written out three times.
 	 *
-	 * @param int   $iProductID Product being viewed.
-	 * @param array $aKeys      Meta key names. A key left out of the array drops the row it belongs
-	 *                          to - a Timeslot Ticket has no validity window of its own, because
-	 *                          the slot it is booked for is the window.
+	 * @param int    $iProductID  Product being viewed.
+	 * @param array  $aKeys       Meta key names. A key left out of the array drops the row it belongs
+	 *                            to - a Timeslot Ticket has no validity window of its own, because
+	 *                            the slot it is booked for is the window.
+	 * @param string $sColorStyle Inline custom properties from get_front_color_style(), so the list
+	 *                            wears the same palette as the picker it sits next to.
 	 * @return void
 	 */
-	public function render_product_info_table($iProductID, $aKeys)
+	public function render_product_info_table($iProductID, $aKeys, $sColorStyle = '')
 	{
 		$aRows       = array();
 		$sDateFormat = $this->get_datetime_format('date');
@@ -4437,7 +4498,7 @@ class TPFW_Functions
 
 		if(empty($aRows)) return;
 		?>
-		<div class="tpfw-product-info">
+		<div class="tpfw-product-info" style="<?php echo esc_attr($sColorStyle); ?>">
 			<?php foreach($aRows as $aRow) : ?>
 			<div class="tpfw-product-info-row">
 				<span class="tpfw-product-info-label"><?php echo esc_html($aRow[0]); ?></span>

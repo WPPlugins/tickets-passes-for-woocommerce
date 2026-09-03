@@ -83,6 +83,18 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 	}
 
 	/**
+	 * A pass PDF is laid out differently from a ticket's, and a guest pass's QR code lives in
+	 * its own folder, so the renderer has to be told which of the two it is looking at.
+	 *
+	 * @param object $oRow Row from the pass table.
+	 * @return array bSuccess, sMessage and - on success - sDownloadURL and sFilename.
+	 */
+	protected function render_row_pdf($oRow)
+	{
+		return $this->oFunctions->create_fetch_pass_pdf_qr($oRow->nano_id, empty($oRow->parent_nano_id_fk) ? 'qr' : 'guest');
+	}
+
+	/**
 	 * Resetting a parent cascades to its guest passes; report their own max uses back so the
 	 * guest rows can be patched without a reload.
 	 *
@@ -299,6 +311,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 		}
 		$sActions .= $this->action_button('reset',  'ajax_admin_reset_'  . $sKey, __('Reset', 'tickets-passes-for-woocommerce'),  $aIDs, $bHideAll);
 		$sActions .= $this->action_button('resend', 'ajax_admin_resend_' . $sKey, __('Resend', 'tickets-passes-for-woocommerce'), $aIDs, $bHideAll || $bCancelled);
+		$sActions .= $bHideAll ? '' : $this->download_button($oResult, $bIsGuestRow ? 'guest' : 'qr');
 		$sActions .= $this->action_button('cancel', 'ajax_admin_cancel_' . $sKey, __('Cancel', 'tickets-passes-for-woocommerce'), $aIDs, $bHideAll || $bCancelled);
 		$sActions .= '</div>';
 

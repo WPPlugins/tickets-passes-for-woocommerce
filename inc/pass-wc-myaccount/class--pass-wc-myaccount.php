@@ -60,19 +60,37 @@ class TPFW_Pass_WC_MyAccount
 		add_action('wp_ajax_tpfw_ajax_fetch_pass_pdf', array($this, 'ajax_fetch_pass_pdf_callback'));
 	}
 	/**
-	 * Loads the tab's stylesheet on My Account pages.
+	 * Whether the current request is the Passes tab itself, rather than any other My Account page.
+	 *
+	 * Not is_wc_endpoint_url(): that only knows WooCommerce's own endpoints, and this one is
+	 * registered straight through add_rewrite_endpoint().
+	 *
+	 * @return bool
+	 */
+	private function is_pass_tab()
+	{
+		global $wp;
+		return is_account_page() && isset($wp->query_vars['tpfw-pass']);
+	}
+	/**
+	 * Loads the tab's stylesheet on the Passes tab, and just its menu icon on the other
+	 * My Account pages.
 	 *
 	 * @return void
 	 */
 	public function enqueue_css_pass()
     {
-		if(is_account_page())
-    	{		
-        	wp_enqueue_style($this->sPrefix.'pass-myaccount', plugins_url('', __FILE__).'/css/pass-myaccount.css', array(), filemtime(dirname(__FILE__).'/css/pass-myaccount.css'));		
+		if(!is_account_page()) return;
+
+		$this->oFunctions->add_front_inline_style('.woocommerce-MyAccount-navigation-link--tpfw-pass>a::before{content:"";display:inline-block;width:1.05em;height:1.05em;margin-right:.5em;vertical-align:-.18em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'black\' stroke-width=\'1.8\'%3E%3Crect x=\'3\' y=\'4\' width=\'18\' height=\'16\' rx=\'2\'/%3E%3Cpath d=\'M9 4V2.8\'/%3E%3Ccircle cx=\'9\' cy=\'11\' r=\'2.2\'/%3E%3Cpath d=\'M5.6 16.6a3.6 3.6 0 0 1 6.8 0M14.5 10h4M14.5 13.5h4\'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'black\' stroke-width=\'1.8\'%3E%3Crect x=\'3\' y=\'4\' width=\'18\' height=\'16\' rx=\'2\'/%3E%3Cpath d=\'M9 4V2.8\'/%3E%3Ccircle cx=\'9\' cy=\'11\' r=\'2.2\'/%3E%3Cpath d=\'M5.6 16.6a3.6 3.6 0 0 1 6.8 0M14.5 10h4M14.5 13.5h4\'/%3E%3C/svg%3E") no-repeat center/contain}');
+
+		if($this->is_pass_tab())
+    	{
+        	wp_enqueue_style($this->sPrefix.'pass-myaccount', plugins_url('', __FILE__).'/css/pass-myaccount.css', array(), filemtime(dirname(__FILE__).'/css/pass-myaccount.css'));
 		}
 	}
 	/**
-	 * Loads the tab's script on My Account pages.
+	 * Loads the tab's script on the Passes tab.
 	 *
 	 * Hooked to 'wp_footer' rather than 'wp_enqueue_scripts' so it lands after the markup the
 	 * script binds to.
@@ -80,7 +98,9 @@ class TPFW_Pass_WC_MyAccount
 	 * @return void
 	 */
 	public function enqueue_script_pass()
-    {				
+    {
+		if(!$this->is_pass_tab()) return;
+
         $aParams = array
         (
 			'aNonces'           => $this->oFunctions->get_ajax_nonces(array('ajax_fetch_pass_pdf', 'ajax_tpfw_get_myaccount_guestpass', 'ajax_tpfw_profile_image_upload')),
@@ -105,12 +125,9 @@ class TPFW_Pass_WC_MyAccount
 				'sDownloadFailed'    => __('The pass could not be downloaded. Please try again.', 'tickets-passes-for-woocommerce'),
 			)
         );
-		if(is_account_page())
-    	{			
-	        wp_register_script($this->sPrefix.'pass-wc-myaccount', plugins_url('', __FILE__).'/js/pass-wc-myaccount.js', array('jquery'), filemtime(dirname(__FILE__).'/js/pass-wc-myaccount.js'), true);
-	        wp_enqueue_script($this->sPrefix.'pass-wc-myaccount');
-	        wp_localize_script($this->sPrefix.'pass-wc-myaccount', 'tpfwParamsPassWcMyaccount', $aParams);						
-    	}
+        wp_register_script($this->sPrefix.'pass-wc-myaccount', plugins_url('', __FILE__).'/js/pass-wc-myaccount.js', array('jquery'), filemtime(dirname(__FILE__).'/js/pass-wc-myaccount.js'), true);
+        wp_enqueue_script($this->sPrefix.'pass-wc-myaccount');
+        wp_localize_script($this->sPrefix.'pass-wc-myaccount', 'tpfwParamsPassWcMyaccount', $aParams);
     }
 	/**
 	 * Registers the /tpfw-pass My Account endpoint.

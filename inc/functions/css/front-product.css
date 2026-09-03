@@ -5,9 +5,9 @@
  * product type's own stylesheet.
  *
  * The two blocks sit inches apart in the add-to-cart form, so they share one card
- * shell: one surface, one hairline, one radius scale and one shadow. Only the picker
- * receives inline custom properties from the shop's colour settings, so the details
- * list carries its own neutral defaults for the same token names.
+ * shell: one surface, one hairline, one radius scale and one shadow. Both receive inline
+ * custom properties from the product type's colour settings; the values below are only
+ * the fallback for markup rendered without them.
  *
  * Radius scale, used here and nowhere else: card 14px, control 10px, pill 999px.
  *
@@ -24,10 +24,11 @@
     --tpfw-border: #e3e7e3;
     --tpfw-bg: #ffffff;
     /* Not shop-configurable: a sunk tone for the picker's footer strip, and an error
-       red. Both have to stay legible whatever accent the shop picks. */
-    --tpfw-sunk: #f7f9f7;
-    --tpfw-danger: #a02c2c;
-    --tpfw-danger-soft: #fdf0ef;
+       red. Both are mixed from the shop's own background so they sink on a dark card as
+       well as a light one, instead of showing as a pale strip on a dark theme. */
+    --tpfw-sunk: color-mix(in srgb, var(--tpfw-bg) 94%, var(--tpfw-ink));
+    --tpfw-danger: #c0362c;
+    --tpfw-danger-soft: color-mix(in srgb, var(--tpfw-bg) 88%, var(--tpfw-danger));
 
     width: 100%;
     max-width: 440px;
@@ -89,6 +90,8 @@
 
 .tpfw-startdate-picker-label label {
     display: block;
+    /* Themes commonly give every label a bottom margin; the hint below sets its own. */
+    margin: 0;
     font-size: 1.05rem;
     font-weight: 650;
     line-height: 1.3;
@@ -171,6 +174,8 @@
     --adp-nav-arrow-color: var(--tpfw-hint, #5f6b62);
     --adp-nav-color-secondary: var(--tpfw-hint, #5f6b62);
     --adp-border-color-inline: var(--tpfw-border, #e3e7e3);
+    /* The library's hover is a fixed near-white, which flashes on a dark card. */
+    --adp-cell-background-color-hover: color-mix(in srgb, var(--tpfw-accent, #3f7d4a) 18%, var(--tpfw-bg, #fff));
     --adp-color-current-date: var(--tpfw-ink, #1f2421);
     --adp-cell-background-color-selected: var(--tpfw-accent, #3f7d4a);
     --adp-cell-background-color-selected-hover: var(--tpfw-accent, #3f7d4a);

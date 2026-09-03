@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: woocommerce
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -214,6 +214,9 @@ repositories.
 
 The three most recent releases are below. The full history is in `changelog.txt` in the plugin folder.
 
+= 1.2.2 =
+* Every row on the Tickets, Timeslot Tickets and Passes dashboards has a "Download" action, which gives you the holder's printable ticket or pass PDF - the same one they get from My Account. A customer who has lost their email can be helped without leaving the screen. It appears only on rows whose QR code was issued, and guest passes get their own.
+
 = 1.2.1 =
 * Dashboards: the Tickets, Timeslot Tickets and Passes screens can be sorted by column, filtered by status, and rows cancelled or reset in bulk. Tickets and timeslot tickets can be transferred to another customer, which moves the ticket, emails the new holder their QR code, and notes both parties on the original order.
 * Scanner: a code can be typed or pasted when there is no camera, a flashlight button appears where the phone supports one, and a refusal now stays on screen long enough to read.
@@ -231,15 +234,12 @@ The three most recent releases are below. The full history is in `changelog.txt`
 * Fixed the QR code preview going blank on the ticket, timeslot ticket, pass and guest pass product tabs. The image was being drawn correctly and then asked for at an address the plugin turned down, so the panel showed nothing.
 * Fixed a new pass profile photo, and a freshly saved QR preview, still showing the picture they replaced. Both are written to the same address as the old one, and the browser had been told to keep that address for a year without ever checking back. It checks now, and is told "unchanged" without downloading anything when nothing has.
 
-= 1.1.0 =
-* Internal clean-up: the pass, ticket and timeslot ticket product types now share one implementation of their QR design panels, QR previews, duration fields and order handling instead of three to four separate copies. Around 800 lines of duplicated code are gone; nothing changes in what a shop manager or customer sees.
-* Fixed: clearing a QR label text no longer silently deletes the stored label colour on pass, guest pass and ticket products. The colour now follows its own field.
-
-**Developer note:** the public methods `tpfw_woocommerce_order_completed_pass_callback`, `tpfw_woocommerce_order_cancelled_pass_callback`, `tpfw_woocommerce_order_completed_ticket_callback`, `tpfw_woocommerce_order_cancelled_ticket_callback`, `tpfw_woocommerce_order_completed_timeslot_ticket_callback` and `tpfw_woocommerce_order_cancelled_timeslot_ticket_callback` are renamed to `order_completed()` / `order_cancelled()` on their product classes. Code calling `remove_action()` (or calling these directly) with the old names must be updated. The QR preview AJAX endpoints now answer with `sPreviewURL` instead of the per-type `s*PreviewURL` keys.
-
 Older releases: see `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 1.2.2 =
+Every row on the Tickets, Timeslot Tickets and Passes dashboards gains a "Download" action that hands you the holder's printable ticket or pass PDF.
 
 = 1.2.1 =
 Bulk actions, sorting and status filters on the admin dashboards, ticket transfer to another customer, manual code entry and a flashlight in the scanner. Fixes timeslot capacity being enforced only after payment and recurring series landing on the wrong weekday. Includes several security fixes.

@@ -13,7 +13,8 @@
 
     // Not shop-configurable: a recessed shade for the seams and a warning tone for the
     // nearly-full marker. Both are read against the card, not against the shop's accent.
-    --tpfw-sunk: #f7f8f8;
+    // Mixed from the shop's own background so it sinks on a dark card as well as a light one.
+    --tpfw-sunk: color-mix(in srgb, var(--tpfw-bg) 94%, var(--tpfw-ink));
     --tpfw-warn: #b45309;
 
     width: 100%;
@@ -40,6 +41,8 @@
 .tpfw-timeslot-picker-label {
     label {
         display: block;
+        // Themes commonly give every label a bottom margin; the hint below sets its own.
+        margin: 0;
         font-size: 1.05rem;
         font-weight: 700;
         line-height: 1.3;
@@ -322,16 +325,21 @@
 // defaults for body text, nav arrows and the inline border (#4a4a4a/#9c9c9c/#d7d7d7) -
 // all fairly pale on their own, and with most cells legitimately greyed out as
 // unavailable, the whole calendar otherwise reads as washed out.
-.air-datepicker {
+//
+// Everything below is scoped to the picker card: the same library also draws the Ticket and
+// Pass start date calendars, which carry their own palette and must not inherit this one.
+.tpfw-timeslot-picker .air-datepicker {
     --adp-accent-color: var(--tpfw-timeslot-accent, #3f7d4a);
     --adp-background-color: var(--tpfw-bg, #fff);
-    --adp-color: #1d2327;
-    --adp-color-secondary: #50575e;
-    --adp-nav-arrow-color: #50575e;
-    --adp-nav-color-secondary: #50575e;
+    --adp-color: var(--tpfw-ink, #1d2327);
+    --adp-color-secondary: var(--tpfw-hint, #50575e);
+    --adp-nav-arrow-color: var(--tpfw-hint, #50575e);
+    --adp-nav-color-secondary: var(--tpfw-hint, #50575e);
+    // The library's hover is a fixed near-white, which flashes on a dark card.
+    --adp-cell-background-color-hover: color-mix(in srgb, var(--tpfw-timeslot-accent, #3f7d4a) 18%, var(--tpfw-bg, #fff));
     --adp-day-name-color: var(--tpfw-timeslot-dayname, #b45309);
     --adp-day-name-color-hover: var(--tpfw-timeslot-dayname-hover, #92400e);
-    --adp-border-color-inline: #c3c4c7;
+    --adp-border-color-inline: var(--tpfw-border, #c3c4c7);
     --adp-color-current-date: var(--tpfw-timeslot-accent, #3f7d4a);
     --adp-cell-background-color-selected: var(--tpfw-timeslot-accent, #3f7d4a);
     --adp-cell-background-color-selected-hover: var(--tpfw-timeslot-accent-hover, #356b3f);
@@ -346,13 +354,13 @@
 // The library hardcodes the selected day's text to white (no CSS var exposed for it),
 // which disappears against a light accent color like the site's own pale-yellow test
 // palette. Same contrast-aware foreground already computed server-side for the accent.
-.air-datepicker-cell.-selected- {
+.tpfw-timeslot-picker .air-datepicker-cell.-selected- {
     color: var(--tpfw-timeslot-accent-fg, #fff);
 }
 
 // The weekday header row (MO, TU, ...) is tiny (0.8em) - bolding it on top of the
 // darker orange above keeps it legible at that size.
-.air-datepicker-body--day-name {
+.tpfw-timeslot-picker .air-datepicker-body--day-name {
     font-weight: 700;
 }
 
@@ -360,7 +368,7 @@
 // --adp-color (the calendar's general body text color) - but the year is wrapped in its
 // own <i> with an explicit color: var(--adp-nav-color-secondary), which needs overriding
 // separately or it stays that secondary grey regardless of the rule above.
-.air-datepicker-nav--title {
+.tpfw-timeslot-picker .air-datepicker-nav--title {
     color: var(--tpfw-timeslot-navtitle, #000);
 
     i {
@@ -374,7 +382,7 @@
 // a mid-grey (not the library's own near-white --adp-color-disabled) since most months
 // are mostly unavailable dates in practice - text that pale made the whole calendar
 // read as faded instead of just those specific cells.
-.air-datepicker-cell.disabled-class {
+.tpfw-timeslot-picker .air-datepicker-cell.disabled-class {
     color: #8c8f94 !important;
     text-decoration: line-through;
 }

@@ -194,7 +194,7 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
             'sales_enable'    => '_tpfw_ticket_sales_timespan_enable',
             'sales_start'     => '_tpfw_ticket_sales_timespan_start',
             'sales_end'       => '_tpfw_ticket_sales_timespan_end',
-        ));
+        ), $this->oFunctions->get_front_color_style('sTicketColor'));
 
         if(get_post_meta($post->ID, '_tpfw_ticket_sales_timespan_enable', true) == 'yes')
         {

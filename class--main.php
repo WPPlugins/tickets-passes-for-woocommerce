@@ -175,12 +175,17 @@ class TPFW_Main
 	 * timeslot products each contribute four or five rows (names, ids, start/end, cooldowns)
 	 * and they run together into one unreadable line.
 	 *
+	 * Attached to the two blocks' own stylesheets rather than to 'woocommerce-general': themes
+	 * like Storefront drop WooCommerce's general stylesheet altogether, which silently dropped
+	 * this rule with it, and the block handles only print on the page that renders the block.
+	 *
 	 * @return void
 	 */
 	public function tpfw_cart_checkout_item_meta_styles()
 	{
-		if(!is_cart() && !is_checkout()) return;
-		wp_add_inline_style('woocommerce-general', '.wc-block-components-product-details>span{display:block}.wc-block-components-product-details>span [aria-hidden="true"]{display:none}');
+		$sCSS = '.wc-block-components-product-details>span{display:block}.wc-block-components-product-details>span [aria-hidden="true"]{display:none}';
+		wp_add_inline_style('wc-blocks-style-cart', $sCSS);
+		wp_add_inline_style('wc-blocks-style-checkout', $sCSS);
 	}
 
 	/**
