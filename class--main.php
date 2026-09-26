@@ -52,14 +52,40 @@ class TPFW_Main
 		require_once dirname( __FILE__ ) . '/inc/functions/class--functions.php';
 		$this->oFunctions				= new TPFW_Functions($this->sPrefix);
 
+		// One-time, and a single autoloaded option read once it has run. See the method: pass
+		// photos left at a pre-1.2.0 hand-picked path are static files on nginx and IIS.
+		$this->oFunctions->migrate_custom_profile_dir();
+
 		// Unconditional on purpose. Every QR image, pass photo and ticket PDF is served through
 		// this class, so gating it on a settings toggle would break customers' own tickets.
 		require_once dirname( __FILE__ ) . '/inc/file-access/class--file-access.php';
 		new TPFW_File_Access($this->oFunctions);
 
+		// Core runs the personal data exporters and erasers, and asks for policy text, only in
+		// wp-admin (admin-ajax included). Cron too: WooCommerce's retention cleanup anonymises
+		// orders there, and the order-line holder meta must go with them. WP-CLI too: `wp user
+		// erase-personal-data` and the retention cleanup can both run from a CLI command.
+		if(is_admin() || wp_doing_cron() || (defined('WP_CLI') && WP_CLI))
+		{
+			require_once dirname( __FILE__ ) . '/inc/privacy/class--privacy.php';
+			new TPFW_Privacy($this->oFunctions);
+		}
+
+		// The opposite of the above: redrawing already-issued QR codes is opt-in, started by hand
+		// from a product's QR tab, so the file is only read where the button lives (wp-admin,
+		// admin-ajax included) or on a request that has a started run to advance. A shop that
+		// never presses it never loads this. The option name is written out rather than read
+		// from the class constant, which would mean loading the file to decide not to load it;
+		// an absent option is answered from the notoptions cache, so this costs no query.
+		if(is_admin() || get_option('tpfw_qr_redraw_jobs'))
+		{
+			require_once dirname( __FILE__ ) . '/inc/qr-redraw/class--qr-redraw.php';
+			TPFW_QR_Redraw::register($this->oFunctions);
+		}
+
 		// Either toggle needs the routes: the built-in scanner page is itself a client of the
 		// check-in endpoint. The API toggle is not about whether the routes exist but about who
-		// may authenticate against them - get_basic_auth_user() turns outside callers away when
+		// may authenticate against them - get_scanner_user() turns outside callers away when
 		// it is off.
 		$bScannerEnabled = $this->oFunctions->is_scanner_enabled();
 		if($this->oFunctions->is_api_enabled() || $bScannerEnabled)
@@ -236,11 +262,15 @@ class TPFW_Main
 	}
 
 	/**
-	 * Prints the customer-picked start date in the shop's own date format.
+	 * Prints the customer-picked or shop-set start date in the shop's own date format.
 	 *
-	 * It is stored as Y-m-d because create_ticket() and create_pass() parse it back, but it now
-	 * sits next to a "Valid to" that was formatted when it was written - so the pair would
-	 * otherwise be shown in two different formats on the same order line.
+	 * Both are stored as Y-m-d because they are parsed back (create_ticket(), create_pass(), the
+	 * "Valid to" worked out at checkout), but they sit next to a "Valid to" that was formatted
+	 * when it was written - so the pair would otherwise be shown in two different formats.
+	 *
+	 * Untrusted: the meta value can be anything an older version or an admin edit left on the
+	 * line. Only an exact Y-m-d is re-formatted; anything else (such as a shop-set date older
+	 * versions wrote already formatted) is shown as stored rather than misread.
 	 *
 	 * @param string $sDisplayValue Value WooCommerce is about to print.
 	 * @param object $oMeta         The meta being displayed.
@@ -248,7 +278,8 @@ class TPFW_Main
 	 */
 	public function tpfw_order_item_display_meta_value($sDisplayValue, $oMeta)
 	{
-		if(!isset($oMeta->key) || $oMeta->key != 'tpfw_start_date') return $sDisplayValue;
+		if(!isset($oMeta->key) || !in_array($oMeta->key, array('tpfw_start_date', 'tpfw_predefined_date'), true)) return $sDisplayValue;
+		if(!$this->oFunctions->is_valid_ymd($oMeta->value)) return $sDisplayValue;
 
 		return gmdate($this->oFunctions->get_datetime_format('date'), strtotime($oMeta->value));
 	}

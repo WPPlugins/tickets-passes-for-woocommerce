@@ -45,11 +45,19 @@ class TPFW_Settings extends TPFW_Settings_Tab
 	 */
 	protected function register_extra()
 	{
-		add_filter('submenu_file', function($submenu_file)
-		{
-			remove_submenu_page('tpfw', 'tpfw');
-			return $submenu_file;
-		});
+		add_filter('submenu_file', array($this, 'hide_duplicate_submenu'));
+	}
+
+	/**
+	 * @see register_extra()
+	 *
+	 * @param string $submenu_file Incoming value, passed through unchanged.
+	 * @return string
+	 */
+	public function hide_duplicate_submenu($submenu_file)
+	{
+		remove_submenu_page('tpfw', 'tpfw');
+		return $submenu_file;
 	}
 
 	/**
@@ -60,8 +68,8 @@ class TPFW_Settings extends TPFW_Settings_Tab
 	public function add_settings_page()
 	{
 		add_menu_page(
-			__('Ticket & Passes', 'tickets-passes-for-woocommerce'),
-			__('Ticket & Passes', 'tickets-passes-for-woocommerce'),
+			__('Tickets & Passes', 'tickets-passes-for-woocommerce'),
+			__('Tickets & Passes', 'tickets-passes-for-woocommerce'),
 			'manage_woocommerce',
 			'tpfw',
 			'',
@@ -101,6 +109,8 @@ class TPFW_Settings extends TPFW_Settings_Tab
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see above.
 		$sDateTimeFormat = sanitize_text_field(wp_unslash($_POST['sDateTimeformat'] ?? ''));
 		if($sDateTimeFormat === '') $sDateTimeFormat = 'Y-m-d H:i:s';
+		if(!$this->oFunctions->is_supported_datetime_format($sDateTimeFormat))
+			wp_send_json_error(array('sMessage' => __('Choose one of the listed date formats.', 'tickets-passes-for-woocommerce')));
 
 		$this->merge_general_options(array(
 			'bEnableAnalytics' => $bEnableAnalytics,

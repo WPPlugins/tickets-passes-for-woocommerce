@@ -46,7 +46,83 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	protected function register_extra()
 	{
 		add_action('woocommerce_email_order_details',                array($this, 'add_ticket_and_pass_text'), 20, 4);
-		add_action('woocommerce_order_item_get_formatted_meta_data', array($this, 'unset_specific_order_item_meta_data'), 10, 2);
+		add_filter('woocommerce_order_item_get_formatted_meta_data', array($this, 'unset_specific_order_item_meta_data'), 10, 2);
+		add_filter('woocommerce_email_enabled_customer_completed_order', array($this, 'completed_email_allowed'), 10, 2);
+	}
+
+	/**
+	 * Holds back WooCommerce's "order completed" email while any ticket or pass line is not fully
+	 * issued - live rows matching the line's meta, and a QR file for each - so a customer never
+	 * gets a completed email with codes missing from it. The order note says which line, and how
+	 * to recover: Create in the order's product-actions box, then resend from Order actions.
+	 *
+	 * Refunded quantity is not expected: order_refunded() has already revoked those codes.
+	 *
+	 * @param bool          $bEnabled Whether the email is switched on.
+	 * @param WC_Order|null $oOrder   The order; null when WooCommerce asks from a settings screen.
+	 * @return bool
+	 */
+	public function completed_email_allowed($bEnabled, $oOrder)
+	{
+		if(!$bEnabled || !is_a($oOrder, 'WC_Order')) return $bEnabled;
+		$aTypes = array(
+			'TPFW_Product_Ticket' => array('tpfw_tickets', 'tpfw_ticket_id_'),
+			'TPFW_Product_Timeslot_Ticket' => array('tpfw_timeslot_tickets', 'tpfw_timeslot_ticket_id_'),
+			'TPFW_Product_Pass' => array('tpfw_pass', 'tpfw_pass_id_'),
+		);
+		foreach($oOrder->get_items() as $oItem)
+		{
+			$oProduct = wc_get_product($oItem->get_product_id());
+			foreach($aTypes as $sClass => $aType)
+			{
+				if(!is_a($oProduct, $sClass)) continue;
+				if(!$this->line_fully_issued($oOrder, $oItem, $aType[0], $aType[1], $sClass === 'TPFW_Product_Pass'))
+				{
+					/* translators: %d: order line id. */
+					$oOrder->add_order_note(sprintf(__('The completed order email was not sent: line #%d is not fully issued. Press Create under TPFW Product Actions, then resend the email from Order actions.', 'tickets-passes-for-woocommerce'), (int)$oItem->get_id()));
+					return false;
+				}
+				break;
+			}
+		}
+		return $bEnabled;
+	}
+
+	/**
+	 * Whether one order line carries exactly its unrefunded quantity of codes: distinct ids in
+	 * the line meta, each a live row of this line, each with its QR file written.
+	 *
+	 * @param WC_Order      $oOrder      The order.
+	 * @param WC_Order_Item $oItem       The line.
+	 * @param string        $sTable      Row table without prefix.
+	 * @param string        $sMetaPrefix Line meta key prefix, e.g. tpfw_ticket_id_.
+	 * @param bool          $bPass       Passes are one per line and keep guest rows in the same table.
+	 * @return bool
+	 */
+	private function line_fully_issued($oOrder, $oItem, $sTable, $sMetaPrefix, $bPass)
+	{
+		global $wpdb;
+		$aIDs = array();
+		foreach($oItem->get_meta_data() as $oMeta)
+		{
+			if(str_starts_with($oMeta->key, $sMetaPrefix) && is_string($oMeta->value) && $oMeta->value !== '') $aIDs[] = $oMeta->value;
+		}
+		$iExpected = max(0, (int)$oItem->get_quantity() - abs((int)$oOrder->get_qty_refunded_for_item($oItem->get_id())));
+		if($bPass) $iExpected = min(1, $iExpected);
+		if(count($aIDs) !== $iExpected || count(array_unique($aIDs)) !== $iExpected) return false;
+		if($iExpected === 0) return true;
+
+		$aLive = $wpdb->get_col($wpdb->prepare(
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the ternary only picks between two literal SQL fragments; every value is a placeholder.
+			'SELECT nano_id FROM %i WHERE product_id = %d AND order_id = %d AND order_line_id = %d AND deleted IS NULL' . ($bPass ? ' AND parent_nano_id_fk IS NULL' : '') . ';',
+			$wpdb->prefix . $sTable, $oItem->get_product_id(), $oOrder->get_id(), $oItem->get_id()
+		));
+		if(!is_array($aLive) || count($aLive) !== $iExpected || array_diff($aIDs, $aLive)) return false;
+		foreach($aIDs as $sNanoID)
+		{
+			if(!file_exists($this->oFunctions->get_qr_upload_dir() . $sNanoID . '.webp')) return false;
+		}
+		return true;
 	}
 
 	/**

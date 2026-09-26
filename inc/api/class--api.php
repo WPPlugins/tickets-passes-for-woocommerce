@@ -68,18 +68,38 @@ class TPFW_API
 			),
 		);
 
+		// Check-in writes, so it is POST only. Link previewers, prefetchers and an <img> tag on
+		// any page all fetch GET URLs on their own; none of them may admit a visitor. GET is still
+		// registered - behind the same permission gate - so a stale client gets a 405 that names
+		// POST instead of WordPress's "no route" 404.
 		register_rest_route( 'tpfw/v1', '/scanner/checkin/(?P<nano_id>\w+)', array(
-			'methods'             => 'GET',
-			'callback'            => array($this, 'scanner_checkin'),
-			'permission_callback' => array($this, 'scanner_permission'),
-			'args'                => $aNanoIDArgs,
+			array(
+				'methods'             => 'POST',
+				'callback'            => array($this, 'scanner_checkin'),
+				'permission_callback' => array($this, 'scanner_permission'),
+				'args'                => $aNanoIDArgs,
+			),
+			array(
+				'methods'             => 'GET',
+				'callback'            => array($this, 'scanner_checkin_not_allowed'),
+				'permission_callback' => array($this, 'scanner_permission'),
+				'args'                => $aNanoIDArgs,
+			),
 		  ));
 
 		  register_rest_route( 'tpfw/v1', '/scanner/checkin/(?P<nano_id>\w+)/guest', array(
-			'methods'             => 'GET',
-			'callback'            => array($this, 'scanner_checkin_guest'),
-			'permission_callback' => array($this, 'scanner_permission'),
-			'args'                => $aNanoIDArgs,
+			array(
+				'methods'             => 'POST',
+				'callback'            => array($this, 'scanner_checkin_guest'),
+				'permission_callback' => array($this, 'scanner_permission'),
+				'args'                => $aNanoIDArgs,
+			),
+			array(
+				'methods'             => 'GET',
+				'callback'            => array($this, 'scanner_checkin_not_allowed'),
+				'permission_callback' => array($this, 'scanner_permission'),
+				'args'                => $aNanoIDArgs,
+			),
 		  ));
 
 		  register_rest_route( 'tpfw/v1', '/scanner/history', array(
@@ -88,10 +108,11 @@ class TPFW_API
 			'permission_callback' => array($this, 'scanner_permission'),
 		  ));
 
-		  // Same trust model as the checkin routes above: the nano_id is the unguessable
-		  // secret (it is what the QR code and the emailed link both already expose), so no
-		  // login is required - a customer opening this link from their confirmation email on
-		  // a different device, not logged in, must still get their calendar file.
+		  // Open like the .ics route documented on register_routes() above, unlike the checkin and
+		  // /scanner/history routes above it: the nano_id is the unguessable secret (it is what the
+		  // QR code and the emailed link both already expose), so no login is required - a customer
+		  // opening this link from their confirmation email on a different device, not logged in,
+		  // must still get their calendar file.
 		  register_rest_route( 'tpfw/v1', '/timeslot-ticket/ics/(?P<nano_id>\w+)', array(
 			'methods'             => 'GET',
 			'callback'            => array($this, 'timeslot_ticket_ics'),
@@ -138,11 +159,11 @@ class TPFW_API
 	/**
 	 * Permission callback for all three scanner routes.
 	 *
-	 * A door scanner authenticates with Basic Auth, the built-in /check-in/ page with its
-	 * login cookie plus the wp_rest nonce; get_basic_auth_user() resolves either into a user
-	 * that holds the scanner role. The resolved user is promoted to the current user so the
-	 * callbacks can record who performed the check-in via get_current_user_id() - a Basic Auth
-	 * request has no current user of its own.
+	 * WordPress core has already authenticated the caller before this runs - a door scanner app
+	 * with an Application Password over HTTP Basic, the built-in /check-in/ page with its login
+	 * cookie plus the wp_rest nonce. get_scanner_user() only decides whether that user may scan,
+	 * and applies the "Enable API" switch to the Application Password path. The user is set as
+	 * current so the callbacks can record who performed the check-in via get_current_user_id().
 	 *
 	 * This lives here rather than at the top of each callback so the REST server rejects an
 	 * unauthenticated request before the callback (and its database work) is ever reached,
@@ -157,7 +178,7 @@ class TPFW_API
 	 */
 	public function scanner_permission(WP_REST_Request $request)
 	{
-		$oScannerUser = $this->oFunctions->get_basic_auth_user($request->get_header('authorization'));
+		$oScannerUser = $this->oFunctions->get_scanner_user();
 
 		if(!$oScannerUser)
 		{
@@ -238,7 +259,29 @@ class TPFW_API
 
 
 	/**
-	 * GET /tpfw/v1/scanner/checkin/<nano_id>/guest - checks in a guest pass.
+	 * GET on either check-in route - refuses without touching a row.
+	 *
+	 * Same sMessage + sHexColor shape as every other refusal, so a scanner UI that has not been
+	 * updated paints it like a rejected ticket rather than a blank.
+	 *
+	 * @param WP_REST_Request $request Unused.
+	 * @return WP_REST_Response 405 with an Allow header.
+	 */
+	public function scanner_checkin_not_allowed(WP_REST_Request $request)
+	{
+		$aSettingsOptions = $this->oFunctions->get_api_settings_options();
+		$oResponse = new WP_REST_Response(array(
+			'sMessage'  => __('Check-in must be sent as POST', 'tickets-passes-for-woocommerce'),
+			'sHexColor' => $aSettingsOptions['status_406'],
+		), 405);
+		$oResponse->header('Allow', 'POST');
+		return $oResponse;
+	}
+
+
+
+	/**
+	 * POST /tpfw/v1/scanner/checkin/<nano_id>/guest - checks in a guest pass.
 	 *
 	 * Resolves the guest pass and insists its parent still exists; everything after that -
 	 * validity window, max uses, cooldown and the locking that stops one QR admitting two people
@@ -278,7 +321,7 @@ class TPFW_API
 
 
 	/**
-	 * GET /tpfw/v1/scanner/checkin/<nano_id> - checks in a pass, timeslot ticket or ticket.
+	 * POST /tpfw/v1/scanner/checkin/<nano_id> - checks in a pass, timeslot ticket or ticket.
 	 *
 	 * One nano id namespace covers all three types, so this probes each table in turn and hands
 	 * the row it finds to TPFW_Functions::checkin(), which does the locking, the validity window,

@@ -15,7 +15,10 @@ $aTicketsMerged = array_merge($aUserTickets, $aUserTimeslotTickets);
 
 usort($aTicketsMerged, function($a, $b)
 {
-    return strtotime($b->created) - strtotime($a->created);
+    $iByTime = strcmp((string)$b->created, (string)$a->created);
+    if($iByTime !== 0) return $iByTime;
+    $iByType = (int)isset($b->timeslot_id) <=> (int)isset($a->timeslot_id);
+    return $iByType !== 0 ? $iByType : ((int)$b->id <=> (int)$a->id);
 });
 
 // The check-in count used to be a COUNT(*) per row inside the render loop below, so a
@@ -94,12 +97,8 @@ foreach(array('ticket' => 'tpfw_tickets_stats', 'timeslot' => 'tpfw_timeslot_tic
 
                     $sStatusText     = "";
                     $sStatusModifier = "";
-                    if($oUserTicket->deleted != null && $oUserTicket->deleted != "")
-                    {
-                        $sStatusText 		= __('Cancelled', 'tickets-passes-for-woocommerce');
-                        $sStatusModifier	= 'cancelled';
-                    }
-                    else if($iCheckinCount >= (int)$oUserTicket->max_uses)
+                    // The row query already filters deleted IS NULL, so a cancelled row never reaches here.
+                    if($iCheckinCount >= (int)$oUserTicket->max_uses)
                     {
                         $sStatusText 		= __('Used', 'tickets-passes-for-woocommerce');
                         $sStatusModifier	= 'used';
@@ -182,7 +181,8 @@ foreach(array('ticket' => 'tpfw_tickets_stats', 'timeslot' => 'tpfw_timeslot_tic
                                             </svg>
                                             <?php echo esc_html__('Download', 'tickets-passes-for-woocommerce'); ?>
                                         </button>
-                                        <?php if($bIsTimeslotTicket) : ?>
+                                        <?php // The .ics route only exists while TPFW_API is loaded (API or scanner enabled). ?>
+                                        <?php if($bIsTimeslotTicket && ($this->oFunctions->is_api_enabled() || $this->oFunctions->is_scanner_enabled())) : ?>
                                             <a class="tpfw-add-to-calendar-btn" href="<?php echo esc_url(rest_url('tpfw/v1/timeslot-ticket/ics/'.$oUserTicket->nano_id)); ?>">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                     <rect x="3.5" y="5" width="17" height="15" rx="2"/>
@@ -199,6 +199,14 @@ foreach(array('ticket' => 'tpfw_tickets_stats', 'timeslot' => 'tpfw_timeslot_tic
                 }
             ?>
         </ul>
+		<?php if($iTicketPage > 1 || $bMoreTickets) : ?>
+		<nav class="woocommerce-pagination" aria-label="<?php echo esc_attr__('Ticket pages', 'tickets-passes-for-woocommerce'); ?>">
+			<?php if($iTicketPage > 1) : ?><a href="<?php echo esc_url(add_query_arg('tpfw_ticket_page', $iTicketPage - 1, wc_get_account_endpoint_url('tpfw-tickets'))); ?>"><?php echo esc_html__('Previous', 'tickets-passes-for-woocommerce'); ?></a><?php endif; ?>
+			<?php /* translators: %d: page number. */ ?>
+			<span><?php echo esc_html(sprintf(__('Page %d', 'tickets-passes-for-woocommerce'), $iTicketPage)); ?></span>
+			<?php if($bMoreTickets) : ?><a href="<?php echo esc_url(add_query_arg('tpfw_ticket_page', $iTicketPage + 1, wc_get_account_endpoint_url('tpfw-tickets'))); ?>"><?php echo esc_html__('Next', 'tickets-passes-for-woocommerce'); ?></a><?php endif; ?>
+		</nav>
+		<?php endif; ?>
 
     <?php endif; ?>
 </div>

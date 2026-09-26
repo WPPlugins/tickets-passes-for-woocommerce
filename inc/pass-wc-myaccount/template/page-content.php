@@ -51,12 +51,8 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
                     $sStatusText 		= "";
                     $sStatusModifier	= "";
-                    if($oUserUserPass->deleted != null && $oUserUserPass->deleted != "")
-                    {
-                        $sStatusText 		= __('Cancelled', 'tickets-passes-for-woocommerce');
-                        $sStatusModifier	= 'cancelled';
-                    }
-                    else if(strtotime($oUserUserPass->valid_to) < current_time('timestamp'))
+                    // The row query already filters deleted IS NULL, so a cancelled row never reaches here.
+                    if(strtotime($oUserUserPass->valid_to) < current_time('timestamp'))
                     {
                         $sStatusText 		= __('Expired', 'tickets-passes-for-woocommerce');
                         $sStatusModifier	= 'expired';
@@ -168,6 +164,14 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                 }
             ?>
         </ul>
+		<?php if($iPassPage > 1 || $bMorePasses) : ?>
+		<nav class="woocommerce-pagination" aria-label="<?php echo esc_attr__('Pass pages', 'tickets-passes-for-woocommerce'); ?>">
+			<?php if($iPassPage > 1) : ?><a href="<?php echo esc_url(add_query_arg('tpfw_pass_page', $iPassPage - 1, wc_get_account_endpoint_url('tpfw-pass'))); ?>"><?php echo esc_html__('Previous', 'tickets-passes-for-woocommerce'); ?></a><?php endif; ?>
+			<?php /* translators: %d: page number. */ ?>
+			<span><?php echo esc_html(sprintf(__('Page %d', 'tickets-passes-for-woocommerce'), $iPassPage)); ?></span>
+			<?php if($bMorePasses) : ?><a href="<?php echo esc_url(add_query_arg('tpfw_pass_page', $iPassPage + 1, wc_get_account_endpoint_url('tpfw-pass'))); ?>"><?php echo esc_html__('Next', 'tickets-passes-for-woocommerce'); ?></a><?php endif; ?>
+		</nav>
+		<?php endif; ?>
 
     <?php endif; ?>
 </div>

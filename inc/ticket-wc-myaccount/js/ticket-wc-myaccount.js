@@ -16,8 +16,8 @@ jQuery(document).ready(function()
         var oThis = jQuery(this);
         var data  = 
         {
-            action   : 'tpfw_ajax_fetch_downloabable_ticket_pdf',
-            security : tpfwParamsTicketWcMyaccount.aNonces.ajax_fetch_downloabable_ticket_pdf,
+            action   : 'tpfw_ajax_fetch_downloadable_ticket_pdf',
+            security : tpfwParamsTicketWcMyaccount.aNonces.ajax_fetch_downloadable_ticket_pdf,
             nano_id  : jQuery(this).closest('.ticket-container').attr('data-attr-nanoid'),
             row_id   : jQuery(this).closest('.ticket-container').attr('data-attr-rowid'),
         }       

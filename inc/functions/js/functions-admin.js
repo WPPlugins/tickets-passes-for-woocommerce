@@ -231,3 +231,116 @@ function tpfwBindQRSection(oParams, sKey, sCardSelector, sAction)
         setTimeout(function() { jQuery(sPreview).trigger('click'); }, 200);
     });
 }
+
+/**
+ * The "redraw already-issued QR codes" control under each QR preview.
+ *
+ * The run itself is a background job on the server, so this only starts it, cancels it, and
+ * reports where it got to. Nothing here holds the progress: reload the page, or open the product
+ * tomorrow, and the bar is drawn from the job the server still has.
+ *
+ * Polling is slow on purpose. Batches are handed to WordPress's scheduler, which gets its turn
+ * about once a minute, so the numbers cannot change faster than that and anything quicker than
+ * this would be asking the same question twenty times for one answer.
+ */
+jQuery(function()
+{
+    if (typeof tpfwQrRedraw === 'undefined') { return; }
+
+    jQuery('.tpfw-qr-redraw').each(function()
+    {
+        var oBlock     = jQuery(this);
+        var iProductID = oBlock.data('tpfw-redraw-product');
+        var sType      = oBlock.data('tpfw-redraw-type');
+        var oTimer     = null;
+
+        function post(sAction, fnDone)
+        {
+            jQuery.post(tpfwQrRedraw.sAjaxUrl, {
+                action:     'tpfw_' + sAction,
+                security:   tpfwQrRedraw.aNonces[sAction],
+                product_id: iProductID,
+                qr_type:    sType
+            }, function(oResponse)
+            {
+                if (oResponse && oResponse.success) { fnDone(oResponse.data); }
+                else if (oResponse && oResponse.data && oResponse.data.sMessage) { window.alert(oResponse.data.sMessage); }
+            });
+        }
+
+        function format(sTemplate, aValues)
+        {
+            return sTemplate.replace(/%(\d+)\$s/g, function(sWhole, sIndex) { return aValues[parseInt(sIndex, 10) - 1]; })
+                            .replace('%s', aValues[0]);
+        }
+
+        function paint(oStatus)
+        {
+            // The two states swap places rather than stack, so the block keeps its height and
+            // nothing below it moves while the run progresses.
+            oBlock.find('.tpfw-qr-redraw-running').prop('hidden', !oStatus.running);
+            oBlock.find('.tpfw-qr-redraw-row').prop('hidden', !!oStatus.running);
+
+            if (oStatus.running)
+            {
+                oBlock.find('.tpfw-qr-redraw-bar').attr('max', Math.max(1, oStatus.total)).attr('value', oStatus.done);
+                oBlock.find('.tpfw-qr-redraw-count').text(format(tpfwQrRedraw.sProgress, [oStatus.done, oStatus.total]));
+                start_polling();
+                return;
+            }
+
+            stop_polling();
+
+            // A finished run reports itself through the idle row's own sub-line, so a reload and a
+            // live finish say the same thing in the same place.
+            if (oStatus.failed > 0)
+            {
+                oBlock.find('.tpfw-qr-redraw-sub').text(format(tpfwQrRedraw.sFailed, [oStatus.failed])).addClass('tpfw-qr-redraw-sub--warn');
+            }
+            else if (oStatus.finished > 0)
+            {
+                oBlock.find('.tpfw-qr-redraw-sub').text(tpfwQrRedraw.sDone).removeClass('tpfw-qr-redraw-sub--warn');
+            }
+        }
+
+        function tick()
+        {
+            // A hidden tab cannot be watched, so it has no reason to ask.
+            if (document.hidden) { return; }
+            post('ajax_qr_redraw_status', paint);
+        }
+
+        function start_polling() { if (oTimer === null) { oTimer = window.setInterval(tick, tpfwQrRedraw.iPollMs); } }
+        function stop_polling()  { if (oTimer !== null) { window.clearInterval(oTimer); oTimer = null; } }
+
+        oBlock.on('click', '.tpfw-qr-redraw-start', function()
+        {
+            var oButton = jQuery(this);
+            oButton.prop('disabled', true);
+            oBlock.find('.tpfw-qr-redraw-count').text(tpfwQrRedraw.sStarting);
+
+            post('ajax_qr_redraw_start', function(oStatus)
+            {
+                oButton.prop('disabled', false);
+                paint(oStatus);
+            });
+        });
+
+        oBlock.on('click', '.tpfw-qr-redraw-cancel', function()
+        {
+            post('ajax_qr_redraw_cancel', paint);
+        });
+
+        // A redraw paints with the settings the product has SAVED, so offering the button while
+        // the fields on screen say something else would quietly repaint everything in the old
+        // colours - and the only way back from that is another full run.
+        oBlock.closest('.panel').on('change input', 'input, select, textarea', function()
+        {
+            if (jQuery(this).closest('.tpfw-qr-redraw').length) { return; }
+            oBlock.find('.tpfw-qr-redraw-start').prop('disabled', true);
+            oBlock.find('.tpfw-qr-redraw-unsaved').show();
+        });
+
+        if (oBlock.find('.tpfw-qr-redraw-running').length && !oBlock.find('.tpfw-qr-redraw-running').prop('hidden')) { tick(); start_polling(); }
+    });
+});

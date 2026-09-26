@@ -14,6 +14,10 @@ class TPFW_Pass_WC_MyAccount
 	protected $sPrefix;
 	protected $oFunctions;
 
+	/** Largest profile photo accepted, by header-declared pixels: it is what the decoder allocates for. */
+	const MAX_IMAGE_SIDE   = 8000;
+	const MAX_IMAGE_PIXELS = 20000000;
+
 	/**
 	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
 	 * @param TPFW_Functions $oFunctions     Shared helper instance.
@@ -105,7 +109,7 @@ class TPFW_Pass_WC_MyAccount
         (
 			'aNonces'           => $this->oFunctions->get_ajax_nonces(array('ajax_fetch_pass_pdf', 'ajax_tpfw_get_myaccount_guestpass', 'ajax_tpfw_profile_image_upload')),
 			'ajaxurl'            => admin_url('admin-ajax.php'),
-			'sAVatarPlaceholder' => TPFW_PLUGIN_URL . 'images/avatar-placeholder.webp',
+			'sAvatarPlaceholder' => TPFW_PLUGIN_URL . 'images/avatar-placeholder.webp',
 			'translations' =>  array
 			(
 				'sFailedGuestFetch'  => __('Failed to fetch guest passes.', 'tickets-passes-for-woocommerce'),
@@ -119,6 +123,10 @@ class TPFW_Pass_WC_MyAccount
 				'sFileTypeError'     => __('File type not allowed', 'tickets-passes-for-woocommerce'),
 				'sGuestPass'         => __('Guest Pass', 'tickets-passes-for-woocommerce'),
 				'sGuestPassID'       => __('Guest Pass ID', 'tickets-passes-for-woocommerce'),
+				/* translators: %d: pass number within the guest pass modal's tabs. */
+				'sPassLabel'         => __('Pass %d', 'tickets-passes-for-woocommerce'),
+				/* translators: %d: pass number, used as an image alt text. */
+				'sGuestPassQRAlt'    => __('Guest Pass QR %d', 'tickets-passes-for-woocommerce'),
 				// A photo upload or a PDF download that never came back used to say nothing at
 				// all, so the customer had no way to tell it apart from one that worked.
 				'sUploadFailed'      => __('The upload could not be completed. Please try again.', 'tickets-passes-for-woocommerce'),
@@ -178,7 +186,11 @@ class TPFW_Pass_WC_MyAccount
 	 */
 	public function myaccount_pass_tab_content()
 	{
-		$aUserPass  = $this->get_user_orders(get_current_user_id());
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page selector.
+		$iPassPage = max(1, min(100000, absint(wp_unslash($_GET['tpfw_pass_page'] ?? 1))));
+		$aUserPass = $this->get_user_passes(get_current_user_id(), 21, ($iPassPage - 1) * 20);
+		$bMorePasses = count($aUserPass) > 20;
+		$aUserPass = array_slice($aUserPass, 0, 20);
 
 		$aGeneralSettings = get_option('tpfw_general_settings_options');
 		$sColorAccent     = !empty($aGeneralSettings['sPassColorAccent']) ? $aGeneralSettings['sPassColorAccent'] : '#000000';
@@ -200,7 +212,7 @@ class TPFW_Pass_WC_MyAccount
 	 * @param int $iOffset Rows to skip.
 	 * @return array
 	 */
-	public function get_user_orders($iUserID, $iLimit = 200, $iOffset = 0)
+	public function get_user_passes($iUserID, $iLimit = 200, $iOffset = 0)
 	{
 		global $wpdb;
         $sPassTableName 		= $wpdb->prefix . "tpfw_pass";
@@ -339,17 +351,6 @@ class TPFW_Pass_WC_MyAccount
 		}
 		$oPassResult = $aPassResult[0];
 
-		$oAnnualGuestPassPrepared = $wpdb->prepare(
-			'SELECT * FROM %i WHERE user_id = %d AND parent_nano_id_fk = %s AND deleted IS NULL;',
-			array(
-				$wpdb->prefix . 'tpfw_pass',                 				
-				get_current_user_id(),
-				$_PARENT_NANO_ID, 
-				)            
-			);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oAnnualGuestPassPrepared is the return value of $wpdb->prepare() above.
-		$aAnnualGuestPassResult                = $wpdb->get_results($oAnnualGuestPassPrepared);
-		$aTempNanoID = wp_list_pluck($aAnnualGuestPassResult, 'nano_id');
 		$_pass_guest_pass_quantity       = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_quantity', true);
 		$_pass_guest_pass_valid_duration = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_valid_duration', true);
 		// There is no separate "guest pass max uses" product field - the commented-out line this
@@ -358,33 +359,101 @@ class TPFW_Pass_WC_MyAccount
 		// off, which is what the admin actually set under Access & Usage, and the same value the
 		// check-in endpoint compares against (TPFW_API::scanner_checkin_guest()).
 		$_pass_guest_pass_max_uses       = max(1, (int)$oPassResult->max_uses);
-		if(count($aAnnualGuestPassResult) < $_pass_guest_pass_quantity && ($_pass_guest_pass_quantity-count($aAnnualGuestPassResult)) > 0)
+
+		// The count of existing guests and the INSERTs that top them up run under one named lock
+		// keyed on the parent pass. Two requests at once (a double click, two tabs) used to both
+		// count the old number and both mint the shortfall, so a quota of N produced 2N. Fail
+		// closed: a "try again" is cheaper than guest passes that should not exist.
+		list($bRan, $aTempNanoID) = $this->oFunctions->with_named_lock($wpdb, 'tpfw_guestpass_' . $_PARENT_NANO_ID, function() use ($wpdb, $oPassResult, $_PARENT_NANO_ID, $_pass_guest_pass_quantity, $_pass_guest_pass_valid_duration, $_pass_guest_pass_max_uses)
 		{
-			for($x = 1; $x <= ($_pass_guest_pass_quantity-count($aAnnualGuestPassResult)); $x++) 
-			{												
+			$oAnnualGuestPassPrepared = $wpdb->prepare(
+				'SELECT * FROM %i WHERE user_id = %d AND parent_nano_id_fk = %s AND deleted IS NULL;',
+				array(
+					$wpdb->prefix . 'tpfw_pass',
+					get_current_user_id(),
+					$_PARENT_NANO_ID,
+					)
+				);
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oAnnualGuestPassPrepared is the return value of $wpdb->prepare() above.
+			$aAnnualGuestPassResult = $wpdb->get_results($oAnnualGuestPassPrepared);
+			$aTempNanoID            = wp_list_pluck($aAnnualGuestPassResult, 'nano_id');
+
+			// Every slot number any row of this parent has ever claimed, cancelled rows included:
+			// a cancelled guest is replaced rather than revived, but it keeps its number, so the
+			// replacement has to skip it. UNIQUE(parent_nano_id_fk, guest_slot) then refuses a
+			// second INSERT for a number already taken - which is what still holds if GET_LOCK
+			// above did not (a connection pool can run the INSERT on another backend). Two racing
+			// requests compute the same shortfall from the same rows, so they pick the same
+			// numbers and one of them loses the insert rather than doubling the quota.
+			$oUsedSlotsPrepared = $wpdb->prepare(
+				'SELECT guest_slot FROM %i WHERE parent_nano_id_fk = %s AND guest_slot IS NOT NULL;',
+				array(
+					$wpdb->prefix . 'tpfw_pass',
+					$_PARENT_NANO_ID,
+					)
+				);
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oUsedSlotsPrepared is the return value of $wpdb->prepare() above.
+			$aUsedSlots = array_flip(array_map('intval', wp_list_pluck($wpdb->get_results($oUsedSlotsPrepared), 'guest_slot')));
+			// Guests minted after the holder's first check-in start their own window now.
+			// Earlier guests stay dormant until activate_guest_passes() opens it.
+			$bParentCheckedIn = (bool)$wpdb->get_var($wpdb->prepare(
+				'SELECT COUNT(*) FROM %i WHERE nano_id_fk = %s AND deleted IS NULL;',
+				$wpdb->prefix . 'tpfw_pass_stats', $_PARENT_NANO_ID
+			));
+			if($bParentCheckedIn)
+			{
+				// Also recover dormant siblings if the parent's activation could not get
+				// this lock while another request was preparing the guests.
+				$oActivatePrepared = $wpdb->prepare(
+					'UPDATE %i AS guest SET guest.valid_from = %s,
+					guest.valid_to = DATE_ADD(%s, INTERVAL guest.valid_duration SECOND), guest.updated = %s
+					WHERE guest.parent_nano_id_fk = %s AND guest.deleted IS NULL
+					AND guest.valid_from IS NULL AND guest.valid_to IS NULL
+					AND NOT EXISTS (SELECT 1 FROM %i AS s WHERE s.nano_id_fk = guest.nano_id AND s.deleted IS NULL);',
+					$wpdb->prefix . 'tpfw_pass', current_time('mysql'), current_time('mysql'),
+					current_time('mysql'), $_PARENT_NANO_ID, $wpdb->prefix . 'tpfw_pass_stats'
+				);
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared UPDATE.
+				$wpdb->query($oActivatePrepared);
+			}
+			$sGuestValidFrom = current_time('mysql');
+			$sGuestValidTo = gmdate('Y-m-d H:i:s', current_time('timestamp') + $_pass_guest_pass_valid_duration);
+			$iNextSlot  = 1;
+
+			for($x = count($aAnnualGuestPassResult); $x < $_pass_guest_pass_quantity; $x++)
+			{
+				while(isset($aUsedSlots[$iNextSlot]))
+				{
+					$iNextSlot++;
+				}
+				$aUsedSlots[$iNextSlot] = true;
+
 				$sGeneratedNanoID         = $this->oFunctions->generateNanoId();
 				$oCreateGuestPassPrepared = $wpdb->prepare(
-					'INSERT INTO %i (nano_id, parent_nano_id_fk, product_id, user_id, user_payer_id, order_id, order_line_id, firstname, lastname, valid_duration, valid_from, valid_to, max_uses, created, updated)
-					VALUES (%s, %s, %d,  %d, %d, %d, %d, %s, %s, %d, %s, %s, %d, %s, %s);',
+					'INSERT INTO %i (nano_id, parent_nano_id_fk, guest_slot, product_id, user_id, user_payer_id, order_id, order_line_id, firstname, lastname, valid_duration, valid_from, valid_to, max_uses, created, updated)
+					VALUES (%s, %s, %d, %d,  %d, %d, %d, %d, %s, %s, %d, IF(%d = 1, %s, NULL), IF(%d = 1, %s, NULL), %d, %s, %s);',
 					array(
-				$wpdb->prefix . 'tpfw_pass', 						
-						$sGeneratedNanoID, 
+				$wpdb->prefix . 'tpfw_pass',
+						$sGeneratedNanoID,
 						$_PARENT_NANO_ID,
-						$oPassResult->product_id, 
-						$oPassResult->user_id, 
-						$oPassResult->user_payer_id, 
-						$oPassResult->order_id, 
-						$oPassResult->order_line_id, 
-						__('Guest', 'tickets-passes-for-woocommerce'), 
-						__('Pass', 'tickets-passes-for-woocommerce'), 
-						$_pass_guest_pass_valid_duration, 
+						$iNextSlot,
+						$oPassResult->product_id,
+						$oPassResult->user_id,
+						$oPassResult->user_payer_id,
+						$oPassResult->order_id,
+						$oPassResult->order_line_id,
+						__('Guest', 'tickets-passes-for-woocommerce'),
+						__('Pass', 'tickets-passes-for-woocommerce'),
+						$_pass_guest_pass_valid_duration,
+						(int)$bParentCheckedIn,
+						$sGuestValidFrom,
+						(int)$bParentCheckedIn,
+						$sGuestValidTo,
+						$_pass_guest_pass_max_uses,
 						current_time('mysql'),
-						gmdate('Y-m-d H:i:s', (current_time('timestamp')+$_pass_guest_pass_valid_duration)),                    
-						$_pass_guest_pass_max_uses,						
 						current_time('mysql'),
-						current_time('mysql'),                
-					)            
-				);        
+					)
+				);
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oCreateGuestPassPrepared is the return value of $wpdb->prepare() above.
 				if($wpdb->query($oCreateGuestPassPrepared) === false)
 				{
@@ -392,9 +461,16 @@ class TPFW_Pass_WC_MyAccount
 					continue;
 				}
 				$aTempNanoID[] = $sGeneratedNanoID;
-			}			  
+			}
+			return $aTempNanoID;
+		}, true);
+
+		if(!$bRan)
+		{
+			$response['sMessage'] = __('Your guest passes are being prepared in another window. Please try again in a moment.', 'tickets-passes-for-woocommerce');
+			wp_send_json_error($response);
 		}
-		
+
 		if(empty($aTempNanoID))
 		{
 			$response['sMessage'] = __('Error occured when trying to get guest pass\'s', 'tickets-passes-for-woocommerce');
@@ -577,6 +653,18 @@ class TPFW_Pass_WC_MyAccount
             wp_send_json_error($response);
         }
 
+        // The header's claimed pixel size is what the decoder allocates for, not the file size -
+        // a few-hundred-byte file can declare 30000x30000 and take the PHP process down on
+        // imagecreatefrom*(). Refuse before decoding. 8000 a side / 20 megapixels is far above
+        // any phone photo and the result is scaled to 300px anyway.
+        $iWidth  = (int)($aImageSize[0] ?? 0);
+        $iHeight = (int)($aImageSize[1] ?? 0);
+        if($iWidth < 1 || $iHeight < 1 || $iWidth > self::MAX_IMAGE_SIDE || $iHeight > self::MAX_IMAGE_SIDE || ($iWidth * $iHeight) > self::MAX_IMAGE_PIXELS)
+        {
+            $response['sMessage'] = __('The image is too large in pixels. Please upload a smaller photo.', 'tickets-passes-for-woocommerce');
+            wp_send_json_error($response);
+        }
+
 		$_pass_profile_image_upload_max_size = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_profile_image_upload_max_size', true);                
 		if(empty($_pass_profile_image_upload_max_size)) 
 		{
@@ -605,6 +693,15 @@ class TPFW_Pass_WC_MyAccount
 			$response['sMessage'] = __('The image compression method selected for this product is not available on this server', 'tickets-passes-for-woocommerce');
 			wp_send_json_error($response);
 		}
+
+		$sUploadDir = $this->oFunctions->get_profile_image_upload_dir();
+		if(!is_dir($sUploadDir) && !wp_mkdir_p($sUploadDir))
+		{
+			$response['sMessage'] = __('The image could not be saved. Please try again.', 'tickets-passes-for-woocommerce');
+			wp_send_json_error($response);
+		}
+		$sClaim = 'p' . bin2hex(random_bytes(4)); // Fits profile_image_type VARCHAR(10).
+		$sTempPath = $sUploadDir . $_NANO_ID . '.' . $sClaim . '.tmp';
 
 		if($_pass_profile_image_upload_compression_algo == 'gd')
 		{
@@ -646,10 +743,9 @@ class TPFW_Pass_WC_MyAccount
 				imagesavealpha($oGDimage, true);
 			}
 
-			$sTargetPath = $this->oFunctions->get_profile_image_upload_dir() . $_NANO_ID . '.' . $sUploadedFileType;
-			if($sUploadedFileType == 'jpeg')     { $bWritten = imagejpeg($oGDimage, $sTargetPath, 85); }
-			elseif($sUploadedFileType == 'webp') { $bWritten = imagewebp($oGDimage, $sTargetPath, 85); }
-			else                                 { $bWritten = imagepng($oGDimage, $sTargetPath, 8);   }
+			if($sUploadedFileType == 'jpeg')     { $bWritten = imagejpeg($oGDimage, $sTempPath, 85); }
+			elseif($sUploadedFileType == 'webp') { $bWritten = imagewebp($oGDimage, $sTempPath, 85); }
+			else                                 { $bWritten = imagepng($oGDimage, $sTempPath, 8);   }
 
 			// Without this the GD resource stayed allocated for the rest of the request - on a
 			// large upload that is tens of megabytes held past the point it is needed.
@@ -662,12 +758,17 @@ class TPFW_Pass_WC_MyAccount
 			try
 			{
 				$im = new Imagick();
+				// Belt and braces under the header check above: even if a container lies about
+				// its size, ImageMagick refuses to allocate past these instead of eating RAM.
+				$im->setResourceLimit(Imagick::RESOURCETYPE_WIDTH,  self::MAX_IMAGE_SIDE);
+				$im->setResourceLimit(Imagick::RESOURCETYPE_HEIGHT, self::MAX_IMAGE_SIDE);
+				$im->setResourceLimit(Imagick::RESOURCETYPE_AREA,   self::MAX_IMAGE_PIXELS);
 				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
 				$im->readImage($_FILES['profile_image']['tmp_name']);
 				$im->resizeImage(300,300,Imagick::FILTER_CATROM , 1, TRUE);
 				$im->setImageFormat("webp");
 				$im->setOption('webp:method', '6');
-				$bWritten = $im->writeImage($this->oFunctions->get_profile_image_upload_dir() . $_NANO_ID . '.webp');
+				$bWritten = $im->writeImage($sTempPath);
 				$sUploadedFileType = 'webp';
 				$im->clear();
 			}
@@ -686,8 +787,46 @@ class TPFW_Pass_WC_MyAccount
 		// upload button for good and left a broken image the customer could never replace.
 		if(empty($bWritten))
 		{
+			if(file_exists($sTempPath)) wp_delete_file($sTempPath);
 			$response['sMessage'] = __('The image could not be saved. Please try again or contact the shop.', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
+		}
+
+		// Only one request can change an empty field to its private claim. The temporary image
+		// is not published until that claim is confirmed by the database.
+		$iClaimed = $wpdb->query($wpdb->prepare(
+			'UPDATE %i SET profile_image_type = %s WHERE id = %d AND nano_id = %s AND user_id = %d AND deleted IS NULL AND (profile_image_type IS NULL OR profile_image_type = %s)',
+			$wpdb->prefix . 'tpfw_pass', $sClaim, $_ROW_ID, $_NANO_ID, get_current_user_id(), ''
+		));
+		if($iClaimed !== 1)
+		{
+			wp_delete_file($sTempPath);
+			$response['sMessage'] = $iClaimed === false
+				? __('The image could not be saved. Please try again.', 'tickets-passes-for-woocommerce')
+				: __('A profile image has already been uploaded for this pass and cannot be changed.', 'tickets-passes-for-woocommerce');
+			wp_send_json_error($response);
+		}
+
+		$sTargetPath = $sUploadDir . $_NANO_ID . '.' . $sUploadedFileType;
+		// The claim above is exclusive, so a file already at the target is an orphan - the old
+		// code wrote the file before a database update that could fail. rename() replaces it;
+		// refusing to, as this once did, meant that pass could never get a photo.
+		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.WP.AlternativeFunctions.rename_rename -- atomic replace of the orphan (see above); a failed rename is reported through the controlled JSON error below.
+		$bPublished = @rename($sTempPath, $sTargetPath);
+		$iFinalized = $bPublished ? $wpdb->query($wpdb->prepare(
+			'UPDATE %i SET profile_image_type = %s WHERE id = %d AND nano_id = %s AND user_id = %d AND profile_image_type = %s',
+			$wpdb->prefix . 'tpfw_pass', $sUploadedFileType, $_ROW_ID, $_NANO_ID, get_current_user_id(), $sClaim
+		)) : false;
+		if($iFinalized !== 1)
+		{
+			if($bPublished) wp_delete_file($sTargetPath);
+			if(file_exists($sTempPath)) wp_delete_file($sTempPath);
+			$wpdb->query($wpdb->prepare(
+				'UPDATE %i SET profile_image_type = NULL WHERE id = %d AND nano_id = %s AND user_id = %d AND profile_image_type = %s',
+				$wpdb->prefix . 'tpfw_pass', $_ROW_ID, $_NANO_ID, get_current_user_id(), $sClaim
+			));
+			$response['sMessage'] = __('The image could not be saved. Please try again.', 'tickets-passes-for-woocommerce');
+			wp_send_json_error($response);
 		}
 
 		// Files are named <nano_id>.<ext>, so swapping a PNG for a JPEG left the PNG behind
@@ -701,18 +840,6 @@ class TPFW_Pass_WC_MyAccount
 			}
 		}
 
-		$oUploadFileTypePrepared = $wpdb->prepare(
-			'UPDATE %i
-			SET profile_image_type = %s
-			WHERE id = %d;',
-			array(
-				$wpdb->prefix . 'tpfw_pass',             
-				$sUploadedFileType,
-				$_ROW_ID,
-			)            
-		);		
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oUploadFileTypePrepared is the return value of $wpdb->prepare() above.
-		$wpdb->query($oUploadFileTypePrepared);	
                 
         $response['sMessage']   = __('You have successfully uploaded an image to your membership card.', 'tickets-passes-for-woocommerce');
         wp_send_json_success($response);

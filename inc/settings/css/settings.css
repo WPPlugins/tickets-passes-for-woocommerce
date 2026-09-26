@@ -554,3 +554,46 @@
 	line-height: 1;
 	color: inherit;
 }
+
+/* Private file protection panel on the General tab. Not a setting - guidance for servers that
+   ignore .htaccess, shown only where it applies. */
+
+.tpfw-server-rule {
+	margin-top: 28px;
+	padding: 16px 18px;
+	border: 1px solid #dcdcde;
+	border-left: 4px solid #72aee6;
+	background: #fff;
+	max-width: 900px;
+}
+
+.tpfw-server-rule h2 {
+	margin: 0 0 8px;
+	font-size: 14px;
+}
+
+.tpfw-server-rule p {
+	margin: 0 0 10px;
+	max-width: 74ch;
+}
+
+.tpfw-server-rule-ok {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.tpfw-server-rule-ok .dashicons {
+	color: #00a32a;
+}
+
+.tpfw-server-rule-row label {
+	display: block;
+	margin-bottom: 4px;
+	font-weight: 600;
+}
+
+.tpfw-server-rule .tpfw-server-rule-snippet {
+	background: #f6f7f7;
+	cursor: pointer;
+}

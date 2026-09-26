@@ -48,7 +48,7 @@ class TPFW_Ticket_WC_MyAccount
 		
 		add_action('woocommerce_account_tpfw-tickets_endpoint', 		array($this, 'myaccount_ticket_tab_content'));
 
-		add_action('wp_ajax_tpfw_ajax_fetch_downloabable_ticket_pdf', 				array($this, 'ajax_fetch_downloabable_ticket_pdf_callback'));
+		add_action('wp_ajax_tpfw_ajax_fetch_downloadable_ticket_pdf', 				array($this, 'ajax_fetch_downloadable_ticket_pdf_callback'));
 	}
 	
 	
@@ -98,7 +98,7 @@ class TPFW_Ticket_WC_MyAccount
 
         $aParams = array
         (
-			'aNonces'     => $this->oFunctions->get_ajax_nonces(array('ajax_fetch_downloabable_ticket_pdf')),
+			'aNonces'     => $this->oFunctions->get_ajax_nonces(array('ajax_fetch_downloadable_ticket_pdf')),
 			'ajaxurl'      => admin_url('admin-ajax.php'),
 			'translations' => array
 			(
@@ -160,8 +160,14 @@ class TPFW_Ticket_WC_MyAccount
 	 */
 	public function myaccount_ticket_tab_content()
 	{
-		$aUserTickets 			= $this->get_user_ticket_orders(get_current_user_id());
-		$aUserTimeslotTickets 	= $this->get_user_timeslot_ticket_orders(get_current_user_id());
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page selector.
+		$iTicketPage = max(1, min(100000, absint(wp_unslash($_GET['tpfw_ticket_page'] ?? 1))));
+		$iOffset = ($iTicketPage - 1) * 20;
+		$aUserTickets = $this->get_user_ticket_orders(get_current_user_id(), 21, $iOffset);
+		$aUserTimeslotTickets = $this->get_user_timeslot_ticket_orders(get_current_user_id(), 21, $iOffset);
+		$bMoreTickets = count($aUserTickets) > 20 || count($aUserTimeslotTickets) > 20;
+		$aUserTickets = array_slice($aUserTickets, 0, 20);
+		$aUserTimeslotTickets = array_slice($aUserTimeslotTickets, 0, 20);
 
 		$aGeneralSettings          = get_option('tpfw_general_settings_options');
 		$sTimeslotColorAccent      = !empty($aGeneralSettings['sTimeslotColorAccent']) ? $aGeneralSettings['sTimeslotColorAccent'] : '#000000';
@@ -187,7 +193,7 @@ class TPFW_Ticket_WC_MyAccount
 	{
 		global $wpdb;
 		$sTicketTableName = $wpdb->prefix . "tpfw_tickets";
-		$sUserTicketSQL   = $wpdb->prepare('SELECT * FROM %i WHERE user_id = %d AND deleted IS NULL ORDER BY id DESC LIMIT %d OFFSET %d', $sTicketTableName, $iUserID, $iLimit, $iOffset);
+		$sUserTicketSQL   = $wpdb->prepare('SELECT * FROM %i WHERE user_id = %d AND deleted IS NULL ORDER BY created DESC, id DESC LIMIT %d OFFSET %d', $sTicketTableName, $iUserID, $iLimit, $iOffset);
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUserTicketSQL is the return value of $wpdb->prepare() above.
         return $wpdb->get_results($sUserTicketSQL);		
 	}
@@ -206,7 +212,7 @@ class TPFW_Ticket_WC_MyAccount
 	{
 		global $wpdb;
 		$sTicketTableName = $wpdb->prefix . "tpfw_timeslot_tickets";
-		$sUserTicketSQL   = $wpdb->prepare('SELECT * FROM %i WHERE user_id = %d AND deleted IS NULL ORDER BY id DESC LIMIT %d OFFSET %d', $sTicketTableName, $iUserID, $iLimit, $iOffset);
+		$sUserTicketSQL   = $wpdb->prepare('SELECT * FROM %i WHERE user_id = %d AND deleted IS NULL ORDER BY created DESC, id DESC LIMIT %d OFFSET %d', $sTicketTableName, $iUserID, $iLimit, $iOffset);
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUserTicketSQL is the return value of $wpdb->prepare() above.
         return $wpdb->get_results($sUserTicketSQL);		
 	}
@@ -220,11 +226,11 @@ class TPFW_Ticket_WC_MyAccount
      *
      * @return void
      */
-    public function ajax_fetch_downloabable_ticket_pdf_callback()
+    public function ajax_fetch_downloadable_ticket_pdf_callback()
     {
         $response = array();
         $response['sMessage'] = __('Something went wrong', 'tickets-passes-for-woocommerce');
-        check_ajax_referer('tpfw_ajax_fetch_downloabable_ticket_pdf', 'security');
+        check_ajax_referer('tpfw_ajax_fetch_downloadable_ticket_pdf', 'security');
 
         $wp_current_user = wp_get_current_user();
         if(!$wp_current_user->exists())

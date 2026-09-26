@@ -78,12 +78,13 @@ jQuery(document).ready(function()
                             let tabsHtml = '';
                             let contentHtml = '';
 
-                            oResult.data.aGuestPassURL.forEach((url, index) => 
+                            oResult.data.aGuestPassURL.forEach((url, index) =>
                             {
                                 let isActive = index === 0 ? 'active' : '';
+                                let sPassLabel = translations.sPassLabel.replace('%d', index + 1);
                                 tabsHtml += `
                                     <div class="modal-tab ${isActive}" data-tab="${index}">
-                                        Pass ${index + 1}
+                                        ${sPassLabel}
                                     </div>
                                 `;
                                 contentHtml += `
@@ -91,10 +92,10 @@ jQuery(document).ready(function()
                                         <div class="modal-pass-card">
                                             <div class="modal-pass-card-header">
                                                 <span class="modal-pass-card-kicker">${translations.sGuestPass}</span>
-                                                <span class="modal-pass-card-name">Pass ${index + 1}</span>
+                                                <span class="modal-pass-card-name">${sPassLabel}</span>
                                             </div>
                                             <div class="modal-pass-card-qr">
-                                                <img class="modal-guest-qrcode" src="${url}" alt="Guest Pass QR ${index + 1}">
+                                                <img class="modal-guest-qrcode" src="${url}" alt="${translations.sGuestPassQRAlt.replace('%d', index + 1)}">
                                             </div>
                                             <div class="modal-pass-card-id">${translations.sGuestPassID}: ${oResult.data.aGuestPassID[index]}</div>
                                         </div>
@@ -341,7 +342,7 @@ jQuery(document).ready(function()
         let oThisWrapper    = jQuery(oThis).closest('.pass-container');
         let oFileInput      = jQuery(oThisWrapper).find('.fileinput-image').first();
         let oImageContainer = jQuery(oThisWrapper).find('.pass-image').find('img').first();
-        jQuery(oImageContainer).attr('src', tpfwParamsPassWcMyaccount.sAVatarPlaceholder);
+        jQuery(oImageContainer).attr('src', tpfwParamsPassWcMyaccount.sAvatarPlaceholder);
         jQuery(oThisWrapper).find('.select-btn').show();
         jQuery(oThisWrapper).find('.remove-btn').hide();
         jQuery(oThisWrapper).find('.upload-btn').hide();

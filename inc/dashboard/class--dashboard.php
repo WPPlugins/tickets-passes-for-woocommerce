@@ -135,17 +135,19 @@ abstract class TPFW_Dashboard
 		}
 
 		$oTable = new $this->sTableClass($this->oFunctions, $this);
-		$sCSV   = $this->oFunctions->str_putcsv($oTable->get_export_rows());
 
 		nocache_headers();
 		header('Content-Type: text/csv; charset=utf-8');
 		header('Content-Disposition: attachment; filename="' . sanitize_file_name($this->sSlug . '-' . gmdate('Y-m-d', current_time('timestamp'))) . '.csv"');
-		header('Content-Length: ' . strlen($sCSV));
 
 		// Anything already buffered would be prepended to the file and corrupt it.
 		while(ob_get_level() > 0) { ob_end_clean(); }
 
-		echo $sCSV; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- text/csv body from str_putcsv(), which quotes every field and neutralises formula-leading cells; HTML escaping would corrupt it.
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- output stream has no WP_Filesystem equivalent.
+		$fh = fopen('php://output', 'w');
+		$oTable->stream_export_csv($fh);
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the php://output download stream opened above; WP_Filesystem has no stream API.
+		fclose($fh);
 		exit;
 	}
 
@@ -162,10 +164,9 @@ abstract class TPFW_Dashboard
 	/**
 	 * Renders one row's printable PDF and hands it over, when a Download link was followed.
 	 *
-	 * The same PDF the holder gets from My Account, built by the same helper - it is rendered on
-	 * demand and cached in the uploads folder, so the first click on a row costs a render and
-	 * every later one does not. The browser is then pointed at the file's own URL, where
-	 * TPFW_File_Access streams it as an attachment.
+	 * The same PDF the holder gets from My Account, built by the same helper and rendered fresh
+	 * on every click. The browser is then pointed at the file's own URL, where TPFW_File_Access
+	 * streams it as an attachment.
 	 *
 	 * A plain link rather than the AJAX the row's other actions use, because a file cannot come
 	 * back through admin-ajax as a row patch, and there is nothing on the row to patch anyway.
@@ -358,11 +359,13 @@ abstract class TPFW_Dashboard
 	}
 
 	/**
-	 * Re-sends an existing row's email to the account that owns it.
+	 * Re-sends an existing row's email to the account that owns it, or for a guest-checkout
+	 * row to its order's billing email.
 	 *
 	 * The owner and order come from the row, never from the request, so a resend can only ever
-	 * go to the account the ticket belongs to. Does nothing if the admin has not configured a
-	 * resend template, rather than sending an empty email.
+	 * go to the account the ticket belongs to, or to the address its order was placed with.
+	 * Does nothing if the admin has not configured a resend template, rather than sending an
+	 * empty email.
 	 *
 	 * @return void
 	 */
@@ -378,31 +381,50 @@ abstract class TPFW_Dashboard
 			wp_send_json_error(array('sMessage' => __('No matching row found for the provided Nano ID', 'tickets-passes-for-woocommerce')));
 		}
 
-		$oUser = get_user_by('ID', (int) $oRow->user_id);
-		if(!$oUser)
+		// A guest-checkout row has no account (user_id 0), so it goes where that order's own
+		// emails went: its billing address. Both addresses come from stored records, never from
+		// the request; tpfw_custom_email() refuses anything that does not validate as an email.
+		if((int) $oRow->user_id === 0)
 		{
-			wp_send_json_error(array('sMessage' => __('User with the given ID, was not found', 'tickets-passes-for-woocommerce')));
+			$oOrder = wc_get_order((int) $oRow->order_id);
+			$sEmail = $oOrder ? (string) $oOrder->get_billing_email() : '';
+			if(!is_email($sEmail))
+			{
+				wp_send_json_error(array('sMessage' => __('This item was bought as a guest, and its order has no valid billing email to send to', 'tickets-passes-for-woocommerce')));
+			}
+		}
+		else
+		{
+			$oUser = get_user_by('ID', (int) $oRow->user_id);
+			if(!$oUser)
+			{
+				wp_send_json_error(array('sMessage' => __('User with the given ID, was not found', 'tickets-passes-for-woocommerce')));
+			}
+			$sEmail = $oUser->user_email;
 		}
 
-		$mError = $this->send_row_email($oRow, $oUser);
+		$mError = $this->send_row_email($oRow, $sEmail);
 		if($mError !== true)
 		{
 			wp_send_json_error(array('sMessage' => $mError));
 		}
 
 		/* translators: %s: email address the ticket or pass was sent to */
-		$response['sMessage'] = sprintf(__('Successfully resent to %s', 'tickets-passes-for-woocommerce'), $oUser->user_email);
+		$response['sMessage'] = sprintf(__('Successfully resent to %s', 'tickets-passes-for-woocommerce'), $sEmail);
 		wp_send_json_success($response);
 	}
 
 	/**
-	 * Sends the configured resend email for one row to one account.
+	 * Sends the configured resend email for one row to one address.
 	 *
-	 * @param object  $oRow  Row from the table.
-	 * @param WP_User $oUser Recipient.
+	 * The address is the callers' to resolve from stored records (the holder's account, or a
+	 * guest order's billing email); the mailer rejects one that does not validate.
+	 *
+	 * @param object $oRow   Row from the table.
+	 * @param string $sEmail Recipient address.
 	 * @return true|string True when the mailer accepted it, otherwise the translated reason.
 	 */
-	protected function send_row_email($oRow, $oUser)
+	protected function send_row_email($oRow, $sEmail)
 	{
 		$oOrder = wc_get_order((int) $oRow->order_id);
 		if(!$oOrder)
@@ -424,13 +446,21 @@ abstract class TPFW_Dashboard
 			return __('Email Message was empty, so no email was send', 'tickets-passes-for-woocommerce');
 		}
 
+		// The body is HTML and keeps its escaped values; the subject is plain text, so its
+		// values are decoded back from entities such as &#039; that WooCommerce's own
+		// subject filter leaves untouched (it decodes without ENT_QUOTES).
 		foreach($this->build_resend_replacements($oOrder, $oRow, $oProduct) as $sKey => $sValue)
 		{
 			$sBody    = str_replace($sKey, $sValue, $sBody);
-			$sSubject = str_replace($sKey, $sValue, $sSubject);
+			$sSubject = str_replace($sKey, wp_specialchars_decode($sValue, ENT_QUOTES), $sSubject);
 		}
 
-		$this->oFunctions->tpfw_custom_enmail($oUser->user_email, $sSubject, wp_kses_post($sBody), array('Content-Type: text/html; charset=UTF-8'));
+		// The mailer's answer is the result: ignoring it reported "Successfully resent" (and
+		// "Transferred and emailed") for mail that never left.
+		if(!$this->oFunctions->tpfw_custom_email($sEmail, $sSubject, wp_kses_post($sBody), array('Content-Type: text/html; charset=UTF-8')))
+		{
+			return __('The mailer did not accept the message - check the site\'s email settings.', 'tickets-passes-for-woocommerce');
+		}
 		return true;
 	}
 
@@ -473,7 +503,16 @@ abstract class TPFW_Dashboard
 		}
 
 		$oOldUser = get_user_by('ID', (int) $oRow->user_id);
-		$wpdb->query($wpdb->prepare('UPDATE %i SET user_id = %d, updated = %s WHERE nano_id = %s', $sTable, $oNewUser->ID, current_time('mysql'), $sNanoID));
+		$iChanged = $wpdb->query($wpdb->prepare(
+			'UPDATE %i SET user_id = %d, updated = %s WHERE nano_id = %s AND user_id = %d AND deleted IS NULL',
+			$sTable, $oNewUser->ID, current_time('mysql'), $sNanoID, (int)$oRow->user_id
+		));
+		if($iChanged !== 1)
+		{
+			wp_send_json_error(array('sMessage' => $iChanged === false
+				? __('Transfer could not be saved. Please try again.', 'tickets-passes-for-woocommerce')
+				: __('This item changed while you were transferring it. Refresh and try again.', 'tickets-passes-for-woocommerce')));
+		}
 
 		$sOld   = $oOldUser ? sprintf('%s (#%d)', $oOldUser->user_email, $oOldUser->ID) : sprintf('#%d', (int) $oRow->user_id);
 		$sNew   = sprintf('%s (#%d)', $oNewUser->user_email, $oNewUser->ID);
@@ -490,7 +529,7 @@ abstract class TPFW_Dashboard
 		}
 
 		$oRow->user_id = $oNewUser->ID;
-		$mMail         = $this->send_row_email($oRow, $oNewUser);
+		$mMail         = $this->send_row_email($oRow, $oNewUser->user_email);
 
 		$response['sMessage']     = $mMail === true
 			/* translators: %s: new holder's email address */
@@ -866,17 +905,16 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	}
 
 	/**
-	 * Batched lookups for one page of rows: check-in counts, orders, and primed product/user caches.
+	 * Batched lookups for one page of rows: check-in counts and primed product/user caches.
 	 *
 	 * @param array $aResults Database rows.
-	 * @return array aStatisticCounts, aOrders, sDateTimeFormat, sDateOnlyFormat, sTimeOnlyFormat, iNow.
+	 * @return array aStatisticCounts, sDateTimeFormat, sDateOnlyFormat, sTimeOnlyFormat, iNow.
 	 */
 	protected function get_row_context($aResults)
 	{
 		global $wpdb;
 		$aCtx = array(
 			'aStatisticCounts' => array(),
-			'aOrders'          => array(),
 			'sDateTimeFormat'  => $this->oFunctions->get_datetime_format('datetime'),
 			'sDateOnlyFormat'  => $this->oFunctions->get_datetime_format('date'),
 			'sTimeOnlyFormat'  => $this->oFunctions->get_datetime_format('time'),
@@ -894,15 +932,6 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 			);
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
 			$aCtx['aStatisticCounts'] = wp_list_pluck($wpdb->get_results($oPrepared), 'used_count', 'nano_id_fk');
-		}
-
-		$aOrderIDs = array_filter(array_map('intval', wp_list_pluck($aResults, 'order_id')));
-		if(!empty($aOrderIDs))
-		{
-			foreach(wc_get_orders(array('id__in' => array_unique($aOrderIDs), 'limit' => -1)) as $oOrder)
-			{
-				$aCtx['aOrders'][$oOrder->get_id()] = $oOrder;
-			}
 		}
 
 		$aProductIDs = array_filter(array_map('intval', wp_list_pluck($aResults, 'product_id')));
@@ -953,34 +982,38 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	}
 
 	/**
-	 * Every row the current search and status filter select, as plain-text CSV records.
+	 * Streams the filtered rows in fixed batches, including their bounded related context.
 	 *
-	 * Deliberately unpaginated - the point of the export is the whole filtered set, not the page
-	 * being looked at. Reuses build_where() and build_order_by() so the file cannot drift from
-	 * what the screen shows.
-	 *
-	 * ponytail: builds the whole file in memory, and get_row_context() loads every matching order
-	 * through wc_get_orders(). Fine for the thousands of rows a venue accumulates; a shop with
-	 * tens of thousands should stream instead - fputcsv() straight to php://output, fetching the
-	 * rows and their context in batches.
-	 *
-	 * @return array List of associative rows; the first row's keys become the CSV header.
+	 * @param resource $fh Open file handle to write the CSV to.
+	 * @return void
 	 */
-	public function get_export_rows()
+	public function stream_export_csv($fh)
 	{
 		global $wpdb;
 		$sFrom = $wpdb->prepare(' FROM %i t', $wpdb->prefix . $this->sTable);
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- assembled from $wpdb->prepare() fragments and safelisted identifiers, exactly as prepare_items() does.
-		$aResults = (array) $wpdb->get_results('SELECT t.*' . $sFrom . $this->build_where() . $this->build_order_by());
-		$aCtx     = $this->get_row_context($aResults);
-
-		$aRows = array();
-		foreach($aResults as $oResult)
+		$sWhere = $this->build_where();
+		$sOrder = $this->build_order_by();
+		$bHeaderWritten = false;
+		for($iOffset = 0; ; $iOffset += 100)
 		{
-			foreach($this->export_rows_for($oResult, $aCtx) as $aRow) { $aRows[] = $aRow; }
+			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- assembled from $wpdb->prepare() fragments and safelisted identifiers, as in prepare_items().
+			$aResults = $wpdb->get_results('SELECT t.*' . $sFrom . $sWhere . $sOrder . $wpdb->prepare(' LIMIT %d, %d', $iOffset, 100));
+			if(!is_array($aResults) || !$aResults) break;
+			$aCtx = $this->get_row_context($aResults);
+			foreach($aResults as $oResult)
+			{
+				foreach($this->export_rows_for($oResult, $aCtx) as $aRow)
+				{
+					if(!$bHeaderWritten)
+					{
+						fputcsv($fh, array_keys($aRow), ',', '"', '');
+						$bHeaderWritten = true;
+					}
+					$this->oFunctions->write_csv_row($fh, $aRow);
+				}
+			}
+			if(count($aResults) < 100) break;
 		}
-		return $aRows;
 	}
 
 	/**
@@ -1020,8 +1053,9 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 			__('Product ID', 'tickets-passes-for-woocommerce')     => (int) $oResult->product_id,
 			__('Product', 'tickets-passes-for-woocommerce')        => $oProduct ? wp_strip_all_tags($oProduct->get_name()) : '',
 			__('Order ID', 'tickets-passes-for-woocommerce')       => (int) $oResult->order_id,
-			__('Valid from', 'tickets-passes-for-woocommerce')     => gmdate($sFormat, strtotime($oResult->valid_from)),
-			__('Valid to', 'tickets-passes-for-woocommerce')       => gmdate($sFormat, strtotime($oResult->valid_to)),
+			// Empty for a guest pass whose holder has not checked in yet.
+			__('Valid from', 'tickets-passes-for-woocommerce')     => empty($oResult->valid_from) ? '' : gmdate($sFormat, strtotime($oResult->valid_from)),
+			__('Valid to', 'tickets-passes-for-woocommerce')       => empty($oResult->valid_to) ? '' : gmdate($sFormat, strtotime($oResult->valid_to)),
 			__('Check-ins', 'tickets-passes-for-woocommerce')      => $iUses,
 			__('Max uses', 'tickets-passes-for-woocommerce')       => (int) $oResult->max_uses,
 			__('Created', 'tickets-passes-for-woocommerce')        => gmdate($sFormat, strtotime($oResult->created)),
@@ -1171,7 +1205,7 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 			'user_id'     => '<a target="_blank" href="' . esc_url(get_edit_user_link($oResult->user_id)) . '">' . esc_html($oResult->user_id) . '</a>',
 			'nano_id'     => $this->oFunctions->get_truncated_id_html($oResult->nano_id),
 			'status'      => $sStatus,
-			'valid'       => $this->oFunctions->get_stacked_datetime_html($aCtx['sDateOnlyFormat'], $aCtx['sTimeOnlyFormat'], $oResult->valid_from, __('Valid to', 'tickets-passes-for-woocommerce') . ': ' . gmdate($aCtx['sDateTimeFormat'], strtotime($oResult->valid_to))),
+			'valid'       => empty($oResult->valid_from) ? '&mdash;' : $this->oFunctions->get_stacked_datetime_html($aCtx['sDateOnlyFormat'], $aCtx['sTimeOnlyFormat'], $oResult->valid_from, __('Valid to', 'tickets-passes-for-woocommerce') . ': ' . gmdate($aCtx['sDateTimeFormat'], strtotime($oResult->valid_to))),
 			'checkins'    => esc_html($iUses . ' / ' . $oResult->max_uses),
 			'product_id'  => '<a target="_blank" class="tpfw-product-link" title="' . esc_attr($sProductName) . '" href="' . esc_url(admin_url('post.php?post=' . (int) $oResult->product_id . '&action=edit')) . '">' . esc_html($sProductName) . '</a>',
 			'order_id'    => '<a target="_blank" href="' . esc_url($this->oFunctions->get_order_edit_url($oResult->order_id)) . '">#' . esc_html($oResult->order_id) . '</a>',

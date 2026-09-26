@@ -24,6 +24,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
 	protected $sStatsTable   = 'tpfw_pass_stats';
 	protected $sMetaPrefix   = '_tpfw_pass_';
 	protected $sProductClass = 'TPFW_Product_Pass';
+	protected $sLineIDMetaPrefix = 'tpfw_pass_id_';
 
 	/**
 	 * True while tpfw_annual_pass_add_to_cart_action() is adding the per-person lines, so the
@@ -53,16 +54,24 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
 		add_action('woocommerce_add_to_cart',                       array($this, 'tpfw_annual_pass_add_to_cart_action'),         10, 6);
 		add_filter('woocommerce_get_item_data',                     array($this, 'tpfw_cart_display_meta_data'),                 10, 2);
 		add_action('woocommerce_checkout_create_order_line_item',   array($this, 'tpfw_add_pass_meta_to_order_line'),            10, 4);
+		// Re-checked at checkout too, so a date or sales window that has passed since add-to-cart is not paid for.
+		add_action('woocommerce_check_cart_items',                  array($this, 'tpfw_revalidate_pass_cart_items'));
 		// One pass per line - the quantity is expressed by the number of person rows instead.
-		add_filter('woocommerce_is_sold_individually',              array($this, 'wc_remove_quantity_field_from_cart'),         10, 2);
+		add_filter('woocommerce_is_sold_individually',              array($this, 'wc_force_pass_sold_individually'),         10, 2);
 
-		add_action('woocommerce_order_status_completed',            array($this, 'order_completed'),   10, 1);
+		// Issued when the gateway confirms payment, and again (a no-op for lines already issued)
+		// when the order is marked completed - the latter is how an unpaid checkout is issued.
+		add_action('woocommerce_payment_complete',                  array($this, 'order_completed'),   10, 1);
+		add_action('woocommerce_order_status_completed',            array($this, 'order_completed'),   1, 1);
+		add_action('tpfw_retry_gift_pass_email',                    array($this, 'retry_gift_pass_email'), 10, 2);
 
 		// Cancelled / refunded / failed must all revoke the pass, otherwise a refunded customer
 		// keeps a scannable QR code. cancel_annual_pass() is idempotent.
 		add_action('woocommerce_order_status_cancelled',            array($this, 'order_cancelled'),   10, 1);
 		add_action('woocommerce_order_status_refunded',             array($this, 'order_cancelled'),   10, 1);
 		add_action('woocommerce_order_status_failed',               array($this, 'order_cancelled'),   10, 1);
+		// A refund of the line's quantity (always 1 for a pass) revokes it; an amount-only refund does not.
+		add_action('woocommerce_order_refunded',                    array($this, 'order_refunded'),    10, 2);
 
 		// Product type registration and the admin product-data UI.
 		add_filter('product_type_selector',                         array($this, 'tpfw_add_custom_tpfw_pass_product_type'));
@@ -584,8 +593,12 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
 	 *
 	 * One pass per order line - the quantity is expressed as separate lines, one per person, by
 	 * tpfw_annual_pass_add_to_cart_action(). If a row already exists for this product/order/line
-	 * it is un-deleted and its check-in history cleared rather than a second pass being minted,
-	 * so a completed -> refunded -> completed cycle keeps the customer's original QR code valid.
+	 * it is un-deleted rather than a second pass being minted, so a completed -> refunded ->
+	 * completed cycle keeps the customer's original QR code valid. Check-in history is cleared
+	 * only when the row was cancelled before this call; a live pass (admin "Create") keeps it.
+	 *
+	 * Untrusted: the line's gift email, names and start date (customer input at checkout) -
+	 * the email passes FILTER_VALIDATE_EMAIL, and every value reaches SQL only via prepare().
 	 *
 	 * When the line carries an 'email' meta the pass is a gift: the recipient is looked up (or
 	 * created) from that address and stored in user_id, while the buyer stays in user_payer_id,
@@ -633,6 +646,13 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
         if(!empty($aExistsResult))
         {
             $oExistsResult                 = $aExistsResult[0];
+            if(!empty($oExistsResult->manual_cancelled_at))
+            {
+                return array(
+                    'sMessage' => __('This pass was cancelled on the Passes screen. Press Reset there to issue it again.', 'tickets-passes-for-woocommerce'),
+                    'bStatus'  => false,
+                );
+            }
             $iProductID                    = $oExistsResult->product_id;
             $sPassTableName          = $wpdb->prefix . "tpfw_pass";
             $sPassStatisticTableName = $wpdb->prefix . "tpfw_pass_stats";
@@ -643,111 +663,86 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             // minting a fresh set.
             $sUpdatePassSQL 		        = $wpdb->prepare('	UPDATE %i
                                                                     SET deleted = null, updated = %s
-                                                                    WHERE nano_id = %s OR parent_nano_id_fk = %s', $sPassTableName, $sCurrentDatetime, $oExistsResult->nano_id, $oExistsResult->nano_id);
+                                                                    WHERE (nano_id = %s OR parent_nano_id_fk = %s) AND manual_cancelled_at IS NULL', $sPassTableName, $sCurrentDatetime, $oExistsResult->nano_id, $oExistsResult->nano_id);
                                                                 
             $sPassStatisticDeleteSQL 		= $wpdb->prepare('	DELETE FROM %i
                                                                     WHERE nano_id_fk = %s', $sPassStatisticTableName, $oExistsResult->nano_id);
 
             $sGuestPassStatisticDeleteSQL 		= $wpdb->prepare('	DELETE FROM %i
-                                                                    WHERE nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s)', $sPassStatisticTableName, $sPassTableName, $oExistsResult->nano_id);
+                                                                    WHERE nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s AND manual_cancelled_at IS NULL)', $sPassStatisticTableName, $sPassTableName, $oExistsResult->nano_id);
 
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdatePassSQL is the return value of $wpdb->prepare() above.
-            $wpdb->get_results($sUpdatePassSQL);
-            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sPassStatisticDeleteSQL is the return value of $wpdb->prepare() above.
-            $wpdb->get_results($sPassStatisticDeleteSQL);
-            // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sGuestPassStatisticDeleteSQL is the return value of $wpdb->prepare() above.
-            $wpdb->get_results($sGuestPassStatisticDeleteSQL);
+            if($wpdb->query($sUpdatePassSQL) === false)
+            {
+                return array('sMessage' => __('Pass restoration failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+            }
+            // Only a pass that was cancelled before this call gets a fresh start. The order
+            // screen's Create forces this path for passes that are still live, and wiping their
+            // check-ins there would hand a used-up pass all its visits back. Read from the row
+            // loaded above, so a retry after the un-delete leaves the (soft-deleted) rows alone.
+            if(!empty($oExistsResult->deleted))
+            {
+                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sPassStatisticDeleteSQL is the return value of $wpdb->prepare() above.
+                if($wpdb->query($sPassStatisticDeleteSQL) === false)
+                {
+                    // The pass was already un-deleted above, so a retry no longer sees it as
+                    // cancelled and will skip this reset - pressing Create again will not help.
+                    return array('sMessage' => __('Pass usage reset failed after the pass was restored; it is no longer cancelled, so pressing Create again will not repeat this step. Clear its check-in history manually if needed.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+                }
+                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sGuestPassStatisticDeleteSQL is the return value of $wpdb->prepare() above.
+                if($wpdb->query($sGuestPassStatisticDeleteSQL) === false)
+                {
+                    // Same as above: the pass is no longer cancelled, so a retry will not repeat this reset.
+                    return array('sMessage' => __('Guest pass usage reset failed after the pass was restored; it is no longer cancelled, so pressing Create again will not repeat this step. Clear its check-in history manually if needed.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+                }
+            }
 
-            $oOrderItem->update_meta_data('tpfw_pass_id_1', $oExistsResult->nano_id);                                            
-            $oOrderItem->save();
+            $aLiveIDs = $wpdb->get_col($wpdb->prepare(
+                'SELECT nano_id FROM %i WHERE parent_nano_id_fk IS NULL AND product_id = %d AND order_id = %d AND order_line_id = %d AND deleted IS NULL;',
+                $sPassTableName, $oOrderItem->get_product_id(), $iOrderID, $oOrderItem->get_id()
+            ));
+            if(!is_array($aLiveIDs) || $aLiveIDs !== array($oExistsResult->nano_id)
+                || !$this->oFunctions->write_scanner_qr($iProductID, 'pass', $oExistsResult->nano_id))
+            {
+                return array('sMessage' => __('Pass restoration is incomplete; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+            }
+            $aGuestIDs = $wpdb->get_col($wpdb->prepare(
+                'SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s AND deleted IS NULL;',
+                $sPassTableName, $oExistsResult->nano_id
+            ));
+            if(!is_array($aGuestIDs)) return array('sMessage' => __('Guest pass verification failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+            foreach($aGuestIDs as $sGuestID)
+            {
+                if(!$this->oFunctions->write_scanner_qr($iProductID, 'guestpass', $sGuestID))
+                {
+                    return array('sMessage' => __('Guest pass QR generation failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+                }
+            }
 
-            $this->oFunctions->write_scanner_qr($iProductID, 'pass', $oExistsResult->nano_id);
+            $oOrderItem->update_meta_data('tpfw_pass_id_1', $oExistsResult->nano_id);
+            if($oOrderItem->save() === false) return array('sMessage' => __('Pass metadata could not be saved; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
         }
         else
         {            
-            $oCustomerUser    = get_user_by('ID', $iCustomerID);
             $sGeneratedNanoID = $this->oFunctions->generateNanoId();
-            $iUserID          = $iCustomerID;
-            if($oOrderItem->get_meta('tpfw_email') !== null && $oOrderItem->get_meta('tpfw_email') != "" && filter_var($oOrderItem->get_meta('tpfw_email'), FILTER_VALIDATE_EMAIL))
+            $iUserID = $iCustomerID;
+            $sGiftEmail = $oOrderItem->get_meta('tpfw_email');
+            if(is_string($sGiftEmail) && filter_var($sGiftEmail, FILTER_VALIDATE_EMAIL))
             {
-                $oUser   = $this->oFunctions->get_pass_user($oOrderItem->get_meta('tpfw_email'));
-                // get_pass_user() returns false when wp_create_user() fails; the pass then goes to
-                // the buyer rather than being inserted with user_id 0 and a "new user" email with
-                // no password in it.
+                $oUser = $this->oFunctions->get_pass_user($sGiftEmail);
                 if($oUser === false)
                 {
-                    return array(
-                        'sMessage' => __('Could not create a customer account for the gifted pass recipient', 'tickets-passes-for-woocommerce') . ': ' . $oOrderItem->get_meta('tpfw_email'),
-                        'bStatus'  => false,
-                    );
+                    return array('sMessage' => __('Could not create a customer account for the gifted pass recipient', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
                 }
-                $iUserID = $oUser['iUserID'];
+                $iUserID = (int)$oUser['iUserID'];
                 if(!$oUser['bUserExisted'])
-                {			                    
-                    $aReplacementText                   = $this->oFunctions->gifted_pass_email_new_user_replacement(wc_get_order($iOrderID), $sGeneratedNanoID, $oOrderItem->get_name(), $oOrderItem, $oOrderItem->get_meta('tpfw_email'), $oUser['sSetPasswordURL']);
-                    $aSettingsOptions                   = get_option('tpfw_email_settings_options', array());
-                    $gifted_pass_email_new_user_message = $this->oFunctions->get_email_setting('gifted_pass_email_new_user', 'message');
-                    $gifted_pass_email_new_user_subject = $this->oFunctions->get_email_setting('gifted_pass_email_new_user', 'subject');
-                    $sEmail                             = $oOrderItem->get_meta('tpfw_email');
-                    $sMessage                           = '';
-    
-                    ob_start();
-                    if($gifted_pass_email_new_user_message != "" && $gifted_pass_email_new_user_subject)
+                {
+                    // A failed issuance can be retried after the account was created. Keep
+                    // the welcome-template choice so the recipient still gets a setup link.
+                    $oOrderItem->update_meta_data('_tpfw_gift_new_account_id', $iUserID);
+                    if($oOrderItem->save() === false)
                     {
-                        foreach($aReplacementText as $sReplacementKey => $sReplacementText)
-                        {
-                            $gifted_pass_email_new_user_message  = str_replace($sReplacementKey, $sReplacementText, $gifted_pass_email_new_user_message);
-                            $gifted_pass_email_new_user_subject  = str_replace($sReplacementKey, $sReplacementText, $gifted_pass_email_new_user_subject);
-                        }
-                        echo wp_kses_post($gifted_pass_email_new_user_message);
-                    }			
-                    $sMessage = ob_get_clean();
-
-                    // A missing/unconfigured email template must not block the pass
-                    // itself from being created - just skip sending the notification.
-                    if($sMessage != "" && $sMessage != null && $sMessage != false)
-                    {
-                        $aHeaders = array(
-                            'Content-Type: text/html; charset=UTF-8',
-                        );
-
-                        $this->oFunctions->tpfw_custom_enmail($sEmail, $gifted_pass_email_new_user_subject, $sMessage, $aHeaders);
-                    }
-                }
-                // $oCustomerUser is false on a guest order (customer id 0), so its email has to be
-                // read defensively - dereferencing it fatalled the whole order-completed hook and
-                // left the pass uncreated. A guest buyer can never be the recipient, so treating
-                // the address as "different" and sending the notification is the correct fallback.
-                else if($oUser['bUserExisted'] && $oOrderItem->get_meta('tpfw_email') != ($oCustomerUser ? $oCustomerUser->user_email : ''))
-                {                    
-                    $aReplacementText                        = $this->oFunctions->gifted_pass_email_existing_user_replacement(wc_get_order($iOrderID), $sGeneratedNanoID, $oOrderItem->get_name(), $oOrderItem);
-                    $aSettingsOptions                        = get_option('tpfw_email_settings_options', array());
-                    $gifted_pass_email_existing_user_message = $this->oFunctions->get_email_setting('gifted_pass_email_existing_user', 'message');
-                    $gifted_pass_email_existing_user_subject = $this->oFunctions->get_email_setting('gifted_pass_email_existing_user', 'subject');
-                    $sEmail                                  = $oOrderItem->get_meta('tpfw_email');                    
-                    $sMessage                                = '';
-    
-                    ob_start();
-                    if($gifted_pass_email_existing_user_message != "" && $gifted_pass_email_existing_user_subject)
-                    {
-                        foreach($aReplacementText as $sReplacementKey => $sReplacementText)
-                        {
-                            $gifted_pass_email_existing_user_message  = str_replace($sReplacementKey, $sReplacementText, $gifted_pass_email_existing_user_message);
-                            $gifted_pass_email_existing_user_subject  = str_replace($sReplacementKey, $sReplacementText, $gifted_pass_email_existing_user_subject);
-                        }
-                        echo wp_kses_post($gifted_pass_email_existing_user_message);
-                    }			
-                    $sMessage = ob_get_clean();
-
-                    // A missing/unconfigured email template must not block the pass
-                    // itself from being created - just skip sending the notification.
-                    if($sMessage != "" && $sMessage != null && $sMessage != false)
-                    {
-                        $aHeaders = array(
-                            'Content-Type: text/html; charset=UTF-8',
-                        );
-
-                        $this->oFunctions->tpfw_custom_enmail($sEmail, $gifted_pass_email_existing_user_subject, $sMessage, $aHeaders);
+                        return array('sMessage' => __('Gift recipient account state could not be saved; press Create to retry.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
                     }
                 }
             }
@@ -788,20 +783,169 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                 )            
             );        
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oCreatePassPrepared is the return value of $wpdb->prepare() above.
-            $wpdb->query($oCreatePassPrepared);
-            
-            $oOrderItem->update_meta_data('tpfw_pass_id_1', $sGeneratedNanoID);                                            
-            $oOrderItem->save();
-            
-            $this->oFunctions->write_scanner_qr($oOrderItem->get_product_id(), 'pass', $sGeneratedNanoID);
+            if($wpdb->query($oCreatePassPrepared) === false)
+            {
+                // A row that was never written must not get a nano id on the line or a QR code.
+                return array(
+                    'sMessage' => __('The pass could not be written to the database - nothing was issued for this line', 'tickets-passes-for-woocommerce'),
+                    'bStatus'  => false,
+                );
+            }
+
+            $aLiveIDs = $wpdb->get_col($wpdb->prepare(
+                'SELECT nano_id FROM %i WHERE parent_nano_id_fk IS NULL AND product_id = %d AND order_id = %d AND order_line_id = %d AND deleted IS NULL;',
+                $wpdb->prefix . 'tpfw_pass', $oOrderItem->get_product_id(), $iOrderID, $oOrderItem->get_id()
+            ));
+            if(!is_array($aLiveIDs) || $aLiveIDs !== array($sGeneratedNanoID)
+                || !$this->oFunctions->write_scanner_qr($oOrderItem->get_product_id(), 'pass', $sGeneratedNanoID))
+            {
+                return array('sMessage' => __('Pass QR or row verification failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+            }
+            $oOrderItem->update_meta_data('tpfw_pass_id_1', $sGeneratedNanoID);
+            if($oOrderItem->save() === false) return array('sMessage' => __('Pass metadata could not be saved; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
         }
 
     
         
+        $bNotified = $this->maybe_send_gift_notification($iOrderID, $oOrderItem, $oOrderItem->get_meta('tpfw_pass_id_1'));
+        if(!$bNotified) $this->queue_gift_notification($iOrderID, $oOrderItem->get_id());
+
         return array(
-            'sMessage' => __('Pass(\'s) for order line created', 'tickets-passes-for-woocommerce'),
+            'sMessage' => $bNotified
+                ? __('Pass(\'s) for order line created', 'tickets-passes-for-woocommerce')
+                : __('Pass issued; gift notification is queued for retry', 'tickets-passes-for-woocommerce'),
             'bStatus' => true,
         );    
+    }
+
+    /**
+     * Send only after the pass row, QR and order-line ID have all been saved.
+     *
+     * @param int          $iOrderID   Order id the pass line belongs to.
+     * @param WC_Order_Item $oOrderItem Order line carrying the gift email and pass meta.
+     * @param string       $sNanoID    Pass nano id to embed in the email.
+     * @return bool True once sent (or when no notification is due), false to retry later.
+     */
+    private function maybe_send_gift_notification($iOrderID, $oOrderItem, $sNanoID)
+    {
+        $sEmail = $oOrderItem->get_meta('tpfw_email');
+        if(!is_string($sEmail) || !filter_var($sEmail, FILTER_VALIDATE_EMAIL)) return true;
+        if($oOrderItem->get_meta('_tpfw_gift_notification_sent') === $sNanoID) return true;
+
+        $oOrder = wc_get_order($iOrderID);
+        $oRecipient = get_user_by('email', $sEmail);
+        if(!$oOrder || !$oRecipient) return false;
+        $oBuyer = get_user_by('ID', $oOrder->get_user_id());
+        if($oBuyer && strcasecmp($sEmail, $oBuyer->user_email) === 0) return true;
+
+        $bNewAccount = (int)$oOrderItem->get_meta('_tpfw_gift_new_account_id') === (int)$oRecipient->ID;
+        $sTemplate = $bNewAccount ? 'gifted_pass_email_new_user' : 'gifted_pass_email_existing_user';
+        $sSubject = $this->oFunctions->get_email_setting($sTemplate, 'subject');
+        $sMessage = $this->oFunctions->get_email_setting($sTemplate, 'message');
+        if(!$sSubject || !$sMessage) return true;
+
+        if($bNewAccount)
+        {
+            $mResetKey = get_password_reset_key($oRecipient);
+            $sPasswordURL = is_string($mResetKey)
+                ? network_site_url('wp-login.php?action=rp&key=' . rawurlencode($mResetKey) . '&login=' . rawurlencode($oRecipient->user_login), 'login')
+                : wp_lostpassword_url();
+            $aReplacement = $this->oFunctions->gifted_pass_email_new_user_replacement($oOrder, $sNanoID, $oOrderItem->get_name(), $oOrderItem, $sEmail, $sPasswordURL);
+        }
+        else
+        {
+            $aReplacement = $this->oFunctions->gifted_pass_email_existing_user_replacement($oOrder, $sNanoID, $oOrderItem->get_name(), $oOrderItem);
+        }
+        // The message is HTML and keeps its escaped values; the subject is plain text, so its
+        // values are decoded back from entities such as &#039; that WooCommerce's own
+        // subject filter leaves untouched (it decodes without ENT_QUOTES).
+        foreach($aReplacement as $sKey => $sValue)
+        {
+            $sSubject = str_replace($sKey, wp_specialchars_decode($sValue, ENT_QUOTES), $sSubject);
+            $sMessage = str_replace($sKey, $sValue, $sMessage);
+        }
+        if(!$this->oFunctions->tpfw_custom_email($sEmail, $sSubject, wp_kses_post($sMessage), array('Content-Type: text/html; charset=UTF-8')))
+        {
+            return false;
+        }
+        $oOrderItem->update_meta_data('_tpfw_gift_notification_sent', $sNanoID);
+        $oOrderItem->save();
+        return true;
+    }
+
+    /**
+     * Schedules a single retry of the gift notification email, if one is not already pending.
+     *
+     * @param int $iOrderID Order id.
+     * @param int $iLineID  Order line id.
+     * @return void
+     */
+    private function queue_gift_notification($iOrderID, $iLineID)
+    {
+        $aArgs = array((int)$iOrderID, (int)$iLineID);
+        if(!wp_next_scheduled('tpfw_retry_gift_pass_email', $aArgs))
+        {
+            wp_schedule_single_event(time() + 300, 'tpfw_retry_gift_pass_email', $aArgs);
+        }
+    }
+
+    /**
+     * Retry a mailer failure; check the durable entitlement again before sending.
+     *
+     * Untrusted: nothing user-supplied - cron args are cast to int, the item must belong to the
+     * order, and the pass row is re-checked via prepare(). After the fifth failed attempt the
+     * order gets a note and the WooCommerce log an entry, so staff can resend by hand.
+     *
+     * @param int $iOrderID Order id from the scheduled event.
+     * @param int $iLineID  Order line id from the scheduled event.
+     * @return void
+     */
+    public function retry_gift_pass_email($iOrderID, $iLineID)
+    {
+        $iOrderID = (int)$iOrderID;
+        $iLineID  = (int)$iLineID;
+        $oOrder = wc_get_order($iOrderID);
+        $oItem = $oOrder ? $oOrder->get_item($iLineID) : false;
+        if(!$oItem) return;
+        $sNanoID = $oItem->get_meta('tpfw_pass_id_1');
+        if(!$sNanoID) return;
+        $iAttempts = (int)$oItem->get_meta('_tpfw_gift_email_attempts');
+        if($iAttempts >= 5) return;
+        $oItem->update_meta_data('_tpfw_gift_email_attempts', $iAttempts + 1);
+        $oItem->save();
+        global $wpdb;
+        $fnSend = function() use ($wpdb, $iOrderID, $iLineID, $oItem, $sNanoID)
+        {
+            $iLive = (int)$wpdb->get_var($wpdb->prepare(
+                'SELECT COUNT(*) FROM %i WHERE nano_id = %s AND product_id = %d AND order_id = %d AND order_line_id = %d AND deleted IS NULL;',
+                $wpdb->prefix . 'tpfw_pass', $sNanoID, $oItem->get_product_id(), $iOrderID, $iLineID
+            ));
+            if($iLive !== 1) return true;
+            if(!file_exists($this->oFunctions->get_qr_upload_dir() . $sNanoID . '.webp')
+                && !$this->oFunctions->write_scanner_qr($oItem->get_product_id(), 'pass', $sNanoID)) return false;
+            if(!file_exists($this->oFunctions->get_qr_upload_dir() . $sNanoID . '.webp')) return false;
+            return $this->maybe_send_gift_notification($iOrderID, $oItem, $sNanoID);
+        };
+        list($bRan, $bSent) = $this->oFunctions->with_named_lock($wpdb, 'tpfw_issue_' . (int)$iLineID, $fnSend, true);
+        if($bRan && $bSent) return;
+        if($iAttempts + 1 < 5)
+        {
+            $this->queue_gift_notification($iOrderID, $iLineID);
+            return;
+        }
+        $oOrder->add_order_note(sprintf(
+            /* translators: 1: pass id, 2: recipient email address. */
+            __('The gift email for pass %1$s could not be sent to %2$s after 5 retries. Resend it from the Passes screen.', 'tickets-passes-for-woocommerce'),
+            $sNanoID, $oItem->get_meta('tpfw_email')
+        ));
+        $oOrder->save();
+        if(function_exists('wc_get_logger'))
+        {
+            wc_get_logger()->error(
+                wp_json_encode(array('event' => 'gift_pass_email_failed', 'order_id' => $iOrderID, 'line_id' => $iLineID, 'nano_id' => $sNanoID)),
+                array('source' => 'tickets-passes-for-woocommerce')
+            );
+        }
     }
 
     /**
@@ -809,38 +953,42 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
      *
      * Safe to call repeatedly - an already-cancelled line matches nothing and returns early.
      *
+     * Untrusted: nothing user-supplied - ids come from the order; they reach SQL only via prepare().
+     *
      * @param int           $iOrderID    Order id.
-     * @param int           $iCustomerID Purchasing customer's user id, matched against user_payer_id.
+     * @param int           $iCustomerID Unused - kept for the cancel_entry()/shrink_entry() signature.
      * @param WC_Order_Item $oOrderItem  The line item being cancelled.
      * @return array{sMessage:string,bStatus:bool} Result suitable for an order note.
      */
     public function cancel_annual_pass($iOrderID, $iCustomerID, $oOrderItem)
     {
         global $wpdb;
+        // No user predicate. A pass belongs to an order line; user_id is the (gift) holder and
+        // user_payer_id the customer at issue time, and the order's customer can change after
+        // that (WooCommerce links guest orders to accounts, admins reassign orders). Matching on
+        // either left the pass and its guest passes live and reported "already cancelled".
+        // Guest passes follow via parent_nano_id_fk below.
         $oExistsPrepared = $wpdb->prepare(
-            // Filter on user_payer_id (the purchaser), not user_id - create_pass() stores the
-            // purchaser in user_payer_id and, for a gifted pass, the *recipient's* user id (looked
-            // up from the associated email) in user_id. Filtering on user_id with $iCustomerID
-            // (always the purchaser) matched nothing whenever the pass had an associated email
-            // different from the buyer, so cancellation silently found no row to delete.
-            'SELECT * FROM %i WHERE product_id = %d AND order_id = %d AND order_line_id = %d AND user_payer_id = %d AND deleted IS NULL;',
+            'SELECT * FROM %i WHERE parent_nano_id_fk IS NULL AND product_id = %d AND order_id = %d AND order_line_id = %d;',
             array(
 				$wpdb->prefix . 'tpfw_pass',
                 $oOrderItem->get_product_id(),
                 $iOrderID,
-                $oOrderItem->get_id(),
-                $iCustomerID
+                $oOrderItem->get_id()
             )
         );
 		
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oExistsPrepared is the return value of $wpdb->prepare() above.
         $oExistsResult = $wpdb->get_results($oExistsPrepared);
+		if($oExistsResult === false)
+			return array('sMessage' => __('Passes could not be loaded for cancellation.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
 		
         if(empty($oExistsResult))
         {
             return array(
                 'sMessage' => __('Pass for this order line already seems to be cancelled', 'tickets-passes-for-woocommerce'),
-                'bStatus' => false,
+                'bStatus' => true,
+                'bNoop' => true,
             );
         }
 
@@ -852,50 +1000,54 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
         $sPassTableName          = $wpdb->prefix . "tpfw_pass";
         $sPassStatisticTableName = $wpdb->prefix . "tpfw_pass_stats";
         $sGuestPassStatisticTableName  = $sPassStatisticTableName;
+        $bAnyChanged = false;
         foreach($oExistsResult as $iExistResultKey => $oExistResult)
         {
-            $oDeletePassPrepared = $wpdb->prepare(
-                'UPDATE %i
-                 SET deleted = %s
-                 WHERE id = %d',
-                array(
-				$wpdb->prefix . 'tpfw_pass',                 
-                    current_time('mysql'),                                     
-                    $oExistResult->id
-					)            
-				);
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oDeletePassPrepared is the return value of $wpdb->prepare() above.
-			$wpdb->query($oDeletePassPrepared);            
-            
+            $aGuestIDs = $wpdb->get_col($wpdb->prepare('SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s', $sPassTableName, $oExistResult->nano_id));
+            if(!is_array($aGuestIDs))
+                return array('sMessage' => __('Guest passes could not be loaded for cancellation.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
             $sUpdatePassSQL 	= $wpdb->prepare('	UPDATE %i
                                 SET deleted = %s
-                                WHERE nano_id = %s OR parent_nano_id_fk = %s', $sPassTableName, $sCurrentDatetime, $oExistResult->nano_id, $oExistResult->nano_id);
+                                WHERE (nano_id = %s OR parent_nano_id_fk = %s) AND deleted IS NULL', $sPassTableName, $sCurrentDatetime, $oExistResult->nano_id, $oExistResult->nano_id);
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdatePassSQL is the return value of $wpdb->prepare() above.
-            $wpdb->get_results($sUpdatePassSQL);
+            $iChanged = $wpdb->query($sUpdatePassSQL);
+            if($iChanged === false)
+                return array('sMessage' => __('Pass cancellation could not be saved. Retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+            if($iChanged > 0) $bAnyChanged = true;
 
             $sPassStatisticUpdateSQL 		= $wpdb->prepare('	UPDATE %i
                                                 SET deleted = %s, updated = %s
                                                 WHERE nano_id_fk = %s', $sPassStatisticTableName, $sCurrentDatetime, $sCurrentDatetime, $oExistResult->nano_id);
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sPassStatisticUpdateSQL is the return value of $wpdb->prepare() above.
-            $wpdb->get_results($sPassStatisticUpdateSQL);
+            if($wpdb->query($sPassStatisticUpdateSQL) === false)
+                return array('sMessage' => __('Pass check-ins could not be cancelled. Retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
 
             $sGuestPassStatisticUpdateSQL 		= $wpdb->prepare('	UPDATE %i
                                                 SET deleted = %s, updated = %s
                                                 WHERE nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s)', $sGuestPassStatisticTableName, $sCurrentDatetime, $sCurrentDatetime, $sPassTableName, $oExistResult->nano_id);
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sGuestPassStatisticUpdateSQL is the return value of $wpdb->prepare() above.
-            $wpdb->get_results($sGuestPassStatisticUpdateSQL);
+            if($wpdb->query($sGuestPassStatisticUpdateSQL) === false)
+                return array('sMessage' => __('Guest pass check-ins could not be cancelled. Retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
 
             $this->oFunctions->delete_qr_code($oExistResult->nano_id);
+			foreach($aGuestIDs as $sGuestID) $this->oFunctions->delete_guest_qr_code($sGuestID);
 			$iQuantity++;			
 			$oOrderItem->delete_meta_data('tpfw_pass_id_'.$iQuantity);
-			$oOrderItem->save();
-			$oOrder->add_order_note(__('Pass with ID', 'tickets-passes-for-woocommerce') . ': ' .$oExistResult->nano_id . ' ' . __('cancelled from order', 'tickets-passes-for-woocommerce'));
-			$oOrder->save();										
+			if($oOrderItem->save() === false)
+				return array('sMessage' => __('Pass cancelled but order-line metadata could not be saved. Retry.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+			if($oOrder && $iChanged > 0)
+			{
+				$oOrder->add_order_note(__('Pass with ID', 'tickets-passes-for-woocommerce') . ': ' .$oExistResult->nano_id . ' ' . __('cancelled from order', 'tickets-passes-for-woocommerce'));
+				$oOrder->save();
+			}
         }
 
         return array(
-            'sMessage' => __('All related Pass\'s have been cancelled', 'tickets-passes-for-woocommerce'),
+            'sMessage' => $bAnyChanged
+                ? __('All related passes have been cancelled', 'tickets-passes-for-woocommerce')
+                : __('Pass was already cancelled', 'tickets-passes-for-woocommerce'),
             'bStatus' => true,
+            'bNoop' => !$bAnyChanged,
         );
     }
 
@@ -909,7 +1061,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
      * @param WC_Product $product Product being tested.
      * @return bool True for passes in a cart context, otherwise the incoming value.
      */
-    public function wc_remove_quantity_field_from_cart($return, $product)
+    public function wc_force_pass_sold_individually($return, $product)
     {
         // is_cart() alone only covers the classic Cart page - the Mini Cart drawer and
         // Cart/Checkout blocks fetch cart data via the Store API instead, so quantity
@@ -940,6 +1092,21 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
      * @return array{sMessage:string,bStatus:bool}
      */
     protected function cancel_entry($iOrderID, $iCustomerID, $oOrderItem)
+    {
+        return $this->cancel_annual_pass($iOrderID, $iCustomerID, $oOrderItem);
+    }
+
+    /**
+     * Passes are sold one per line, so there is no "part of the line" to keep: any quantity
+     * refund is the full cancel, which also takes the pass's guest passes and their QR files.
+     *
+     * @param int           $iOrderID    Order id.
+     * @param int           $iCustomerID Purchasing customer's user id.
+     * @param WC_Order_Item $oOrderItem  Line item being processed.
+     * @param int           $iTarget     Ignored.
+     * @return array{sMessage:string,bStatus:bool}
+     */
+    protected function shrink_entry($iOrderID, $iCustomerID, $oOrderItem, $iTarget)
     {
         return $this->cancel_annual_pass($iOrderID, $iCustomerID, $oOrderItem);
     }
@@ -1047,20 +1214,81 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             return false;
         }
 
-        // Both ends compared as date strings rather than timestamps, so the near end does not
-        // expire at midday and the far end stays inclusive of its own date.
-        $sMinDate = get_post_meta($product_id, '_tpfw_pass_user_start_date_min', true);
-        $sMaxDate = get_post_meta($product_id, '_tpfw_pass_user_start_date_max', true);
-        $sToday   = gmdate('Y-m-d', current_time('timestamp'));
-        if($sMinDate == '' || $sMinDate < $sToday) $sMinDate = $sToday;
-
-        if($sStartDate < $sMinDate || ($sMaxDate != '' && $sStartDate > $sMaxDate))
+        if(!$this->is_offered_start_date($product_id, $sStartDate))
         {
             wc_add_notice(__('Please pick a date within the dates offered for this pass.', 'tickets-passes-for-woocommerce'), 'error');
             return false;
         }
 
         return $passed;
+    }
+
+
+    /**
+     * Whether a customer-picked start date is a real Y-m-d inside the range the pass offers today.
+     *
+     * Untrusted: $sStartDate comes from the add-to-cart POST or the cart session built from it.
+     * is_valid_ymd() pins it to the exact Y-m-d form (and a string) before the lexical comparisons.
+     *
+     * @param int   $iProductID Product the date is for.
+     * @param mixed $sStartDate Candidate date.
+     * @return bool
+     */
+    private function is_offered_start_date($iProductID, $sStartDate)
+    {
+        if(!$this->oFunctions->is_valid_ymd($sStartDate)) return false;
+
+        // Both ends compared as date strings rather than timestamps, so the near end does not
+        // expire at midday and the far end stays inclusive of its own date.
+        $sMinDate = get_post_meta($iProductID, '_tpfw_pass_user_start_date_min', true);
+        $sMaxDate = get_post_meta($iProductID, '_tpfw_pass_user_start_date_max', true);
+        $sToday   = gmdate('Y-m-d', current_time('timestamp'));
+        if($sMinDate == '' || $sMinDate < $sToday) $sMinDate = $sToday;
+
+        return $sStartDate >= $sMinDate && ($sMaxDate == '' || $sStartDate <= $sMaxDate);
+    }
+
+
+    /**
+     * Blocks checkout for a pass line whose sales window has closed, or whose customer-picked
+     * start date is no longer offered (typically: now in the past), since add-to-cart.
+     *
+     * Runs on woocommerce_check_cart_items, which both the classic and the Store API checkout fire
+     * before creating the order; an error notice stops the order.
+     *
+     * Untrusted: the cart session (product_id, tpfw_start_date) was built from customer input at
+     * add-to-cart. The product id only keys get_post_meta(); the date goes through
+     * is_offered_start_date(), which refuses anything but a real Y-m-d in range.
+     *
+     * @return void
+     */
+    public function tpfw_revalidate_pass_cart_items()
+    {
+        if(is_null(WC()->cart)) return;
+        foreach(WC()->cart->get_cart() as $aCartItem)
+        {
+            $oProduct = $aCartItem['data'] ?? null;
+            if(!is_a($oProduct, 'TPFW_Product_Pass')) continue;
+            $iProductID = (int)($aCartItem['product_id'] ?? 0);
+            // Shown the way WooCommerce's own cart notices show product names; both checkouts
+            // pass notices through their own HTML filter on output.
+            $sName      = $oProduct->get_name();
+
+            if(get_post_meta($iProductID, '_tpfw_pass_sales_timespan_enable', true) == 'yes'
+                && !$this->oFunctions->is_within_sales_window(get_post_meta($iProductID, '_tpfw_pass_sales_timespan_start', true), get_post_meta($iProductID, '_tpfw_pass_sales_timespan_end', true)))
+            {
+                /* translators: %s: product name */
+                wc_add_notice(sprintf(__('%s is no longer on sale. Remove it from the cart to continue.', 'tickets-passes-for-woocommerce'), $sName), 'error');
+                continue;
+            }
+
+            // Same empty() test the order line uses, so every date that would reach the pass is checked.
+            if(!empty($aCartItem['tpfw_start_date']) && !$this->is_offered_start_date($iProductID, $aCartItem['tpfw_start_date']))
+            {
+                /* translators: %s: product name */
+                wc_add_notice(sprintf(__('The start date picked for %s is no longer available. Remove it from the cart and pick another date.', 'tickets-passes-for-woocommerce'), $sName), 'error');
+            }
+        }
     }
 
 /**
@@ -1155,18 +1383,22 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                 );
             }
 
-            $sDateTimeFormat    = $this->oFunctions->get_datetime_format('date');            
-            $sStartDate         = gmdate($sDateTimeFormat);            
+            $sDateTimeFormat    = $this->oFunctions->get_datetime_format('date');
+            // Site-local, like the current_time('mysql') the issued row is stamped with.
+            $iStart = current_time('timestamp');
             if(get_post_meta($cart_item_data['product_id'], '_tpfw_pass_predefined_start_date_enable', true) == 'yes')
             {                
-                $sStartDate = gmdate($sDateTimeFormat, strtotime(get_post_meta($cart_item_data['product_id'], '_tpfw_pass_predefined_start_date', true)));
+                $iParsed = strtotime(get_post_meta($cart_item_data['product_id'], '_tpfw_pass_predefined_start_date', true));
+                if($iParsed !== false) $iStart = $iParsed;
             }
             // A date the customer picked wins over both defaults - it is the one they were shown.
             if(!empty($cart_item_data['tpfw_start_date']))
             {
-                $sStartDate = gmdate($sDateTimeFormat, strtotime($cart_item_data['tpfw_start_date']));
+                $iParsed = strtotime($cart_item_data['tpfw_start_date']);
+                if($iParsed !== false) $iStart = $iParsed;
             }
-            $sEndDate = gmdate($sDateTimeFormat, (strtotime($sStartDate)+(int)get_post_meta($cart_item_data['product_id'], '_tpfw_pass_valid_duration', true)));
+            $sStartDate = gmdate($sDateTimeFormat, $iStart);
+            $sEndDate = gmdate($sDateTimeFormat, $iStart + (int)get_post_meta($cart_item_data['product_id'], '_tpfw_pass_valid_duration', true));
 
             // Every case - shop-set date, customer-picked date or valid-from-purchase - is shown
             // as the same window, so the cart, checkout and order line all read alike.

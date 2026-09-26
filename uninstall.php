@@ -28,6 +28,8 @@ function tpfw_uninstall_site()
 	// Read before the delete loop below: the upload folder is named after this, so losing
 	// it first would leave the files behind with no way to find them.
 	$sUploadSlug = get_option('tpfw_upload_slug');
+	$aUploadSettings = get_option('tpfw_general_settings_options');
+	$sMigrationSource = get_option('tpfw_profile_migration_source');
 
 	$aOptions = array(
 		'tpfw_general_settings_options',
@@ -39,6 +41,8 @@ function tpfw_uninstall_site()
 		'tpfw_scanner_role_version',
 		'tpfw_upload_slug',
 		'tpfw_file_secret',
+		'tpfw_qr_redraw_jobs',
+		'tpfw_expired_reservation_cursor',
 	);
 	foreach($aOptions as $sOption)
 	{
@@ -48,7 +52,19 @@ function tpfw_uninstall_site()
 	// Both are recurring, so they survive deletion of the code that handled them and keep
 	// firing a hook nothing listens to until someone clears them by hand.
 	wp_clear_scheduled_hook('tpfw_hourly_create_recurring_timeslots_cronjob');
-	wp_clear_scheduled_hook('tpfw_minut_delete_expired_reservations_cronjob');
+	wp_clear_scheduled_hook('tpfw_minute_delete_expired_reservations_cronjob');
+
+	// A QR redraw left running when the plugin was deleted has batches queued in both places a
+	// single event can live: WordPress's own cron array, and Action Scheduler's tables. Each
+	// batch carries (product id, type) as args, and wp_clear_scheduled_hook() and
+	// as_unschedule_all_actions() with a group both match on args - empty args matched none of
+	// them. These two forms match the hook whatever the args. Same for queued gift emails.
+	wp_unschedule_hook('tpfw_qr_redraw_batch');
+	wp_unschedule_hook('tpfw_retry_gift_pass_email');
+	if(function_exists('as_unschedule_all_actions'))
+	{
+		as_unschedule_all_actions('tpfw_qr_redraw_batch');
+	}
 
 	// Added by the plugin, so it goes with it. Users keep their accounts; they simply lose
 	// this role. remove_role() is a no-op if it was never created.
@@ -84,18 +100,26 @@ function tpfw_uninstall_site()
 	$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like('_tpfw_') . '%'));
 	$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE meta_key LIKE %s', $wpdb->prefix . 'woocommerce_order_itemmeta', $wpdb->esc_like('tpfw_') . '%'));
 
-	tpfw_uninstall_delete_uploads($sUploadSlug);
+	tpfw_uninstall_delete_uploads($sUploadSlug, $aUploadSettings, $sMigrationSource);
+	delete_option('tpfw_profile_path_migrated');
+	delete_option('tpfw_profile_migration_source');
 }
 
 /**
  * Removes the generated QR codes, guest passes, PDFs, previews and pass photos.
  *
- * Everything the plugin writes lives under uploads/tpfw/, except pass photos when a custom
- * folder was configured - that path is read back out of the settings before they are deleted.
+ * Everything the plugin writes lives under uploads/tpfw-<slug>/ (uploads/tpfw/ for a site that
+ * predates the per-site random slug), except pass photos when a custom folder was configured -
+ * that path is read back out of the settings, and out of the profile-upload migration source,
+ * before they are deleted.
  *
+ * @param string $sUploadSlug      Per-site random slug stored in the 'tpfw_upload_slug' option.
+ * @param array  $aSettings        'tpfw_general_settings_options' option value.
+ * @param string $sMigrationSource 'tpfw_profile_migration_source' option value: a pending old
+ *                                 profile-photo path left by migrate_custom_profile_dir(), if any.
  * @return void
  */
-function tpfw_uninstall_delete_uploads($sUploadSlug = '')
+function tpfw_uninstall_delete_uploads($sUploadSlug = '', $aSettings = array(), $sMigrationSource = '')
 {
 	$aUpload = wp_upload_dir();
 	if(!empty($aUpload['error']) || empty($aUpload['basedir']))
@@ -111,15 +135,13 @@ function tpfw_uninstall_delete_uploads($sUploadSlug = '')
 		$aDirs[] = trailingslashit($aUpload['basedir']).'tpfw-'.$sUploadSlug;
 	}
 
-	$aSettings = get_option('tpfw_general_settings_options');
-	if(is_array($aSettings) && !empty($aSettings['sProfileUploadPath']))
+	$aCustomPaths = array($sMigrationSource);
+	if(is_array($aSettings)) $aCustomPaths[] = $aSettings['sProfileUploadPath'] ?? '';
+	foreach($aCustomPaths as $sCustom)
 	{
-		// Only ever a folder name under uploads/ - basename() keeps a stored "../.." out of it.
-		$sCustom = basename($aSettings['sProfileUploadPath']);
-		if($sCustom !== '' && $sCustom !== '.' && $sCustom !== '..')
-		{
-			$aDirs[] = trailingslashit($aUpload['basedir']).$sCustom;
-		}
+		if(!is_string($sCustom) || !preg_match('#^[A-Za-z0-9_/-]+$#', $sCustom) || strpos($sCustom, '..') !== false) continue;
+		$sCustom = trim($sCustom, '/');
+		if($sCustom !== '') $aDirs[] = trailingslashit($aUpload['basedir']).$sCustom;
 	}
 
 	foreach($aDirs as $sDir)

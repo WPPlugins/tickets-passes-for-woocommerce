@@ -85,28 +85,7 @@ function setPanelBusy(sPanel, bBusy)
 }
 
 /**
- * Turns a CSV payload from the server into a download, without leaving the blob URL behind.
- *
- * Both export buttons hit the same endpoint and only differ in date range and filename, so they
- * share this. The object URL is revoked once the click has been dispatched - the two copies this
- * replaced never revoked theirs, so every export held its CSV in memory until the page was left.
- *
- * @param {string} sCSV      Raw CSV text.
- * @param {string} sFilename Filename to offer, including the extension.
- * @returns {void}
- */
-function downloadAnalyticsCSV(sCSV, sFilename)
-{
-	var sUrl       = window.URL.createObjectURL(new Blob([sCSV]));
-	var oLink      = document.createElement('a');
-	oLink.href     = sUrl;
-	oLink.download = sFilename;
-	oLink.click();
-	window.URL.revokeObjectURL(sUrl);
-}
-
-/**
- * Requests a check-in CSV for a date range and hands it to the browser as a download.
+ * Submits a native download so the browser can stream the response without a JSON or Blob copy.
  *
  * @param {string} sStartDate Inclusive start, Y-m-d.
  * @param {string} sEndDate   End of the range, Y-m-d.
@@ -116,34 +95,27 @@ function downloadAnalyticsCSV(sCSV, sFilename)
 function requestAnalyticsCSV(sStartDate, sEndDate, sFilename)
 {
 	clearAnalyticsError();
-
-	jQuery.ajax({
-		url     : ajaxurl,
-		data    : {
-			action    : 'tpfw_ajax_fetch_yearly_checkin_stats_csv',
-			security  : tpfwParamsAnalyticsSingle.aNonces.ajax_fetch_yearly_checkin_stats_csv,
-			sStartDate: sStartDate,
-			sEndDate  : sEndDate,
-			aProductID: getSelectedAnalyticsProductIds(),
-		},
-		dataType: 'JSON',
-		method  : 'POST',
-	})
-	.done(function(oResult)
+	var oForm = document.createElement('form');
+	oForm.method = 'POST';
+	oForm.action = ajaxurl;
+	oForm.target = '_blank';
+	function addField(sName, sValue)
 	{
-		if(oResult.success == true)
-		{
-			downloadAnalyticsCSV(oResult.data.sCSV, sFilename);
-		}
-		else
-		{
-			showAnalyticsError(oResult.data.sMessage);
-		}
-	})
-	.fail(function()
-	{
-		showAnalyticsError(aTranslations.sLoadFailed);
-	});
+		var oField = document.createElement('input');
+		oField.type = 'hidden';
+		oField.name = sName;
+		oField.value = sValue;
+		oForm.appendChild(oField);
+	}
+	addField('action', 'tpfw_ajax_fetch_yearly_checkin_stats_csv');
+	addField('security', tpfwParamsAnalyticsSingle.aNonces.ajax_fetch_yearly_checkin_stats_csv);
+	addField('sStartDate', sStartDate);
+	addField('sEndDate', sEndDate);
+	addField('sFilename', sFilename);
+	getSelectedAnalyticsProductIds().forEach(function(iID) { addField('aProductID[]', iID); });
+	document.body.appendChild(oForm);
+	oForm.submit();
+	oForm.remove();
 }
 
 jQuery(document).ready(function()
@@ -585,7 +557,7 @@ jQuery(document).ready(function()
 	{
 		let sYear = jQuery('#analytics-year').val();
 
-		requestAnalyticsCSV(sYear+'-01-01', (parseInt(sYear)+1)+'-01-01', sYear+'-'+aTranslations.Checkin+'.csv');
+		requestAnalyticsCSV(sYear+'-01-01', sYear+'-12-31', sYear+'-'+aTranslations.Checkin+'.csv');
 	});
 
 	jQuery('[data-tpfw-export="day"]').on('click', function()

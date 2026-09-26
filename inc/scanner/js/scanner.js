@@ -65,14 +65,9 @@
 	var FRAME_MS          = 100;   // jsQR decode budget - ~10fps is plenty and saves the battery
 
 	// Same status codes the real API answers with: 200 admitted, 202 refused with a reason,
-	// 401 unknown code.
-	var aDummyResults = [
-		{ iStatus: 200, sMessage: 'Ticket valid and checked in',   sHexColor: '2e7d32' },
-		{ iStatus: 200, sMessage: 'Pass successfully checked in',  sHexColor: '2e7d32', sPhotoURL: cfg.sPlaceholderPhotoURL },
-		{ iStatus: 202, sMessage: 'Already checked in',            sHexColor: 'b8860b' },
-		{ iStatus: 401, sMessage: 'Ticket not found',              sHexColor: 'c0392b' },
-		{ iStatus: 202, sMessage: 'Not valid for today',           sHexColor: 'c0392b' }
-	];
+	// 401 unknown code. Built in PHP (class--scanner.php) so the messages are translatable
+	// and the colours are the ones configured on the Scanner / API settings screen.
+	var aDummyResults = cfg.aDummyResults || [];
 
 	/**
 	 * Writes the one-line status text under the viewfinder.
@@ -272,8 +267,10 @@
 
 		var sURL = cfg.sCheckinBase + oPending.sNanoID + (oPending.bGuest ? '/guest' : '');
 
+		// POST: a check-in writes, and the route refuses GET so nothing that fetches URLs on
+		// its own (link previews, prefetch) can admit anyone.
 		fetch(sURL, {
-			method: 'GET',
+			method: 'POST',
 			credentials: 'same-origin',
 			cache: 'no-store',
 			headers: { 'X-WP-Nonce': cfg.sNonce, 'Accept': 'application/json' }

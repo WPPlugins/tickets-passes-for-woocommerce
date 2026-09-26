@@ -5,11 +5,11 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: woocommerce
-Stable tag: 1.2.3
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sell tickets, timeslot bookings and season passes in WooCommerce. Staff scan the QR at the door. No per-ticket fees, no external service.
+Sell event tickets, timeslot bookings and season passes in WooCommerce. Scan QR codes at the door from any phone. No per-ticket fees.
 
 == Description ==
 
@@ -55,12 +55,23 @@ Built for venues, attractions, museums, escape rooms, festivals, clubs and anyon
 
 * The WooCommerce **order confirmation** and **completed order** emails are extended with ticket, timeslot ticket and pass details.
 * **Resend Ticket** and **Resend Pass** templates for a re-sent QR code.
-* **Guest Pass Invite** templates, worded separately for recipients who already have an account and those who do not.
+* **Gifted pass** emails: when a buyer enters someone else's email for a pass, that person receives it. If the address has no account, one is created and they get a link to choose a password.
 * Every subject and body is edited in wp-admin and supports merge tags for order and ticket details.
 
 = Customer files stay private =
 
 QR codes, ticket PDFs and pass photos are not reachable at a guessable public URL. They live in a folder with a random name and are served through the plugin, which checks on every request that the caller holds a signed link from their own email or is signed in as the person the ticket belongs to. Responses are marked private and per-visitor, so a page cache or CDN can never hand one customer's ticket to the next visitor. Nothing to configure, and it behaves the same on Apache, nginx and IIS.
+
+= Privacy =
+
+Tickets, timeslot tickets and passes store the holder's name, and a pass can also store a
+cardholder photo and an email used to gift it. Check-in history records the scanning staff member
+and when a code was used, not the holder. Gifting a pass to someone else's email creates them a
+customer account if they do not already have one.
+
+The plugin registers a personal data exporter and eraser under Tools > Export/Erase Personal Data.
+Erasure anonymises rather than deletes, so check-in history and analytics keep their counts, and a
+ticket or pass still valid for an event ahead is retained until it expires.
 
 = Nothing to maintain =
 
@@ -70,7 +81,7 @@ An hourly background job generates the next batch of recurring timeslots. A per-
 
 * WooCommerce **HPOS** (High-Performance Order Storage) and the **block-based cart and checkout**.
 * **Block themes** and classic themes.
-* **Translation ready** - every string is translatable and the plugin ships a POT file.
+* **Translation ready** - every string is translatable, and the plugin ships translations for 25 languages plus a POT file for any other language.
 * **No build step.** All PHP, JavaScript and CSS ships readable and editable.
 
 = Requirements =
@@ -91,7 +102,7 @@ Go to **Ticket & Passes > Settings**. Tick **Enable** on the **Ticket**, **Times
 
 **3. Turn on the scanner**
 
-On the **Scanner / API** tab, enable the API and the built-in scanner. The tab then shows your scanner URL, which is `/check-in/` on your own domain.
+On the **Scanner / API** tab, make sure the built-in scanner is on. Leave the API off unless an external scanner app will check tickets in; the built-in scanner does not need it. The tab then shows your scanner URL, which is `/check-in/` on your own domain.
 
 **4. Create a product**
 
@@ -154,6 +165,24 @@ That is up to the product. Each ticket and pass has a maximum number of uses, an
 
 The QR code identifies the ticket. On passes that carry a photo, staff also see the cardholder photo at check-in and can compare it with the person in front of them.
 
+= I run nginx (or IIS). Is anything needed for the private files? =
+
+Not for the plugin to work: QR codes, PDFs and photos live under a folder with a random name and are served through the plugin, which checks the caller on every request, so a direct URL is not guessable. On Apache and LiteSpeed the plugin also drops an `.htaccess` deny into that folder as a second line of defence.
+
+You do not need to work this out yourself. Tickets & Passes > Settings > General has a "Private file protection" panel that detects your server and either tells you there is nothing to do, or shows the exact line to paste - click it to select it.
+
+nginx and IIS ignore `.htaccess`, so if you want the same belt-and-braces there, add this inside the `server { }` block that serves WordPress and reload nginx:
+
+`location ^~ /wp-content/uploads/tpfw- { deny all; }`
+
+It blocks direct HTTP to the plugin's upload folders only - not the rest of the media library, and not the plugin's own file route, which is PHP.
+
+On IIS, the equivalent goes in web.config as a URL Rewrite rule:
+
+`<rule name="TPFW deny static tpfw uploads" stopProcessing="true"><match url="^wp-content/uploads/tpfw-" /><action type="CustomResponse" statusCode="403" statusReason="Forbidden" statusDescription="Forbidden" /></rule>`
+
+Leave `index.php?tpfw_file=...` alone in both cases - that is the route customers' links actually use.
+
 = Does it work with HPOS and the block checkout? =
 
 Yes. The plugin declares compatibility with WooCommerce High-Performance Order Storage and with the block-based cart and checkout, and the timeslot date picker works on block themes.
@@ -167,6 +196,11 @@ If you do want all of it gone, add this to `wp-config.php` before you delete the
 `define( 'TPFW_REMOVE_ALL_DATA', true );`
 
 That drops the plugin's database tables and deletes the generated QR codes, guest passes, PDFs and pass photos. It cannot be undone. Take a backup first.
+
+= Can customers print their tickets? =
+
+Yes. Every ticket, timeslot ticket and pass has a printable PDF download alongside the QR code on
+screen, from the Tickets or Passes tab in My Account.
 
 = Does deactivating remove anything? =
 
@@ -194,10 +228,10 @@ distribution file, at the version listed:
 * dompdf 3.1.6 - PDF rendering - https://github.com/dompdf/dompdf - LGPL-2.1
   (bundled in inc/functions/lib/dompdf/, installed with Composer, together with its
   dependencies dompdf/php-font-lib 1.0.2, dompdf/php-svg-lib 1.0.2, masterminds/html5
-  2.10.1, sabberworm/php-css-parser 9.4.0 and thecodingmachine/safe 3.4.0)
-* endroid/qr-code 5.1.0 - QR code generation - https://github.com/endroid/qr-code - MIT
+  2.10.1, sabberworm/php-css-parser 9.4.0 and thecodingmachine/safe 2.5.0)
+* endroid/qr-code 4.8.2 - QR code generation - https://github.com/endroid/qr-code - MIT
   (bundled in inc/functions/lib/qrcodegen/, installed with Composer, together with its
-  dependencies bacon/bacon-qr-code 3.0.1 and dasprid/enum 1.0.6)
+  dependencies bacon/bacon-qr-code 2.0.8 and dasprid/enum 1.0.7)
 * jsQR 1.4.0 - QR decoding in the check-in scanner - https://github.com/cozmo/jsQR - Apache-2.0
   (inc/scanner/js/jsqr.js)
 * ApexCharts 6.9.0 - charts on the analytics screen - https://github.com/apexcharts/apexcharts.js - MIT
@@ -214,33 +248,47 @@ repositories.
 
 The three most recent releases are below. The full history is in `changelog.txt` in the plugin folder.
 
-= 1.2.3 =
-* The colour settings on the Ticket, Timeslot Ticket and Pass tabs now sit beside a live preview of the card the customer actually sees, so a colour can be judged in place instead of by saving and opening a product page. Each tab previews its own product, and the preview can be shown against a light or a dark theme.
-* Each colour row is now a swatch, a hex field and a strip of preset swatches from your theme's editor palette, with a "Use default color" link that is only live while the row differs from the colour it shipped with.
+= 1.6.1 =
+* New: translations for 23 more languages - Arabic, Chinese (Simplified and Traditional), Czech, Dutch, Finnish, French, German, Greek, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Norwegian (Bokmål), Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Turkish and Ukrainian. They are machine translations with a hand review of plurals and formatting; corrections are welcome on translate.wordpress.org, where a community translation still wins over the one shipped here.
+* Fix: the Danish and Swedish translations now cover the strings added in 1.6.0, which were showing in English.
+* Fix: every shipped translation now declares its language's plural rules, so counts such as "3 spots left" use the correct word form in languages with more than two forms.
 
-= 1.2.2 =
-* Every row on the Tickets, Timeslot Tickets and Passes dashboards has a "Download" action, which gives you the holder's printable ticket or pass PDF - the same one they get from My Account. A customer who has lost their email can be helped without leaving the screen. It appears only on rows whose QR code was issued, and guest passes get their own.
+= 1.6.0 =
+* New: Settings > Privacy gained personal data export and erasure for tickets and passes. A person's own rows are listed with their check-in times; an erasure request blanks the holder's name and deletes their photo but keeps check-in history and analytics counts intact, and any ticket or pass for an event that hasn't happened yet is kept and reported as retained so the holder can still get in.
+* New: Cart and Checkout Blocks now accept a timeslot booking of more than one ticket.
+* Security: cancelling or refunding a pass now matches it by its own order line rather than by the order's current customer, so a pass that was gifted or transferred is cancelled correctly instead of being left live.
+* Security: ticket, timeslot and pass lines are re-validated again at the moment of checkout, closing a gap where a line added earlier under different conditions could still go through.
+* Security: a timeslot product can no longer be saved with time slots that actually belong to a different product.
+* Fix: dashboard pages and CSV exports no longer load every order in the shop to render a single page or batch.
+* Fix: rows from a guest checkout now follow the order to the customer's account once WooCommerce links the two, and the dashboard's Resend action reaches the billing email; a mailer failure is now reported on the order instead of assumed sent.
+* Fix: a cancelled pass is no longer silently revived by the next issue, and pressing Create again on a live pass no longer wipes out its check-in history.
+* Fix: guest-pass check-ins are now counted in the Analytics charts and CSV export.
+* Fix: a failed database schema update now backs off for an hour instead of re-running (and re-failing) on every page load, and a timeslot reservation the cleanup job cannot release is parked and re-checked once a day instead of every minute.
+* Fix: a privacy export or erasure request that hits a database error is now reported as an error instead of quietly returning "nothing to do"; the personal data tools, and WooCommerce's own order clean-up, now also run correctly under WP-CLI.
 
-= 1.2.1 =
-* Dashboards: the Tickets, Timeslot Tickets and Passes screens can be sorted by column, filtered by status, and rows cancelled or reset in bulk. Tickets and timeslot tickets can be transferred to another customer, which moves the ticket, emails the new holder their QR code, and notes both parties on the original order.
-* Scanner: a code can be typed or pasted when there is no camera, a flashlight button appears where the phone supports one, and a refusal now stays on screen long enough to read.
-* Timeslot capacity is enforced against sold tickets, live reservations and the line's own quantity at add-to-cart, instead of only after payment. Recurring series now land on the right weekday and keep rolling forward as the setting says.
-* Security: the sales window is enforced when an item is added to the cart, not just by hiding the buy button; a pass photo cannot be replaced once uploaded; the analytics CSV export neutralises spreadsheet formulas; a gifted-pass account gets a one-time "choose your password" link rather than a password in an email.
-* Faster admin dashboards and timeslot product pages, and faster My Account tabs, with new database indexes.
-* Many fixes across emails, QR colours, the date pickers, My Account and the settings screens. The full list is in `changelog.txt`.
+= 1.5.0 =
+* Danish. The plugin now ships a Danish translation covering all of its strings. It follows the site language; a wordpress.org translation for your language still wins over the one shipped here.
+* Fix: a QR code with a centre logo could fail to scan. Error correction now rises when a logo is present, and the logo is capped at a fifth of the code with its aspect ratio kept - a portrait photo could grow over the payload. This reaches codes issued from now on; the new redraw control applies it to the rest.
+* New: the QR tab on a Ticket, Timeslot Ticket or Pass product can repaint the codes already issued for it with the current colours, logo and labels. Opt-in and manual - nothing sweeps after an update - and it runs in batches with a progress row.
+* Security: a transferred ticket survived a refund. The cancel matched rows by the buyer, but a transfer rewrites who holds them, so after a transfer it matched nothing and left a working code with the new holder.
+* Security: an expired timeslot reservation attached to an order was never released - the branch that releases the hold and removes the abandoned line had never run, and the job reported no error.
+* A cancel from the dashboard could be undone by the next issue pass: pressing Create brought the killed code back. A manual cancel is now marked as one and is out of the reuse pool; Reset clears the mark.
+* Cancelling and refunding take the same per-line lock as issuing, so a write arriving in between cannot make their decision stale. Issuing still refuses when it cannot lock; revoking proceeds, because a refund that revokes nothing leaves a live code.
+* Check-in re-reads the code's row once it holds the lock, rather than deciding on a read from several steps earlier.
+* Security: a failed schema upgrade is no longer permanent. The new version is recorded only after a complete pass, so anything that failed part way through is retried on the next load instead of never running again.
 
 Older releases: see `changelog.txt`.
 
 == Upgrade Notice ==
 
-= 1.2.3 =
-The colour settings on the Ticket, Timeslot Ticket and Pass tabs gain a live preview of the customer's card, preset swatches from your theme's palette, and a reset that shows at a glance which rows you have changed.
+= 1.6.1 =
+Adds translations for 23 more languages, and brings the Danish and Swedish translations up to date with 1.6.0. No action needed.
 
-= 1.2.2 =
-Every row on the Tickets, Timeslot Tickets and Passes dashboards gains a "Download" action that hands you the holder's printable ticket or pass PDF.
+= 1.6.0 =
+Adds a Settings > Privacy exporter and eraser for personal data requests. Security fixes: pass cancel/refund now matches by order line, checkout re-validates ticket/timeslot/pass lines again, and a timeslot product can't borrow another product's time slots. No action needed.
 
-= 1.2.1 =
-Bulk actions, sorting and status filters on the admin dashboards, ticket transfer to another customer, manual code entry and a flashlight in the scanner. Fixes timeslot capacity being enforced only after payment and recurring series landing on the wrong weekday. Includes several security fixes.
+= 1.5.0 =
+Security fixes: a transferred ticket survived a refund, an expired timeslot hold was never released, a dashboard cancel could be undone by the next Create, and a QR code with a centre logo could fail to scan. Adds Danish and a redraw control for codes already issued. No action needed.
 
-= 1.2.0 =
-Security fix: QR codes, ticket PDFs and pass photos are no longer reachable at a public URL. Existing files move to a protected folder during the update, and links customers already hold keep working. Also lowers the requirements to PHP 8.0 and WordPress 6.5.
+= 1.4.1 =
+Security fixes: a timeslot seat could be held for a basket that was already refused, a guest quota is now enforced by the database, issuing an order line is serialised so it cannot run twice, and stray pass photos move into the protected folder. Adds Swedish. No action needed.

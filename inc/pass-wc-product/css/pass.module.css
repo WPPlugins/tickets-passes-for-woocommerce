@@ -492,6 +492,74 @@
 	gap: 8px;
 }
 
+/* "Redraw the codes already issued" under the QR preview. Compiled from pass.module.scss; edited
+   here by hand to match, because the build is a GUI tool and a full recompile reformats the file.
+
+   A status row, not another button cluster: what exists reads down the left, the one action sits
+   right. The rest of this column is centred, which is right for a card being previewed and wrong
+   for a line of status text - centred prose at 260px reads badly, and a second centred button under
+   the logo buttons made two clusters with no ranking between them. The running state replaces this
+   row instead of appearing below it, so the block keeps its height and nothing jumps while the bar
+   fills. */
+.tpfw-qr-redraw {
+	width: 260px;
+	max-width: 100%;
+	box-sizing: border-box;
+	border-top: 1px solid var(--tpfw-border);
+	padding-top: 12px;
+}
+
+.tpfw-qr-redraw-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.tpfw-qr-redraw-state {
+	min-width: 0;
+	text-align: left;
+}
+
+.tpfw-qr-redraw-headline {
+	display: block;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--tpfw-ink);
+}
+
+.tpfw-qr-redraw-sub {
+	display: block;
+	font-size: 11px;
+	color: #8c8f94;
+}
+
+.tpfw-qr-redraw-sub--warn {
+	color: #b32d2e;
+}
+
+.tpfw-qr-redraw-running-top {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--tpfw-ink);
+	text-align: left;
+}
+
+.tpfw-qr-redraw progress {
+	width: 100%;
+	height: 6px;
+	margin-top: 6px;
+	display: block;
+}
+
+.tpfw-qr-redraw [hidden] {
+	display: none;
+}
+
 
 /* Colour reset button on the QR tabs - the same control as on the settings screens, so the same
    rules apply. Scoped under .wp-core-ui to beat core's own .wp-core-ui .button, which is what

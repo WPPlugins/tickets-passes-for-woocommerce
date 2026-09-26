@@ -1,0 +1,4725 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tickets & Passes for WooCommerce 1.6.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/tickets-passes-for-woocommerce\n"
+"POT-Creation-Date: 2026-09-26T08:45:06+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ko_KR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Domain: tickets-passes-for-woocommerce\n"
+"X-Generator: WP-CLI 2.12.0\n"
+
+#. Plugin Name of the plugin
+#: tickets-passes-for-woocommerce.php inc/privacy/class--privacy.php:91
+msgid "Tickets & Passes for WooCommerce"
+msgstr "WooCommerce용 티켓 및 패스"
+
+#. Description of the plugin
+#: tickets-passes-for-woocommerce.php
+msgid ""
+"Sell tickets, timeslot bookings and passes with WooCommerce, and check "
+"visitors in at the door with a built-in QR scanner."
+msgstr "WooCommerce를 사용하여 티켓, 시간대 예약 및 패스를 판매하고 내장된 QR 스캐너로 방문객 체크인을 처리하세요."
+
+#. Author of the plugin
+#: tickets-passes-for-woocommerce.php
+msgid "Magnus V."
+msgstr "마그누스 V."
+
+#: class--main.php:235
+msgid "First Name"
+msgstr "이름"
+
+#: class--main.php:236
+msgid "Last Name"
+msgstr "성"
+
+#: class--main.php:237 inc/functions/class--functions.php:944
+#: inc/pass-wc-product/class--pass-wc-product.php:1381
+msgid "Email"
+msgstr "이메일"
+
+#: class--main.php:240 class--main.php:241
+#: inc/dashboard/class--dashboard.php:1057
+#: inc/functions/class--functions.php:441
+#: inc/functions/class--functions.php:777
+#: inc/functions/class--functions.php:5086
+#: inc/pass-dashboard/class--pass-dashboard.php:194
+#: inc/pass-wc-myaccount/template/page-content.php:98
+#: inc/pass-wc-product/class--pass-wc-product.php:1406
+#: inc/privacy/class--privacy.php:152 inc/settings/class--settings-tab.php:457
+#: inc/ticket-dashboard/class--ticket-dashboard.php:67
+#: inc/ticket-wc-myaccount/template/page-content.php:89
+#: inc/ticket-wc-product/class--ticket-wc-product.php:556
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:70
+msgid "Valid from"
+msgstr "유효 기간: ~부터"
+
+#: class--main.php:242 inc/dashboard/class--dashboard.php:1058
+#: inc/dashboard/class--dashboard.php:1208
+#: inc/functions/class--functions.php:445
+#: inc/functions/class--functions.php:782
+#: inc/functions/class--functions.php:5090
+#: inc/pass-wc-myaccount/template/page-content.php:102
+#: inc/pass-wc-product/class--pass-wc-product.php:1411
+#: inc/privacy/class--privacy.php:153
+#: inc/ticket-wc-myaccount/template/page-content.php:90
+#: inc/ticket-wc-product/class--ticket-wc-product.php:561
+msgid "Valid to"
+msgstr "유효함"
+
+#: class--main.php:243 inc/ticket-wc-myaccount/template/page-content.php:89
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:437
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2741
+msgid "Start"
+msgstr "시작"
+
+#: class--main.php:244 inc/ticket-wc-myaccount/template/page-content.php:90
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:439
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2746
+msgid "End"
+msgstr "끝"
+
+#: class--main.php:253 inc/pass-dashboard/class--pass-dashboard.php:192
+msgid "Pass ID"
+msgstr "비밀번호 ID"
+
+#. translators: %d: running number of the ticket within the order, e.g.
+#. "Ticket ID #2".
+#: class--main.php:258
+#, php-format
+msgid "Ticket ID #%d"
+msgstr "티켓 ID 번호 %d"
+
+#: inc/admin/class--admin.php:66 inc/dashboard/class--dashboard.php:302
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:191
+msgid "The action could not be completed. Please try again."
+msgstr "작업을 완료할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/admin/class--admin.php:126
+msgid "TPFW Product Actions"
+msgstr "TPFW 제품 조치"
+
+#: inc/admin/class--admin.php:147
+msgid "Tickets, Timeslot Tickets & Pass's"
+msgstr "티켓, 시간대별 티켓 및 패스"
+
+#: inc/admin/class--admin.php:148
+msgid "Create"
+msgstr "만들다"
+
+#: inc/admin/class--admin.php:149 inc/dashboard/class--dashboard.php:779
+#: inc/dashboard/class--dashboard.php:1184
+#: inc/dashboard/template/page-content.php:35
+#: inc/functions/class--functions.php:2194
+#: inc/pass-dashboard/class--pass-dashboard.php:317
+#: inc/pass-wc-myaccount/template/page-content.php:124
+#: inc/scanner/class--scanner.php:312
+msgid "Cancel"
+msgstr "취소"
+
+#: inc/admin/class--admin.php:169 inc/admin/class--admin.php:213
+#: inc/analytics-dashboard/class--analytics-dashboard.php:220
+#: inc/analytics-dashboard/class--analytics-dashboard.php:299
+#: inc/analytics-dashboard/class--analytics-dashboard.php:388
+#: inc/api/class--api-settings.php:74 inc/emails/class--emails.php:387
+#: inc/functions/class--functions.php:1925
+#: inc/settings/class--settings-tab.php:211
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2917
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2981
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3066
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3098
+msgid "Current user does not have admin privileges"
+msgstr "현재 사용자는 관리자 권한이 없습니다."
+
+#: inc/admin/class--admin.php:175 inc/admin/class--admin.php:219
+msgid "Order ID seems to be missing"
+msgstr "주문 ID가 누락된 것 같습니다."
+
+#: inc/admin/class--admin.php:191
+msgid "Some lines could not be cancelled. Review the order notes and retry."
+msgstr "일부 회선을 취소할 수 없습니다. 주문 내역을 확인하고 다시 시도해 주세요."
+
+#: inc/admin/class--admin.php:196
+msgid "Pass's cancelled for order"
+msgstr "주문 취소로 인해 패스가 취소되었습니다."
+
+#: inc/admin/class--admin.php:233
+msgid "Some lines could not be issued. Review the order notes and retry."
+msgstr "일부 품목을 발행할 수 없습니다. 주문 내역을 확인하고 다시 시도하십시오."
+
+#: inc/admin/class--admin.php:238
+msgid "Tickets, Timeslot Tickets & Pass's created for order"
+msgstr "티켓, 시간대별 티켓 및 패스가 주문용으로 생성되었습니다."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:126
+#: inc/analytics-dashboard/class--analytics-dashboard.php:127
+#: inc/analytics-dashboard/pages/page-content.php:36
+msgid "Analytics"
+msgstr "해석학"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:173
+msgid "The statistics could not be loaded. Please try again."
+msgstr "통계 자료를 불러올 수 없습니다. 다시 시도해 주세요."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:174
+#: inc/dashboard/class--dashboard.php:1180
+#: inc/pass-dashboard/class--pass-dashboard.php:309
+msgid "Checkin"
+msgstr "체크인"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:176
+#: inc/functions/class--functions.php:4688
+msgid "January"
+msgstr "1월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:177
+#: inc/functions/class--functions.php:4689
+msgid "February"
+msgstr "2월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:178
+#: inc/functions/class--functions.php:4690
+msgid "March"
+msgstr "3월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:179
+#: inc/functions/class--functions.php:4691
+msgid "April"
+msgstr "4월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:180
+#: inc/functions/class--functions.php:4692
+#: inc/functions/class--functions.php:4706
+msgid "May"
+msgstr "5월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:181
+#: inc/functions/class--functions.php:4693
+msgid "June"
+msgstr "6월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:182
+#: inc/functions/class--functions.php:4694
+msgid "July"
+msgstr "칠월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:183
+#: inc/functions/class--functions.php:4695
+msgid "August"
+msgstr "팔월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:184
+#: inc/functions/class--functions.php:4696
+msgid "September"
+msgstr "구월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:185
+#: inc/functions/class--functions.php:4697
+msgid "October"
+msgstr "십월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:186
+#: inc/functions/class--functions.php:4698
+msgid "November"
+msgstr "십일월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:187
+#: inc/functions/class--functions.php:4699
+msgid "December"
+msgstr "12월"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:225
+#: inc/analytics-dashboard/class--analytics-dashboard.php:394
+#: inc/analytics-dashboard/class--analytics-dashboard.php:400
+msgid "The start date seems not to be set"
+msgstr "시작 날짜가 아직 정해지지 않은 것 같습니다."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:230
+msgid "The end date seems not to be set"
+msgstr "종료일이 정해지지 않은 것 같습니다."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:235
+#: inc/analytics-dashboard/class--analytics-dashboard.php:406
+msgid "The product id seems not to be set, or not an array"
+msgstr "제품 ID가 설정되지 않았거나 배열이 아닌 것 같습니다."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:242
+#: inc/analytics-dashboard/class--analytics-dashboard.php:414
+msgid "Choose a valid date range and ticket or pass products."
+msgstr "유효한 날짜 범위와 티켓 또는 패스 상품을 선택하세요."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:255
+msgid "There are no check-ins in the selected range to export"
+msgstr "선택한 범위 내에 내보낼 체크인이 없습니다."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer ID"
+msgstr "고객 ID"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer Email"
+msgstr "고객 이메일"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer Name"
+msgstr "고객 이름"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+#: inc/dashboard/class--dashboard.php:1053
+msgid "Product ID"
+msgstr "제품 ID"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Product Name"
+msgstr "제품명"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Checkin Date"
+msgstr "체크인 날짜"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:305
+msgid "The year date seems not to be set"
+msgstr "연도가 설정되지 않은 것 같습니다."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:311
+msgid "The month date seems not to be set"
+msgstr "월/일자 설정이 안 된 것 같습니다."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:317
+msgid "The day date seems not to be set"
+msgstr "날짜가 설정되지 않은 것 같습니다."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:323
+msgid "The product id seems not to be set or not an array"
+msgstr "제품 ID가 설정되지 않았거나 배열이 아닌 것 같습니다."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:334
+msgid "Choose a valid day and ticket or pass products."
+msgstr "사용 가능한 날짜와 티켓 또는 패스 상품을 선택하세요."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:369
+#: inc/analytics-dashboard/class--analytics-dashboard.php:455
+msgid "Succesful fetched all available data"
+msgstr "사용 가능한 모든 데이터를 성공적으로 가져왔습니다."
+
+#: inc/analytics-dashboard/pages/page-content.php:23
+#: inc/ticket-dashboard/class--ticket-dashboard.php:32
+#: inc/ticket-dashboard/class--ticket-dashboard.php:34
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:152
+#: inc/ticket-wc-myaccount/template/page-content.php:52
+msgid "Tickets"
+msgstr "티켓"
+
+#: inc/analytics-dashboard/pages/page-content.php:24
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:32
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:34
+msgid "Timeslot Tickets"
+msgstr "시간대별 티켓"
+
+#: inc/analytics-dashboard/pages/page-content.php:25
+#: inc/pass-dashboard/class--pass-dashboard.php:34
+#: inc/pass-dashboard/class--pass-dashboard.php:36
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:178
+#: inc/pass-wc-myaccount/template/page-content.php:18
+#: inc/pass-wc-product/class--pass-wc-product.php:1470
+#: inc/settings/class--settings-tab.php:439
+msgid "Passes"
+msgstr "패스"
+
+#: inc/analytics-dashboard/pages/page-content.php:37
+msgid "Check-ins recorded at the door, day by day and hour by hour."
+msgstr "투숙객 체크인은 매일, 매시간 기록됩니다."
+
+#: inc/analytics-dashboard/pages/page-content.php:47
+msgid "Year"
+msgstr "년도"
+
+#: inc/analytics-dashboard/pages/page-content.php:62
+#: inc/functions/class--functions.php:1093
+#: inc/functions/class--functions.php:1336
+#: inc/functions/class--functions.php:1399
+msgid "Products"
+msgstr "제품"
+
+#: inc/analytics-dashboard/pages/page-content.php:65
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:956
+msgid "All"
+msgstr "모두"
+
+#: inc/analytics-dashboard/pages/page-content.php:66
+msgid "None"
+msgstr "없음"
+
+#. translators: 1: number of products currently selected, 2: total number of
+#. products available.
+#: inc/analytics-dashboard/pages/page-content.php:70
+#, php-format
+msgid "%1$s of %2$s selected"
+msgstr "%1$s %2$s 이 선택되었습니다"
+
+#: inc/analytics-dashboard/pages/page-content.php:110
+msgid "Show check-ins"
+msgstr "체크인 내역을 보여주세요"
+
+#: inc/analytics-dashboard/pages/page-content.php:117
+msgid "Check-ins by day"
+msgstr "일별 체크인"
+
+#: inc/analytics-dashboard/pages/page-content.php:118
+msgid "Select a day to break it down by hour."
+msgstr "하루를 선택하여 시간별로 분석해 보세요."
+
+#: inc/analytics-dashboard/pages/page-content.php:120
+msgid "Export year"
+msgstr "수출 연도"
+
+#: inc/analytics-dashboard/pages/page-content.php:125
+#: inc/dashboard/class--dashboard.php:1059
+#: inc/pass-dashboard/class--pass-dashboard.php:195
+#: inc/privacy/class--privacy.php:160
+#: inc/ticket-dashboard/class--ticket-dashboard.php:68
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:69
+msgid "Check-ins"
+msgstr "체크인"
+
+#: inc/analytics-dashboard/pages/page-content.php:129
+msgid "Busiest day"
+msgstr "가장 바쁜 날"
+
+#: inc/analytics-dashboard/pages/page-content.php:133
+msgid "Days with check-ins"
+msgstr "체크인이 있는 날"
+
+#: inc/analytics-dashboard/pages/page-content.php:141
+msgid "No check-ins were recorded for this year and selection."
+msgstr "올해 및 선정 과정에서 체크인 기록이 없습니다."
+
+#: inc/analytics-dashboard/pages/page-content.php:145
+msgid "Quiet"
+msgstr "조용한"
+
+#: inc/analytics-dashboard/pages/page-content.php:149
+msgid "Busy"
+msgstr "바쁘다"
+
+#: inc/analytics-dashboard/pages/page-content.php:156
+msgid "Check-ins by hour"
+msgstr "시간별 체크인"
+
+#: inc/analytics-dashboard/pages/page-content.php:160
+msgid "Go to date"
+msgstr "데이트하러 가세요"
+
+#: inc/analytics-dashboard/pages/page-content.php:162
+msgid "Export day"
+msgstr "수출일"
+
+#: inc/analytics-dashboard/pages/page-content.php:169
+msgid "Select a day above, or pick a date, to see when people arrived."
+msgstr "위에서 날짜를 선택하거나, 원하는 날짜를 골라 사람들이 도착한 시간을 확인하세요."
+
+#: inc/analytics-dashboard/pages/page-content.php:170
+msgid "Nobody checked in on this day."
+msgstr "이날은 아무도 체크인을 하지 않았습니다."
+
+#: inc/api/class--api-settings.php:33
+msgid "Scanner / API Settings"
+msgstr "스캐너/API 설정"
+
+#. translators: %s: HTTP status the colour is for, e.g. 202
+#: inc/api/class--api-settings.php:108
+#, php-format
+msgid "Status %s color is not a valid HEX format color"
+msgstr "상태 %s 색상은 유효한 HEX 형식 색상이 아닙니다."
+
+#: inc/api/class--api-settings.php:126
+msgid "Scanner / API Settings have successfully been updated"
+msgstr "스캐너/API 설정이 성공적으로 업데이트되었습니다."
+
+#: inc/api/class--api.php:141
+msgid "Timeslot ticket could not be found"
+msgstr "시간대 티켓을 찾을 수 없습니다."
+
+#: inc/api/class--api.php:191 inc/api/class--api.php:192
+#: inc/scanner/class--scanner.php:179 inc/scanner/class--scanner.php:184
+msgid "Access denied"
+msgstr "접근 불가"
+
+#: inc/api/class--api.php:274
+msgid "Check-in must be sent as POST"
+msgstr "체크인 서류는 우편으로 보내주셔야 합니다."
+
+#: inc/api/class--api.php:305
+msgid "Guest Pass could not be found with the given id"
+msgstr "제공된 ID로 게스트 패스를 찾을 수 없습니다."
+
+#: inc/api/class--api.php:313 inc/api/class--api.php:356
+msgid "Parent Pass could not be found with the given id"
+msgstr "지정된 ID로 부모 패스를 찾을 수 없습니다."
+
+#: inc/api/class--api.php:368
+msgid "Timeslot / Ticket / Pass could not be found with the given id"
+msgstr "제공된 ID로 시간대/티켓/패스를 찾을 수 없습니다."
+
+#: inc/api/setting-pages/api-page-content.php:52
+msgid ""
+"Checks in a ticket, timeslot ticket or pass. One nano id namespace covers "
+"all three - the endpoint works out which type the scanned code belongs to. "
+"POST, because it writes: a GET on this path is refused with 405 and never "
+"checks anyone in."
+msgstr ""
+"티켓, 타임슬롯 티켓 또는 패스를 체크인합니다. 하나의 nano ID 네임스페이스로 이 세 가지 모두를 관리하며, 엔드포인트는 스캔된 "
+"코드가 어떤 유형에 속하는지 판단합니다. POST 방식을 사용하는 이유는 다음과 같습니다. 이 경로에 대한 GET 요청은 405 오류로 "
+"거부되어 체크인이 완료되지 않습니다."
+
+#: inc/api/setting-pages/api-page-content.php:53
+#: inc/api/setting-pages/api-page-content.php:66
+#: inc/api/setting-pages/api-page-content.php:79
+msgid "Scanner role or manage_woocommerce"
+msgstr "스캐너 역할 또는 manage_woocommerce"
+
+#: inc/api/setting-pages/api-page-content.php:55
+msgid ""
+"Checked in. Body carries sMessage, valid_from, valid_to, max_uses, "
+"sHolderName and sPhotoURL (passes) and sHexColor. Never the database row."
+msgstr ""
+"체크인 완료. 본문에는 sMessage, valid_from, valid_to, max_uses, sHolderName, "
+"sPhotoURL(통과 시) 및 sHexColor가 포함됩니다. 데이터베이스 행은 절대 포함되지 않습니다."
+
+#: inc/api/setting-pages/api-page-content.php:56
+msgid ""
+"Refused for a reason the door staff needs to read: outside its validity "
+"window, on cooldown after a previous scan (iCooldown, iCooldownOver), "
+"already at its maximum uses, or being scanned at another door at the same "
+"moment. Body carries sMessage and sHexColor."
+msgstr ""
+"출입이 거부된 이유는 출입 담당자가 확인해야 합니다. 유효 기간이 지났거나, 이전 스캔 후 쿨다운 중이거나(iCooldown, "
+"iCooldownOver), 이미 최대 사용 횟수에 도달했거나, 동시에 다른 문에서 스캔 중인 경우입니다. 본문에는 sMessage와 "
+"sHexColor가 포함됩니다."
+
+#: inc/api/setting-pages/api-page-content.php:57
+msgid ""
+"No valid credentials, or no ticket, timeslot ticket or pass matches the id."
+msgstr "유효한 자격 증명이 없거나, 티켓, 시간대 티켓 또는 출입증이 ID와 일치하지 않습니다."
+
+#: inc/api/setting-pages/api-page-content.php:58
+#: inc/api/setting-pages/api-page-content.php:71
+msgid "Sent as GET. Nothing was checked in - resend as POST."
+msgstr "GET 요청으로 전송했습니다. 아무것도 체크인되지 않았으므로 POST 요청으로 다시 전송합니다."
+
+#: inc/api/setting-pages/api-page-content.php:59
+#: inc/api/setting-pages/api-page-content.php:72
+msgid ""
+"The nano id in the path is not shaped like one, so nothing was looked up."
+msgstr "경로에 있는 나노 ID의 모양이 나노 ID와 다르기 때문에 아무것도 조회되지 않았습니다."
+
+#: inc/api/setting-pages/api-page-content.php:65
+msgid ""
+"Checks in a guest pass - a pass issued under a parent pass. Same responses "
+"as the endpoint above, plus sPhotoURL on success when the guest has a "
+"profile photo."
+msgstr ""
+"게스트 패스 체크인 - 상위 패스로 발급된 패스입니다. 위 엔드포인트와 동일한 응답을 반환하며, 게스트에게 프로필 사진이 있는 경우 성공"
+" 시 sPhotoURL이 추가됩니다."
+
+#: inc/api/setting-pages/api-page-content.php:68
+msgid ""
+"Checked in. Body carries sMessage, sHolderName, sPhotoURL and sHexColor."
+msgstr "체크인 완료. 본문에는 sMessage, sHolderName, sPhotoURL 및 sHexColor가 포함됩니다."
+
+#: inc/api/setting-pages/api-page-content.php:69
+msgid ""
+"Outside its validity window, on cooldown, at its maximum uses, or being "
+"scanned at another door at the same moment."
+msgstr ""
+"유효 기간이 지났거나, 재사용 대기 시간 중이거나, 최대 사용 횟수에 도달했거나, 동시에 다른 문에서 스캔되는 경우에는 사용할 수 "
+"없습니다."
+
+#: inc/api/setting-pages/api-page-content.php:70
+msgid ""
+"No valid credentials, or the guest pass (or its parent pass) could not be "
+"found."
+msgstr "유효한 자격 증명이 없거나 게스트 패스(또는 상위 패스)를 찾을 수 없습니다."
+
+#: inc/api/setting-pages/api-page-content.php:78
+msgid ""
+"The 50 most recent check-ins performed by the authenticated scanner account,"
+" newest first. Use it to fill a history list in your app. Each entry has "
+"sTypeKey (ticket, timeslot, pass or guestpass), sHolderName and sCreatedUTC,"
+" an ISO-8601 timestamp carrying the site timezone offset."
+msgstr ""
+"인증된 스캐너 계정으로 수행된 최근 50건의 체크인 기록(최신순)입니다. 앱의 기록 목록을 채우는 데 사용할 수 있습니다. 각 항목에는 "
+"sTypeKey(티켓, 타임슬롯, 패스 또는 게스트패스), sHolderName 및 sCreatedUTC(사이트 시간대 오프셋을 포함하는"
+" ISO-8601 타임스탬프)가 있습니다."
+
+#: inc/api/setting-pages/api-page-content.php:81
+msgid ""
+"Body carries aHistory, an array of entries. An account that has scanned "
+"nothing gets an empty array."
+msgstr "본문에는 항목 배열인 aHistory가 저장됩니다. 아무것도 스캔하지 않은 계정에는 빈 배열이 저장됩니다."
+
+#: inc/api/setting-pages/api-page-content.php:82
+msgid "No valid credentials."
+msgstr "유효한 자격 증명이 없습니다."
+
+#: inc/api/setting-pages/api-page-content.php:88
+msgid ""
+"Returns a timeslot ticket as a calendar file. This one is deliberately open:"
+" the nano id in the URL is itself the secret, and the confirmation email "
+"hands it to the customer so they can add their booking to a calendar on any "
+"device."
+msgstr ""
+"예약 티켓을 캘린더 파일 형식으로 반환합니다. 이 파일은 의도적으로 공개되어 있으며, URL의 nano ID 자체가 비밀 키 역할을 "
+"합니다. 고객은 확인 이메일을 통해 해당 ID를 받아 어떤 기기에서든 예약을 캘린더에 추가할 수 있습니다."
+
+#: inc/api/setting-pages/api-page-content.php:89
+msgid "None - the nano id is the secret"
+msgstr "없음 - 나노 ID가 비밀입니다"
+
+#: inc/api/setting-pages/api-page-content.php:91
+msgid "A text/calendar file, not JSON."
+msgstr "텍스트/달력 파일이며, JSON 형식이 아닙니다."
+
+#: inc/api/setting-pages/api-page-content.php:92
+msgid "No timeslot ticket matches the id."
+msgstr "해당 ID와 일치하는 시간대 티켓이 없습니다."
+
+#: inc/api/setting-pages/api-page-content.php:102
+msgid ""
+"This is the check-in API external scanner apps use to validate tickets, "
+"timeslot tickets and passes."
+msgstr "이는 외부 스캐너 앱이 티켓, 시간대별 티켓 및 패스를 검증하는 데 사용하는 체크인 API입니다."
+
+#: inc/api/setting-pages/api-page-content.php:103
+msgid ""
+"Turn the API and the built-in scanner page on or off below, and set the "
+"colors returned to the scanner for each scan result."
+msgstr ""
+"아래에서 API 및 내장 스캐너 페이지를 켜거나 끌 수 있으며, 각 스캔 결과에 대해 스캐너로 반환되는 색상을 설정할 수 있습니다."
+
+#: inc/api/setting-pages/api-page-content.php:108
+msgid "A note on the built-in scanner"
+msgstr "내장 스캐너에 대한 참고 사항"
+
+#: inc/api/setting-pages/api-page-content.php:109
+msgid ""
+"The check-in page that ships with this plugin does the job: it opens the "
+"camera in a browser, decodes the QR code and checks the visitor in. For a "
+"small door, or a venue scanning a few hundred people a night, it is all you "
+"need."
+msgstr ""
+"이 플러그인에 포함된 체크인 페이지는 제 역할을 충분히 해냅니다. 브라우저에서 카메라를 열고 QR 코드를 해독하여 방문객을 체크인합니다."
+" 작은 출입구나 하룻밤에 수백 명의 사람들을 스캔하는 장소에는 이 기능만으로도 충분합니다."
+
+#: inc/api/setting-pages/api-page-content.php:110
+msgid ""
+"It is not the optimal tool, though. A browser page cannot drive a phone the "
+"way a native app can: focus and decoding are slower, every single scan needs"
+" a live connection, and a locked screen or a switched tab interrupts the "
+"camera. If you scan at volume, or at a gate where the signal is poor, a "
+"standalone native scanner app will be faster and far more reliable."
+msgstr ""
+"하지만 최적의 도구는 아닙니다. 브라우저 페이지는 네이티브 앱처럼 스마트폰을 제대로 제어할 수 없습니다. 초점 맞추기와 디코딩 속도가 "
+"느리고, 모든 스캔마다 실시간 연결이 필요하며, 화면 잠금이나 탭 전환 시 카메라 작동이 중단됩니다. 대량 스캔을 하거나 신호가 약한 "
+"게이트에서 스캔할 경우, 독립형 네이티브 스캐너 앱이 훨씬 빠르고 안정적입니다."
+
+#: inc/api/setting-pages/api-page-content.php:111
+msgid ""
+"That is what the API is for. Turn it on and any app - one your developer "
+"builds, or an existing scanner app that can call a URL - can check tickets, "
+"timeslot tickets and passes in against this site. The endpoints are "
+"documented below: plain authenticated HTTP requests - a POST to check "
+"someone in, a GET to read - so a working prototype is an afternoon of work "
+"rather than a project."
+msgstr ""
+"API는 바로 그런 용도로 만들어졌습니다. API를 활성화하면 개발자가 만든 앱이든, URL을 호출할 수 있는 기존 스캐너 앱이든, 어떤"
+" 앱이든 이 사이트를 통해 티켓, 티켓 시간표, 패스를 확인할 수 있습니다. 엔드포인트는 아래에 설명되어 있습니다. 인증된 일반 HTTP"
+" 요청을 사용하며, POST 요청은 체크인, GET 요청은 조회를 위한 것입니다. 따라서 작동하는 프로토타입은 프로젝트가 아니라 "
+"한나절이면 만들 수 있습니다."
+
+#. translators: %s: link to the plugin support forum.
+#: inc/api/setting-pages/api-page-content.php:115
+#, php-format
+msgid ""
+"If you would rather not build it yourself, get in touch on %s and we can see"
+" if we can figure something out."
+msgstr "직접 제작하고 싶지 않으시다면 %s 으로 연락주세요. 함께 해결책을 찾아보도록 하겠습니다."
+
+#: inc/api/setting-pages/api-page-content.php:116
+msgid "the plugin support forum"
+msgstr "플러그인 지원 포럼"
+
+#: inc/api/setting-pages/api-page-content.php:123
+msgid "Enable API"
+msgstr "API 활성화"
+
+#: inc/api/setting-pages/api-page-content.php:123
+msgid ""
+"An API is how an external app - like a scanner app on your door staff's "
+"phones - talks to this site to check tickets in and out. Turn this on only "
+"if something outside this site needs to call the check-in endpoints; the "
+"built-in scanner below works without it."
+msgstr ""
+"API는 외부 앱(예: 출입 관리 직원의 휴대폰에 설치된 스캐너 앱)이 이 사이트와 통신하여 출입 기록을 관리하는 데 사용됩니다. 이 "
+"사이트 외부에서 출입 기록 엔드포인트를 호출해야 하는 경우에만 API를 활성화하세요. 아래의 내장 스캐너는 API 없이도 작동합니다."
+
+#: inc/api/setting-pages/api-page-content.php:134
+msgid "API endpoint reference"
+msgstr "API 엔드포인트 참조"
+
+#: inc/api/setting-pages/api-page-content.php:136
+msgid "Base URL"
+msgstr "기본 URL"
+
+#: inc/api/setting-pages/api-page-content.php:138
+msgid ""
+"Every path below is relative to that. Check-in is a POST; everything else is"
+" a GET. All return JSON, apart from the calendar file."
+msgstr ""
+"아래의 모든 경로는 해당 파일을 기준으로 한 상대 경로입니다. 체크인은 POST 요청이고, 나머지는 모두 GET 요청입니다. 캘린더 "
+"파일을 제외한 모든 요청은 JSON 형식으로 반환됩니다."
+
+#: inc/api/setting-pages/api-page-content.php:140
+msgid "Authentication"
+msgstr "입증"
+
+#: inc/api/setting-pages/api-page-content.php:141
+msgid ""
+"HTTP Basic authentication with an Application Password for a WordPress "
+"account on this site that holds the Scanner role, or any account that can "
+"manage WooCommerce. The account's real login password is not accepted. "
+"Create one account per device so the check-in history tells you which door "
+"did what."
+msgstr ""
+"이 사이트에서 스캐너 역할을 가진 WordPress 계정 또는 WooCommerce를 관리할 수 있는 모든 계정에 대해 애플리케이션 "
+"암호를 사용한 HTTP 기본 인증을 사용합니다. 계정의 실제 로그인 암호는 허용되지 않습니다. 기기별로 계정을 하나씩 생성하여 체크인 "
+"기록을 통해 어떤 문이 어떤 작업을 수행했는지 확인할 수 있습니다."
+
+#: inc/api/setting-pages/api-page-content.php:142
+msgid ""
+"WordPress generates Application Passwords on the user's profile page (Users "
+"> Profile > Application Passwords). Each one is shown once, only works for "
+"API requests, never opens wp-admin, and can be revoked on its own without "
+"touching the account. Send requests over HTTPS: WordPress only accepts "
+"Application Passwords over a secure connection, and Basic authentication "
+"puts the credential in a header on every single request."
+msgstr ""
+"WordPress는 사용자 프로필 페이지(사용자 > 프로필 > 애플리케이션 암호)에서 애플리케이션 암호를 생성합니다. 각 암호는 한 번만"
+" 표시되며, API 요청에만 사용되고, wp-admin을 열지 않으며, 계정 설정을 변경하지 않고도 개별적으로 취소할 수 있습니다. "
+"HTTPS를 통해 요청을 보내세요. WordPress는 보안 연결을 통해서만 애플리케이션 암호를 허용하며, 기본 인증은 모든 요청의 "
+"헤더에 자격 증명을 포함합니다."
+
+#: inc/api/setting-pages/api-page-content.php:143
+msgid ""
+"Outside callers are only accepted while Enable API is on above. The built-in"
+" scanner page authenticates with its own login session instead, so it keeps "
+"working either way."
+msgstr ""
+"외부 호출은 위의 'API 활성화' 옵션이 켜져 있을 때만 허용됩니다. 내장 스캐너 페이지는 자체 로그인 세션을 통해 인증하므로, 활성화"
+" 여부와 관계없이 계속 작동합니다."
+
+#: inc/api/setting-pages/api-page-content.php:145
+msgid "Endpoints"
+msgstr "엔드포인트"
+
+#: inc/api/setting-pages/api-page-content.php:150
+msgid "Requires:"
+msgstr "필수 사항:"
+
+#: inc/api/setting-pages/api-page-content.php:159
+msgid "Result colors"
+msgstr "결과 색상"
+
+#: inc/api/setting-pages/api-page-content.php:160
+msgid ""
+"Every JSON response carries sHexColor, the color configured above for that "
+"outcome. Painting your result screen with it means the colors your staff "
+"learn to read are set here, in wp-admin, and not baked into the app."
+msgstr ""
+"모든 JSON 응답에는 해당 결과에 대해 위에서 설정한 색상인 sHexColor가 포함됩니다. 결과 화면을 해당 색상으로 표시하면 "
+"직원들이 읽는 데 익숙해지는 색상이 앱에 내장되는 것이 아니라 wp-admin에서 설정된다는 의미입니다."
+
+#: inc/api/setting-pages/api-page-content.php:162
+msgid "Example"
+msgstr "예"
+
+#: inc/api/setting-pages/api-page-content.php:164
+msgid ""
+"A nano id is 21 characters of A-Z, a-z and 0-9. The QR code itself contains "
+"the full check-in URL for this site (…/scanner/checkin/<nano id>, with "
+"/guest appended for a guest pass), so your app can either request that URL "
+"directly or take the last path segment and build the request against this "
+"site's REST base."
+msgstr ""
+"나노 ID는 A-Z, a-z 및 0-9로 구성된 21자입니다. QR 코드 자체에는 이 사이트의 전체 체크인 "
+"URL(…/scanner/checkin/<nano id>, 게스트 패스의 경우 /guest가 추가됨)이 포함되어 있으므로, 앱은 해당 "
+"URL을 직접 요청하거나 마지막 경로 세그먼트를 가져와 이 사이트의 REST 기본 경로에 대한 요청을 구성할 수 있습니다."
+
+#: inc/api/setting-pages/api-page-content.php:170
+msgid "Enable built-in scanner"
+msgstr "내장 스캐너 활성화"
+
+#: inc/api/setting-pages/api-page-content.php:170
+msgid ""
+"Turns on the check-in page at /check-in/ - a full-screen camera scanner your"
+" door staff open on a phone, with no wp-admin around it. They sign in with a"
+" WordPress account that has the Scanner role, and a link to it appears in "
+"this plugin's menu. Leave it off if you check people in with a separate "
+"scanner app instead. This toggle is independent of the API above."
+msgstr ""
+"/check-in/ 페이지에 체크인 페이지를 활성화합니다. 이 페이지는 출입 관리 직원이 휴대폰에서 열 수 있는 전체 화면 카메라 "
+"스캐너이며, 관리자 페이지는 표시되지 않습니다. 직원은 스캐너 역할을 가진 WordPress 계정으로 로그인해야 하며, 이 플러그인 "
+"메뉴에 해당 페이지 링크가 나타납니다. 별도의 스캐너 앱을 사용하여 체크인을 처리하는 경우에는 이 기능을 비활성화하십시오. 이 토글은 "
+"위의 API와는 별개입니다."
+
+#: inc/api/setting-pages/api-page-content.php:182
+msgid "Successful Check-in (200)"
+msgstr "체크인 성공(200)"
+
+#: inc/api/setting-pages/api-page-content.php:182
+msgid ""
+"Color the scanner app should show when a ticket, timeslot ticket or pass is "
+"successfully checked in."
+msgstr "스캐너 앱은 티켓, 시간대별 티켓 또는 패스가 성공적으로 체크인되었을 때 색상을 표시해야 합니다."
+
+#: inc/api/setting-pages/api-page-content.php:187
+#: inc/api/setting-pages/api-page-content.php:197
+#: inc/api/setting-pages/api-page-content.php:207
+#: inc/functions/class--functions.php:2048
+#: inc/functions/class--functions.php:2057
+#: inc/functions/class--functions.php:2066
+msgid "Reset to the default color"
+msgstr "기본 색상으로 재설정"
+
+#: inc/api/setting-pages/api-page-content.php:192
+msgid "Not Valid or Already Used (202)"
+msgstr "유효하지 않거나 이미 사용되었습니다(202)"
+
+#: inc/api/setting-pages/api-page-content.php:192
+msgid ""
+"Color shown when a scan happens outside its valid time window, on cooldown "
+"after a previous scan, or after it has already reached its maximum uses."
+msgstr ""
+"스캔이 유효 시간 범위를 벗어나 발생하거나, 이전 스캔 후 재사용 대기 시간 중이거나, 최대 사용 횟수에 도달한 경우 해당 색상이 "
+"표시됩니다."
+
+#: inc/api/setting-pages/api-page-content.php:202
+msgid "Invalid Request (406)"
+msgstr "잘못된 요청(406)"
+
+#: inc/api/setting-pages/api-page-content.php:202
+msgid ""
+"Color shown when the request itself is invalid, e.g. the scanned code "
+"doesn't match any known ticket, timeslot ticket or pass."
+msgstr ""
+"요청 자체가 유효하지 않은 경우(예: 스캔한 코드가 알려진 티켓, 시간대 티켓 또는 패스와 일치하지 않는 경우)에 표시되는 색상입니다."
+
+#: inc/api/setting-pages/api-page-content.php:213
+#: inc/emails/template/page-content.php:131
+#: inc/pass-settings/setting-pages/pass-page-content.php:64
+#: inc/settings/setting-pages/page-content.php:67
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:68
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:65
+msgid "Save Settings"
+msgstr "설정 저장"
+
+#: inc/cronjobs/class--cronjobs.php:84
+msgid "Once per Minute"
+msgstr "1분에 한 번씩"
+
+#: inc/dashboard/class--dashboard.php:134
+#: inc/dashboard/class--dashboard.php:184
+#: inc/dashboard/class--dashboard.php:340
+#: inc/qr-redraw/class--qr-redraw.php:416
+msgid "This action is only allowed for site admins"
+msgstr "이 작업은 사이트 관리자만 수행할 수 있습니다."
+
+#: inc/dashboard/class--dashboard.php:196
+#: inc/dashboard/class--dashboard.php:381
+msgid "No matching row found for the provided Nano ID"
+msgstr "제공된 Nano ID와 일치하는 행을 찾을 수 없습니다."
+
+#: inc/dashboard/class--dashboard.php:303
+msgid "Sent"
+msgstr "전송된"
+
+#: inc/dashboard/class--dashboard.php:304
+msgid "Cancel this item? Its QR code will stop working until it is reset."
+msgstr "이 항목을 취소하시겠습니까? QR 코드는 재설정할 때까지 작동하지 않습니다."
+
+#: inc/dashboard/class--dashboard.php:305
+msgid "Reset this item? Its recorded check-ins will be cleared."
+msgstr "이 항목을 초기화하시겠습니까? 기록된 체크인 내역이 모두 삭제됩니다."
+
+#: inc/dashboard/class--dashboard.php:306
+msgid ""
+"Remove this profile photo? The holder will be able to upload a new one."
+msgstr "이 프로필 사진을 삭제하시겠습니까? 계정 소유자는 새 사진을 업로드할 수 있습니다."
+
+#: inc/dashboard/class--dashboard.php:307
+msgid "Apply this action to every selected row?"
+msgstr "선택한 모든 행에 이 작업을 적용하시겠습니까?"
+
+#: inc/dashboard/class--dashboard.php:308
+msgid "Transferred"
+msgstr "이관됨"
+
+#: inc/dashboard/class--dashboard.php:356
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:117
+msgid "Nano ID not found"
+msgstr "Nano ID를 찾을 수 없습니다."
+
+#: inc/dashboard/class--dashboard.php:393
+msgid ""
+"This item was bought as a guest, and its order has no valid billing email to"
+" send to"
+msgstr "이 상품은 게스트로 구매되었으며, 주문에 대한 유효한 결제 이메일 주소가 없습니다."
+
+#: inc/dashboard/class--dashboard.php:401
+msgid "User with the given ID, was not found"
+msgstr "해당 ID를 가진 사용자를 찾을 수 없습니다."
+
+#. translators: %s: email address the ticket or pass was sent to
+#: inc/dashboard/class--dashboard.php:413
+#, php-format
+msgid "Successfully resent to %s"
+msgstr "%s 으로 성공적으로 재전송되었습니다."
+
+#: inc/dashboard/class--dashboard.php:432
+msgid "Order not found"
+msgstr "주문을 찾을 수 없습니다"
+
+#: inc/dashboard/class--dashboard.php:439
+msgid "The product this ticket was bought from no longer exists"
+msgstr "이 티켓이 구매된 상품은 더 이상 존재하지 않습니다."
+
+#: inc/dashboard/class--dashboard.php:446
+msgid "Email Message was empty, so no email was send"
+msgstr "이메일 메시지가 비어 있어서 이메일이 전송되지 않았습니다."
+
+#: inc/dashboard/class--dashboard.php:462
+msgid ""
+"The mailer did not accept the message - check the site's email settings."
+msgstr "메일 발송자가 메시지를 수락하지 않았습니다. 사이트의 이메일 설정을 확인하세요."
+
+#: inc/dashboard/class--dashboard.php:490
+msgid ""
+"No account was found for that email address or user ID. The new holder needs"
+" an account on this site first."
+msgstr ""
+"해당 이메일 주소 또는 사용자 ID에 해당하는 계정을 찾을 수 없습니다. 새 계정 소유자는 먼저 이 사이트에 계정을 만들어야 합니다."
+
+#: inc/dashboard/class--dashboard.php:498
+msgid "No active row was found for the provided Nano ID"
+msgstr "제공된 Nano ID에 해당하는 활성 행을 찾을 수 없습니다."
+
+#: inc/dashboard/class--dashboard.php:502
+msgid "That account already holds this item."
+msgstr "해당 계정에는 이미 이 상품이 있습니다."
+
+#: inc/dashboard/class--dashboard.php:513
+msgid "Transfer could not be saved. Please try again."
+msgstr "이체 내용을 저장할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/dashboard/class--dashboard.php:514
+msgid ""
+"This item changed while you were transferring it. Refresh and try again."
+msgstr "이 항목을 전송하는 동안 변경되었습니다. 새로고침하고 다시 시도하세요."
+
+#. translators: 1: row type ("Ticket"), 2: nano id, 3: previous holder, 4: new
+#. holder, 5: admin who did it
+#: inc/dashboard/class--dashboard.php:525
+#, php-format
+msgid "%1$s %2$s transferred from %3$s to %4$s by %5$s."
+msgstr "%1$s %2$s %5$s 에 의해 %3$s 에서 %4$s 으로 전송되었습니다."
+
+#. translators: %s: new holder's email address
+#: inc/dashboard/class--dashboard.php:536
+#, php-format
+msgid "Transferred and emailed to %s"
+msgstr "%s 으로 이체되어 이메일로 전송되었습니다."
+
+#. translators: 1: new holder's email address, 2: why the email was not sent
+#: inc/dashboard/class--dashboard.php:538
+#, php-format
+msgid "Transferred to %1$s, but the email could not be sent: %2$s"
+msgstr "%1$s 으로 전송되었으나 이메일을 보낼 수 없었습니다: %2$s"
+
+#: inc/dashboard/class--dashboard.php:577
+msgid "Successfully reset"
+msgstr "성공적으로 재설정되었습니다"
+
+#: inc/dashboard/class--dashboard.php:614
+#: inc/dashboard/class--dashboard.php:1090
+#: inc/dashboard/class--dashboard.php:1111
+#: inc/functions/class--functions.php:5164
+#: inc/pass-dashboard/class--pass-dashboard.php:214
+#: inc/pass-dashboard/class--pass-dashboard.php:227
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:803
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:820
+msgid "Cancelled"
+msgstr "취소"
+
+#: inc/dashboard/class--dashboard.php:615
+msgid "Successfully cancelled"
+msgstr "성공적으로 취소되었습니다"
+
+#: inc/dashboard/class--dashboard.php:726
+msgid "Filter by status"
+msgstr "상태별 필터링"
+
+#: inc/dashboard/class--dashboard.php:728
+msgid "All statuses"
+msgstr "모든 상태"
+
+#: inc/dashboard/class--dashboard.php:733
+#: inc/dashboard/class--dashboard.php:734
+msgid "Search"
+msgstr "찾다"
+
+#: inc/dashboard/class--dashboard.php:735
+msgid "Filter"
+msgstr "필터"
+
+#. translators: %s: number of rows the current search and filter match.
+#: inc/dashboard/class--dashboard.php:750
+#, php-format
+msgid "Download CSV (%s row)"
+msgid_plural "Download CSV (%s rows)"
+msgstr[0] "CSV 다운로드(%s행)"
+
+#: inc/dashboard/class--dashboard.php:780
+#: inc/dashboard/class--dashboard.php:1183
+#: inc/pass-dashboard/class--pass-dashboard.php:314
+msgid "Reset"
+msgstr "다시 놓기"
+
+#. translators: 1: rows cancelled, 2: rows selected
+#: inc/dashboard/class--dashboard.php:839
+#, php-format
+msgid "%1$d of %2$d selected rows cancelled."
+msgstr "선택된 행 %2$d 중 %1$d 취소되었습니다."
+
+#. translators: 1: rows reset, 2: rows selected
+#: inc/dashboard/class--dashboard.php:841
+#, php-format
+msgid "%1$d of %2$d selected rows reset."
+msgstr "선택된 행 %2$d 중 %1$d 초기화되었습니다."
+
+#: inc/dashboard/class--dashboard.php:1049 inc/privacy/class--privacy.php:149
+msgid "ID"
+msgstr "ID"
+
+#: inc/dashboard/class--dashboard.php:1050
+#: inc/pass-dashboard/class--pass-dashboard.php:193
+#: inc/ticket-dashboard/class--ticket-dashboard.php:66
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:68
+msgid "Status"
+msgstr "상태"
+
+#: inc/dashboard/class--dashboard.php:1051
+msgid "Holder user ID"
+msgstr "소유자 사용자 ID"
+
+#: inc/dashboard/class--dashboard.php:1052
+msgid "Holder email"
+msgstr "소유자 이메일"
+
+#: inc/dashboard/class--dashboard.php:1054 inc/emails/class--emails.php:332
+#: inc/pass-dashboard/class--pass-dashboard.php:196
+#: inc/privacy/class--privacy.php:150
+#: inc/ticket-dashboard/class--ticket-dashboard.php:69
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:71
+msgid "Product"
+msgstr "제품"
+
+#: inc/dashboard/class--dashboard.php:1055
+msgid "Order ID"
+msgstr "주문 ID"
+
+#: inc/dashboard/class--dashboard.php:1060
+msgid "Max uses"
+msgstr "맥스는 사용합니다"
+
+#: inc/dashboard/class--dashboard.php:1061
+#: inc/pass-dashboard/class--pass-dashboard.php:198
+#: inc/ticket-dashboard/class--ticket-dashboard.php:71
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:73
+msgid "Created"
+msgstr "생성됨"
+
+#: inc/dashboard/class--dashboard.php:1091
+#: inc/dashboard/class--dashboard.php:1108
+#: inc/functions/class--functions.php:5160
+#: inc/product-type/class--product-type.php:229
+#: inc/ticket-wc-myaccount/template/page-content.php:103
+msgid "Used"
+msgstr "사용된"
+
+#: inc/dashboard/class--dashboard.php:1092
+#: inc/dashboard/class--dashboard.php:1109
+#: inc/functions/class--functions.php:5162
+#: inc/pass-dashboard/class--pass-dashboard.php:212
+#: inc/pass-dashboard/class--pass-dashboard.php:230
+#: inc/pass-wc-myaccount/template/page-content.php:57
+#: inc/ticket-wc-myaccount/template/page-content.php:108
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2758
+msgid "Expired"
+msgstr "만료됨"
+
+#: inc/dashboard/class--dashboard.php:1093
+#: inc/dashboard/class--dashboard.php:1110
+#: inc/functions/class--functions.php:5163
+#: inc/pass-dashboard/class--pass-dashboard.php:213
+#: inc/pass-dashboard/class--pass-dashboard.php:229
+#: inc/pass-dashboard/class--pass-dashboard.php:231
+#: inc/pass-wc-myaccount/template/page-content.php:62
+#: inc/ticket-wc-myaccount/template/page-content.php:113
+msgid "Not valid yet"
+msgstr "아직 유효하지 않습니다"
+
+#: inc/dashboard/class--dashboard.php:1094
+#: inc/dashboard/class--dashboard.php:1107
+#: inc/functions/class--functions.php:5159
+#: inc/product-type/class--product-type.php:229
+msgid "Partial"
+msgstr "부분적"
+
+#: inc/dashboard/class--dashboard.php:1095
+#: inc/dashboard/class--dashboard.php:1106
+#: inc/functions/class--functions.php:5158
+#: inc/product-type/class--product-type.php:229
+#: inc/ticket-dashboard/class--ticket-dashboard.php:35
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:35
+msgid "Unused"
+msgstr "미사용"
+
+#: inc/dashboard/class--dashboard.php:1159
+#: inc/pass-wc-myaccount/template/page-content.php:155
+#: inc/ticket-wc-myaccount/template/page-content.php:182
+msgid "Download"
+msgstr "다운로드"
+
+#: inc/dashboard/class--dashboard.php:1176
+#: inc/dashboard/template/page-content.php:36
+msgid "Transfer"
+msgstr "옮기다"
+
+#: inc/dashboard/class--dashboard.php:1181
+#: inc/pass-dashboard/class--pass-dashboard.php:315
+msgid "Resend"
+msgstr "다시 보내기"
+
+#: inc/dashboard/class--dashboard.php:1201
+msgid "(deleted product)"
+msgstr "(삭제된 제품)"
+
+#: inc/dashboard/template/page-content.php:29
+msgid "Transfer to another customer"
+msgstr "다른 고객에게 양도"
+
+#: inc/dashboard/template/page-content.php:30
+msgid ""
+"The new holder must already have an account on this site. They will be "
+"emailed the QR code, and a note is added to the original order."
+msgstr "새 소유자는 이미 이 사이트에 계정이 있어야 합니다. QR 코드가 이메일로 발송되며, 기존 주문 내역에 메모가 추가됩니다."
+
+#: inc/dashboard/template/page-content.php:31
+msgid "Email address or user ID"
+msgstr "이메일 주소 또는 사용자 ID"
+
+#: inc/emails/class--emails.php:34
+msgid "Email Settings"
+msgstr "이메일 설정"
+
+#. translators: %d: order line id.
+#: inc/emails/class--emails.php:82
+#, php-format
+msgid ""
+"The completed order email was not sent: line #%d is not fully issued. Press "
+"Create under TPFW Product Actions, then resend the email from Order actions."
+msgstr ""
+"주문 완료 이메일이 전송되지 않았습니다. 품목 번호 %d 이 완전히 발행되지 않았습니다. TPFW 제품 작업에서 생성을 클릭한 다음 주문"
+" 작업에서 이메일을 다시 보내십시오."
+
+#: inc/emails/class--emails.php:137
+msgid "Copied!"
+msgstr "복사했어요!"
+
+#: inc/emails/class--emails.php:138
+msgid "Failed to save settings."
+msgstr "설정을 저장하는 데 실패했습니다."
+
+#: inc/emails/class--emails.php:312
+msgid "Purchased Items"
+msgstr "구매한 품목"
+
+#: inc/emails/class--emails.php:335 inc/functions/class--functions.php:1112
+#: inc/functions/class--functions.php:1355
+#: inc/functions/class--functions.php:1418
+msgid "Your QR Code"
+msgstr "QR 코드"
+
+#: inc/emails/class--emails.php:348 inc/functions/class--functions.php:1102
+#: inc/functions/class--functions.php:1345
+#: inc/functions/class--functions.php:1408
+#: inc/pass-wc-product/class--pass-wc-product.php:1485
+#: inc/settings/class--settings-tab.php:450
+msgid "Firstname"
+msgstr "이름"
+
+#: inc/emails/class--emails.php:349 inc/functions/class--functions.php:1103
+#: inc/functions/class--functions.php:1346
+#: inc/functions/class--functions.php:1409
+#: inc/pass-wc-product/class--pass-wc-product.php:1486
+msgid "Lastname"
+msgstr "성"
+
+#: inc/emails/class--emails.php:353
+#: inc/ticket-wc-myaccount/template/page-content.php:191
+msgid "Add to Calendar"
+msgstr "캘린더에 추가"
+
+#: inc/emails/class--emails.php:422
+msgid "Email Settings have successfully been updated"
+msgstr "이메일 설정이 성공적으로 업데이트되었습니다."
+
+#: inc/emails/template/page-content.php:10
+msgid "WooCommerce Order Confirmation"
+msgstr "WooCommerce 주문 확인"
+
+#: inc/emails/template/page-content.php:11
+msgid ""
+"Appended to the standard WooCommerce order confirmation email whenever the "
+"order contains a ticket, timeslot ticket or pass. The QR codes are not "
+"issued yet at this point, so this text cannot show them."
+msgstr ""
+"주문에 티켓, 시간대 티켓 또는 패스가 포함된 경우 표준 WooCommerce 주문 확인 이메일에 추가됩니다. 현재 QR 코드는 아직 "
+"발급되지 않았으므로 이 텍스트에는 QR 코드가 표시되지 않습니다."
+
+#: inc/emails/template/page-content.php:16
+msgid "WooCommerce Completed Order"
+msgstr "WooCommerce 주문 완료"
+
+#: inc/emails/template/page-content.php:17
+msgid ""
+"Appended to the WooCommerce completed order email whenever the order "
+"contains a ticket, timeslot ticket or pass. This is the first email that "
+"carries the QR codes, which are listed below this text."
+msgstr ""
+"주문에 티켓, 시간대 티켓 또는 패스가 포함된 경우 WooCommerce 주문 완료 이메일에 추가됩니다. 이 이메일은 QR 코드가 포함된"
+" 첫 번째 이메일이며, QR 코드는 아래 텍스트 아래에 나열되어 있습니다."
+
+#: inc/emails/template/page-content.php:22
+msgid "Resend Ticket"
+msgstr "티켓 재전송"
+
+#: inc/emails/template/page-content.php:23
+msgid ""
+"Sent when a customer or admin manually resends a ticket's QR code from the "
+"order or account dashboard."
+msgstr "고객이나 관리자가 주문 또는 계정 대시보드에서 티켓의 QR 코드를 수동으로 다시 전송할 때 전송됩니다."
+
+#: inc/emails/template/page-content.php:28
+msgid "Resend Pass"
+msgstr "재전송 패스"
+
+#: inc/emails/template/page-content.php:29
+msgid ""
+"Sent when a customer or admin manually resends a pass's QR code from the "
+"order or account dashboard."
+msgstr "고객 또는 관리자가 주문 또는 계정 대시보드에서 패스의 QR 코드를 수동으로 다시 전송할 때 전송됩니다."
+
+#: inc/emails/template/page-content.php:34
+msgid "Gifted Pass Invite - New User"
+msgstr "선물 패스 초대 - 신규 사용자"
+
+#: inc/emails/template/page-content.php:35
+msgid ""
+"Sent to a guest pass recipient who doesn't have an account on this site yet,"
+" inviting them to create one."
+msgstr "아직 이 사이트에 계정이 없는 게스트 패스 수령자에게 계정 생성을 권유하는 메시지를 보냅니다."
+
+#: inc/emails/template/page-content.php:40
+msgid "Gifted Pass Invite - Existing User"
+msgstr "선물 패스 초대 - 기존 사용자"
+
+#: inc/emails/template/page-content.php:41
+msgid ""
+"Sent to a guest pass recipient who already has an account on this site."
+msgstr "이 사이트에 이미 계정을 가진 게스트 패스 수령자에게 전송되었습니다."
+
+#: inc/emails/template/page-content.php:70
+msgid ""
+"These templates control the emails sent automatically alongside your regular"
+" WooCommerce order emails."
+msgstr "이 템플릿은 일반 WooCommerce 주문 이메일과 함께 자동으로 전송되는 이메일을 제어합니다."
+
+#: inc/emails/template/page-content.php:71
+msgid ""
+"Expand a template below to edit its subject and message, and use the tags to"
+" insert live details like the customer's name or QR code."
+msgstr "아래 템플릿을 펼쳐 제목과 메시지를 편집하고, 태그를 사용하여 고객 이름이나 QR 코드와 같은 실제 정보를 삽입하세요."
+
+#. translators: %s: name of the email settings panel being toggled open or
+#. closed.
+#: inc/emails/template/page-content.php:97
+#, php-format
+msgid "Toggle panel: %s"
+msgstr "패널 토글: %s"
+
+#: inc/emails/template/page-content.php:106
+msgid "Subject"
+msgstr "주제"
+
+#: inc/emails/template/page-content.php:111
+msgid "Message"
+msgstr "메시지"
+
+#: inc/emails/template/page-content.php:118
+msgid "Available tags - click to insert at your cursor:"
+msgstr "사용 가능한 태그 - 마우스 커서 위치에 삽입하려면 클릭하세요:"
+
+#: inc/functions/class--functions.php:206 inc/scanner/class--scanner.php:67
+#: inc/scanner/class--scanner.php:68
+msgid "Scanner"
+msgstr "스캐너"
+
+#: inc/functions/class--functions.php:344
+#: inc/functions/class--functions.php:662
+msgid "Missing Nano ID"
+msgstr "나노 ID가 누락되었습니다"
+
+#: inc/functions/class--functions.php:354
+#: inc/functions/class--functions.php:673
+msgid "QR code image does not seem to exist"
+msgstr "QR 코드 이미지가 없는 것 같습니다."
+
+#: inc/functions/class--functions.php:382
+msgid "Ticket / Timeslot with given Nano ID does not seem to exist"
+msgstr "해당 나노 ID로 예약된 티켓/시간대가 없는 것 같습니다."
+
+#: inc/functions/class--functions.php:397
+msgid "The product this ticket belongs to no longer exists"
+msgstr "이 티켓이 속한 제품은 더 이상 존재하지 않습니다."
+
+#: inc/functions/class--functions.php:410
+#: inc/functions/class--functions.php:716
+msgid "QR code image could not be read"
+msgstr "QR 코드 이미지를 읽을 수 없습니다."
+
+#: inc/functions/class--functions.php:429
+#: inc/functions/class--functions.php:940
+#: inc/functions/class--functions.php:3580 inc/privacy/class--privacy.php:138
+#: inc/scanner/class--scanner.php:255
+#: inc/ticket-dashboard/class--ticket-dashboard.php:33
+#: inc/ticket-wc-product/class--ticket-wc-product.php:461
+msgid "Ticket"
+msgstr "표"
+
+#: inc/functions/class--functions.php:486
+msgid "The ticket PDF could not be generated"
+msgstr "티켓 PDF 파일을 생성할 수 없습니다."
+
+#: inc/functions/class--functions.php:492
+#: inc/functions/class--functions.php:827
+msgid "PDF file successfully created and fetched"
+msgstr "PDF 파일이 성공적으로 생성 및 불러와졌습니다."
+
+#: inc/functions/class--functions.php:521
+#: inc/functions/class--functions.php:941 inc/scanner/class--scanner.php:256
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:33
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:351
+msgid "Timeslot Ticket"
+msgstr "시간대별 티켓"
+
+#: inc/functions/class--functions.php:687
+#: inc/functions/class--functions.php:4401
+#: inc/functions/class--functions.php:4518
+msgid "Pass with given Nano ID does not seem to exist"
+msgstr "주어진 Nano ID로 통과하는 방법이 없는 것 같습니다."
+
+#: inc/functions/class--functions.php:706
+msgid "The product this pass belongs to no longer exists"
+msgstr "이 패스가 속한 제품은 더 이상 존재하지 않습니다."
+
+#: inc/functions/class--functions.php:722
+#: inc/functions/class--functions.php:942
+#: inc/functions/class--functions.php:3594
+#: inc/pass-dashboard/class--pass-dashboard.php:35
+#: inc/pass-dashboard/class--pass-dashboard.php:363
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:446
+#: inc/pass-wc-product/class--pass-wc-product.php:327
+#: inc/privacy/class--privacy.php:140 inc/scanner/class--scanner.php:257
+msgid "Pass"
+msgstr "통과하다"
+
+#: inc/functions/class--functions.php:722
+#: inc/pass-dashboard/class--pass-dashboard.php:312
+#: inc/pass-dashboard/class--pass-dashboard.php:364
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:124
+#: inc/pass-wc-myaccount/template/page-content.php:142
+#: inc/pass-wc-myaccount/template/page-content.php:187
+#: inc/pass-wc-product/class--pass-wc-product.php:313
+#: inc/pass-wc-product/class--pass-wc-product.php:385
+#: inc/scanner/class--scanner.php:258
+msgid "Guest Pass"
+msgstr "게스트 패스"
+
+#: inc/functions/class--functions.php:821
+msgid "The pass PDF could not be generated"
+msgstr "패스 PDF를 생성할 수 없습니다."
+
+#. translators: 1: codes redrawn so far, 2: codes in total.
+#: inc/functions/class--functions.php:915
+#: inc/functions/class--functions.php:2187
+#, php-format
+msgid "Redrawing %1$s of %2$s"
+msgstr "%2$s 의 %1$s 다시 그리기"
+
+#. translators: %s: number of codes that could not be written.
+#: inc/functions/class--functions.php:917
+#: inc/functions/class--functions.php:2152
+#, php-format
+msgid "%s could not be written"
+msgid_plural "%s could not be written"
+msgstr[0] "코드 %s개를 기록할 수 없습니다"
+
+#: inc/functions/class--functions.php:918
+msgid "Redrawn just now"
+msgstr "방금 다시 그렸습니다"
+
+#: inc/functions/class--functions.php:919
+msgid "Starting..."
+msgstr "시작..."
+
+#: inc/functions/class--functions.php:939
+msgid "General"
+msgstr "일반적인"
+
+#: inc/functions/class--functions.php:943
+msgid "Scanner / API"
+msgstr "스캐너/API"
+
+#: inc/functions/class--functions.php:948 inc/settings/class--settings.php:71
+#: inc/settings/class--settings.php:72
+msgid "Tickets & Passes"
+msgstr "티켓 및 패스"
+
+#: inc/functions/class--functions.php:1053
+msgid "Ticket ID: "
+msgstr "티켓 ID: "
+
+#: inc/functions/class--functions.php:1156
+#: inc/functions/class--functions.php:1163
+#: inc/functions/class--functions.php:1170
+#: inc/functions/class--functions.php:1179
+#: inc/functions/class--functions.php:1188
+#: inc/functions/class--functions.php:1198
+msgid "Hi {{customer_name}},"
+msgstr "안녕하세요, {{customer_name}}님,"
+
+#: inc/functions/class--functions.php:1157
+msgid ""
+"Thanks for your order at {{site_name}}. We will email your QR codes as soon "
+"as the order is completed - until then there is nothing you need to do."
+msgstr ""
+"{{site_name}}에서 주문해 주셔서 감사합니다. 주문이 완료되는 대로 QR 코드를 이메일로 보내드리겠습니다. 그때까지는 별도로 "
+"하실 일이 없습니다."
+
+#: inc/functions/class--functions.php:1159
+msgid ""
+"Your tickets and passes will also appear under <a "
+"href=\"{{myaccount_url}}\">My Account</a>."
+msgstr "티켓과 패스는 <a href=\"{{myaccount_url}}\">'내 계정'</a> 에서도 확인하실 수 있습니다."
+
+#: inc/functions/class--functions.php:1164
+msgid ""
+"Your order at {{site_name}} is complete. Your QR codes are below - have them"
+" ready at the door."
+msgstr "{{site_name}}에서의 주문이 완료되었습니다. QR 코드는 아래에 있으니, 입구에서 준비해 주세요."
+
+#: inc/functions/class--functions.php:1166
+msgid ""
+"You can find them again at any time under <a href=\"{{myaccount_url}}\">My "
+"Account</a>."
+msgstr "언제든지 <a href=\"{{myaccount_url}}\">'내 계정'</a> 에서 다시 확인하실 수 있습니다."
+
+#: inc/functions/class--functions.php:1169
+msgid "Your ticket for {{site_name}} (order #{{order_id}})"
+msgstr "{{site_name}} 사이트 티켓 (주문 번호: {{order_id}})"
+
+#: inc/functions/class--functions.php:1171
+msgid "Here is your ticket again - show the QR code below at the door."
+msgstr "티켓을 다시 보여드리겠습니다. 입구에서 아래 QR 코드를 보여주세요."
+
+#: inc/functions/class--functions.php:1174
+msgid "Ticket ID: {{nano_id}}"
+msgstr "티켓 ID: {{nano_id}}"
+
+#: inc/functions/class--functions.php:1175
+#: inc/functions/class--functions.php:1184
+msgid "You can also find it under <a href=\"{{myaccount_url}}\">My Account</a>."
+msgstr "<a href=\"{{myaccount_url}}\">'내 계정'</a> 에서도 확인하실 수 있습니다."
+
+#: inc/functions/class--functions.php:1178
+msgid "Your pass for {{site_name}} (order #{{order_id}})"
+msgstr "{{site_name}} 사이트 이용권 (주문 번호: {{order_id}})"
+
+#: inc/functions/class--functions.php:1180
+msgid "Here is your pass again - show the QR code below at the door."
+msgstr "여기 다시 한번 입장권이 있습니다. 입구에서 아래 QR 코드를 보여주세요."
+
+#: inc/functions/class--functions.php:1183
+msgid "Pass ID: {{nano_id}}"
+msgstr "비밀번호 ID: {{nano_id}}"
+
+#: inc/functions/class--functions.php:1187
+#: inc/functions/class--functions.php:1197
+msgid "{{buyer_name}} has sent you a pass for {{site_name}}"
+msgstr "{{buyer_name}}님이 {{site_name}} 사이트 이용권을 보내드렸습니다."
+
+#: inc/functions/class--functions.php:1189
+#: inc/functions/class--functions.php:1199
+msgid ""
+"{{buyer_name}} has bought you a pass for {{site_name}}. Show the QR code "
+"below at the door."
+msgstr "{{buyer_name}}님이 {{site_name}} 입장권을 구매하셨습니다. 입구에서 아래 QR 코드를 보여주세요."
+
+#: inc/functions/class--functions.php:1192
+msgid ""
+"We have created an account for you so you can find your pass again at any "
+"time:"
+msgstr "언제든지 다시 패스를 찾을 수 있도록 계정을 만들어 드렸습니다."
+
+#: inc/functions/class--functions.php:1194
+msgid ""
+"Sign in at <a href=\"{{site_login}}\">{{site_login}}</a> and open <a "
+"href=\"{{myaccount_url}}\">My Account</a>."
+msgstr ""
+"<a href=\"{{site_login}}\">{{site_login}}</a> 에 로그인하고 <a "
+"href=\"{{myaccount_url}}\">내 계정을</a> 여세요."
+
+#: inc/functions/class--functions.php:1202
+msgid ""
+"It is also waiting for you under <a href=\"{{myaccount_url}}\">My "
+"Account</a>."
+msgstr "<a href=\"{{myaccount_url}}\">'내 계정'</a> 에서도 확인하실 수 있습니다."
+
+#: inc/functions/class--functions.php:1245
+#: inc/functions/class--functions.php:1254
+#: inc/functions/class--functions.php:1263
+#: inc/functions/class--functions.php:1276
+#: inc/functions/class--functions.php:1289
+#: inc/functions/class--functions.php:1304
+msgid "Name of your site"
+msgstr "사이트 이름"
+
+#: inc/functions/class--functions.php:1246
+#: inc/functions/class--functions.php:1255
+#: inc/functions/class--functions.php:1264
+#: inc/functions/class--functions.php:1277
+#: inc/functions/class--functions.php:1290
+#: inc/functions/class--functions.php:1305
+msgid "Login URL, to your site"
+msgstr "사이트 로그인 URL"
+
+#: inc/functions/class--functions.php:1247
+#: inc/functions/class--functions.php:1256
+#: inc/functions/class--functions.php:1265
+#: inc/functions/class--functions.php:1278
+#: inc/functions/class--functions.php:1291
+#: inc/functions/class--functions.php:1306
+msgid "Site URL"
+msgstr "사이트 URL"
+
+#: inc/functions/class--functions.php:1248
+#: inc/functions/class--functions.php:1257
+#: inc/functions/class--functions.php:1266
+#: inc/functions/class--functions.php:1279
+#: inc/functions/class--functions.php:1292
+#: inc/functions/class--functions.php:1307
+msgid "Direct URL to 'My Account'"
+msgstr "'내 계정' 바로가기 URL"
+
+#: inc/functions/class--functions.php:1249
+#: inc/functions/class--functions.php:1258
+#: inc/functions/class--functions.php:1267
+#: inc/functions/class--functions.php:1280
+#: inc/functions/class--functions.php:1293
+#: inc/functions/class--functions.php:1294
+#: inc/functions/class--functions.php:1308
+#: inc/functions/class--functions.php:1309
+msgid "Name of the customer"
+msgstr "고객 이름"
+
+#: inc/functions/class--functions.php:1250
+#: inc/functions/class--functions.php:1259
+#: inc/functions/class--functions.php:1272
+#: inc/functions/class--functions.php:1285
+#: inc/functions/class--functions.php:1300
+#: inc/functions/class--functions.php:1314
+msgid "The product note written on the product, if any"
+msgstr "제품에 적힌 제품 설명(있는 경우)"
+
+#: inc/functions/class--functions.php:1268
+msgid "The Nano ID of the Ticket"
+msgstr "티켓의 나노 ID"
+
+#: inc/functions/class--functions.php:1269
+msgid "Ticket QR Image"
+msgstr "티켓 QR 이미지"
+
+#: inc/functions/class--functions.php:1270
+#: inc/functions/class--functions.php:1283
+#: inc/functions/class--functions.php:1298
+#: inc/functions/class--functions.php:1312
+msgid "Direct URL link to the QR code"
+msgstr "QR 코드로 바로 연결되는 URL 링크"
+
+#: inc/functions/class--functions.php:1271
+#: inc/functions/class--functions.php:1284
+#: inc/functions/class--functions.php:1299
+#: inc/functions/class--functions.php:1313
+msgid "The ID of the connected Order"
+msgstr "연결된 주문의 ID"
+
+#: inc/functions/class--functions.php:1281
+#: inc/functions/class--functions.php:1296
+#: inc/functions/class--functions.php:1310
+msgid "The Nano ID of the Pass"
+msgstr "패스의 나노 ID"
+
+#: inc/functions/class--functions.php:1282
+#: inc/functions/class--functions.php:1297
+#: inc/functions/class--functions.php:1311
+msgid "Pass QR Image"
+msgstr "QR 이미지 패스"
+
+#: inc/functions/class--functions.php:1295
+msgid "Username of the new account and a link to choose its password"
+msgstr "새 계정의 사용자 이름과 비밀번호를 선택할 수 있는 링크입니다."
+
+#: inc/functions/class--functions.php:1427
+msgid "Login Details"
+msgstr "로그인 정보"
+
+#: inc/functions/class--functions.php:1435
+msgid "Username"
+msgstr "사용자 이름"
+
+#: inc/functions/class--functions.php:1443
+msgid "Password"
+msgstr "비밀번호"
+
+#: inc/functions/class--functions.php:1446
+msgid "Choose your password"
+msgstr "비밀번호를 선택하세요"
+
+#: inc/functions/class--functions.php:1892
+msgid "Seconds"
+msgstr "초"
+
+#: inc/functions/class--functions.php:1893
+msgid "Minutes"
+msgstr "분"
+
+#: inc/functions/class--functions.php:1894
+msgid "Hours"
+msgstr "영업시간"
+
+#: inc/functions/class--functions.php:1895
+msgid "Days"
+msgstr "날"
+
+#: inc/functions/class--functions.php:1896
+msgid "Weeks"
+msgstr "몇 주"
+
+#: inc/functions/class--functions.php:1946
+msgid "Could not find the post id"
+msgstr "게시물 ID를 찾을 수 없습니다."
+
+#: inc/functions/class--functions.php:1965
+msgid "QR code preview image created"
+msgstr "QR 코드 미리보기 이미지가 생성되었습니다."
+
+#: inc/functions/class--functions.php:2035
+msgid "QR Appearance"
+msgstr "QR 코드 모양"
+
+#: inc/functions/class--functions.php:2039
+msgid "Label Text"
+msgstr "레이블 텍스트"
+
+#: inc/functions/class--functions.php:2044
+msgid "Label Color"
+msgstr "라벨 색상"
+
+#: inc/functions/class--functions.php:2053
+#: inc/pass-settings/setting-pages/pass-page-content.php:56
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:58
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:55
+msgid "Background Color"
+msgstr "배경색"
+
+#: inc/functions/class--functions.php:2062
+msgid "Foreground Color"
+msgstr "전경색"
+
+#: inc/functions/class--functions.php:2075
+#: inc/settings/class--settings-tab.php:405
+msgid "Preview"
+msgstr "시사"
+
+#: inc/functions/class--functions.php:2091
+msgid "Upload Logo"
+msgstr "로고 업로드"
+
+#: inc/functions/class--functions.php:2092
+msgid "Remove Logo"
+msgstr "로고 제거"
+
+#: inc/functions/class--functions.php:2093
+msgid "Preview QR"
+msgstr "QR 코드 미리보기"
+
+#: inc/functions/class--functions.php:2128
+msgid "No codes issued yet - new ones are drawn with the settings above."
+msgstr "아직 코드가 발급되지 않았습니다. 새로운 코드는 위의 설정값을 사용하여 생성됩니다."
+
+#. translators: %s: number of QR codes already issued for this product.
+#: inc/functions/class--functions.php:2141
+#, php-format
+msgid "%s code issued"
+msgid_plural "%s codes issued"
+msgstr[0] "코드 %s개 발급됨"
+
+#. translators: %s: date and time the last redraw finished.
+#: inc/functions/class--functions.php:2160
+#, php-format
+msgid "Redrawn %s"
+msgstr "다시 그려짐 %s"
+
+#: inc/functions/class--functions.php:2166
+msgid "Drawn with the settings they were sold under"
+msgstr "판매 당시의 설정에 따라 그려졌습니다."
+
+#: inc/functions/class--functions.php:2171
+msgid "Redraw"
+msgstr "다시 그리기"
+
+#: inc/functions/class--functions.php:2199
+msgid "Save the product to redraw with these settings."
+msgstr "이 설정으로 다시 그려지도록 제품을 저장하세요."
+
+#: inc/functions/class--functions.php:2566
+msgid "Unknown"
+msgstr "알려지지 않은"
+
+#: inc/functions/class--functions.php:3491
+msgid ""
+"This code is already being checked in on another scanner. Try again in a "
+"moment."
+msgstr "이 코드는 이미 다른 스캐너에서 체크인 중입니다. 잠시 후 다시 시도해 주세요."
+
+#: inc/functions/class--functions.php:3587 inc/privacy/class--privacy.php:139
+msgid "Timeslot ticket"
+msgstr "시간대 티켓"
+
+#: inc/functions/class--functions.php:3605 inc/privacy/class--privacy.php:146
+msgid "Guest pass"
+msgstr "게스트 패스"
+
+#: inc/functions/class--functions.php:3711
+#: inc/functions/class--functions.php:3791
+#: inc/functions/class--functions.php:3830
+msgid "The scanned code does not belong to a ticket or pass product"
+msgstr "스캔한 코드는 티켓이나 패스 상품에 속하지 않습니다."
+
+#: inc/functions/class--functions.php:3729
+#: inc/functions/class--functions.php:3884
+msgid "The check-in could not be recorded - nobody was let through, try again"
+msgstr "체크인을 기록할 수 없습니다. 아무도 입장하지 못했습니다. 다시 시도해 주세요."
+
+#: inc/functions/class--functions.php:3737
+msgid "This code has been cancelled and cannot be checked in"
+msgstr "이 코드는 취소되었으므로 체크인할 수 없습니다."
+
+#: inc/functions/class--functions.php:3810
+msgid "The pass holder must check in before this guest pass can be used"
+msgstr "게스트 패스 소지자는 이 패스를 사용하기 전에 체크인을 해야 합니다."
+
+#. translators: 1: ticket, timeslot ticket, pass or guest pass. 2: start of
+#. the validity window. 3: end of it.
+#: inc/functions/class--functions.php:3820
+#, php-format
+msgid "%1$s is outside its validity window (%2$s - %3$s)"
+msgstr "%1$s 은 유효 기간(%2$s - %3$s)을 벗어났습니다."
+
+#. translators: 1: ticket, timeslot ticket, pass or guest pass. 2: the maximum
+#. number of uses.
+#: inc/functions/class--functions.php:3841
+#, php-format
+msgid "%1$s has already reached its maximum uses (%2$d)"
+msgstr "%1$s 이미 최대 사용 횟수에 도달했습니다(%2$d)"
+
+#. translators: %s: ticket, timeslot ticket, pass or guest pass.
+#: inc/functions/class--functions.php:3860
+#, php-format
+msgid "%s is on cooldown after a previous check-in"
+msgstr "%s 은 이전 체크인 이후 쿨다운 중입니다."
+
+#. translators: %s: ticket, timeslot ticket, pass or guest pass.
+#: inc/functions/class--functions.php:3898
+#, php-format
+msgid "%s is valid and checked in"
+msgstr "%s 이 유효하며 확인되었습니다."
+
+#: inc/functions/class--functions.php:4110
+msgid "Ticket Nano ID seems to be empty"
+msgstr "티켓 나노 ID가 비어있는 것 같습니다."
+
+#: inc/functions/class--functions.php:4111
+msgid "Ticket with given Nano ID does not seem to exist"
+msgstr "해당 나노 ID로 등록된 티켓이 없는 것 같습니다."
+
+#. translators: %s: ticket nano id
+#: inc/functions/class--functions.php:4113
+#, php-format
+msgid "Ticket with ID, %s, has been reset"
+msgstr "티켓 ID가 %s 인 티켓이 재설정되었습니다."
+
+#. translators: %s: ticket nano id
+#: inc/functions/class--functions.php:4115
+#, php-format
+msgid "Cancelled Ticket with Nano ID: %s"
+msgstr "나노 ID로 취소된 티켓: %s"
+
+#: inc/functions/class--functions.php:4122
+msgid "Timeslot Nano ID seems to be empty"
+msgstr "타임슬롯 나노 ID가 비어 있는 것 같습니다."
+
+#: inc/functions/class--functions.php:4123
+msgid "Timeslot Ticket with given Nano ID does not seem to exist"
+msgstr "해당 나노 ID로 예약된 시간대 티켓이 없는 것 같습니다."
+
+#. translators: %s: timeslot ticket nano id
+#: inc/functions/class--functions.php:4125
+#, php-format
+msgid "Timeslot Ticket with ID, %s, has been reset"
+msgstr "ID가 %s 인 타임스롯 티켓이 재설정되었습니다."
+
+#. translators: %s: timeslot ticket nano id
+#: inc/functions/class--functions.php:4127
+#, php-format
+msgid "Cancelled Timeslot Ticket with Nano ID: %s"
+msgstr "나노 ID로 취소된 시간대 티켓: %s"
+
+#: inc/functions/class--functions.php:4145
+msgid "Unknown ticket type"
+msgstr "알 수 없는 티켓 유형"
+
+#: inc/functions/class--functions.php:4212
+msgid "Ticket reset could not be saved. Refresh and retry."
+msgstr "티켓 재설정을 저장할 수 없습니다. 새로 고침 후 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4216
+msgid "Ticket check-in history could not be reset. Retry."
+msgstr "티켓 체크인 기록을 초기화할 수 없습니다. 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4220
+msgid "Ticket QR could not be restored. Retry."
+msgstr "티켓 QR 코드를 복원할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/functions/class--functions.php:4237
+msgid "Ticket reset but order-line metadata could not be saved. Retry."
+msgstr "티켓이 초기화되었지만 주문 라인 메타데이터를 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4276
+msgid "Ticket cancellation could not be saved. Refresh and retry."
+msgstr "티켓 취소를 저장할 수 없습니다. 새로고침 후 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4284
+msgid "Ticket check-ins could not be cancelled. Retry."
+msgstr "티켓 체크인을 취소할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/functions/class--functions.php:4311
+#: inc/ticket-wc-product/class--ticket-wc-product.php:866
+msgid "Ticket cancelled but order-line metadata could not be saved. Retry."
+msgstr "티켓이 취소되었지만 주문 내역 메타데이터를 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4326
+msgid "Ticket already cancelled."
+msgstr "티켓이 이미 취소되었습니다."
+
+#: inc/functions/class--functions.php:4386
+#: inc/functions/class--functions.php:4503
+msgid "Pass Nano ID seems to be empty"
+msgstr "Pass Nano ID가 비어 있는 것 같습니다."
+
+#: inc/functions/class--functions.php:4420
+msgid "Pass reset could not be saved. Refresh and retry."
+msgstr "비밀번호 재설정을 저장할 수 없습니다. 새로 고침 후 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4428
+msgid "Pass check-in history could not be reset. Retry."
+msgstr "출입 기록 재설정에 실패했습니다. 다시 시도해 주세요."
+
+#: inc/functions/class--functions.php:4432
+msgid "Pass QR could not be restored. Retry."
+msgstr "QR 코드를 복원할 수 없습니다. 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4439
+msgid "Guest pass verification failed. Retry."
+msgstr "게스트 출입증 확인에 실패했습니다. 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4445
+msgid "Guest pass QR could not be restored. Retry."
+msgstr "게스트 패스 QR 코드를 복원할 수 없습니다. 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4461
+msgid "Pass reset but order-line metadata could not be saved. Retry."
+msgstr "재설정을 시도했지만 주문 품목 메타데이터를 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4468
+#: inc/pass-wc-product/class--pass-wc-product.php:1040
+msgid "Pass with ID"
+msgstr "신분증으로 입장하세요"
+
+#: inc/functions/class--functions.php:4468
+msgid "has been reset"
+msgstr "재설정되었습니다"
+
+#: inc/functions/class--functions.php:4482
+msgid "Reset Pass with Nano ID"
+msgstr "Nano ID로 비밀번호 재설정"
+
+#: inc/functions/class--functions.php:4536
+msgid "Guest passes could not be loaded. Retry."
+msgstr "게스트 패스를 불러올 수 없습니다. 다시 시도해 주세요."
+
+#: inc/functions/class--functions.php:4548
+msgid "Pass cancellation could not be saved. Refresh and retry."
+msgstr "패스 취소 정보를 저장할 수 없습니다. 새로고침 후 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4558
+msgid "Pass check-ins could not be cancelled. Retry."
+msgstr "패스 체크인을 취소할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/functions/class--functions.php:4567
+msgid "Guest pass check-ins could not be cancelled. Retry."
+msgstr "게스트 패스 체크인을 취소할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/functions/class--functions.php:4581
+#: inc/pass-wc-product/class--pass-wc-product.php:1037
+msgid "Pass cancelled but order-line metadata could not be saved. Retry."
+msgstr "주문이 취소되었지만 주문 품목 메타데이터를 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4584
+msgid "Cancelled Pass with ID"
+msgstr "신분증이 있는 취소된 승차권"
+
+#: inc/functions/class--functions.php:4601
+msgid "Pass already cancelled."
+msgstr "이미 취소되었습니다."
+
+#: inc/functions/class--functions.php:4602
+msgid "Cancelled Pass with Nano ID"
+msgstr "나노 ID로 취소된 패스"
+
+#: inc/functions/class--functions.php:4661
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:508
+msgid "Sunday"
+msgstr "일요일"
+
+#: inc/functions/class--functions.php:4662
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:502
+msgid "Monday"
+msgstr "월요일"
+
+#: inc/functions/class--functions.php:4663
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:503
+msgid "Tuesday"
+msgstr "화요일"
+
+#: inc/functions/class--functions.php:4664
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:504
+msgid "Wednesday"
+msgstr "수요일"
+
+#: inc/functions/class--functions.php:4665
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:505
+msgid "Thursday"
+msgstr "목요일"
+
+#: inc/functions/class--functions.php:4666
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:506
+msgid "Friday"
+msgstr "금요일"
+
+#: inc/functions/class--functions.php:4667
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:507
+msgid "Saturday"
+msgstr "토요일"
+
+#: inc/functions/class--functions.php:4670
+msgid "Sun"
+msgstr "해"
+
+#: inc/functions/class--functions.php:4671
+msgid "Mon"
+msgstr "월요일"
+
+#: inc/functions/class--functions.php:4672
+msgid "Tue"
+msgstr "화요일"
+
+#: inc/functions/class--functions.php:4673
+msgid "Wed"
+msgstr "수요일"
+
+#: inc/functions/class--functions.php:4674
+msgid "Thu"
+msgstr "목"
+
+#: inc/functions/class--functions.php:4675
+msgid "Fri"
+msgstr "금요일"
+
+#: inc/functions/class--functions.php:4676
+msgid "Sat"
+msgstr "앉았다"
+
+#: inc/functions/class--functions.php:4679
+msgid "Su"
+msgstr "수"
+
+#: inc/functions/class--functions.php:4680
+msgid "Mo"
+msgstr "모"
+
+#: inc/functions/class--functions.php:4681
+msgid "Tu"
+msgstr "투"
+
+#: inc/functions/class--functions.php:4682
+msgid "We"
+msgstr "우리"
+
+#: inc/functions/class--functions.php:4683
+msgid "Th"
+msgstr "그"
+
+#: inc/functions/class--functions.php:4684
+msgid "Fr"
+msgstr "정말로"
+
+#: inc/functions/class--functions.php:4685
+msgid "Sa"
+msgstr "사"
+
+#: inc/functions/class--functions.php:4702
+msgid "Jan"
+msgstr "얀"
+
+#: inc/functions/class--functions.php:4703
+msgid "Feb"
+msgstr "2월"
+
+#: inc/functions/class--functions.php:4704
+msgid "Mar"
+msgstr "3월"
+
+#: inc/functions/class--functions.php:4705
+msgid "Apr"
+msgstr "4월"
+
+#: inc/functions/class--functions.php:4707
+msgid "Jun"
+msgstr "6월"
+
+#: inc/functions/class--functions.php:4708
+msgid "Jul"
+msgstr "7월"
+
+#: inc/functions/class--functions.php:4709
+msgid "Aug"
+msgstr "8월"
+
+#: inc/functions/class--functions.php:4710
+msgid "Sep"
+msgstr "9월"
+
+#: inc/functions/class--functions.php:4711
+msgid "Oct"
+msgstr "10월"
+
+#: inc/functions/class--functions.php:4712
+msgid "Nov"
+msgstr "11월"
+
+#: inc/functions/class--functions.php:4713
+msgid "Dec"
+msgstr "12월"
+
+#: inc/functions/class--functions.php:4715 inc/scanner/class--scanner.php:266
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:179
+msgid "Today"
+msgstr "오늘"
+
+#: inc/functions/class--functions.php:4716
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:180
+msgid "Clear"
+msgstr "분명한"
+
+#: inc/functions/class--functions.php:4821
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:208
+msgid "No date yet"
+msgstr "아직 날짜는 정해지지 않았습니다."
+
+#: inc/functions/class--functions.php:4824
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1590
+msgid "Select a date"
+msgstr "날짜를 선택하세요"
+
+#: inc/functions/class--functions.php:4826
+msgid "Pick a start date before adding this to the cart."
+msgstr "장바구니에 담기 전에 시작 날짜를 선택하세요."
+
+#: inc/functions/class--functions.php:4906
+msgid "Choose a valid sales window in ascending order."
+msgstr "유효한 판매 기간을 오름차순으로 선택하세요."
+
+#: inc/functions/class--functions.php:4913
+msgid "Sales window could not be saved. Retry."
+msgstr "판매 기간을 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/functions/class--functions.php:4948
+msgid "Choose valid selectable dates in ascending order."
+msgstr "유효한 날짜를 오름차순으로 선택하세요."
+
+#: inc/functions/class--functions.php:4957
+msgid "Selectable dates could not be saved. Retry."
+msgstr "선택한 날짜를 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/functions/class--functions.php:5056
+#: inc/settings/class--settings-tab.php:458
+msgid "Maximum uses"
+msgstr "최대 사용 횟수"
+
+#: inc/functions/class--functions.php:5067
+msgid "Date"
+msgstr "날짜"
+
+#: inc/functions/class--functions.php:5100
+msgid "Purchasable between"
+msgstr "구매 가능 기간"
+
+#. translators: 1: first date the product can be bought. 2: last date it can
+#. be bought.
+#: inc/functions/class--functions.php:5103
+#, php-format
+msgid "%1$s - %2$s"
+msgstr "%1$s - %2$s"
+
+#: inc/functions/class--functions.php:5161
+#: inc/pass-dashboard/class--pass-dashboard.php:37
+#: inc/pass-dashboard/class--pass-dashboard.php:211
+#: inc/pass-dashboard/class--pass-dashboard.php:232
+#: inc/pass-wc-myaccount/template/page-content.php:67
+#: inc/ticket-wc-myaccount/template/page-content.php:118
+msgid "Active"
+msgstr "활동적인"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:80
+msgid "No matching order item found for the provided Order Line ID"
+msgstr "제공된 주문 라인 ID와 일치하는 주문 품목을 찾을 수 없습니다."
+
+#: inc/pass-dashboard/class--pass-dashboard.php:138
+msgid "Invalid request"
+msgstr "잘못된 요청입니다"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:145
+msgid "No profile image was found on that pass"
+msgstr "해당 패스에서 프로필 이미지를 찾을 수 없습니다."
+
+#: inc/pass-dashboard/class--pass-dashboard.php:154
+msgid "Pass Profile image have successfully been removed"
+msgstr "비밀번호 프로필 이미지가 성공적으로 제거되었습니다."
+
+#: inc/pass-dashboard/class--pass-dashboard.php:189
+msgid "Buyer"
+msgstr "사는 사람"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:190
+msgid "Profile Image"
+msgstr "프로필 이미지"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:191
+msgid "Holder Name"
+msgstr "소유자 이름"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:197
+#: inc/privacy/class--privacy.php:151
+#: inc/ticket-dashboard/class--ticket-dashboard.php:70
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:72
+msgid "Order"
+msgstr "주문하다"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:199
+#: inc/ticket-dashboard/class--ticket-dashboard.php:72
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:74
+msgid "Actions"
+msgstr "행위"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:299
+msgid "(deleted user)"
+msgstr "(삭제된 사용자)"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:308
+msgid "Delete Image"
+msgstr "이미지 삭제"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:362
+#: inc/privacy/class--privacy.php:148
+msgid "Type"
+msgstr "유형"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:365
+msgid "Parent pass ID"
+msgstr "부모 출입증 ID"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:366
+msgid "Buyer user ID"
+msgstr "구매자 사용자 ID"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:367
+msgid "Buyer email"
+msgstr "구매자 이메일"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:368
+#: inc/privacy/class--privacy.php:157
+msgid "Holder name"
+msgstr "소유자 이름"
+
+#: inc/pass-settings/class--pass-settings.php:38
+#: inc/pass-wc-product/class--pass-wc-product.php:268
+msgid "Pass Settings"
+msgstr "패스 설정"
+
+#: inc/pass-settings/class--pass-settings.php:39
+#: inc/pass-settings/setting-pages/pass-page-content.php:18
+#: inc/pass-wc-product/class--pass-wc-product.php:1438
+msgid ""
+"Add a name for each person this pass covers. You can optionally email "
+"someone their own copy of the pass."
+msgstr "이 패스가 적용되는 각 사람의 이름을 추가하세요. 필요에 따라 패스 사본을 이메일로 보낼 수도 있습니다."
+
+#: inc/pass-settings/class--pass-settings.php:40
+msgid "Pass settings have successfully been updated"
+msgstr "비밀번호 설정이 성공적으로 업데이트되었습니다."
+
+#: inc/pass-settings/class--pass-settings.php:41
+msgid "One of the pass colors is not a valid HEX format color"
+msgstr "통과 색상 중 하나가 유효한 HEX 형식 색상이 아닙니다."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:29
+msgid ""
+"Passes are one long-validity product that covers several people, each with "
+"their own name and optional pass copy."
+msgstr "이용권은 여러 사람이 사용할 수 있는 장기 유효 상품으로, 각자 이름이 기재되고 선택적으로 이용권 사본을 받을 수 있습니다."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:30
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:32
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:29
+msgid ""
+"Turn the product type on below, then customize how it looks and behaves for "
+"customers."
+msgstr "아래에서 제품 유형을 활성화한 다음 고객에게 표시될 모양과 동작을 맞춤 설정하세요."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:37
+msgid "Enable Pass Product"
+msgstr "패스 제품 활성화"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:37
+msgid ""
+"Lets shop admins create long-validity passes, optionally including guest "
+"passes for other people."
+msgstr ""
+"매장 관리자가 장기간 유효한 이용권을 생성할 수 있도록 하며, 선택적으로 다른 사람을 위한 게스트 이용권도 포함할 수 있습니다."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:46
+msgid "Persons Section Hint Text"
+msgstr "인물 섹션 힌트 텍스트"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:46
+msgid ""
+"Shown to customers just above the person fields on the pass product page, "
+"explaining what to fill in."
+msgstr "고객에게 패스 상품 페이지의 인물 정보 입력란 바로 위에 표시되며, 입력해야 할 내용을 설명합니다."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:53
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:55
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:52
+msgid "Accent Color"
+msgstr "포인트 색상"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:53
+msgid ""
+"Used for the \"Person\" label, the card's left border, and focused input "
+"fields on the pass product page."
+msgstr "패스 상품 페이지의 \"Person\" 레이블, 카드의 왼쪽 테두리 및 포커스된 입력 필드에 사용됩니다."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:54
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:56
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:53
+msgid "Text Color"
+msgstr "텍스트 색상"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:54
+msgid ""
+"Main text color used for labels and hint text on the pass product page."
+msgstr "패스 제품 페이지의 레이블 및 힌트 텍스트에 사용되는 기본 텍스트 색상입니다."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:55
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:57
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:54
+msgid "Border Color"
+msgstr "테두리 색상"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:55
+msgid ""
+"Used for the card border and the divider line above the email field on the "
+"pass product page."
+msgstr "카드 테두리와 패스 상품 페이지의 이메일 입력란 위쪽 구분선에 사용됩니다."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:56
+msgid "Background color of each person's card on the pass product page."
+msgstr "패스 상품 페이지에서 각 개인 카드의 배경색입니다."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:57
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:59
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:56
+msgid "Hint Text Color"
+msgstr "힌트 텍스트 색상"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:57
+msgid ""
+"Color of the hint text shown above the person fields on the pass product "
+"page."
+msgstr "패스 상품 페이지의 사용자 정보 입력란 위에 표시되는 힌트 텍스트의 색상입니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:115
+msgid "Failed to fetch guest passes."
+msgstr "게스트 패스를 가져오는 데 실패했습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:116
+msgid ""
+"Are you sure the image complies with our guidelines? You can NOT change the "
+"image afterwards"
+msgstr "이미지가 저희 가이드라인을 준수하는지 확실히 확인하셨나요? 이미지는 나중에 변경할 수 없습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:118
+msgid "Row ID not found"
+msgstr "행 ID를 찾을 수 없습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:119
+msgid "File input not found"
+msgstr "파일 입력을 찾을 수 없습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:120
+msgid "Please select only one file"
+msgstr "파일 하나만 선택해 주세요."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:121
+msgid "Please select a file"
+msgstr "파일을 선택해 주세요."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:122
+msgid "File size is greater than 8MB"
+msgstr "파일 크기가 8MB보다 큽니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:123
+msgid "File type not allowed"
+msgstr "허용되지 않는 파일 형식입니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:125
+msgid "Guest Pass ID"
+msgstr "게스트 패스 ID"
+
+#. translators: %d: pass number within the guest pass modal's tabs.
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:127
+#, php-format
+msgid "Pass %d"
+msgstr "패스 %d"
+
+#. translators: %d: pass number, used as an image alt text.
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:129
+#, php-format
+msgid "Guest Pass QR %d"
+msgstr "게스트 패스 QR 코드 %d"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:132
+msgid "The upload could not be completed. Please try again."
+msgstr "업로드를 완료할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:133
+msgid "The pass could not be downloaded. Please try again."
+msgstr "이용권을 다운로드할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:235
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:309
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:513
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:232
+msgid "Something went wrong"
+msgstr "뭔가 잘못됐어요"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:241
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:315
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:519
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:238
+msgid "You must be logged in to upload an image"
+msgstr "이미지를 업로드하려면 로그인해야 합니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:247
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:321
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:327
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:541
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:244
+msgid "Nano ID seems to be missing"
+msgstr "Nano ID가 없는 것 같습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:253
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:535
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:250
+msgid "Row ID seems to be missing"
+msgstr "행 ID가 누락된 것 같습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:275
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:349
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:572
+msgid "Failed to find pass with the given ID"
+msgstr "주어진 ID로 패스를 찾을 수 없습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:445
+msgid "Guest"
+msgstr "손님"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:470
+msgid ""
+"Your guest passes are being prepared in another window. Please try again in "
+"a moment."
+msgstr "게스트 패스를 다른 창에서 준비 중입니다. 잠시 후 다시 시도해 주세요."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:476
+msgid "Error occured when trying to get guest pass's"
+msgstr "게스트 패스를 가져오는 중 오류가 발생했습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:493
+msgid "Sucessfully fetched all guest pass's."
+msgstr "모든 게스트 패스를 성공적으로 가져왔습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:525
+msgid "Failed to upload iamge"
+msgstr "이미지 업로드에 실패했습니다"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:547
+msgid "Compressions functions seems not to be available"
+msgstr "압축 기능은 사용할 수 없는 것 같습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:580
+msgid "Profile image upload is not enabled for this product"
+msgstr "이 제품은 프로필 이미지 업로드 기능을 지원하지 않습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:589
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:806
+msgid ""
+"A profile image has already been uploaded for this pass and cannot be "
+"changed."
+msgstr "이 패스에 프로필 이미지가 이미 업로드되어 있으므로 변경할 수 없습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:595
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:613
+msgid "No image or invalid image uploaded"
+msgstr "이미지가 업로드되지 않았거나 유효하지 않은 이미지가 업로드되었습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:606
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:680
+msgid "The uploaded file is too big"
+msgstr "업로드된 파일 크기가 너무 큽니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:607
+msgid "The upload did not complete. Please try again."
+msgstr "업로드가 완료되지 않았습니다. 다시 시도해 주세요."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:620
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:636
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:644
+msgid "Not image or invalid image uploaded"
+msgstr "이미지가 업로드되지 않았거나 유효하지 않은 이미지가 업로드되었습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:652
+msgid "File is not an image"
+msgstr "해당 파일은 이미지가 아닙니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:664
+msgid "The image is too large in pixels. Please upload a smaller photo."
+msgstr "이미지 크기가 너무 큽니다. 더 작은 사진을 업로드해 주세요."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:693
+msgid ""
+"The image compression method selected for this product is not available on "
+"this server"
+msgstr "이 제품에 선택된 이미지 압축 방식은 이 서버에서 사용할 수 없습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:700
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:805
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:828
+msgid "The image could not be saved. Please try again."
+msgstr "이미지를 저장할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:716
+msgid "No valid Image compression for the given mime type"
+msgstr "지정된 MIME 유형에 대한 유효한 이미지 압축 형식이 없습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:722
+msgid "The image could not be read"
+msgstr "이미지를 읽을 수 없습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:782
+msgid "No valid Image compression algo selected for this product"
+msgstr "이 제품에 적합한 이미지 압축 알고리즘이 선택되지 않았습니다."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:791
+msgid "The image could not be saved. Please try again or contact the shop."
+msgstr "이미지를 저장할 수 없습니다. 다시 시도하거나 판매처에 문의해 주세요."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:844
+msgid "You have successfully uploaded an image to your membership card."
+msgstr "회원 카드에 이미지를 성공적으로 업로드했습니다."
+
+#: inc/pass-wc-myaccount/template/page-content.php:20
+#: inc/ticket-wc-myaccount/template/page-content.php:54
+msgid "Show the QR code at the door, or download a printable copy."
+msgstr "입구에서 QR 코드를 보여주시거나, 인쇄 가능한 사본을 다운로드하세요."
+
+#: inc/pass-wc-myaccount/template/page-content.php:31
+msgid "You don't have any passes yet."
+msgstr "아직 이용권이 없으시네요."
+
+#: inc/pass-wc-myaccount/template/page-content.php:33
+msgid "Browse passes"
+msgstr "브라우즈 패스"
+
+#: inc/pass-wc-myaccount/template/page-content.php:46
+msgid "Product Not Found"
+msgstr "제품을 찾을 수 없습니다"
+
+#. translators: %s: name of the product the QR code belongs to.
+#: inc/pass-wc-myaccount/template/page-content.php:78
+#: inc/ticket-wc-myaccount/template/page-content.php:139
+#, php-format
+msgid "QR code for %s"
+msgstr "%s 의 QR 코드"
+
+#: inc/pass-wc-myaccount/template/page-content.php:122
+msgid "Add Profile Photo"
+msgstr "프로필 사진 추가"
+
+#: inc/pass-wc-myaccount/template/page-content.php:125
+msgid "Save Photo"
+msgstr "사진 저장"
+
+#: inc/pass-wc-myaccount/template/page-content.php:168
+msgid "Pass pages"
+msgstr "페이지 넘기기"
+
+#: inc/pass-wc-myaccount/template/page-content.php:169
+#: inc/ticket-wc-myaccount/template/page-content.php:204
+msgid "Previous"
+msgstr "이전의"
+
+#. translators: %d: page number.
+#: inc/pass-wc-myaccount/template/page-content.php:171
+#: inc/ticket-wc-myaccount/template/page-content.php:206
+#, php-format
+msgid "Page %d"
+msgstr "페이지 %d"
+
+#: inc/pass-wc-myaccount/template/page-content.php:172
+#: inc/ticket-wc-myaccount/template/page-content.php:207
+msgid "Next"
+msgstr "다음"
+
+#: inc/pass-wc-myaccount/template/page-content.php:188
+msgid "Scan one of these codes at check-in."
+msgstr "체크인 시 이 코드 중 하나를 스캔하세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:124
+#: inc/ticket-wc-product/class--ticket-wc-product.php:102
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:184
+msgid "Upload/Insert Logo"
+msgstr "로고 업로드/삽입"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:125
+#: inc/ticket-wc-product/class--ticket-wc-product.php:103
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:185
+msgid "Use Selected"
+msgstr "선택한 항목을 사용하세요"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:128
+#: inc/ticket-wc-product/class--ticket-wc-product.php:106
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:192
+msgid "The preview could not be generated. Please try again."
+msgstr "미리보기를 생성할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:170
+msgid "Pass Product"
+msgstr "제품 통과"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:275
+msgid "Pass QR"
+msgstr "QR 코드 통과"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:282
+msgid "Guest Pass Settings"
+msgstr "게스트 패스 설정"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:289
+msgid "Guest Pass QR"
+msgstr "게스트 패스 QR 코드"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:379
+msgid "Guest Passes"
+msgstr "게스트 패스"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:387
+msgid "Enable guest pass options for customers who purchase this product."
+msgstr "이 제품을 구매하는 고객에게 게스트 패스 옵션을 활성화하세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:393
+msgid "Number of Guest Pass's"
+msgstr "게스트 패스 수량"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:397
+msgid ""
+"How many guest passes a customer receives when purchasing this product."
+msgstr "이 상품을 구매하는 고객에게 게스트 패스가 몇 장 제공되나요?"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:408
+msgid "Guest Pass Checkin Cooldown"
+msgstr "게스트 패스 체크인 쿨다운"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:409
+msgid ""
+"The minimum time required between check-ins on a guest pass that allows "
+"multiple uses."
+msgstr "여러 번 사용 가능한 게스트 패스의 체크인 간 최소 시간 간격."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:416
+msgid "Valid After Parent Check-in"
+msgstr "부모 체크인 후 유효합니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:417
+msgid ""
+"How long after the primary pass is checked in that its guest passes remain "
+"valid for check-in."
+msgstr "기본 숙박권이 체크인된 후 게스트 숙박권이 체크인에 유효한 기간은 얼마나 되나요?"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:442
+msgid "Not available"
+msgstr "이용 불가"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:446
+msgid "pass"
+msgstr "통과하다"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:451
+msgid "Profile Photos"
+msgstr "프로필 사진"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:457
+msgid "Profile Image Upload"
+msgstr "프로필 이미지 업로드"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:459
+msgid "Enable profile photo upload for customers who purchase this product."
+msgstr "이 제품을 구매한 고객에게 프로필 사진 업로드 기능을 활성화하세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:463
+msgid "Image Compression Algorithm"
+msgstr "이미지 압축 알고리즘"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:467
+msgid ""
+"Controls which library compresses uploaded profile photos. If no options are"
+" available, your host has neither the GD nor ImageMagick extension "
+"installed, so users won't be able to upload a photo."
+msgstr ""
+"업로드된 프로필 사진을 압축할 라이브러리를 제어합니다. 옵션이 없는 경우 호스팅 업체에 GD 또는 ImageMagick 확장 프로그램이 "
+"설치되어 있지 않으므로 사용자는 사진을 업로드할 수 없습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:471
+msgid "Max Image Size (MB)"
+msgstr "최대 이미지 크기(MB)"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:475
+msgid "The maximum file size, in MB, allowed for an uploaded profile photo."
+msgstr "프로필 사진 업로드에 허용되는 최대 파일 크기(MB)."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:619
+msgid "Pass max usage does not seem to be set"
+msgstr "패스 최대 사용 횟수가 설정되지 않은 것 같습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:628
+#: inc/ticket-wc-product/class--ticket-wc-product.php:642
+msgid "is missing a valid duration value"
+msgstr "유효한 기간 값이 누락되었습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:652
+msgid ""
+"This pass was cancelled on the Passes screen. Press Reset there to issue it "
+"again."
+msgstr "이 승차권은 승차권 화면에서 취소되었습니다. 다시 발급하려면 거기서 '재설정'을 누르세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:677
+msgid "Pass restoration failed; press Create to retry this line."
+msgstr "패스 복원에 실패했습니다. 다시 시도하려면 '생성'을 누르세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:690
+msgid ""
+"Pass usage reset failed after the pass was restored; it is no longer "
+"cancelled, so pressing Create again will not repeat this step. Clear its "
+"check-in history manually if needed."
+msgstr ""
+"패스 복원 후 패스 사용 내역 재설정이 실패했습니다. 더 이상 취소되지 않았으므로 '생성'을 다시 눌러도 이 단계가 반복되지 않습니다. "
+"필요한 경우 체크인 기록을 수동으로 삭제하세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:696
+msgid ""
+"Guest pass usage reset failed after the pass was restored; it is no longer "
+"cancelled, so pressing Create again will not repeat this step. Clear its "
+"check-in history manually if needed."
+msgstr ""
+"게스트 패스 복원 후 사용 내역 재설정이 실패했습니다. 패스가 더 이상 취소되지 않았으므로 '생성' 버튼을 다시 눌러도 이 단계가 "
+"반복되지 않습니다. 필요한 경우 체크인 기록을 수동으로 삭제하세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:707
+msgid "Pass restoration is incomplete; press Create to retry this line."
+msgstr "패스 복원이 완료되지 않았습니다. 다시 시도하려면 '생성'을 누르십시오."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:713
+msgid "Guest pass verification failed; press Create to retry this line."
+msgstr "게스트 비밀번호 확인에 실패했습니다. 다시 시도하려면 '생성'을 누르세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:718
+msgid "Guest pass QR generation failed; press Create to retry this line."
+msgstr "게스트 패스 QR 코드 생성에 실패했습니다. 다시 시도하려면 '생성'을 누르세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:723
+#: inc/pass-wc-product/class--pass-wc-product.php:805
+msgid "Pass metadata could not be saved; press Create to retry this line."
+msgstr "패스 메타데이터를 저장할 수 없습니다. 다시 시도하려면 '생성'을 누르십시오."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:735
+msgid "Could not create a customer account for the gifted pass recipient"
+msgstr "선물 받은 패스 수령인을 위한 고객 계정을 생성할 수 없습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:745
+msgid ""
+"Gift recipient account state could not be saved; press Create to retry."
+msgstr "선물 수령인 계정 상태를 저장할 수 없습니다. 다시 시도하려면 '생성'을 누르세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:790
+msgid ""
+"The pass could not be written to the database - nothing was issued for this "
+"line"
+msgstr "해당 패스를 데이터베이스에 기록할 수 없습니다. 이 라인에 대해 아무것도 발급되지 않았습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:802
+msgid "Pass QR or row verification failed; press Create to retry this line."
+msgstr "QR 코드 또는 행 인증에 실패했습니다. 다시 시도하려면 '생성'을 누르십시오."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:815
+msgid "Pass('s) for order line created"
+msgstr "주문 라인에 대한 패스(들)가 생성되었습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:816
+msgid "Pass issued; gift notification is queued for retry"
+msgstr "패스가 발급되었습니다. 선물 알림은 재시도를 위해 대기열에 추가되었습니다."
+
+#. translators: 1: pass id, 2: recipient email address.
+#: inc/pass-wc-product/class--pass-wc-product.php:938
+#, php-format
+msgid ""
+"The gift email for pass %1$s could not be sent to %2$s after 5 retries. "
+"Resend it from the Passes screen."
+msgstr "패스 %1$s 에 대한 선물 이메일을 %2$s 에게 5번 재시도했지만 전송할 수 없었습니다. 패스 화면에서 다시 보내주세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:984
+msgid "Passes could not be loaded for cancellation."
+msgstr "취소를 위해 승차권을 불러올 수 없습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:989
+msgid "Pass for this order line already seems to be cancelled"
+msgstr "해당 주문 라인에 대한 패스는 이미 취소된 것 같습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1008
+msgid "Guest passes could not be loaded for cancellation."
+msgstr "게스트 패스를 불러와 취소할 수 없습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1015
+msgid "Pass cancellation could not be saved. Retry this line."
+msgstr "승차권 취소를 저장할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1023
+msgid "Pass check-ins could not be cancelled. Retry this line."
+msgstr "패스 체크인을 취소할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1030
+msgid "Guest pass check-ins could not be cancelled. Retry this line."
+msgstr "게스트 패스 체크인을 취소할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1040
+msgid "cancelled from order"
+msgstr "주문에서 취소됨"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1047
+msgid "All related passes have been cancelled"
+msgstr "관련 패스는 모두 취소되었습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1048
+msgid "Pass was already cancelled"
+msgstr "패스는 이미 취소되었습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1182
+#: inc/ticket-wc-product/class--ticket-wc-product.php:272
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2555
+msgid "This product is not available for purchase right now."
+msgstr "이 제품은 현재 구매하실 수 없습니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1190
+msgid "Please enter a name for every person on this pass."
+msgstr "이 승차권에 등록된 모든 사람의 이름을 입력해 주세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1197
+msgid "Please enter a first and last name for every person on this pass."
+msgstr "이 승차권에 포함된 모든 사람의 이름과 성을 입력해 주세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1202
+msgid ""
+"Please enter a valid email address for every person you chose to email."
+msgstr "이메일을 보낼 모든 사람의 유효한 이메일 주소를 입력해 주세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1213
+#: inc/ticket-wc-product/class--ticket-wc-product.php:282
+msgid "Please pick a start date before adding this to the cart."
+msgstr "장바구니에 담기 전에 시작 날짜를 선택해 주세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1219
+msgid "Please pick a date within the dates offered for this pass."
+msgstr "이 이용권에 제공되는 날짜 중에서 원하는 날짜를 선택해 주세요."
+
+#. translators: %s: product name
+#: inc/pass-wc-product/class--pass-wc-product.php:1281
+#: inc/ticket-wc-product/class--ticket-wc-product.php:350
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2444
+#, php-format
+msgid "%s is no longer on sale. Remove it from the cart to continue."
+msgstr "%s 상품은 더 이상 판매되지 않습니다. 계속하려면 장바구니에서 삭제하세요."
+
+#. translators: %s: product name
+#: inc/pass-wc-product/class--pass-wc-product.php:1289
+#: inc/ticket-wc-product/class--ticket-wc-product.php:358
+#, php-format
+msgid ""
+"The start date picked for %s is no longer available. Remove it from the cart"
+" and pick another date."
+msgstr "선택하신 시작 날짜 %s 는 더 이상 이용할 수 없습니다. 장바구니에서 삭제하고 다른 날짜를 선택하세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1374
+msgid "Name"
+msgstr "이름"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1460
+msgid "Select a Start Date"
+msgstr "시작일을 선택하세요"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1461
+msgid "Pick the date this pass should be valid from."
+msgstr "이 이용권이 유효할 시작일을 선택하세요."
+
+#. translators: %d: number of people on the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1467
+#, php-format
+msgid "%d person"
+msgstr "%d 명"
+
+#. translators: %d: number of people on the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1467
+#, php-format
+msgid "%d people"
+msgstr "%d 명"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1475
+msgid "One fewer person"
+msgstr "한 명 줄어든 사람"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1477
+msgid "One more person"
+msgstr "한 사람 더"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1490
+msgid "Email this person their own pass"
+msgstr "이 사람에게 패스를 이메일로 보내주세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1493
+msgid "Enter a first and last name."
+msgstr "이름과 성을 입력하세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1495
+msgid "Email address"
+msgstr "이메일 주소"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1496
+msgid "Enter a valid email address."
+msgstr "유효한 이메일 주소를 입력하세요."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1497
+msgid "They get their own copy of the pass at this address."
+msgstr "그들은 이 주소에서 통행증 사본을 직접 받게 됩니다."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1501
+msgid "+ Add another person"
+msgstr "+ 다른 사람 추가하기"
+
+#. translators: 1: number of people named so far, 2: total number of people on
+#. the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1506
+#, php-format
+msgid "%1$s of %2$s named"
+msgstr "%1$s of %2$s 이름이 지정됨"
+
+#: inc/privacy/class--privacy.php:55 inc/privacy/class--privacy.php:68
+#: inc/privacy/class--privacy.php:164
+msgid "Tickets and passes"
+msgstr "티켓 및 패스"
+
+#: inc/privacy/class--privacy.php:86
+msgid ""
+"When you buy a ticket or pass we store it with your account or order: its "
+"validity dates, the order it came from and the times it was checked in at "
+"the entrance."
+msgstr ""
+"티켓이나 패스를 구매하시면 해당 티켓 또는 패스의 유효 기간, 구매 주문 내역, 입장 시 확인 시간 등의 정보가 계정 또는 주문 정보에 "
+"저장됩니다."
+
+#: inc/privacy/class--privacy.php:87
+msgid ""
+"A pass also stores the holder's first and last name, and a photo if the "
+"holder uploads one, so staff can confirm who is using it."
+msgstr ""
+"출입증에는 소지자의 이름과 성, 그리고 소지자가 사진을 업로드한 경우 사진도 저장되어 직원이 누가 사용하고 있는지 확인할 수 있습니다."
+
+#: inc/privacy/class--privacy.php:88
+msgid ""
+"When a pass is bought as a gift, the recipient's email address is used to "
+"create a customer account for them, and the pass is sent to that address."
+msgstr "이용권을 선물로 구매할 경우, 수령인의 이메일 주소를 사용하여 고객 계정이 생성되고 해당 주소로 이용권이 발송됩니다."
+
+#: inc/privacy/class--privacy.php:89
+msgid ""
+"On an erasure request the holder name and photo are removed and the ticket "
+"or pass is detached from the account. Tickets and passes for events that "
+"have not happened yet are kept until they have."
+msgstr ""
+"삭제 요청 시 소지자 이름과 사진이 삭제되고 티켓 또는 패스가 계정에서 분리됩니다. 아직 개최되지 않은 이벤트의 티켓과 패스는 해당 "
+"이벤트가 개최될 때까지 보관됩니다."
+
+#: inc/privacy/class--privacy.php:113
+msgid ""
+"Your tickets and passes could not be exported because of a database error. "
+"Try again."
+msgstr "데이터베이스 오류로 인해 티켓 및 패스를 내보낼 수 없습니다. 다시 시도해 주세요."
+
+#: inc/privacy/class--privacy.php:158
+msgid "Holder photo"
+msgstr "홀더 사진"
+
+#: inc/privacy/class--privacy.php:158
+msgid "Yes"
+msgstr "예"
+
+#: inc/privacy/class--privacy.php:158
+msgid "No"
+msgstr "아니요"
+
+#: inc/privacy/class--privacy.php:197 inc/privacy/class--privacy.php:242
+msgid ""
+"A ticket or pass could not be checked because of a database error. Run the "
+"erasure again."
+msgstr "데이터베이스 오류로 인해 티켓 또는 패스를 확인할 수 없습니다. 삭제 작업을 다시 실행하십시오."
+
+#: inc/privacy/class--privacy.php:221
+msgid ""
+"A ticket or pass could not be anonymised because of a database error. Run "
+"the erasure again."
+msgstr "데이터베이스 오류로 인해 티켓이나 패스를 익명화할 수 없습니다. 삭제 작업을 다시 실행하십시오."
+
+#. translators: %d: number of tickets and passes kept
+#: inc/privacy/class--privacy.php:251
+#, php-format
+msgid ""
+"%d ticket or pass for an upcoming event was kept so it can still be used. "
+"Erase again after the event."
+msgid_plural ""
+"%d tickets or passes for upcoming events were kept so they can still be "
+"used. Erase again after the events."
+msgstr[0] "예정된 이벤트의 티켓 또는 패스 %d개는 계속 사용할 수 있도록 보관되었습니다. 이벤트가 끝난 후 다시 삭제하세요."
+
+#: inc/product-type/class--product-type.php:195
+msgid "Could not find the nano id"
+msgstr "나노 ID를 찾을 수 없습니다."
+
+#: inc/product-type/class--product-type.php:202
+msgid "Could not find the item with the given nano id"
+msgstr "지정된 나노 ID로 해당 항목을 찾을 수 없습니다."
+
+#: inc/product-type/class--product-type.php:208
+msgid "You are not permitted to do this action"
+msgstr "당신은 이 행동을 할 수 없습니다."
+
+#: inc/product-type/class--product-type.php:215
+msgid "Could not check in"
+msgstr "체크인할 수 없었습니다"
+
+#: inc/product-type/class--product-type.php:222
+msgid "Successfully checked in"
+msgstr "체크인 완료"
+
+#: inc/product-type/class--product-type.php:276
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:585
+msgid "Product Note"
+msgstr "제품 참고 사항"
+
+#: inc/product-type/class--product-type.php:277
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:586
+msgid "Max 350 characters"
+msgstr "최대 350자"
+
+#: inc/product-type/class--product-type.php:284
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:593
+msgid "Note"
+msgstr "메모"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:287
+#, php-format
+msgid ""
+"Shown on the %s PDF, in the customer emails, on the order view and in My "
+"Account."
+msgstr "%s PDF 파일, 고객 이메일, 주문 내역 및 내 계정에 표시됩니다."
+
+#: inc/product-type/class--product-type.php:298
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:619
+msgid "Access & Usage"
+msgstr "접근 및 사용"
+
+#: inc/product-type/class--product-type.php:304
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:626
+msgid "Max Uses"
+msgstr "최대 사용 횟수"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:308
+#, php-format
+msgid ""
+"The maximum number of times a %s can be checked in before further check-ins "
+"are rejected."
+msgstr "%s 으로 체크인할 수 있는 최대 횟수입니다. 이 횟수를 초과하면 추가 체크인이 거부됩니다."
+
+#: inc/product-type/class--product-type.php:313
+#: inc/product-type/class--product-type.php:378
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:640
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:758
+msgid "Show On Product Page"
+msgstr "제품 페이지에 표시"
+
+#: inc/product-type/class--product-type.php:314
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:641
+msgid ""
+"Enable this to list the maximum number of uses in the details table on the "
+"product page."
+msgstr "제품 페이지의 상세 정보 표에 최대 사용 횟수가 표시되도록 이 옵션을 활성화하세요."
+
+#: inc/product-type/class--product-type.php:324
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:672
+msgid "Check-in Rules"
+msgstr "체크인 규칙"
+
+#: inc/product-type/class--product-type.php:330
+msgid "Checkin Cooldown"
+msgstr "체크인 쿨다운"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:332
+#, php-format
+msgid ""
+"The minimum time required between check-ins on a %s that allows multiple "
+"uses."
+msgstr "여러 번 사용할 수 있는 %s 에서 체크인 간 최소 필요한 시간입니다."
+
+#: inc/product-type/class--product-type.php:349
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:722
+msgid "Sales Window"
+msgstr "판매 창구"
+
+#: inc/product-type/class--product-type.php:355
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:728
+msgid "Sales Timespan"
+msgstr "판매 기간"
+
+#: inc/product-type/class--product-type.php:356
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:729
+msgid ""
+"Enable this to restrict purchasing to a specific date range - the product "
+"can only be bought while today's date falls within it."
+msgstr ""
+"이 기능을 활성화하면 특정 기간 동안에만 제품을 구매할 수 있도록 구매를 제한할 수 있습니다. 즉, 오늘 날짜가 해당 기간 내에 있을 "
+"때만 제품을 구매할 수 있습니다."
+
+#: inc/product-type/class--product-type.php:361
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:736
+msgid "Sales Timespan, Start Date"
+msgstr "판매 기간, 시작일"
+
+#: inc/product-type/class--product-type.php:362
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:737
+msgid "The date from which this product can be purchased."
+msgstr "이 제품을 구매할 수 있는 날짜입니다."
+
+#: inc/product-type/class--product-type.php:369
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:747
+msgid "Sales Timespan, End Date"
+msgstr "판매 기간, 종료일"
+
+#: inc/product-type/class--product-type.php:370
+msgid "The last date on which this product can be purchased."
+msgstr "이 제품을 구매할 수 있는 마지막 날짜입니다."
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:380
+#, php-format
+msgid ""
+"Enable this to list the dates between which the %s can be bought in the "
+"details table on the product page."
+msgstr "이 옵션을 활성화하면 제품 페이지의 상세 정보 표에 해당 %s 구매할 수 있는 기간이 표시됩니다."
+
+#: inc/product-type/class--product-type.php:404
+msgid "Validity Window"
+msgstr "유효 기간"
+
+#: inc/product-type/class--product-type.php:410
+#: inc/product-type/class--product-type.php:417
+msgid "Predefined Start Date"
+msgstr "미리 정의된 시작일"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:412
+#, php-format
+msgid ""
+"Enable this to make the %s valid from a fixed date, instead of the validity "
+"period starting the moment it is purchased."
+msgstr "이 옵션을 활성화하면 %s 의 유효 기간이 구매 시점부터 시작되는 것이 아니라 특정 날짜부터 유효해집니다."
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:419
+#, php-format
+msgid ""
+"The fixed date the %s becomes valid from, regardless of when it was "
+"purchased."
+msgstr "구매 시점과 관계없이 %s 이 유효해지는 고정된 날짜입니다."
+
+#: inc/product-type/class--product-type.php:428
+msgid "Customer Selected Start Date"
+msgstr "고객이 선택한 시작일"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:430
+#, php-format
+msgid ""
+"Enable this to let the customer pick the date the %s is valid from, on the "
+"product page. Cannot be combined with a predefined start date."
+msgstr ""
+"고객이 제품 페이지에서 %s 의 유효 시작일을 직접 선택할 수 있도록 하려면 이 옵션을 활성화하세요. 미리 정의된 시작일과는 함께 사용할"
+" 수 없습니다."
+
+#: inc/product-type/class--product-type.php:435
+msgid "Selectable From"
+msgstr "다음에서 선택 가능"
+
+#: inc/product-type/class--product-type.php:436
+msgid "The earliest date the customer can pick on the product page."
+msgstr "고객이 제품 페이지에서 선택할 수 있는 가장 빠른 날짜입니다."
+
+#: inc/product-type/class--product-type.php:444
+msgid "Selectable To"
+msgstr "선택 가능"
+
+#: inc/product-type/class--product-type.php:445
+msgid "The latest date the customer can pick on the product page."
+msgstr "고객이 제품 페이지에서 선택할 수 있는 가장 최근 날짜입니다."
+
+#: inc/product-type/class--product-type.php:453
+msgid "Valid Duration"
+msgstr "유효 기간"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:455
+#, php-format
+msgid "How long a %s is valid, from the point of purchase."
+msgstr "쿠폰 %s 은 구매 시점부터 얼마나 오랫동안 유효한가요?"
+
+#: inc/product-type/class--product-type.php:460
+msgid "Show Date On Product Page"
+msgstr "제품 페이지에 날짜 표시"
+
+#: inc/product-type/class--product-type.php:461
+msgid ""
+"Enable this to list the predefined date in the details table on the product "
+"page."
+msgstr "이 옵션을 활성화하면 제품 페이지의 상세 정보 표에 미리 정의된 날짜가 표시됩니다."
+
+#: inc/product-type/class--product-type.php:467
+msgid "Show Valid from On Product Page"
+msgstr "제품 페이지에서 유효 기간 표시"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:469
+#, php-format
+msgid ""
+"Enable this to list the date the %s becomes valid in the details table on "
+"the product page."
+msgstr "이 옵션을 활성화하면 제품 페이지의 상세 정보 표에 %s 이 유효해지는 날짜가 표시됩니다."
+
+#: inc/product-type/class--product-type.php:475
+msgid "Show Valid to On Product Page"
+msgstr "제품 페이지에 표시 유효성 검사"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:477
+#, php-format
+msgid ""
+"Enable this to list the date the %s expires in the details table on the "
+"product page."
+msgstr "이 옵션을 활성화하면 제품 페이지의 상세 정보 표에 %s 의 만료일이 표시됩니다."
+
+#: inc/product-type/class--product-type.php:506
+msgid "Enter a positive validity duration."
+msgstr "유효 기간을 입력하십시오."
+
+#: inc/product-type/class--product-type.php:515
+msgid "Product note could not be saved. Retry."
+msgstr "제품 메모를 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/product-type/class--product-type.php:528
+msgid "Product setting could not be saved. Retry."
+msgstr "제품 설정을 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/product-type/class--product-type.php:551
+msgid "Choose a valid predefined start date."
+msgstr "유효한 시작 날짜를 선택하세요."
+
+#: inc/product-type/class--product-type.php:558
+msgid "Predefined start date could not be saved. Retry."
+msgstr "미리 설정한 시작 날짜를 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/product-type/class--product-type.php:599
+#: inc/product-type/class--product-type.php:847
+msgid "Order could not be found."
+msgstr "주문을 찾을 수 없습니다."
+
+#. translators: %d: order line id.
+#: inc/product-type/class--product-type.php:637
+#, php-format
+msgid ""
+"Nothing was issued for line #%d - it is being issued in another request. "
+"Press Create to retry."
+msgstr "%d 번 라인에 대해서는 아무것도 발행되지 않았습니다. 다른 요청에서 발행 중입니다. 다시 시도하려면 '생성'을 누르세요."
+
+#: inc/product-type/class--product-type.php:731
+msgid "Issued codes could not be loaded for this line."
+msgstr "해당 라인에 대한 발급 코드를 불러올 수 없습니다."
+
+#. translators: %s: ticket or pass id.
+#: inc/product-type/class--product-type.php:740
+#, php-format
+msgid "Refund could not revoke code %s; retry this line."
+msgstr "환불 코드 %s 을 취소할 수 없습니다. 이 줄을 다시 시도하십시오."
+
+#. translators: %s: ticket or pass id.
+#: inc/product-type/class--product-type.php:743
+#, php-format
+msgid "Refund could not update check-ins for code %s; retry this line."
+msgstr "환불 과정에서 코드 %s 에 대한 체크인 정보를 업데이트할 수 없습니다. 이 줄을 다시 시도하세요."
+
+#: inc/product-type/class--product-type.php:756
+msgid "Refund noted; issued codes already match the remaining quantity"
+msgstr "환불 처리 완료; 발급된 코드는 잔여 수량과 이미 일치합니다."
+
+#: inc/product-type/class--product-type.php:766
+msgid "Refund changed codes but line metadata could not be saved. Retry."
+msgstr "환불 코드가 변경되었지만 품목 메타데이터를 저장할 수 없습니다. 다시 시도하세요."
+
+#. translators: 1: number of codes revoked, 2: their ids.
+#: inc/product-type/class--product-type.php:770
+#, php-format
+msgid "Refund: %1$d code(s) revoked (%2$s); the rest stay valid"
+msgstr "환불: %1$d 코드(들)가 취소되었습니다(%2$s); 나머지는 유효합니다"
+
+#. translators: %d: order line id.
+#: inc/product-type/class--product-type.php:810
+#, php-format
+msgid ""
+"Nothing was changed on line #%d - it is being issued or cancelled in another"
+" request. Try again in a moment."
+msgstr "%d 번 줄은 변경되지 않았습니다. 다른 요청에서 발행 또는 취소 중입니다. 잠시 후 다시 시도해 주세요."
+
+#: inc/product-type/class--product-type.php:864
+msgid "This line is busy; retry cancellation."
+msgstr "이 회선이 통화 중입니다. 취소를 다시 시도하십시오."
+
+#: inc/qr-redraw/class--qr-redraw.php:426
+msgid "Unknown product or QR type"
+msgstr "알 수 없는 제품 또는 QR 유형"
+
+#: inc/qr-redraw/class--qr-redraw.php:446
+msgid "There are no issued codes to redraw for this product."
+msgstr "이 제품에 대해서는 재추첨을 위한 발급 코드가 없습니다."
+
+#: inc/scanner/class--scanner.php:185
+msgid ""
+"Your account is not allowed to check people in. Ask an administrator for the"
+" Scanner role."
+msgstr "귀하의 계정으로는 체크인을 할 수 없습니다. 관리자에게 스캐너 역할을 요청하세요."
+
+#: inc/scanner/class--scanner.php:186
+msgid "Log in as someone else"
+msgstr "다른 사람으로 로그인하세요"
+
+#: inc/scanner/class--scanner.php:237
+msgid "Ticket valid and checked in"
+msgstr "티켓이 유효하며 체크인 완료되었습니다."
+
+#: inc/scanner/class--scanner.php:238
+msgid "Pass successfully checked in"
+msgstr "패스가 성공적으로 체크인되었습니다."
+
+#: inc/scanner/class--scanner.php:239
+msgid "Already checked in"
+msgstr "이미 체크인했습니다"
+
+#: inc/scanner/class--scanner.php:240
+msgid "Ticket not found"
+msgstr "티켓을 찾을 수 없습니다"
+
+#: inc/scanner/class--scanner.php:241
+msgid "Not valid for today"
+msgstr "오늘은 유효하지 않습니다."
+
+#: inc/scanner/class--scanner.php:244 inc/scanner/class--scanner.php:310
+msgid "Starting camera..."
+msgstr "카메라 시작 중..."
+
+#: inc/scanner/class--scanner.php:245
+msgid "Point the camera at a QR code"
+msgstr "QR 코드에 카메라를 향하게 하세요"
+
+#: inc/scanner/class--scanner.php:246
+msgid "Code ready - tap Check In"
+msgstr "코드 준비 완료 - 체크인을 탭하세요"
+
+#: inc/scanner/class--scanner.php:247
+msgid "Checking in..."
+msgstr "체크인 중..."
+
+#: inc/scanner/class--scanner.php:248
+msgid "No camera found - tap Check In to see a sample result"
+msgstr "카메라를 찾을 수 없습니다. '체크인'을 탭하여 샘플 결과를 확인하세요."
+
+#: inc/scanner/class--scanner.php:249
+msgid "That QR code is not a ticket from this site."
+msgstr "저 QR 코드는 이 사이트에서 발급한 티켓이 아닙니다."
+
+#: inc/scanner/class--scanner.php:250
+msgid "No connection to the site. Check the signal and try again."
+msgstr "사이트에 연결할 수 없습니다. 신호를 확인하고 다시 시도하세요."
+
+#: inc/scanner/class--scanner.php:251
+msgid "No check-ins yet"
+msgstr "아직 체크인이 없습니다"
+
+#: inc/scanner/class--scanner.php:252
+msgid "Could not load history. Tap to try again."
+msgstr "기록을 불러올 수 없습니다. 다시 시도하려면 탭하세요."
+
+#: inc/scanner/class--scanner.php:253
+msgid "Session expired - reload this page"
+msgstr "세션이 만료되었습니다. 페이지를 새로고침하세요."
+
+#: inc/scanner/class--scanner.php:254
+msgid "That is not a ticket code or check-in link from this site."
+msgstr "저것은 본 사이트에서 제공하는 티켓 코드나 체크인 링크가 아닙니다."
+
+#: inc/scanner/class--scanner.php:259
+msgid "Just now"
+msgstr "방금"
+
+#. translators: %d: number of minutes since the check-in, e.g. "5m ago".
+#: inc/scanner/class--scanner.php:261
+#, php-format
+msgid "%dm ago"
+msgstr "%d 분 전"
+
+#. translators: %d: number of hours since the check-in, e.g. "3h ago".
+#: inc/scanner/class--scanner.php:263
+#, php-format
+msgid "%dh ago"
+msgstr "%d 시간 전"
+
+#. translators: %d: number of days since the check-in, e.g. "2d ago".
+#: inc/scanner/class--scanner.php:265
+#, php-format
+msgid "%dd ago"
+msgstr "%d 일 전"
+
+#: inc/scanner/class--scanner.php:267
+msgid "Yesterday"
+msgstr "어제"
+
+#: inc/scanner/class--scanner.php:295
+msgid "Check-in scanner"
+msgstr "체크인 스캐너"
+
+#: inc/scanner/class--scanner.php:304 inc/scanner/class--scanner.php:328
+msgid "Menu"
+msgstr "메뉴"
+
+#: inc/scanner/class--scanner.php:311 inc/scanner/class--scanner.php:352
+msgid "Check In"
+msgstr "체크인"
+
+#: inc/scanner/class--scanner.php:316
+msgid "Toggle flashlight"
+msgstr "손전등 켜기/끄기"
+
+#: inc/scanner/class--scanner.php:343
+msgid "History"
+msgstr "역사"
+
+#: inc/scanner/class--scanner.php:349
+msgid "Enter a code by hand"
+msgstr "코드를 직접 입력하세요"
+
+#: inc/scanner/class--scanner.php:351
+msgid "Ticket code or link"
+msgstr "티켓 코드 또는 링크"
+
+#: inc/scanner/class--scanner.php:362
+msgid "Log out"
+msgstr "로그아웃"
+
+#: inc/scanner/class--scanner.php:370
+msgid "Back"
+msgstr "뒤쪽에"
+
+#: inc/scanner/class--scanner.php:371
+msgid "Check-in history"
+msgstr "체크인 내역"
+
+#: inc/scanner/class--scanner.php:372
+msgid "Refresh history"
+msgstr "기록 새로 고침"
+
+#: inc/settings/class--settings-tab.php:162
+msgid "The settings could not be saved. Please try again."
+msgstr "설정을 저장할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/settings/class--settings-tab.php:163
+msgid "Settings saved."
+msgstr "설정이 저장되었습니다."
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:334
+#, php-format
+msgid "Pick %s"
+msgstr "%s 선택하세요"
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:335
+#, php-format
+msgid "%s as a hex value"
+msgstr "%s 16진수 값입니다."
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:336
+msgid "Use default color"
+msgstr "기본 색상을 사용하세요"
+
+#: inc/settings/class--settings-tab.php:407
+msgid "Light theme"
+msgstr "라이트 테마"
+
+#: inc/settings/class--settings-tab.php:408
+msgid "Dark theme"
+msgstr "다크 테마"
+
+#: inc/settings/class--settings-tab.php:416
+msgid ""
+"Everything around the card - the page background, the price and the Add to "
+"cart button - belongs to your theme, not to these settings."
+msgstr "카드 주변의 모든 요소, 즉 페이지 배경, 가격 및 장바구니 담기 버튼은 테마에 속하며 이러한 설정과는 무관합니다."
+
+#: inc/settings/class--settings-tab.php:429
+msgid "MO"
+msgstr "MO"
+
+#: inc/settings/class--settings-tab.php:429
+msgid "TU"
+msgstr "TU"
+
+#: inc/settings/class--settings-tab.php:430
+msgid "WE"
+msgstr "우리"
+
+#: inc/settings/class--settings-tab.php:430
+msgid "TH"
+msgstr "TH"
+
+#: inc/settings/class--settings-tab.php:431
+msgid "FR"
+msgstr "정말로"
+
+#: inc/settings/class--settings-tab.php:431
+msgid "SA"
+msgstr "SA"
+
+#: inc/settings/class--settings-tab.php:432
+msgid "SU"
+msgstr "수"
+
+#: inc/settings/class--settings-tab.php:440
+msgid "Add a name for each person this pass covers."
+msgstr "이 패스가 적용되는 각 사람의 이름을 추가하세요."
+
+#: inc/settings/class--settings-tab.php:442
+msgid "2 people"
+msgstr "2명"
+
+#: inc/settings/class--settings-tab.php:446
+msgid "Alex Rivera"
+msgstr "알렉스 리베라"
+
+#: inc/settings/class--settings-tab.php:452
+msgid "1 of 2 named"
+msgstr "2명 중 1명 이름이 지정됨"
+
+#: inc/settings/class--settings-tab.php:457
+msgid "12-09-2026"
+msgstr "2026년 12월 9일"
+
+#: inc/settings/class--settings-tab.php:464
+#: inc/ticket-wc-product/class--ticket-wc-product.php:244
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1572
+msgid "Select a Date"
+msgstr "날짜를 선택하세요"
+
+#: inc/settings/class--settings-tab.php:467
+msgid "12 Sep"
+msgstr "9월 12일"
+
+#: inc/settings/class--settings-tab.php:467
+msgid "2 tickets"
+msgstr "티켓 2장"
+
+#: inc/settings/class--settings-tab.php:469
+msgid "September, 2026"
+msgstr "2026년 9월"
+
+#: inc/settings/class--settings-tab.php:479
+msgid "8 left"
+msgstr "8개 남음"
+
+#: inc/settings/class--settings-tab.php:480
+msgid "2 left"
+msgstr "2개 남음"
+
+#: inc/settings/class--settings-tab.php:482
+msgid "Valid from 12 September 2026"
+msgstr "2026년 9월 12일부터 유효합니다."
+
+#: inc/settings/class--settings.php:30
+msgid "Settings"
+msgstr "설정"
+
+#: inc/settings/class--settings.php:113
+msgid "Choose one of the listed date formats."
+msgstr "제시된 날짜 형식 중 하나를 선택하세요."
+
+#: inc/settings/class--settings.php:120
+msgid "General settings have successfully been updated"
+msgstr "일반 설정이 성공적으로 업데이트되었습니다."
+
+#: inc/settings/setting-pages/page-content.php:25
+msgid "General settings for the Tickets & Passes plugin."
+msgstr "티켓 및 패스 플러그인의 일반 설정입니다."
+
+#: inc/settings/setting-pages/page-content.php:26
+msgid "These apply across your whole store."
+msgstr "이 규칙들은 매장 전체에 적용됩니다."
+
+#: inc/settings/setting-pages/page-content.php:32
+msgid "Display Date Format"
+msgstr "날짜 표시 형식"
+
+#: inc/settings/setting-pages/page-content.php:32
+msgid ""
+"Controls how dates and times are displayed across the plugin's dashboards "
+"and customer-facing pages."
+msgstr "플러그인 대시보드 및 고객용 페이지에서 날짜와 시간이 표시되는 방식을 제어합니다."
+
+#: inc/settings/setting-pages/page-content.php:57
+msgid "Enable Analytics Dashboard"
+msgstr "분석 대시보드 활성화"
+
+#: inc/settings/setting-pages/page-content.php:57
+msgid ""
+"Adds a dashboard showing check-in and sales statistics for tickets, timeslot"
+" tickets and passes."
+msgstr "티켓, 시간대별 티켓 및 패스에 대한 체크인 및 판매 통계를 보여주는 대시보드를 추가합니다."
+
+#: inc/settings/setting-pages/page-content.php:78
+msgid "Private file protection"
+msgstr "개인 파일 보호"
+
+#: inc/settings/setting-pages/page-content.php:84
+msgid ""
+"Nothing to do. Your server reads .htaccess, and the plugin writes one into "
+"its upload folder that denies direct access."
+msgstr ""
+"할 일이 없습니다. 서버는 .htaccess 파일을 읽고, 플러그인은 업로드 폴더에 직접 접근을 차단하는 .htaccess 파일을 "
+"작성합니다."
+
+#: inc/settings/setting-pages/page-content.php:90
+msgid ""
+"Your ticket QR codes, PDFs and pass photos are already private: they are "
+"served through the plugin, which checks on every request that the caller is "
+"allowed to see them, and they live in a folder with a random name. "
+"Everything works as it is."
+msgstr ""
+"티켓 QR 코드, PDF 파일 및 패스 사진은 이미 비공개로 처리됩니다. 이러한 정보는 플러그인을 통해 제공되며, 발신자가 해당 정보를 "
+"볼 수 있도록 허용되었는지 모든 요청 시 확인하고, 임의의 이름으로 된 폴더에 저장됩니다. 모든 것이 이전과 같이 작동합니다."
+
+#: inc/settings/setting-pages/page-content.php:96
+msgid ""
+"This server did not identify itself, so one of the two rules below may "
+"apply. Apache and LiteSpeed need nothing - they read the .htaccess the "
+"plugin already writes."
+msgstr ""
+"이 서버는 자신을 식별하지 못했으므로 아래 두 가지 규칙 중 하나가 적용될 수 있습니다. Apache와 LiteSpeed는 별도의 설정이"
+" 필요하지 않습니다. 플러그인이 이미 작성한 .htaccess 파일을 읽기 때문입니다."
+
+#. translators: 1: server name, e.g. nginx. 2: config file name, e.g.
+#. nginx.conf.
+#: inc/settings/setting-pages/page-content.php:102
+#, php-format
+msgid ""
+"%1$s ignores .htaccess files, so if you want a second lock on the door, add "
+"this to %2$s and reload the server. Click the box to select it."
+msgstr ""
+"%1$s .htaccess 파일을 무시하므로, 추가적인 보안을 원한다면 %2$s 에 이 내용을 추가하고 서버를 재시작하세요. 해당 옵션을"
+" 선택하려면 확인란을 클릭하세요."
+
+#: inc/settings/setting-pages/page-content.php:129
+msgid ""
+"It blocks direct links to the plugin's upload folder only - not the rest of "
+"your media library, and not the plugin's own file route, which is what the "
+"links in your customers' emails use."
+msgstr ""
+"이 기능은 플러그인의 업로드 폴더에 대한 직접 링크만 차단합니다. 미디어 라이브러리의 나머지 부분이나 고객 이메일에 있는 링크에서 "
+"사용하는 플러그인 자체 파일 경로는 차단하지 않습니다."
+
+#: inc/ticket-dashboard/class--ticket-dashboard.php:64
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:65
+msgid "User ID"
+msgstr "사용자 ID"
+
+#: inc/ticket-dashboard/class--ticket-dashboard.php:65
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:67
+msgid "Ticket ID"
+msgstr "티켓 ID"
+
+#: inc/ticket-settings/class--ticket-settings.php:40
+#: inc/ticket-wc-product/class--ticket-wc-product.php:435
+msgid "Ticket Settings"
+msgstr "티켓 설정"
+
+#: inc/ticket-settings/class--ticket-settings.php:41
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:20
+#: inc/ticket-wc-product/class--ticket-wc-product.php:236
+msgid "Pick the date this ticket should be valid from."
+msgstr "이 티켓이 유효해야 할 시작일을 선택하세요."
+
+#: inc/ticket-settings/class--ticket-settings.php:42
+msgid "Ticket settings have successfully been updated"
+msgstr "티켓 설정이 성공적으로 업데이트되었습니다."
+
+#: inc/ticket-settings/class--ticket-settings.php:43
+msgid "One of the ticket colors is not a valid HEX format color"
+msgstr "티켓 색상 중 하나가 유효한 16진수 형식 색상이 아닙니다."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:31
+msgid ""
+"Tickets are simple, non-timed entry products - one product, one QR code, no "
+"time slot attached."
+msgstr ""
+"티켓은 시간 지정이 없는 간편한 입장 상품입니다. 티켓 한 장에 QR 코드 한 장만 있으며, 시간대는 지정되어 있지 않습니다."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:39
+msgid "Enable Ticket Product"
+msgstr "티켓 제품 활성화"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:39
+msgid ""
+"Lets shop admins create simple, non-timed entry tickets as a WooCommerce "
+"product type."
+msgstr "쇼핑몰 관리자가 시간 제한이 없는 간단한 입장권을 WooCommerce 제품 유형으로 생성할 수 있도록 합니다."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:48
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:45
+msgid "Date Picker Hint Text"
+msgstr "날짜 선택기 힌트 텍스트"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:48
+msgid ""
+"Shown to customers just above the calendar on the ticket product page, "
+"explaining what to do. Only visible when the ticket lets the customer choose"
+" a start date."
+msgstr ""
+"티켓 상품 페이지의 달력 바로 위에 고객에게 표시되는 안내 메시지로, 해야 할 일을 알려줍니다. 티켓 구매 시 고객이 시작 날짜를 선택할"
+" 수 있는 경우에만 표시됩니다."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:55
+msgid ""
+"Used for the selected date in the calendar and the chosen date pill on the "
+"ticket product page, and for the card border and buttons on My Account -> "
+"Tickets."
+msgstr ""
+"달력에서 선택한 날짜와 티켓 상품 페이지에서 선택한 날짜 입력란, 그리고 내 계정 > 티켓 페이지의 카드 테두리와 버튼에 사용됩니다."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:56
+msgid ""
+"Main text color used for the ticket details list and the calendar dates on "
+"the ticket product page."
+msgstr "티켓 상품 페이지의 티켓 상세 정보 목록과 달력 날짜에 사용되는 주요 텍스트 색상입니다."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:57
+msgid ""
+"Used for the card outlines and row separators on the ticket product page."
+msgstr "티켓 상품 페이지의 카드 테두리와 행 구분선에 사용됩니다."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:58
+msgid ""
+"Background color of the ticket details card and the calendar on the ticket "
+"product page."
+msgstr "티켓 상품 페이지의 티켓 상세 정보 카드와 달력의 배경색입니다."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:59
+msgid ""
+"Color of the hint text above the calendar, the detail labels and the "
+"validity summary on the ticket product page."
+msgstr "달력 위의 힌트 텍스트 색상, 상세 정보 라벨 색상 및 티켓 상품 페이지의 유효 기간 요약 색상."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:60
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:57
+msgid "Day Name Color"
+msgstr "요일 이름 색상"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:60
+msgid ""
+"Color of the weekday header row (MO, TU, WE...) in the calendar on the "
+"ticket product page."
+msgstr "티켓 상품 페이지의 달력에서 요일 헤더 행(월, 화, 수 등)의 색상입니다."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:61
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:58
+msgid "Month/Year Title Color"
+msgstr "월/년 제목 색상"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:61
+msgid ""
+"Color of the calendar's month/year heading (e.g. \"August, 2026\") on the "
+"ticket product page."
+msgstr "티켓 상품 페이지에서 달력의 월/연도 제목(예: \"2026년 8월\")의 색상입니다."
+
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:107
+msgid "The ticket could not be downloaded. Please try again."
+msgstr "티켓을 다운로드할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:285
+msgid "Failed to find ticket with the given ID"
+msgstr "지정된 ID를 가진 티켓을 찾을 수 없습니다."
+
+#: inc/ticket-wc-myaccount/template/page-content.php:65
+msgid "You don't have any tickets yet."
+msgstr "아직 티켓이 없으시네요."
+
+#: inc/ticket-wc-myaccount/template/page-content.php:67
+msgid "Browse tickets"
+msgstr "티켓 찾아보기"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:79
+msgid "No Variation Found"
+msgstr "변형 상품을 찾을 수 없습니다."
+
+#: inc/ticket-wc-myaccount/template/page-content.php:81
+msgid "No Price Found"
+msgstr "가격을 찾을 수 없습니다."
+
+#: inc/ticket-wc-myaccount/template/page-content.php:166
+msgid "Uses left"
+msgstr "남은 사용량"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:203
+msgid "Ticket pages"
+msgstr "티켓 페이지"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:128
+msgid "Ticket Product"
+msgstr "티켓 상품"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:288
+msgid "Please pick a date within the dates offered for this ticket."
+msgstr "이 티켓에 표시된 날짜 중에서 원하는 날짜를 선택해 주세요."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:440
+msgid "Ticket QR"
+msgstr "티켓 QR"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:491
+msgid "ticket"
+msgstr "표"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:632
+msgid "is missing a max usage value"
+msgstr "최대 사용량 값이 누락되었습니다."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:700
+msgid "Ticket restoration failed; press Create to retry this line."
+msgstr "티켓 복원에 실패했습니다. 다시 시도하려면 '생성'을 누르세요."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:714
+msgid "Ticket quantity update failed; press Create to retry this line."
+msgstr "티켓 수량 업데이트에 실패했습니다. 다시 시도하려면 '생성' 버튼을 누르세요."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:758
+msgid "Ticket creation was incomplete; press Create to retry this line."
+msgstr "티켓 생성이 완료되지 않았습니다. 다시 시도하려면 '생성' 버튼을 누르세요."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:772
+msgid "Ticket count is incomplete; press Create to retry this line."
+msgstr "티켓 집계가 완료되지 않았습니다. 다시 시도하려면 '생성'을 누르세요."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:778
+msgid "Ticket QR generation failed; press Create to retry this line."
+msgstr "티켓 QR 코드 생성에 실패했습니다. 다시 시도하려면 '생성' 버튼을 누르세요."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:791
+msgid "Ticket metadata could not be saved; press Create to retry this line."
+msgstr "티켓 메타데이터를 저장할 수 없습니다. 다시 시도하려면 '생성'을 누르세요."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:795
+msgid "Ticket for order line created"
+msgstr "주문 라인에 대한 티켓이 생성되었습니다."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:830
+msgid "Tickets could not be loaded for cancellation."
+msgstr "취소 티켓을 불러올 수 없습니다."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:834
+msgid "Ticket for this order line already seems to be cancelled"
+msgstr "해당 주문 라인의 티켓은 이미 취소된 것 같습니다."
+
+#. translators: %s: ticket or pass id.
+#: inc/ticket-wc-product/class--ticket-wc-product.php:853
+#, php-format
+msgid "Ticket %s could not be cancelled. Retry this line."
+msgstr "티켓 %s 취소할 수 없습니다. 다시 시도해 주세요."
+
+#. translators: %s: ticket or pass id.
+#: inc/ticket-wc-product/class--ticket-wc-product.php:860
+#, php-format
+msgid "Ticket %s check-ins could not be cancelled. Retry this line."
+msgstr "티켓 %s 번 체크인을 취소할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:869
+msgid "Ticket with ID"
+msgstr "신분증 제시 티켓"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:869
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2200
+msgid "cancelled"
+msgstr "취소"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:876
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2221
+msgid "All related tickets have been cancelled"
+msgstr "관련 티켓은 모두 취소되었습니다."
+
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:66
+msgid "Timeslot ID"
+msgstr "타임슬롯 ID"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:40
+msgid "Timeslot Ticket Settings"
+msgstr "시간대별 티켓 설정"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:41
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:17
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1541
+msgid "Pick an available date below, then choose a time."
+msgstr "아래에서 가능한 날짜를 선택하신 후 시간을 정해주세요."
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:42
+msgid "Timeslot Ticket settings have successfully been updated"
+msgstr "시간대별 티켓 설정이 성공적으로 업데이트되었습니다."
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:43
+msgid "One of the timeslot ticket colors is not a valid HEX format color"
+msgstr "시간대 티켓 색상 중 하나가 유효한 16진수 형식 색상이 아닙니다."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:28
+msgid ""
+"Timeslot tickets are tied to a specific date and time slot, with a set "
+"capacity per slot."
+msgstr "시간대별 티켓은 특정 날짜와 시간대에 맞춰 발급되며, 시간대별로 수용 인원이 정해져 있습니다."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:36
+msgid "Enable Timeslot Ticket Product"
+msgstr "시간대별 티켓 상품 활성화"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:36
+msgid ""
+"Lets shop admins create tickets tied to a specific date and time slot, with "
+"a set capacity per slot."
+msgstr "쇼핑몰 관리자가 특정 날짜 및 시간대에 맞춰 티켓을 생성하고, 시간대별 수용 인원을 설정할 수 있도록 합니다."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:45
+msgid ""
+"Shown to customers just above the calendar on the timeslot ticket product "
+"page, explaining what to do."
+msgstr "시간대별 티켓 상품 페이지의 달력 바로 위에 고객에게 표시되는 안내 메시지로, 해야 할 일을 알려줍니다."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:52
+msgid ""
+"Used for the date picker and the selected/available time slot pills on the "
+"timeslot ticket product page."
+msgstr "날짜 선택기와 시간대 티켓 상품 페이지의 선택/이용 가능 시간대 표시란에 사용됩니다."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:53
+msgid ""
+"Main text color used for labels and time slot text on the timeslot ticket "
+"product page."
+msgstr "시간대별 티켓 상품 페이지의 레이블 및 시간대 텍스트에 사용되는 기본 텍스트 색상입니다."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:54
+msgid ""
+"Used for the calendar and time slot pill borders on the timeslot ticket "
+"product page."
+msgstr "시간대별 티켓 상품 페이지의 달력 및 시간대 선택란 테두리에 사용됩니다."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:55
+msgid ""
+"Background color of the calendar and the available time slot pills on the "
+"timeslot ticket product page."
+msgstr "달력의 배경색과 시간대 티켓 상품 페이지의 이용 가능한 시간대 선택란의 색상입니다."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:56
+msgid ""
+"Color of the hint text shown above the calendar on the timeslot ticket "
+"product page."
+msgstr "시간대별 티켓 상품 페이지의 달력 위에 표시되는 힌트 텍스트의 색상입니다."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:57
+msgid ""
+"Color of the weekday header row (MO, TU, WE...) in the calendar on the "
+"timeslot ticket product page."
+msgstr "시간대별 티켓 상품 페이지의 달력에서 요일 헤더 행(월, 화, 수 등)의 색상입니다."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:58
+msgid ""
+"Color of the calendar's month/year heading (e.g. \"August, 2026\") on the "
+"timeslot ticket product page."
+msgstr "시간대별 티켓 상품 페이지에서 달력의 월/연도 제목(예: \"2026년 8월\")의 색상입니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:186
+msgid ""
+"Accepting, will also cancel the recurring timeslot and all its timeslots + "
+"cancel all the connected timeslot tickets"
+msgstr "수락하시면 반복 예약 시간대와 해당 시간대에 연결된 모든 시간대, 그리고 연결된 모든 시간대 티켓이 취소됩니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:187
+msgid ""
+"Accepting, will cancel the timeslot and also cancel all its connected "
+"tickets"
+msgstr "수락하시면 해당 시간대와 연결된 모든 티켓이 취소됩니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:195
+msgid "On sale"
+msgstr "세일 중"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:196
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1711
+msgid "Sold out"
+msgstr "매진되었습니다"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:197
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:954
+msgid "Past"
+msgstr "과거"
+
+#. translators: %d: number of places still available.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:199
+#, php-format
+msgid "%d left"
+msgstr "%d 남음"
+
+#. translators: %d: number of timeslots.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:201
+#, php-format
+msgid "%d timeslot"
+msgstr "%d 시간대"
+
+#. translators: %d: number of timeslots.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:203
+#, php-format
+msgid "%d timeslots"
+msgstr "%d 시간대"
+
+#. translators: %d: number of recurring rules.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:205
+#, php-format
+msgid "%d recurring timeslot"
+msgstr "%d 반복 시간 슬롯"
+
+#. translators: %d: number of recurring rules.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:207
+#, php-format
+msgid "%d recurring timeslots"
+msgstr "%d 반복되는 시간 슬롯"
+
+#. translators: %d: number of timeslots the current filter is hiding.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:210
+#, php-format
+msgid "%d hidden by filter"
+msgstr "필터에 의해 숨겨 %d"
+
+#. translators: 1: "3 timeslots". 2: tickets sold that day. 3: total places
+#. that day.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:212
+#, php-format
+msgid "%1$s · %2$d of %3$d sold"
+msgstr "%1$s · %2$d %3$d 판매됨"
+
+#. translators: 1: tickets sold. 2: total places.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:214
+#, php-format
+msgid "%1$d of %2$d places sold"
+msgstr "%2$d 개 중 %1$d 개 판매됨"
+
+#. translators: 1: weekday. 2: start time. 3: end time.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:216
+#, php-format
+msgid "Every %1$s, %2$s–%3$s"
+msgstr "매 %1$s, %2$s – %3$s"
+
+#. translators: 1: first week number. 2: last week number. 3: places per
+#. timeslot.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:218
+#, php-format
+msgid "· weeks %1$s–%2$s · %3$s places each"
+msgstr "· %1$s 주 ~ %2$s · 각 %3$s 곳"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:323
+msgid "Timeslot Settings"
+msgstr "시간대 설정"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:329
+msgid "Timeslot QR"
+msgstr "타임슬롯 QR"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:431
+msgid "Places"
+msgstr "장소"
+
+#. translators: 1: number of places already sold. 2: input field holding the
+#. total number of places.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:449
+#, php-format
+msgid "%1$s of %2$s sold"
+msgstr "%1$s 개 중 %2$s 판매됨"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:461
+msgid "See timeslot tickets"
+msgstr "시간대별 티켓 보기"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:462
+msgid "Cancel timeslot"
+msgstr "시간대 취소"
+
+#. translators: 1: how many timeslots the series has generated. 2: tickets
+#. sold across them. 3: total places across them.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:521
+#, php-format
+msgid "%1$d timeslot · %2$d of %3$d sold"
+msgid_plural "%1$d timeslots · %2$d of %3$d sold"
+msgstr[0] "시간대 %1$d개 · %3$d 중 %2$d 판매됨"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:526
+msgid "Force create timeslots"
+msgstr "강제로 시간대를 생성합니다"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:527
+msgid "Cancel recurring timeslot"
+msgstr "반복되는 시간대를 취소하세요"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:527
+msgid "Cancel Series"
+msgstr "시리즈 취소"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:533
+msgid "Weekday"
+msgstr "주일"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:541
+msgid "Week Start"
+msgstr "주 시작"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:545
+msgid "Week End"
+msgstr "주말"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:549
+msgid "Time Start"
+msgstr "시작 시간"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:553
+msgid "Time End"
+msgstr "시간 종료"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:557
+msgid "Quantity"
+msgstr "수량"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:595
+msgid ""
+"A short note shown on the ticket PDF, in the customer emails, on the order "
+"view and in My Account. Max 350 characters."
+msgstr "티켓 PDF, 고객 이메일, 주문 내역 및 내 계정에 표시되는 간단한 메모입니다. 최대 350자입니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:629
+msgid ""
+"The maximum number of times a timeslot ticket can be checked in before "
+"further check-ins are rejected."
+msgstr "시간대 티켓 체크인 최대 횟수 제한입니다. 이 횟수 제한을 초과하면 추가 체크인은 거부됩니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:678
+msgid "Before Checkin Duration"
+msgstr "체크인 전 시간"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:679
+msgid "How long before the timeslot's start time a ticket can be checked in."
+msgstr "티켓 체크인은 예약 시간 시작 몇 시부터 가능한가요?"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:685
+msgid "Timeslot Ticket Cooldown"
+msgstr "시간대 티켓 쿨다운"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:686
+msgid ""
+"The minimum time required between check-ins on a timeslot ticket that allows"
+" multiple uses."
+msgstr "여러 번 사용 가능한 시간대 티켓의 체크인 간 최소 시간 간격."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:748
+msgid "The date after which this product can no longer be purchased."
+msgstr "이 제품을 더 이상 구매할 수 없는 날짜입니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:759
+msgid ""
+"Enable this to list the dates between which the ticket can be bought in the "
+"details table on the product page."
+msgstr "이 옵션을 활성화하면 상품 페이지의 상세 정보 표에 티켓 구매 가능 기간이 표시됩니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:801
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:818
+msgid "Pending"
+msgstr "보류 중"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:802
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:819
+msgid "On-Hold"
+msgstr "보류 중"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:804
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:821
+msgid "Failed"
+msgstr "실패한"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:805
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:822
+msgid "Checkout-draft"
+msgstr "체크아웃 초안"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:828
+msgid "Reservations"
+msgstr "전세"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:834
+msgid "Enable Timeslot Ticket Reservations"
+msgstr "시간대별 티켓 예약 기능을 활성화하세요"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:835
+msgid ""
+"Enabling this will temporarily reserve a timeslot's available spot for a "
+"customer once added to their cart, so it can't be sold to someone else while"
+" they checkout."
+msgstr ""
+"이 기능을 활성화하면 고객이 장바구니에 담는 시간대의 이용 가능한 자리가 일시적으로 예약되어, 고객이 결제하는 동안 다른 사람이 해당 "
+"시간대를 구매할 수 없게 됩니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:841
+msgid "Reservation Duration"
+msgstr "예약 기간"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:842
+msgid ""
+"How long a timeslot stays reserved for a customer after being added to their"
+" cart."
+msgstr "고객이 장바구니에 담은 후 해당 시간대가 예약된 상태로 유지되는 시간."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:849
+msgid "Order Created, Reservation Duration Added"
+msgstr "주문 생성됨, 예약 기간 추가됨"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:850
+msgid ""
+"Extra time added to the reservation once an order is created at checkout but"
+" not yet paid, to allow time to complete payment."
+msgstr "주문이 접수되었지만 아직 결제가 완료되지 않은 경우, 결제 완료를 위해 예약 시간에 추가 시간이 더해집니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:859
+msgid "Delete Reservation, WC Statuses"
+msgstr "예약 삭제, 화장실 상태"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:860
+msgid ""
+"Which order statuses cause the reservation to be deleted once its "
+"reservation time has passed."
+msgstr "예약 시간이 지나면 예약이 자동으로 삭제되는 주문 상태는 무엇인가요?"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:872
+msgid "Delete Orderline, WC Statuses"
+msgstr "주문 라인 및 WC 상태 삭제"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:873
+msgid ""
+"Which order statuses cause the timeslot ticket to be removed from the order "
+"once its reservation time has passed."
+msgstr "예약 시간이 지나면 어떤 주문 상태 때문에 타임슬롯 티켓이 주문에서 삭제되나요?"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:900
+msgid "Recurring"
+msgstr "반복되는"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:906
+msgid "Enable Recurring Timeslot Tickets"
+msgstr "반복 예약 티켓 활성화"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:907
+msgid ""
+"Enabling this lets you define a weekly recurring pattern instead of adding "
+"individual timeslots one by one - future timeslots are then generated "
+"automatically from that pattern."
+msgstr ""
+"이 기능을 활성화하면 개별 시간대를 하나씩 추가하는 대신 매주 반복되는 패턴을 정의할 수 있으며, 이후 시간대는 해당 패턴에 따라 "
+"자동으로 생성됩니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:914
+msgid "Recurring Future"
+msgstr "반복되는 미래"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:916
+msgid ""
+"How many weeks ahead of today timeslots should automatically be generated "
+"for."
+msgstr "오늘로부터 몇 주 앞선 시간대를 자동으로 생성해야 합니까?"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:940
+msgid "Timeslots"
+msgstr "시간대"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:942
+msgid "Add Timeslot"
+msgstr "시간대 추가"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:943
+msgid "Add Recurring Timeslot"
+msgstr "반복되는 시간대를 추가하세요"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:955
+msgid "Upcoming"
+msgstr "다가오는"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1088
+msgid "No timeslots yet"
+msgstr "아직 시간대가 없습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1093
+msgid "Add a recurring timeslot to generate a weekly pattern of timeslots."
+msgstr "반복되는 시간대를 추가하여 주간 시간대 패턴을 생성하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1097
+msgid ""
+"Add a timeslot, or turn on \"Enable Recurring Timeslot Tickets\" above to "
+"generate a weekly pattern instead."
+msgstr "시간대를 추가하거나, 위쪽의 \"반복 시간대 티켓 활성화\"를 켜서 주간 단위로 예약이 생성되도록 설정하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1133
+msgid "Choose a valid start and end week in ascending order."
+msgstr "시작 주와 종료 주를 오름차순으로 선택하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1135
+msgid "Choose a weekday from Monday to Sunday."
+msgstr "월요일부터 일요일까지 평일 중 하루를 선택하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1139
+msgid "The slot end time must be later than its start time."
+msgstr "슬롯 종료 시간은 시작 시간보다 늦어야 합니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1154
+msgid "Enter a positive slot quantity."
+msgstr "양수 슬롯 수량을 입력하십시오."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1160
+msgid "The slot needs valid dates and an end later than its start."
+msgstr "예약 슬롯은 유효한 날짜가 있어야 하며, 종료일이 시작일보다 늦어야 합니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1182
+msgid "Timeslot setting could not be saved. Retry."
+msgstr "시간대 설정을 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1205
+msgid "Timeslots must be submitted as rows."
+msgstr "시간대는 행 단위로 제출해야 합니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1224
+msgid "A timeslot that does not belong to this product was not saved."
+msgstr "이 상품에 해당하지 않는 시간대가 저장되지 않았습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1308
+msgid "Recurring timeslot could not be saved. Retry."
+msgstr "반복 예약 시간대를 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1315
+msgid "A new timeslot must start in the future."
+msgstr "미래에 새로운 시간대가 시작되어야 합니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1345
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1375
+msgid "Timeslot could not be saved. Retry."
+msgstr "시간대를 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1387
+msgid "Enter a positive before check-in duration."
+msgstr "체크인 시간 전에 긍정적인 답변을 입력하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1388
+msgid "Enter a positive cooldown duration."
+msgstr "쿨다운 시간을 양수로 입력하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1389
+msgid "Enter a positive whole number of max uses."
+msgstr "최대 사용 횟수를 양의 정수로 입력하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1484
+msgid "Timeslot Ticket Product"
+msgstr "시간대별 티켓 상품"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1521
+msgid ""
+"There are no upcoming timeslots for this product right now. Please check "
+"back later."
+msgstr "현재 해당 상품에 대한 예약 가능한 시간이 없습니다. 나중에 다시 확인해 주세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1583
+msgid "One fewer ticket"
+msgstr "티켓 한 장 줄어듦"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1584
+#, php-format
+msgid "%d ticket"
+msgstr "%d 티켓"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1584
+#, php-format
+msgid "%d tickets"
+msgstr "%d 티켓"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1585
+msgid "One more ticket"
+msgstr "티켓 한 장 더"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1595
+msgid "Available Times"
+msgstr "이용 가능 시간"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1596
+msgid "No date selected"
+msgstr "날짜를 선택하지 않았습니다."
+
+#. translators: 1: time the timeslot ends, e.g. 14:45. 2: how long it lasts,
+#. in minutes.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1684
+#, php-format
+msgid "until %1$s · %2$d min"
+msgstr "%1$s · %2$d 분까지"
+
+#. translators: 1: date the timeslot ends. 2: time it ends, e.g. 14:45.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1689
+#, php-format
+msgid "until %1$s at %2$s"
+msgstr "%1$s 까지 %2$s 까지"
+
+#. translators: %d: number of places still available in this timeslot.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1716
+#, php-format
+msgid "%d spot left"
+msgid_plural "%d spots left"
+msgstr[0] "남은 자리 %d개"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1728
+msgid "Pick a date to see available times"
+msgstr "날짜를 선택하여 이용 가능한 시간을 확인하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1853
+msgid ""
+"The timeslot is being booked by another checkout right now, so no tickets "
+"were created for this line. Press Create on the order to try again."
+msgstr ""
+"현재 다른 고객이 해당 시간대를 예약 중이므로 해당 줄에 대한 티켓이 생성되지 않았습니다. 다시 시도하려면 주문에서 '생성' 버튼을 "
+"누르세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1886
+msgid "Timeslot product, seems to have no timeslots set"
+msgstr "타임슬롯 상품인데, 설정된 타임슬롯이 없는 것 같습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1896
+msgid ""
+"This Timeslot product Requires a reservation ID to be created, but seems to "
+"have no reservation ID"
+msgstr "이 시간대 상품은 생성하려면 예약 ID가 필요하지만, 예약 ID가 없는 것 같습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1905
+msgid "Timeslot ID does not seem to be set"
+msgstr "타임슬롯 ID가 설정되지 않은 것 같습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1923
+msgid "Unable to find a matching timeslot"
+msgstr "일치하는 시간대를 찾을 수 없습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1945
+msgid ""
+"Seems like the maximum number of tickets already created for the following "
+"timeslot"
+msgstr "다음 시간대에 이미 생성된 티켓 수가 최대치를 초과한 것 같습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1956
+msgid "Timeslot Ticket max usage does not seem to be set"
+msgstr "시간대 티켓 최대 사용 횟수가 설정되어 있지 않은 것 같습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1966
+msgid "is missing a valid before check-in duration value"
+msgstr "유효한 체크인 전 시간 값이 누락되었습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1978
+msgid "is missing a valid cooldown duration value"
+msgstr "유효한 재사용 대기시간 값이 누락되었습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2036
+msgid "Timeslot ticket restoration failed; press Create to retry this line."
+msgstr "시간대 티켓 복원에 실패했습니다. 다시 시도하려면 '생성'을 누르십시오."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2050
+msgid ""
+"Timeslot ticket quantity update failed; press Create to retry this line."
+msgstr "시간대별 티켓 수량 업데이트에 실패했습니다. 다시 시도하려면 '생성' 버튼을 누르세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2082
+msgid ""
+"Timeslot ticket creation was incomplete; press Create to retry this line."
+msgstr "시간대 티켓 생성이 완료되지 않았습니다. 다시 시도하려면 '생성'을 누르십시오."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2096
+msgid "Timeslot ticket count is incomplete; press Create to retry this line."
+msgstr "시간대별 티켓 집계가 완료되지 않았습니다. 다시 시도하려면 '생성'을 누르십시오."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2102
+msgid "Timeslot ticket QR generation failed; press Create to retry this line."
+msgstr "시간대별 티켓 QR 코드 생성에 실패했습니다. 다시 시도하려면 '생성' 버튼을 누르세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2115
+msgid ""
+"Timeslot ticket metadata could not be saved; press Create to retry this "
+"line."
+msgstr "시간대 티켓 메타데이터를 저장할 수 없습니다. 다시 시도하려면 '생성'을 누르세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2129
+msgid ""
+"Timeslot reservation could not be closed; press Create to retry this line."
+msgstr "시간대 예약을 완료할 수 없습니다. 다시 시도하려면 '생성'을 누르세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2134
+msgid "Timeslot Ticket for order line created"
+msgstr "주문 라인에 대한 시간대 티켓이 생성되었습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2171
+msgid "Timeslot tickets could not be loaded for cancellation."
+msgstr "취소를 위한 시간대 티켓을 불러올 수 없습니다."
+
+#. translators: %s: ticket or pass id.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2185
+#, php-format
+msgid "Timeslot ticket %s could not be cancelled. Retry this line."
+msgstr "시간대 티켓 %s 취소할 수 없습니다. 다시 시도해 주세요."
+
+#. translators: %s: ticket or pass id.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2192
+#, php-format
+msgid "Timeslot ticket %s check-ins could not be cancelled. Retry."
+msgstr "시간대 티켓 %s 번 체크인을 취소할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2197
+msgid ""
+"Timeslot ticket cancelled but order-line metadata could not be saved. Retry."
+msgstr "시간대 티켓이 취소되었지만 주문 라인 메타데이터를 저장할 수 없습니다. 다시 시도하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2200
+msgid "Timeslot Ticket with ID"
+msgstr "시간대별 티켓 및 신분증 지참"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2217
+msgid "Timeslot reservation could not be released. Retry this line."
+msgstr "시간대 예약이 해제되지 않았습니다. 다시 시도해 주세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2265
+msgid ""
+"The quantity of a timeslot booking cannot be changed in the cart. Remove it "
+"and book again instead."
+msgstr "장바구니에서 시간대 예약 수량을 변경할 수 없습니다. 예약을 취소하고 다시 예약해 주세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2393
+msgid "the reserved timeslot"
+msgstr "예약된 시간대"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2394
+msgid ""
+"The following product was removed because the reservation was no longer "
+"valid:"
+msgstr "예약이 더 이상 유효하지 않으므로 다음 상품은 목록에서 삭제되었습니다."
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2455
+#, php-format
+msgid ""
+"The timeslot booked for %s is no longer available. Remove it from the cart "
+"and pick another one."
+msgstr "예약하신 %s 시 시간대는 더 이상 이용하실 수 없습니다. 장바구니에서 삭제하시고 다른 시간대를 선택해 주세요."
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2480
+#, php-format
+msgid ""
+"The timeslot booked for %s is being booked by someone else right now. Please"
+" try again in a moment."
+msgstr "%s 으로 예약된 시간대는 현재 다른 사용자가 예약 중입니다. 잠시 후 다시 시도해 주세요."
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2486
+#, php-format
+msgid ""
+"The timeslot booked for %s no longer has enough free places. Remove it from "
+"the cart and pick another one."
+msgstr "예약하신 %s 시간대에 남은 자리가 없습니다. 장바구니에서 삭제하시고 다른 시간대를 선택해 주세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2547
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2614
+msgid "Please pick a timeslot before adding this to the cart."
+msgstr "장바구니에 담기 전에 시간대를 선택해 주세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2567
+msgid "That timeslot is no longer available. Please pick another one."
+msgstr "해당 시간대는 더 이상 이용하실 수 없습니다. 다른 시간대를 선택해 주세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2587
+msgid "Unable to add because this timeslot has insufficient availability."
+msgstr "해당 시간대에 예약 가능 인원이 부족하여 추가할 수 없습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2622
+msgid "That timeslot is no longer available."
+msgstr "해당 시간대는 더 이상 이용할 수 없습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2651
+msgid "Unable to reserve this timeslot. Please try again."
+msgstr "해당 시간대는 예약할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2724
+msgid "Admin only - Timeslot ID"
+msgstr "관리자 전용 - 시간대 ID"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2732
+msgid "Admin only - Reservation ID"
+msgstr "관리자 전용 - 예약 ID"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2757
+msgid "Reservation Time Left"
+msgstr "예약 시간 남음"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2923
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2987
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3072
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3104
+msgid "Missing timeslot parameter"
+msgstr "타임슬롯 매개변수가 누락되었습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2936
+msgid "Timeslot is missing or already cancelled."
+msgstr "해당 시간대가 누락되었거나 이미 취소되었습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2942
+msgid "Timeslot tickets could not be loaded."
+msgstr "시간대 티켓을 불러올 수 없습니다."
+
+#. translators: %s: comma-separated ticket ids.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2954
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3031
+#, php-format
+msgid ""
+"These connected tickets could not be cancelled: %s. Nothing else was "
+"changed; retry."
+msgstr "연결된 티켓을 취소할 수 없습니다: %s . 다른 변경 사항은 없습니다. 다시 시도하십시오."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2961
+msgid "Timeslot could not be cancelled. Refresh and retry."
+msgstr "예약 시간대를 취소할 수 없습니다. 새로고침 후 다시 시도하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2963
+msgid "Timeslot and connected tickets cancelled"
+msgstr "시간대 및 연계 티켓이 취소되었습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3000
+msgid "Recurring rule is missing or already cancelled."
+msgstr "반복 규칙이 없거나 이미 취소되었습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3007
+msgid "Recurring slots could not be loaded."
+msgstr "반복 예약 슬롯을 불러올 수 없습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3018
+msgid "Connected tickets could not be loaded."
+msgstr "연결된 티켓을 불러올 수 없습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3039
+msgid "Recurring slots could not be cancelled. Retry."
+msgstr "반복 예약된 시간을 취소할 수 없습니다. 다시 시도해 주세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3046
+msgid "Recurring rule could not be cancelled. Refresh and retry."
+msgstr "반복되는 규칙을 취소할 수 없습니다. 새로 고침 후 다시 시도하세요."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3048
+msgid "Recurring Timeslot and connected timeslot&tickets cancelled"
+msgstr "반복 예약 시간대 및 연결된 시간대와 티켓이 취소되었습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3079
+msgid "Recurring timeslot children force created"
+msgstr "반복되는 시간대 자식 요소가 강제로 생성됨"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3138
+msgid "Generated timeslots"
+msgstr "생성된 시간 슬롯"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3161
+msgid "No Timeslots Found"
+msgstr "시간대를 찾을 수 없습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3162
+msgid "This recurring timeslot have no connected timeslots yet."
+msgstr "이 반복되는 시간대에는 아직 연결된 시간대가 없습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3163
+msgid ""
+"Timeslots are automaticly created/updated every hour, if the recurring "
+"timeslot have valid settings. You can wait for the next time timeslots are "
+"created/updated, or you can force timeslot creation by pressing the \"Force "
+"Create\" button next to the timeslot."
+msgstr ""
+"반복 예약 시간대에 유효한 설정이 있는 경우, 시간대는 매시간 자동으로 생성/업데이트됩니다. 다음 시간대 생성/업데이트를 기다리거나, "
+"시간대 옆에 있는 \"강제 생성\" 버튼을 눌러 강제로 생성할 수 있습니다."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3168
+msgid "+ Add Manual Timeslot"
+msgstr "+ 수동 시간 슬롯 추가"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3174
+msgid "timeslot children fetched"
+msgstr "타임슬롯 어린이들이 가져왔습니다"
+
+#: tickets-passes-for-woocommerce.php:121
+msgid ""
+"Tickets & Passes for WooCommerce requires WooCommerce to be installed and "
+"active. It has been deactivated."
+msgstr ""
+"WooCommerce용 티켓 및 패스 플러그인을 사용하려면 WooCommerce가 설치되어 있고 활성화되어 있어야 합니다. 현재 "
+"WooCommerce는 비활성화된 상태입니다."
+
+#: tickets-passes-for-woocommerce.php:148
+msgid ""
+"Tickets & Passes for WooCommerce requires WooCommerce to be installed and "
+"active."
+msgstr ""
+"Tickets & Passes for WooCommerce를 사용하려면 WooCommerce가 설치되어 있고 활성화되어 있어야 합니다."
+
+#: tickets-passes-for-woocommerce.php:149
+#: tickets-passes-for-woocommerce.php:164
+msgid "Plugin activation error"
+msgstr "플러그인 활성화 오류"
+
+#: tickets-passes-for-woocommerce.php:163
+msgid ""
+"Tickets & Passes for WooCommerce could not create its database tables, so it"
+" has not been activated. Check the server error log and try again."
+msgstr ""
+"WooCommerce용 티켓 및 패스 모듈이 데이터베이스 테이블을 생성할 수 없어 활성화되지 않았습니다. 서버 오류 로그를 확인하고 다시"
+" 시도하십시오."

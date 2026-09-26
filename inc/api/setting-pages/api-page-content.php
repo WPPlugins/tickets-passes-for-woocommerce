@@ -47,28 +47,33 @@ $sAPIBase = esc_url(rest_url('tpfw/v1'));
 
 $aEndpoints = array(
     array(
+        'sMethod'    => 'POST',
         'sPath'      => '/scanner/checkin/{nano_id}',
-        'sSummary'   => __('Checks in a ticket, timeslot ticket or pass. One nano id namespace covers all three - the endpoint works out which type the scanned code belongs to.', 'tickets-passes-for-woocommerce'),
+        'sSummary'   => __('Checks in a ticket, timeslot ticket or pass. One nano id namespace covers all three - the endpoint works out which type the scanned code belongs to. POST, because it writes: a GET on this path is refused with 405 and never checks anyone in.', 'tickets-passes-for-woocommerce'),
         'sAuth'      => __('Scanner role or manage_woocommerce', 'tickets-passes-for-woocommerce'),
         'aResponses' => array(
-            '200' => __('Checked in. Body carries sMessage, the ticket/pass row as ticket, valid_from, valid_to, max_uses (tickets and timeslot tickets), sPhotoURL (passes) and sHexColor.', 'tickets-passes-for-woocommerce'),
+            '200' => __('Checked in. Body carries sMessage, valid_from, valid_to, max_uses, sHolderName and sPhotoURL (passes) and sHexColor. Never the database row.', 'tickets-passes-for-woocommerce'),
             '202' => __('Refused for a reason the door staff needs to read: outside its validity window, on cooldown after a previous scan (iCooldown, iCooldownOver), already at its maximum uses, or being scanned at another door at the same moment. Body carries sMessage and sHexColor.', 'tickets-passes-for-woocommerce'),
             '401' => __('No valid credentials, or no ticket, timeslot ticket or pass matches the id.', 'tickets-passes-for-woocommerce'),
+            '405' => __('Sent as GET. Nothing was checked in - resend as POST.', 'tickets-passes-for-woocommerce'),
             '400' => __('The nano id in the path is not shaped like one, so nothing was looked up.', 'tickets-passes-for-woocommerce'),
         ),
     ),
     array(
+        'sMethod'    => 'POST',
         'sPath'      => '/scanner/checkin/{nano_id}/guest',
         'sSummary'   => __('Checks in a guest pass - a pass issued under a parent pass. Same responses as the endpoint above, plus sPhotoURL on success when the guest has a profile photo.', 'tickets-passes-for-woocommerce'),
         'sAuth'      => __('Scanner role or manage_woocommerce', 'tickets-passes-for-woocommerce'),
         'aResponses' => array(
-            '200' => __('Checked in. Body carries sMessage, sPhotoURL and sHexColor.', 'tickets-passes-for-woocommerce'),
+            '200' => __('Checked in. Body carries sMessage, sHolderName, sPhotoURL and sHexColor.', 'tickets-passes-for-woocommerce'),
             '202' => __('Outside its validity window, on cooldown, at its maximum uses, or being scanned at another door at the same moment.', 'tickets-passes-for-woocommerce'),
             '401' => __('No valid credentials, or the guest pass (or its parent pass) could not be found.', 'tickets-passes-for-woocommerce'),
+            '405' => __('Sent as GET. Nothing was checked in - resend as POST.', 'tickets-passes-for-woocommerce'),
             '400' => __('The nano id in the path is not shaped like one, so nothing was looked up.', 'tickets-passes-for-woocommerce'),
         ),
     ),
     array(
+        'sMethod'    => 'GET',
         'sPath'      => '/scanner/history',
         'sSummary'   => __('The 50 most recent check-ins performed by the authenticated scanner account, newest first. Use it to fill a history list in your app. Each entry has sTypeKey (ticket, timeslot, pass or guestpass), sHolderName and sCreatedUTC, an ISO-8601 timestamp carrying the site timezone offset.', 'tickets-passes-for-woocommerce'),
         'sAuth'      => __('Scanner role or manage_woocommerce', 'tickets-passes-for-woocommerce'),
@@ -78,6 +83,7 @@ $aEndpoints = array(
         ),
     ),
     array(
+        'sMethod'    => 'GET',
         'sPath'      => '/timeslot-ticket/ics/{nano_id}',
         'sSummary'   => __('Returns a timeslot ticket as a calendar file. This one is deliberately open: the nano id in the URL is itself the secret, and the confirmation email hands it to the customer so they can add their booking to a calendar on any device.', 'tickets-passes-for-woocommerce'),
         'sAuth'      => __('None - the nano id is the secret', 'tickets-passes-for-woocommerce'),
@@ -102,7 +108,7 @@ $aEndpoints = array(
         <h2><?php echo esc_html__('A note on the built-in scanner', 'tickets-passes-for-woocommerce'); ?></h2>
         <p><?php echo esc_html__('The check-in page that ships with this plugin does the job: it opens the camera in a browser, decodes the QR code and checks the visitor in. For a small door, or a venue scanning a few hundred people a night, it is all you need.', 'tickets-passes-for-woocommerce'); ?></p>
         <p><?php echo esc_html__('It is not the optimal tool, though. A browser page cannot drive a phone the way a native app can: focus and decoding are slower, every single scan needs a live connection, and a locked screen or a switched tab interrupts the camera. If you scan at volume, or at a gate where the signal is poor, a standalone native scanner app will be faster and far more reliable.', 'tickets-passes-for-woocommerce'); ?></p>
-        <p><?php echo esc_html__('That is what the API is for. Turn it on and any app - one your developer builds, or an existing scanner app that can call a URL - can check tickets, timeslot tickets and passes in against this site. The endpoints are documented below: plain authenticated GET requests, so a working prototype is an afternoon of work rather than a project.', 'tickets-passes-for-woocommerce'); ?></p>
+        <p><?php echo esc_html__('That is what the API is for. Turn it on and any app - one your developer builds, or an existing scanner app that can call a URL - can check tickets, timeslot tickets and passes in against this site. The endpoints are documented below: plain authenticated HTTP requests - a POST to check someone in, a GET to read - so a working prototype is an afternoon of work rather than a project.', 'tickets-passes-for-woocommerce'); ?></p>
         <p><?php
             printf(
                 /* translators: %s: link to the plugin support forum. */
@@ -129,17 +135,17 @@ $aEndpoints = array(
                     <div class="tpfw-api-docs-body">
                         <h3><?php echo esc_html__('Base URL', 'tickets-passes-for-woocommerce'); ?></h3>
                         <p><code><?php echo esc_html($sAPIBase); ?></code></p>
-                        <p class="description"><?php echo esc_html__('Every path below is relative to that. All of them are GET requests and return JSON, apart from the calendar file.', 'tickets-passes-for-woocommerce'); ?></p>
+                        <p class="description"><?php echo esc_html__('Every path below is relative to that. Check-in is a POST; everything else is a GET. All return JSON, apart from the calendar file.', 'tickets-passes-for-woocommerce'); ?></p>
 
                         <h3><?php echo esc_html__('Authentication', 'tickets-passes-for-woocommerce'); ?></h3>
-                        <p><?php echo esc_html__('HTTP Basic authentication with a WordPress account on this site that holds the Scanner role, or any account that can manage WooCommerce. Create one account per device so the check-in history tells you which door did what.', 'tickets-passes-for-woocommerce'); ?></p>
-                        <p><?php echo esc_html__('Use an Application Password rather than the real account password - WordPress generates them under Users, they only work for API requests and can be revoked one at a time. Send requests over HTTPS: Basic authentication puts the credentials in a header on every single request.', 'tickets-passes-for-woocommerce'); ?></p>
+                        <p><?php echo esc_html__('HTTP Basic authentication with an Application Password for a WordPress account on this site that holds the Scanner role, or any account that can manage WooCommerce. The account\'s real login password is not accepted. Create one account per device so the check-in history tells you which door did what.', 'tickets-passes-for-woocommerce'); ?></p>
+                        <p><?php echo esc_html__('WordPress generates Application Passwords on the user\'s profile page (Users > Profile > Application Passwords). Each one is shown once, only works for API requests, never opens wp-admin, and can be revoked on its own without touching the account. Send requests over HTTPS: WordPress only accepts Application Passwords over a secure connection, and Basic authentication puts the credential in a header on every single request.', 'tickets-passes-for-woocommerce'); ?></p>
                         <p><?php echo esc_html__('Outside callers are only accepted while Enable API is on above. The built-in scanner page authenticates with its own login session instead, so it keeps working either way.', 'tickets-passes-for-woocommerce'); ?></p>
 
                         <h3><?php echo esc_html__('Endpoints', 'tickets-passes-for-woocommerce'); ?></h3>
                         <?php foreach($aEndpoints as $aEndpoint): ?>
                             <div class="tpfw-api-endpoint">
-                                <p class="tpfw-api-endpoint-path"><span class="tpfw-api-method">GET</span> <code><?php echo esc_html($aEndpoint['sPath']); ?></code></p>
+                                <p class="tpfw-api-endpoint-path"><span class="tpfw-api-method"><?php echo esc_html($aEndpoint['sMethod']); ?></span> <code><?php echo esc_html($aEndpoint['sPath']); ?></code></p>
                                 <p><?php echo esc_html($aEndpoint['sSummary']); ?></p>
                                 <p class="description"><strong><?php echo esc_html__('Requires:', 'tickets-passes-for-woocommerce'); ?></strong> <?php echo esc_html($aEndpoint['sAuth']); ?></p>
                                 <ul>
@@ -154,7 +160,7 @@ $aEndpoints = array(
                         <p><?php echo esc_html__('Every JSON response carries sHexColor, the color configured above for that outcome. Painting your result screen with it means the colors your staff learn to read are set here, in wp-admin, and not baked into the app.', 'tickets-passes-for-woocommerce'); ?></p>
 
                         <h3><?php echo esc_html__('Example', 'tickets-passes-for-woocommerce'); ?></h3>
-                        <pre><code>curl -u scanner:xxxx-xxxx-xxxx-xxxx <?php echo esc_html($sAPIBase); ?>/scanner/checkin/V1StGXR8Z5jdHi6BmyTxq</code></pre>
+                        <pre><code>curl -X POST -u scanner:xxxx-xxxx-xxxx-xxxx <?php echo esc_html($sAPIBase); ?>/scanner/checkin/V1StGXR8Z5jdHi6BmyTxq</code></pre>
                         <p class="description"><?php echo esc_html__('A nano id is 21 characters of A-Z, a-z and 0-9. The QR code itself contains the full check-in URL for this site (…/scanner/checkin/<nano id>, with /guest appended for a guest pass), so your app can either request that URL directly or take the last path segment and build the request against this site\'s REST base.', 'tickets-passes-for-woocommerce'); ?></p>
                     </div>
                 </details>

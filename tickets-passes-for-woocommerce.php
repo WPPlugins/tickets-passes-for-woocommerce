@@ -3,11 +3,13 @@ defined('ABSPATH') or die('No script kiddies please!');
     /*
      *  Plugin Name: Tickets & Passes for WooCommerce
      *  Description: Sell tickets, timeslot bookings and passes with WooCommerce, and check visitors in at the door with a built-in QR scanner.
-     *  Version: 1.2.3
+     *  Version: 1.6.1
      *  Requires at least: 6.5
      *  Tested up to: 7.1
      *  Requires PHP: 8.0
      *  Requires Plugins: woocommerce
+     *  WC requires at least: 7.1
+     *  WC tested up to: 11.1
      *  Author: Magnus V.
      *  Text Domain: tickets-passes-for-woocommerce
      *  Domain Path: /languages
@@ -22,14 +24,28 @@ defined('ABSPATH') or die('No script kiddies please!');
     define('TPFW_PLUGIN_URL',  plugin_dir_url(__FILE__));
 
     // Keep in step with the Version: header above - asset cache-busting keys off it.
-    define('TPFW_VERSION', '1.2.3');
+    define('TPFW_VERSION', '1.6.1');
 
     // Bump to force a one-time rewrite flush on existing sites. See tpfw_maybe_flush_rewrites().
     // 4: the My Account endpoints gained the plugin prefix (/pass -> /tpfw-pass).
-    define('TPFW_REWRITE_VERSION', '4');
+    // 5: /checkin registered as an alias of /check-in/.
+    define('TPFW_REWRITE_VERSION', '5');
 
-    // No load_plugin_textdomain() call: WordPress has loaded translations automatically for
-    // wordpress.org-hosted plugins since 4.6.
+    // Language packs from wordpress.org load on their own and are looked at first, so this call
+    // only matters for the translations shipped in /languages - a locale the plugin carries but
+    // translate.wordpress.org has no pack for yet gets nothing without it.
+    add_action('init', 'tpfw_load_textdomain');
+
+    /**
+     * Loads the /languages translations shipped in the plugin, as a named callback so other
+     * code can unhook it if it ever needs to.
+     *
+     * @return void
+     */
+    function tpfw_load_textdomain()
+    {
+        load_plugin_textdomain('tickets-passes-for-woocommerce', false, dirname(plugin_basename(__FILE__)).'/languages');
+    }
 
     /**
      * Whether WooCommerce is loaded.
@@ -135,8 +151,20 @@ defined('ABSPATH') or die('No script kiddies please!');
             );
         }
 
-        $oDBInstaller = new TPFW_DB_Installer();
-        $oDBInstaller->maybe_install();
+        // The constructor runs the pass; schema_is_current() then reports whether it landed. A
+        // second maybe_install() here would return the cached "yes" of a first pass that failed.
+        // Activation is the owner's explicit retry, so it skips the failed-install backoff.
+        delete_transient(TPFW_DB_Installer::RETRY_BACKOFF);
+        new TPFW_DB_Installer();
+        if(!TPFW_DB_Installer::schema_is_current())
+        {
+            deactivate_plugins(plugin_basename(__FILE__));
+            wp_die(
+                esc_html__('Tickets & Passes for WooCommerce could not create its database tables, so it has not been activated. Check the server error log and try again.', 'tickets-passes-for-woocommerce'),
+                esc_html__('Plugin activation error', 'tickets-passes-for-woocommerce'),
+                ['back_link' => true]
+            );
+        }
 
         // Defers the rewrite flush to the next request - see the note above.
         delete_option('tpfw_rewrite_version');
@@ -153,7 +181,7 @@ defined('ABSPATH') or die('No script kiddies please!');
 
     register_deactivation_hook(__FILE__, 'tpfw_deactivate_plugin');
     /**
-     * Deactivation hook: clears the recurring cron events and drops the rewrite rules.
+     * Deactivation hook: clears scheduled work and drops the rewrite rules.
      *
      * Both events recur, so without this they stay in the cron array firing at a hook
      * nothing listens to, and start up again on reactivation regardless of settings.
@@ -163,7 +191,14 @@ defined('ABSPATH') or die('No script kiddies please!');
     function tpfw_deactivate_plugin()
     {
         wp_clear_scheduled_hook('tpfw_hourly_create_recurring_timeslots_cronjob');
-        wp_clear_scheduled_hook('tpfw_minut_delete_expired_reservations_cronjob');
+        wp_clear_scheduled_hook('tpfw_minute_delete_expired_reservations_cronjob');
+		// A redraw is abandoned on deactivation. Already written QR files remain, and a
+		// manager can explicitly start a new run after reactivation. Batches carry args, so
+		// these are the any-args forms - see uninstall.php.
+		wp_unschedule_hook('tpfw_qr_redraw_batch');
+		if(function_exists('as_unschedule_all_actions'))
+			as_unschedule_all_actions('tpfw_qr_redraw_batch');
+		delete_option('tpfw_qr_redraw_jobs');
 
         // The My Account endpoints and /check-in/ are gone now; drop the rules that point
         // at them so those URLs 404 cleanly instead of resolving to nothing.

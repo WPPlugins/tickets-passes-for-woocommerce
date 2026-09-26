@@ -1,0 +1,4683 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tickets & Passes for WooCommerce 1.6.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/tickets-passes-for-woocommerce\n"
+"POT-Creation-Date: 2026-09-26T08:45:06+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Domain: tickets-passes-for-woocommerce\n"
+"X-Generator: WP-CLI 2.12.0\n"
+
+#. Plugin Name of the plugin
+#: tickets-passes-for-woocommerce.php inc/privacy/class--privacy.php:91
+msgid "Tickets & Passes for WooCommerce"
+msgstr "WooCommerceのチケット＆パス"
+
+#. Description of the plugin
+#: tickets-passes-for-woocommerce.php
+msgid ""
+"Sell tickets, timeslot bookings and passes with WooCommerce, and check "
+"visitors in at the door with a built-in QR scanner."
+msgstr "WooCommerceを使ってチケット、時間帯予約、パスを販売し、内蔵のQRコードスキャナーで来場者の受付をすることができます。"
+
+#. Author of the plugin
+#: tickets-passes-for-woocommerce.php
+msgid "Magnus V."
+msgstr "マグナスV."
+
+#: class--main.php:235
+msgid "First Name"
+msgstr "ファーストネーム"
+
+#: class--main.php:236
+msgid "Last Name"
+msgstr "苗字"
+
+#: class--main.php:237 inc/functions/class--functions.php:944
+#: inc/pass-wc-product/class--pass-wc-product.php:1381
+msgid "Email"
+msgstr "メール"
+
+#: class--main.php:240 class--main.php:241
+#: inc/dashboard/class--dashboard.php:1057
+#: inc/functions/class--functions.php:441
+#: inc/functions/class--functions.php:777
+#: inc/functions/class--functions.php:5086
+#: inc/pass-dashboard/class--pass-dashboard.php:194
+#: inc/pass-wc-myaccount/template/page-content.php:98
+#: inc/pass-wc-product/class--pass-wc-product.php:1406
+#: inc/privacy/class--privacy.php:152 inc/settings/class--settings-tab.php:457
+#: inc/ticket-dashboard/class--ticket-dashboard.php:67
+#: inc/ticket-wc-myaccount/template/page-content.php:89
+#: inc/ticket-wc-product/class--ticket-wc-product.php:556
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:70
+msgid "Valid from"
+msgstr "有効開始日"
+
+#: class--main.php:242 inc/dashboard/class--dashboard.php:1058
+#: inc/dashboard/class--dashboard.php:1208
+#: inc/functions/class--functions.php:445
+#: inc/functions/class--functions.php:782
+#: inc/functions/class--functions.php:5090
+#: inc/pass-wc-myaccount/template/page-content.php:102
+#: inc/pass-wc-product/class--pass-wc-product.php:1411
+#: inc/privacy/class--privacy.php:153
+#: inc/ticket-wc-myaccount/template/page-content.php:90
+#: inc/ticket-wc-product/class--ticket-wc-product.php:561
+msgid "Valid to"
+msgstr "有効"
+
+#: class--main.php:243 inc/ticket-wc-myaccount/template/page-content.php:89
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:437
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2741
+msgid "Start"
+msgstr "始める"
+
+#: class--main.php:244 inc/ticket-wc-myaccount/template/page-content.php:90
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:439
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2746
+msgid "End"
+msgstr "終わり"
+
+#: class--main.php:253 inc/pass-dashboard/class--pass-dashboard.php:192
+msgid "Pass ID"
+msgstr "パスID"
+
+#. translators: %d: running number of the ticket within the order, e.g.
+#. "Ticket ID #2".
+#: class--main.php:258
+#, php-format
+msgid "Ticket ID #%d"
+msgstr "チケットID番号%d"
+
+#: inc/admin/class--admin.php:66 inc/dashboard/class--dashboard.php:302
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:191
+msgid "The action could not be completed. Please try again."
+msgstr "操作を完了できませんでした。もう一度お試しください。"
+
+#: inc/admin/class--admin.php:126
+msgid "TPFW Product Actions"
+msgstr "TPFW製品のアクション"
+
+#: inc/admin/class--admin.php:147
+msgid "Tickets, Timeslot Tickets & Pass's"
+msgstr "チケット、タイムスロットチケット、パス"
+
+#: inc/admin/class--admin.php:148
+msgid "Create"
+msgstr "作成する"
+
+#: inc/admin/class--admin.php:149 inc/dashboard/class--dashboard.php:779
+#: inc/dashboard/class--dashboard.php:1184
+#: inc/dashboard/template/page-content.php:35
+#: inc/functions/class--functions.php:2194
+#: inc/pass-dashboard/class--pass-dashboard.php:317
+#: inc/pass-wc-myaccount/template/page-content.php:124
+#: inc/scanner/class--scanner.php:312
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: inc/admin/class--admin.php:169 inc/admin/class--admin.php:213
+#: inc/analytics-dashboard/class--analytics-dashboard.php:220
+#: inc/analytics-dashboard/class--analytics-dashboard.php:299
+#: inc/analytics-dashboard/class--analytics-dashboard.php:388
+#: inc/api/class--api-settings.php:74 inc/emails/class--emails.php:387
+#: inc/functions/class--functions.php:1925
+#: inc/settings/class--settings-tab.php:211
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2917
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2981
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3066
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3098
+msgid "Current user does not have admin privileges"
+msgstr "現在のユーザーには管理者権限がありません"
+
+#: inc/admin/class--admin.php:175 inc/admin/class--admin.php:219
+msgid "Order ID seems to be missing"
+msgstr "注文IDが欠落しているようです"
+
+#: inc/admin/class--admin.php:191
+msgid "Some lines could not be cancelled. Review the order notes and retry."
+msgstr "一部の注文はキャンセルできませんでした。注文メモをご確認の上、再度お試しください。"
+
+#: inc/admin/class--admin.php:196
+msgid "Pass's cancelled for order"
+msgstr "パスは注文によりキャンセルされました"
+
+#: inc/admin/class--admin.php:233
+msgid "Some lines could not be issued. Review the order notes and retry."
+msgstr "一部の行は発行できませんでした。注文メモを確認して、再度お試しください。"
+
+#: inc/admin/class--admin.php:238
+msgid "Tickets, Timeslot Tickets & Pass's created for order"
+msgstr "チケット、タイムスロットチケット、パスは注文に応じて作成されます"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:126
+#: inc/analytics-dashboard/class--analytics-dashboard.php:127
+#: inc/analytics-dashboard/pages/page-content.php:36
+msgid "Analytics"
+msgstr "分析"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:173
+msgid "The statistics could not be loaded. Please try again."
+msgstr "統計情報を読み込めませんでした。もう一度お試しください。"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:174
+#: inc/dashboard/class--dashboard.php:1180
+#: inc/pass-dashboard/class--pass-dashboard.php:309
+msgid "Checkin"
+msgstr "チェックイン"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:176
+#: inc/functions/class--functions.php:4688
+msgid "January"
+msgstr "1月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:177
+#: inc/functions/class--functions.php:4689
+msgid "February"
+msgstr "2月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:178
+#: inc/functions/class--functions.php:4690
+msgid "March"
+msgstr "行進"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:179
+#: inc/functions/class--functions.php:4691
+msgid "April"
+msgstr "4月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:180
+#: inc/functions/class--functions.php:4692
+#: inc/functions/class--functions.php:4706
+msgid "May"
+msgstr "5月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:181
+#: inc/functions/class--functions.php:4693
+msgid "June"
+msgstr "6月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:182
+#: inc/functions/class--functions.php:4694
+msgid "July"
+msgstr "7月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:183
+#: inc/functions/class--functions.php:4695
+msgid "August"
+msgstr "8月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:184
+#: inc/functions/class--functions.php:4696
+msgid "September"
+msgstr "9月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:185
+#: inc/functions/class--functions.php:4697
+msgid "October"
+msgstr "10月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:186
+#: inc/functions/class--functions.php:4698
+msgid "November"
+msgstr "11月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:187
+#: inc/functions/class--functions.php:4699
+msgid "December"
+msgstr "12月"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:225
+#: inc/analytics-dashboard/class--analytics-dashboard.php:394
+#: inc/analytics-dashboard/class--analytics-dashboard.php:400
+msgid "The start date seems not to be set"
+msgstr "開始日は設定されていないようです"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:230
+msgid "The end date seems not to be set"
+msgstr "終了日は設定されていないようです"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:235
+#: inc/analytics-dashboard/class--analytics-dashboard.php:406
+msgid "The product id seems not to be set, or not an array"
+msgstr "商品IDが設定されていないか、配列ではないようです。"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:242
+#: inc/analytics-dashboard/class--analytics-dashboard.php:414
+msgid "Choose a valid date range and ticket or pass products."
+msgstr "有効な日付範囲とチケットまたはパス商品を選択してください。"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:255
+msgid "There are no check-ins in the selected range to export"
+msgstr "選択した範囲にはエクスポートするチェックインがありません"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer ID"
+msgstr "顧客ID"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer Email"
+msgstr "顧客メール"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer Name"
+msgstr "顧客名"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+#: inc/dashboard/class--dashboard.php:1053
+msgid "Product ID"
+msgstr "製品ID"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Product Name"
+msgstr "製品名"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Checkin Date"
+msgstr "チェックイン日"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:305
+msgid "The year date seems not to be set"
+msgstr "年月日は設定されていないようです"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:311
+msgid "The month date seems not to be set"
+msgstr "月日が設定されていないようです"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:317
+msgid "The day date seems not to be set"
+msgstr "日付が設定されていないようです"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:323
+msgid "The product id seems not to be set or not an array"
+msgstr "商品IDが設定されていないか、配列ではないようです。"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:334
+msgid "Choose a valid day and ticket or pass products."
+msgstr "有効な日付とチケットまたはパス商品を選択してください。"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:369
+#: inc/analytics-dashboard/class--analytics-dashboard.php:455
+msgid "Succesful fetched all available data"
+msgstr "利用可能なすべてのデータの取得に成功しました。"
+
+#: inc/analytics-dashboard/pages/page-content.php:23
+#: inc/ticket-dashboard/class--ticket-dashboard.php:32
+#: inc/ticket-dashboard/class--ticket-dashboard.php:34
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:152
+#: inc/ticket-wc-myaccount/template/page-content.php:52
+msgid "Tickets"
+msgstr "チケット"
+
+#: inc/analytics-dashboard/pages/page-content.php:24
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:32
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:34
+msgid "Timeslot Tickets"
+msgstr "タイムスロットチケット"
+
+#: inc/analytics-dashboard/pages/page-content.php:25
+#: inc/pass-dashboard/class--pass-dashboard.php:34
+#: inc/pass-dashboard/class--pass-dashboard.php:36
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:178
+#: inc/pass-wc-myaccount/template/page-content.php:18
+#: inc/pass-wc-product/class--pass-wc-product.php:1470
+#: inc/settings/class--settings-tab.php:439
+msgid "Passes"
+msgstr "パス"
+
+#: inc/analytics-dashboard/pages/page-content.php:37
+msgid "Check-ins recorded at the door, day by day and hour by hour."
+msgstr "チェックインは、日ごと、時間ごとに玄関で記録されます。"
+
+#: inc/analytics-dashboard/pages/page-content.php:47
+msgid "Year"
+msgstr "年"
+
+#: inc/analytics-dashboard/pages/page-content.php:62
+#: inc/functions/class--functions.php:1093
+#: inc/functions/class--functions.php:1336
+#: inc/functions/class--functions.php:1399
+msgid "Products"
+msgstr "製品"
+
+#: inc/analytics-dashboard/pages/page-content.php:65
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:956
+msgid "All"
+msgstr "全て"
+
+#: inc/analytics-dashboard/pages/page-content.php:66
+msgid "None"
+msgstr "なし"
+
+#. translators: 1: number of products currently selected, 2: total number of
+#. products available.
+#: inc/analytics-dashboard/pages/page-content.php:70
+#, php-format
+msgid "%1$s of %2$s selected"
+msgstr "%1$s %2$sが選択されました"
+
+#: inc/analytics-dashboard/pages/page-content.php:110
+msgid "Show check-ins"
+msgstr "チェックインを表示"
+
+#: inc/analytics-dashboard/pages/page-content.php:117
+msgid "Check-ins by day"
+msgstr "日ごとのチェックイン状況"
+
+#: inc/analytics-dashboard/pages/page-content.php:118
+msgid "Select a day to break it down by hour."
+msgstr "日付を選択して、時間ごとの内訳を確認してください。"
+
+#: inc/analytics-dashboard/pages/page-content.php:120
+msgid "Export year"
+msgstr "輸出年度"
+
+#: inc/analytics-dashboard/pages/page-content.php:125
+#: inc/dashboard/class--dashboard.php:1059
+#: inc/pass-dashboard/class--pass-dashboard.php:195
+#: inc/privacy/class--privacy.php:160
+#: inc/ticket-dashboard/class--ticket-dashboard.php:68
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:69
+msgid "Check-ins"
+msgstr "チェックイン"
+
+#: inc/analytics-dashboard/pages/page-content.php:129
+msgid "Busiest day"
+msgstr "最も忙しい日"
+
+#: inc/analytics-dashboard/pages/page-content.php:133
+msgid "Days with check-ins"
+msgstr "チェックインのある日"
+
+#: inc/analytics-dashboard/pages/page-content.php:141
+msgid "No check-ins were recorded for this year and selection."
+msgstr "今年の選考期間中は、チェックインの記録はありませんでした。"
+
+#: inc/analytics-dashboard/pages/page-content.php:145
+msgid "Quiet"
+msgstr "静かな"
+
+#: inc/analytics-dashboard/pages/page-content.php:149
+msgid "Busy"
+msgstr "忙しい"
+
+#: inc/analytics-dashboard/pages/page-content.php:156
+msgid "Check-ins by hour"
+msgstr "時間帯別のチェックイン"
+
+#: inc/analytics-dashboard/pages/page-content.php:160
+msgid "Go to date"
+msgstr "日付へ移動"
+
+#: inc/analytics-dashboard/pages/page-content.php:162
+msgid "Export day"
+msgstr "輸出日"
+
+#: inc/analytics-dashboard/pages/page-content.php:169
+msgid "Select a day above, or pick a date, to see when people arrived."
+msgstr "上記から日付を選択するか、日付を選択して、人々が到着した日時を確認してください。"
+
+#: inc/analytics-dashboard/pages/page-content.php:170
+msgid "Nobody checked in on this day."
+msgstr "この日は誰もチェックインしなかった。"
+
+#: inc/api/class--api-settings.php:33
+msgid "Scanner / API Settings"
+msgstr "スキャナー/API設定"
+
+#. translators: %s: HTTP status the colour is for, e.g. 202
+#: inc/api/class--api-settings.php:108
+#, php-format
+msgid "Status %s color is not a valid HEX format color"
+msgstr "ステータス%s色は有効な HEX 形式の色ではありません"
+
+#: inc/api/class--api-settings.php:126
+msgid "Scanner / API Settings have successfully been updated"
+msgstr "スキャナー/API設定が正常に更新されました"
+
+#: inc/api/class--api.php:141
+msgid "Timeslot ticket could not be found"
+msgstr "タイムスロットチケットが見つかりませんでした"
+
+#: inc/api/class--api.php:191 inc/api/class--api.php:192
+#: inc/scanner/class--scanner.php:179 inc/scanner/class--scanner.php:184
+msgid "Access denied"
+msgstr "アクセスが拒否されました"
+
+#: inc/api/class--api.php:274
+msgid "Check-in must be sent as POST"
+msgstr "チェックインは郵便で送信する必要があります"
+
+#: inc/api/class--api.php:305
+msgid "Guest Pass could not be found with the given id"
+msgstr "指定されたIDに一致するゲストパスが見つかりませんでした。"
+
+#: inc/api/class--api.php:313 inc/api/class--api.php:356
+msgid "Parent Pass could not be found with the given id"
+msgstr "指定されたIDで親パスワードが見つかりませんでした"
+
+#: inc/api/class--api.php:368
+msgid "Timeslot / Ticket / Pass could not be found with the given id"
+msgstr "指定されたIDに一致するタイムスロット/チケット/パスが見つかりませんでした"
+
+#: inc/api/setting-pages/api-page-content.php:52
+msgid ""
+"Checks in a ticket, timeslot ticket or pass. One nano id namespace covers "
+"all three - the endpoint works out which type the scanned code belongs to. "
+"POST, because it writes: a GET on this path is refused with 405 and never "
+"checks anyone in."
+msgstr ""
+"チケット、タイムスロットチケット、またはパスでチェックインします。 1 つの nano id 名前空間が 3 "
+"つすべてをカバーします。エンドポイントは、スキャンされたコードがどのタイプに属するかを判断します。 POST "
+"です。なぜなら、次のように書き込まれるからです。このパスでの GET は 405 で拒否され、誰もチェックインしません。"
+
+#: inc/api/setting-pages/api-page-content.php:53
+#: inc/api/setting-pages/api-page-content.php:66
+#: inc/api/setting-pages/api-page-content.php:79
+msgid "Scanner role or manage_woocommerce"
+msgstr "スキャナーの役割またはmanage_woocommerce"
+
+#: inc/api/setting-pages/api-page-content.php:55
+msgid ""
+"Checked in. Body carries sMessage, valid_from, valid_to, max_uses, "
+"sHolderName and sPhotoURL (passes) and sHexColor. Never the database row."
+msgstr ""
+"チェックイン済み。本文には、sMessage、valid_from、valid_to、max_uses、sHolderName、sPhotoURL（passes）、sHexColorが含まれます。データベースの行は含まれません。"
+
+#: inc/api/setting-pages/api-page-content.php:56
+msgid ""
+"Refused for a reason the door staff needs to read: outside its validity "
+"window, on cooldown after a previous scan (iCooldown, iCooldownOver), "
+"already at its maximum uses, or being scanned at another door at the same "
+"moment. Body carries sMessage and sHexColor."
+msgstr ""
+"拒否された理由は、ドア係員が読み取る必要があります。有効期限切れ、前回のスキャン後のクールダウン中（iCooldown、iCooldownOver）、使用回数の上限に達している、または同時に別のドアでスキャンされている、などが考えられます。本文にはsMessageとsHexColorが含まれます。"
+
+#: inc/api/setting-pages/api-page-content.php:57
+msgid ""
+"No valid credentials, or no ticket, timeslot ticket or pass matches the id."
+msgstr "有効な認証情報がない、またはIDに一致するチケット、タイムスロットチケット、パスがありません。"
+
+#: inc/api/setting-pages/api-page-content.php:58
+#: inc/api/setting-pages/api-page-content.php:71
+msgid "Sent as GET. Nothing was checked in - resend as POST."
+msgstr "GETとして送信されました。何もチェックインされませんでした。POSTとして再送信します。"
+
+#: inc/api/setting-pages/api-page-content.php:59
+#: inc/api/setting-pages/api-page-content.php:72
+msgid ""
+"The nano id in the path is not shaped like one, so nothing was looked up."
+msgstr "パス内のナノIDは特定の形式ではないため、何も検索されませんでした。"
+
+#: inc/api/setting-pages/api-page-content.php:65
+msgid ""
+"Checks in a guest pass - a pass issued under a parent pass. Same responses "
+"as the endpoint above, plus sPhotoURL on success when the guest has a "
+"profile photo."
+msgstr ""
+"ゲストパス（親パスで発行されたパス）のチェックを行います。上記のエンドポイントと同じ応答に加え、ゲストにプロフィール写真がある場合は、成功時にsPhotoURLが返されます。"
+
+#: inc/api/setting-pages/api-page-content.php:68
+msgid ""
+"Checked in. Body carries sMessage, sHolderName, sPhotoURL and sHexColor."
+msgstr "チェックインしました。本文には、sMessage、sHolderName、sPhotoURL、sHexColorが含まれます。"
+
+#: inc/api/setting-pages/api-page-content.php:69
+msgid ""
+"Outside its validity window, on cooldown, at its maximum uses, or being "
+"scanned at another door at the same moment."
+msgstr "有効期間外、クールダウン中、使用回数の上限に達している場合、または同時に別のドアでスキャンされている場合。"
+
+#: inc/api/setting-pages/api-page-content.php:70
+msgid ""
+"No valid credentials, or the guest pass (or its parent pass) could not be "
+"found."
+msgstr "有効な認証情報がないか、ゲストパス（またはその親パス）が見つかりませんでした。"
+
+#: inc/api/setting-pages/api-page-content.php:78
+msgid ""
+"The 50 most recent check-ins performed by the authenticated scanner account,"
+" newest first. Use it to fill a history list in your app. Each entry has "
+"sTypeKey (ticket, timeslot, pass or guestpass), sHolderName and sCreatedUTC,"
+" an ISO-8601 timestamp carrying the site timezone offset."
+msgstr ""
+"認証済みスキャナーアカウントによって実行された最新のチェックイン50件（新しい順）。アプリの履歴リストを作成する際に使用できます。各エントリには、sTypeKey（チケット、タイムスロット、パス、またはゲストパス）、sHolderName、およびサイトのタイムゾーンオフセットを含むISO-8601タイムスタンプであるsCreatedUTCが含まれます。"
+
+#: inc/api/setting-pages/api-page-content.php:81
+msgid ""
+"Body carries aHistory, an array of entries. An account that has scanned "
+"nothing gets an empty array."
+msgstr "本文には、エントリの配列である履歴が格納されます。スキャン履歴がないアカウントには、空の配列が渡されます。"
+
+#: inc/api/setting-pages/api-page-content.php:82
+msgid "No valid credentials."
+msgstr "有効な認証情報がありません。"
+
+#: inc/api/setting-pages/api-page-content.php:88
+msgid ""
+"Returns a timeslot ticket as a calendar file. This one is deliberately open:"
+" the nano id in the URL is itself the secret, and the confirmation email "
+"hands it to the customer so they can add their booking to a calendar on any "
+"device."
+msgstr ""
+"タイムスロットチケットをカレンダーファイルとして返します。このファイルは意図的に公開されています。URLに含まれるnano "
+"ID自体が秘密情報であり、確認メールで顧客に渡されるため、顧客はどのデバイスでも予約をカレンダーに追加できます。"
+
+#: inc/api/setting-pages/api-page-content.php:89
+msgid "None - the nano id is the secret"
+msgstr "なし - ナノIDが秘密です"
+
+#: inc/api/setting-pages/api-page-content.php:91
+msgid "A text/calendar file, not JSON."
+msgstr "JSON形式ではなく、テキスト/カレンダーファイルです。"
+
+#: inc/api/setting-pages/api-page-content.php:92
+msgid "No timeslot ticket matches the id."
+msgstr "指定されたIDに一致する時間帯のチケットはありません。"
+
+#: inc/api/setting-pages/api-page-content.php:102
+msgid ""
+"This is the check-in API external scanner apps use to validate tickets, "
+"timeslot tickets and passes."
+msgstr "これは、外部スキャナーアプリがチケット、タイムスロットチケット、パスを検証するために使用するチェックインAPIです。"
+
+#: inc/api/setting-pages/api-page-content.php:103
+msgid ""
+"Turn the API and the built-in scanner page on or off below, and set the "
+"colors returned to the scanner for each scan result."
+msgstr "以下のAPIと内蔵スキャナーページのオン/オフを切り替え、各スキャン結果に対してスキャナーに返される色を設定します。"
+
+#: inc/api/setting-pages/api-page-content.php:108
+msgid "A note on the built-in scanner"
+msgstr "内蔵スキャナーに関する注意点"
+
+#: inc/api/setting-pages/api-page-content.php:109
+msgid ""
+"The check-in page that ships with this plugin does the job: it opens the "
+"camera in a browser, decodes the QR code and checks the visitor in. For a "
+"small door, or a venue scanning a few hundred people a night, it is all you "
+"need."
+msgstr ""
+"このプラグインに付属するチェックインページは、必要な機能をすべて備えています。ブラウザでカメラを起動し、QRコードをデコードして、訪問者のチェックインを完了します。小さな入り口や、一晩に数百人をスキャンする会場であれば、これだけで十分です。"
+
+#: inc/api/setting-pages/api-page-content.php:110
+msgid ""
+"It is not the optimal tool, though. A browser page cannot drive a phone the "
+"way a native app can: focus and decoding are slower, every single scan needs"
+" a live connection, and a locked screen or a switched tab interrupts the "
+"camera. If you scan at volume, or at a gate where the signal is poor, a "
+"standalone native scanner app will be faster and far more reliable."
+msgstr ""
+"しかし、これは最適なツールとは言えません。ブラウザページはネイティブアプリのようにスマートフォンを操作できません。フォーカスやデコードに時間がかかり、スキャンごとに常時接続が必要で、画面ロックやタブの切り替えでカメラが中断されてしまいます。大量にスキャンする場合や、信号強度の低いゲートでスキャンする場合は、スタンドアロンのネイティブスキャナアプリの方が高速で信頼性もはるかに高くなります。"
+
+#: inc/api/setting-pages/api-page-content.php:111
+msgid ""
+"That is what the API is for. Turn it on and any app - one your developer "
+"builds, or an existing scanner app that can call a URL - can check tickets, "
+"timeslot tickets and passes in against this site. The endpoints are "
+"documented below: plain authenticated HTTP requests - a POST to check "
+"someone in, a GET to read - so a working prototype is an afternoon of work "
+"rather than a project."
+msgstr ""
+"API はまさにそのためにあります。これを有効にすると、開発者が作成したアプリでも、URL を呼び出すことができる既存のスキャナー "
+"アプリでも、このサイトに対してチケット、タイムスロット チケット、パスをチェックできます。エンドポイントは以下に説明されています。認証済みのシンプルな "
+"HTTP リクエスト (POST でチェックイン、GET で読み取り) "
+"を使用するため、動作するプロトタイプはプロジェクトではなく、午後の作業で作成できます。"
+
+#. translators: %s: link to the plugin support forum.
+#: inc/api/setting-pages/api-page-content.php:115
+#, php-format
+msgid ""
+"If you would rather not build it yourself, get in touch on %s and we can see"
+" if we can figure something out."
+msgstr "ご自身で構築したくない場合は、 %sまでご連絡ください。何か解決策を見つけられるか検討いたします。"
+
+#: inc/api/setting-pages/api-page-content.php:116
+msgid "the plugin support forum"
+msgstr "プラグインサポートフォーラム"
+
+#: inc/api/setting-pages/api-page-content.php:123
+msgid "Enable API"
+msgstr "APIを有効にする"
+
+#: inc/api/setting-pages/api-page-content.php:123
+msgid ""
+"An API is how an external app - like a scanner app on your door staff's "
+"phones - talks to this site to check tickets in and out. Turn this on only "
+"if something outside this site needs to call the check-in endpoints; the "
+"built-in scanner below works without it."
+msgstr ""
+"APIとは、外部アプリ（例えば、ドアスタッフのスマートフォンに搭載されているスキャナーアプリなど）がこのサイトと通信してチケットの入退場を管理する仕組みです。このサイト外の何かがチェックインエンドポイントを呼び出す必要がある場合にのみ、この機能を有効にしてください。下記の組み込みスキャナーは、この機能がなくても動作します。"
+
+#: inc/api/setting-pages/api-page-content.php:134
+msgid "API endpoint reference"
+msgstr "APIエンドポイントリファレンス"
+
+#: inc/api/setting-pages/api-page-content.php:136
+msgid "Base URL"
+msgstr "ベースURL"
+
+#: inc/api/setting-pages/api-page-content.php:138
+msgid ""
+"Every path below is relative to that. Check-in is a POST; everything else is"
+" a GET. All return JSON, apart from the calendar file."
+msgstr ""
+"以下のパスはすべて、上記のパスを基準としています。チェックインはPOSTリクエスト、それ以外はすべてGETリクエストです。カレンダーファイルを除き、すべてJSON形式で返されます。"
+
+#: inc/api/setting-pages/api-page-content.php:140
+msgid "Authentication"
+msgstr "認証"
+
+#: inc/api/setting-pages/api-page-content.php:141
+msgid ""
+"HTTP Basic authentication with an Application Password for a WordPress "
+"account on this site that holds the Scanner role, or any account that can "
+"manage WooCommerce. The account's real login password is not accepted. "
+"Create one account per device so the check-in history tells you which door "
+"did what."
+msgstr ""
+"このサイトでスキャナーの役割を持つWordPressアカウント、またはWooCommerceを管理できるアカウントに対して、アプリケーションパスワードを使用したHTTP基本認証を行います。アカウントの実際のログインパスワードは使用できません。デバイスごとにアカウントを作成すると、チェックイン履歴にどのドアが何をしたかが記録されます。"
+
+#: inc/api/setting-pages/api-page-content.php:142
+msgid ""
+"WordPress generates Application Passwords on the user's profile page (Users "
+"> Profile > Application Passwords). Each one is shown once, only works for "
+"API requests, never opens wp-admin, and can be revoked on its own without "
+"touching the account. Send requests over HTTPS: WordPress only accepts "
+"Application Passwords over a secure connection, and Basic authentication "
+"puts the credential in a header on every single request."
+msgstr ""
+"WordPress は、ユーザーのプロファイル ページ (ユーザー > プロファイル > アプリケーション パスワード) でアプリケーション "
+"パスワードを生成します。各パスワードは一度だけ表示され、API リクエストでのみ有効で、wp-admin "
+"を開くことはなく、アカウントに手を加えることなく自動的に取り消すことができます。HTTPS 経由でリクエストを送信してください。WordPress "
+"は安全な接続経由でのみアプリケーション パスワードを受け付け、基本認証ではすべてのリクエストのヘッダーに認証情報が含まれます。"
+
+#: inc/api/setting-pages/api-page-content.php:143
+msgid ""
+"Outside callers are only accepted while Enable API is on above. The built-in"
+" scanner page authenticates with its own login session instead, so it keeps "
+"working either way."
+msgstr ""
+"外部からの呼び出しは、上記の「APIを有効にする」がオンになっている場合にのみ受け付けられます。組み込みのスキャナページは独自のログインセッションで認証を行うため、どちらの場合でも正常に動作します。"
+
+#: inc/api/setting-pages/api-page-content.php:145
+msgid "Endpoints"
+msgstr "エンドポイント"
+
+#: inc/api/setting-pages/api-page-content.php:150
+msgid "Requires:"
+msgstr "必要："
+
+#: inc/api/setting-pages/api-page-content.php:159
+msgid "Result colors"
+msgstr "結果の色"
+
+#: inc/api/setting-pages/api-page-content.php:160
+msgid ""
+"Every JSON response carries sHexColor, the color configured above for that "
+"outcome. Painting your result screen with it means the colors your staff "
+"learn to read are set here, in wp-admin, and not baked into the app."
+msgstr ""
+"すべてのJSONレスポンスには、上記で設定した結果の色であるsHexColorが含まれています。結果画面にこの色を適用することで、スタッフが読み取る色はアプリに組み込まれるのではなく、wp-"
+"adminで設定されることになります。"
+
+#: inc/api/setting-pages/api-page-content.php:162
+msgid "Example"
+msgstr "例"
+
+#: inc/api/setting-pages/api-page-content.php:164
+msgid ""
+"A nano id is 21 characters of A-Z, a-z and 0-9. The QR code itself contains "
+"the full check-in URL for this site (…/scanner/checkin/<nano id>, with "
+"/guest appended for a guest pass), so your app can either request that URL "
+"directly or take the last path segment and build the request against this "
+"site's REST base."
+msgstr ""
+"ナノIDは、A-Z、a-z、0-9の21文字です。QRコード自体には、このサイトの完全なチェックインURL（…/scanner/checkin/<nano"
+" id>、ゲストパスの場合は末尾に /guest "
+"が付きます）が含まれているため、アプリはそのURLを直接リクエストするか、パスの最後のセグメントを取り出して、このサイトのRESTベースに対してリクエストを構築できます。"
+
+#: inc/api/setting-pages/api-page-content.php:170
+msgid "Enable built-in scanner"
+msgstr "内蔵スキャナーを有効にする"
+
+#: inc/api/setting-pages/api-page-content.php:170
+msgid ""
+"Turns on the check-in page at /check-in/ - a full-screen camera scanner your"
+" door staff open on a phone, with no wp-admin around it. They sign in with a"
+" WordPress account that has the Scanner role, and a link to it appears in "
+"this plugin's menu. Leave it off if you check people in with a separate "
+"scanner app instead. This toggle is independent of the API above."
+msgstr ""
+"/check-in/ のチェックインページを有効にします。これは、ドアスタッフがスマートフォンで開くフルスクリーンカメラスキャナーで、wp-admin "
+"は表示されません。スタッフは Scanner ロールを持つ WordPress "
+"アカウントでサインインし、そのリンクがこのプラグインのメニューに表示されます。別のスキャナーアプリでチェックインする場合は、無効にしてください。この切り替えは、上記の"
+" API とは独立しています。"
+
+#: inc/api/setting-pages/api-page-content.php:182
+msgid "Successful Check-in (200)"
+msgstr "チェックイン成功 (200)"
+
+#: inc/api/setting-pages/api-page-content.php:182
+msgid ""
+"Color the scanner app should show when a ticket, timeslot ticket or pass is "
+"successfully checked in."
+msgstr "チケット、タイムスロットチケット、またはパスが正常にチェックインされたときに、スキャナーアプリが表示する色。"
+
+#: inc/api/setting-pages/api-page-content.php:187
+#: inc/api/setting-pages/api-page-content.php:197
+#: inc/api/setting-pages/api-page-content.php:207
+#: inc/functions/class--functions.php:2048
+#: inc/functions/class--functions.php:2057
+#: inc/functions/class--functions.php:2066
+msgid "Reset to the default color"
+msgstr "デフォルトの色にリセット"
+
+#: inc/api/setting-pages/api-page-content.php:192
+msgid "Not Valid or Already Used (202)"
+msgstr "無効または既に使用されています（202）"
+
+#: inc/api/setting-pages/api-page-content.php:192
+msgid ""
+"Color shown when a scan happens outside its valid time window, on cooldown "
+"after a previous scan, or after it has already reached its maximum uses."
+msgstr "スキャンが有効時間枠外で行われた場合、前回のスキャン後のクールダウン中、または使用回数の上限に達した場合に表示される色。"
+
+#: inc/api/setting-pages/api-page-content.php:202
+msgid "Invalid Request (406)"
+msgstr "無効なリクエスト (406)"
+
+#: inc/api/setting-pages/api-page-content.php:202
+msgid ""
+"Color shown when the request itself is invalid, e.g. the scanned code "
+"doesn't match any known ticket, timeslot ticket or pass."
+msgstr ""
+"リクエスト自体が無効な場合に表示される色。たとえば、スキャンされたコードが既知のチケット、タイムスロットチケット、またはパスと一致しない場合など。"
+
+#: inc/api/setting-pages/api-page-content.php:213
+#: inc/emails/template/page-content.php:131
+#: inc/pass-settings/setting-pages/pass-page-content.php:64
+#: inc/settings/setting-pages/page-content.php:67
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:68
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:65
+msgid "Save Settings"
+msgstr "設定を保存"
+
+#: inc/cronjobs/class--cronjobs.php:84
+msgid "Once per Minute"
+msgstr "1分に1回"
+
+#: inc/dashboard/class--dashboard.php:134
+#: inc/dashboard/class--dashboard.php:184
+#: inc/dashboard/class--dashboard.php:340
+#: inc/qr-redraw/class--qr-redraw.php:416
+msgid "This action is only allowed for site admins"
+msgstr "この操作はサイト管理者のみに許可されています"
+
+#: inc/dashboard/class--dashboard.php:196
+#: inc/dashboard/class--dashboard.php:381
+msgid "No matching row found for the provided Nano ID"
+msgstr "指定されたNano IDに一致する行が見つかりませんでした"
+
+#: inc/dashboard/class--dashboard.php:303
+msgid "Sent"
+msgstr "送信済み"
+
+#: inc/dashboard/class--dashboard.php:304
+msgid "Cancel this item? Its QR code will stop working until it is reset."
+msgstr "この商品をキャンセルしますか？キャンセルすると、QRコードはリセットされるまで機能しなくなります。"
+
+#: inc/dashboard/class--dashboard.php:305
+msgid "Reset this item? Its recorded check-ins will be cleared."
+msgstr "このアイテムをリセットしますか？記録されているチェックイン履歴はすべて消去されます。"
+
+#: inc/dashboard/class--dashboard.php:306
+msgid ""
+"Remove this profile photo? The holder will be able to upload a new one."
+msgstr "このプロフィール写真を削除しますか？削除後、新しい写真をアップロードできます。"
+
+#: inc/dashboard/class--dashboard.php:307
+msgid "Apply this action to every selected row?"
+msgstr "選択したすべての行にこの操作を適用しますか？"
+
+#: inc/dashboard/class--dashboard.php:308
+msgid "Transferred"
+msgstr "転送済み"
+
+#: inc/dashboard/class--dashboard.php:356
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:117
+msgid "Nano ID not found"
+msgstr "Nano IDが見つかりません"
+
+#: inc/dashboard/class--dashboard.php:393
+msgid ""
+"This item was bought as a guest, and its order has no valid billing email to"
+" send to"
+msgstr "この商品はゲストとして購入されたもので、注文には有効な請求先メールアドレスがありません。"
+
+#: inc/dashboard/class--dashboard.php:401
+msgid "User with the given ID, was not found"
+msgstr "指定されたIDを持つユーザーは見つかりませんでした。"
+
+#. translators: %s: email address the ticket or pass was sent to
+#: inc/dashboard/class--dashboard.php:413
+#, php-format
+msgid "Successfully resent to %s"
+msgstr "%sへ正常に再送信されました"
+
+#: inc/dashboard/class--dashboard.php:432
+msgid "Order not found"
+msgstr "注文が見つかりません"
+
+#: inc/dashboard/class--dashboard.php:439
+msgid "The product this ticket was bought from no longer exists"
+msgstr "このチケットが購入された商品は既に存在しません。"
+
+#: inc/dashboard/class--dashboard.php:446
+msgid "Email Message was empty, so no email was send"
+msgstr "メールメッセージが空だったため、メールは送信されませんでした。"
+
+#: inc/dashboard/class--dashboard.php:462
+msgid ""
+"The mailer did not accept the message - check the site's email settings."
+msgstr "メール送信元がメッセージを受け付けませんでした。サイトのメール設定を確認してください。"
+
+#: inc/dashboard/class--dashboard.php:490
+msgid ""
+"No account was found for that email address or user ID. The new holder needs"
+" an account on this site first."
+msgstr ""
+"そのメールアドレスまたはユーザーIDに対応するアカウントは見つかりませんでした。新しい所有者はまずこのサイトでアカウントを作成する必要があります。"
+
+#: inc/dashboard/class--dashboard.php:498
+msgid "No active row was found for the provided Nano ID"
+msgstr "指定されたNano IDに対応するアクティブな行が見つかりませんでした。"
+
+#: inc/dashboard/class--dashboard.php:502
+msgid "That account already holds this item."
+msgstr "そのアカウントには既にこのアイテムが登録されています。"
+
+#: inc/dashboard/class--dashboard.php:513
+msgid "Transfer could not be saved. Please try again."
+msgstr "転送を保存できませんでした。もう一度お試しください。"
+
+#: inc/dashboard/class--dashboard.php:514
+msgid ""
+"This item changed while you were transferring it. Refresh and try again."
+msgstr "転送中にアイテムが変更されました。ページを更新してもう一度お試しください。"
+
+#. translators: 1: row type ("Ticket"), 2: nano id, 3: previous holder, 4: new
+#. holder, 5: admin who did it
+#: inc/dashboard/class--dashboard.php:525
+#, php-format
+msgid "%1$s %2$s transferred from %3$s to %4$s by %5$s."
+msgstr "%1$s %2$s %3$sから%4$sへ%5$sによって転送されました。"
+
+#. translators: %s: new holder's email address
+#: inc/dashboard/class--dashboard.php:536
+#, php-format
+msgid "Transferred and emailed to %s"
+msgstr "%sへ転送され、メールで送信されました"
+
+#. translators: 1: new holder's email address, 2: why the email was not sent
+#: inc/dashboard/class--dashboard.php:538
+#, php-format
+msgid "Transferred to %1$s, but the email could not be sent: %2$s"
+msgstr "%1$sに転送されましたが、メールを送信できませんでした: %2$s"
+
+#: inc/dashboard/class--dashboard.php:577
+msgid "Successfully reset"
+msgstr "リセットに成功しました"
+
+#: inc/dashboard/class--dashboard.php:614
+#: inc/dashboard/class--dashboard.php:1090
+#: inc/dashboard/class--dashboard.php:1111
+#: inc/functions/class--functions.php:5164
+#: inc/pass-dashboard/class--pass-dashboard.php:214
+#: inc/pass-dashboard/class--pass-dashboard.php:227
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:803
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:820
+msgid "Cancelled"
+msgstr "キャンセル"
+
+#: inc/dashboard/class--dashboard.php:615
+msgid "Successfully cancelled"
+msgstr "キャンセルに成功しました"
+
+#: inc/dashboard/class--dashboard.php:726
+msgid "Filter by status"
+msgstr "ステータスでフィルタリング"
+
+#: inc/dashboard/class--dashboard.php:728
+msgid "All statuses"
+msgstr "すべてのステータス"
+
+#: inc/dashboard/class--dashboard.php:733
+#: inc/dashboard/class--dashboard.php:734
+msgid "Search"
+msgstr "検索"
+
+#: inc/dashboard/class--dashboard.php:735
+msgid "Filter"
+msgstr "フィルター"
+
+#. translators: %s: number of rows the current search and filter match.
+#: inc/dashboard/class--dashboard.php:750
+#, php-format
+msgid "Download CSV (%s row)"
+msgid_plural "Download CSV (%s rows)"
+msgstr[0] "CSVをダウンロード（%s行）"
+
+#: inc/dashboard/class--dashboard.php:780
+#: inc/dashboard/class--dashboard.php:1183
+#: inc/pass-dashboard/class--pass-dashboard.php:314
+msgid "Reset"
+msgstr "リセット"
+
+#. translators: 1: rows cancelled, 2: rows selected
+#: inc/dashboard/class--dashboard.php:839
+#, php-format
+msgid "%1$d of %2$d selected rows cancelled."
+msgstr "選択された行のうち、 %1$d %2$dがキャンセルされました。"
+
+#. translators: 1: rows reset, 2: rows selected
+#: inc/dashboard/class--dashboard.php:841
+#, php-format
+msgid "%1$d of %2$d selected rows reset."
+msgstr "選択された行のうち、 %1$d %2$dがリセットされました。"
+
+#: inc/dashboard/class--dashboard.php:1049 inc/privacy/class--privacy.php:149
+msgid "ID"
+msgstr "ID"
+
+#: inc/dashboard/class--dashboard.php:1050
+#: inc/pass-dashboard/class--pass-dashboard.php:193
+#: inc/ticket-dashboard/class--ticket-dashboard.php:66
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:68
+msgid "Status"
+msgstr "状態"
+
+#: inc/dashboard/class--dashboard.php:1051
+msgid "Holder user ID"
+msgstr "ホルダーユーザーID"
+
+#: inc/dashboard/class--dashboard.php:1052
+msgid "Holder email"
+msgstr "ホルダーのメールアドレス"
+
+#: inc/dashboard/class--dashboard.php:1054 inc/emails/class--emails.php:332
+#: inc/pass-dashboard/class--pass-dashboard.php:196
+#: inc/privacy/class--privacy.php:150
+#: inc/ticket-dashboard/class--ticket-dashboard.php:69
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:71
+msgid "Product"
+msgstr "製品"
+
+#: inc/dashboard/class--dashboard.php:1055
+msgid "Order ID"
+msgstr "注文ID"
+
+#: inc/dashboard/class--dashboard.php:1060
+msgid "Max uses"
+msgstr "マックスは"
+
+#: inc/dashboard/class--dashboard.php:1061
+#: inc/pass-dashboard/class--pass-dashboard.php:198
+#: inc/ticket-dashboard/class--ticket-dashboard.php:71
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:73
+msgid "Created"
+msgstr "作成済み"
+
+#: inc/dashboard/class--dashboard.php:1091
+#: inc/dashboard/class--dashboard.php:1108
+#: inc/functions/class--functions.php:5160
+#: inc/product-type/class--product-type.php:229
+#: inc/ticket-wc-myaccount/template/page-content.php:103
+msgid "Used"
+msgstr "使用済み"
+
+#: inc/dashboard/class--dashboard.php:1092
+#: inc/dashboard/class--dashboard.php:1109
+#: inc/functions/class--functions.php:5162
+#: inc/pass-dashboard/class--pass-dashboard.php:212
+#: inc/pass-dashboard/class--pass-dashboard.php:230
+#: inc/pass-wc-myaccount/template/page-content.php:57
+#: inc/ticket-wc-myaccount/template/page-content.php:108
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2758
+msgid "Expired"
+msgstr "期限切れ"
+
+#: inc/dashboard/class--dashboard.php:1093
+#: inc/dashboard/class--dashboard.php:1110
+#: inc/functions/class--functions.php:5163
+#: inc/pass-dashboard/class--pass-dashboard.php:213
+#: inc/pass-dashboard/class--pass-dashboard.php:229
+#: inc/pass-dashboard/class--pass-dashboard.php:231
+#: inc/pass-wc-myaccount/template/page-content.php:62
+#: inc/ticket-wc-myaccount/template/page-content.php:113
+msgid "Not valid yet"
+msgstr "まだ有効ではありません"
+
+#: inc/dashboard/class--dashboard.php:1094
+#: inc/dashboard/class--dashboard.php:1107
+#: inc/functions/class--functions.php:5159
+#: inc/product-type/class--product-type.php:229
+msgid "Partial"
+msgstr "部分的"
+
+#: inc/dashboard/class--dashboard.php:1095
+#: inc/dashboard/class--dashboard.php:1106
+#: inc/functions/class--functions.php:5158
+#: inc/product-type/class--product-type.php:229
+#: inc/ticket-dashboard/class--ticket-dashboard.php:35
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:35
+msgid "Unused"
+msgstr "未使用"
+
+#: inc/dashboard/class--dashboard.php:1159
+#: inc/pass-wc-myaccount/template/page-content.php:155
+#: inc/ticket-wc-myaccount/template/page-content.php:182
+msgid "Download"
+msgstr "ダウンロード"
+
+#: inc/dashboard/class--dashboard.php:1176
+#: inc/dashboard/template/page-content.php:36
+msgid "Transfer"
+msgstr "移行"
+
+#: inc/dashboard/class--dashboard.php:1181
+#: inc/pass-dashboard/class--pass-dashboard.php:315
+msgid "Resend"
+msgstr "再送信"
+
+#: inc/dashboard/class--dashboard.php:1201
+msgid "(deleted product)"
+msgstr "（削除された商品）"
+
+#: inc/dashboard/template/page-content.php:29
+msgid "Transfer to another customer"
+msgstr "別の顧客に譲渡する"
+
+#: inc/dashboard/template/page-content.php:30
+msgid ""
+"The new holder must already have an account on this site. They will be "
+"emailed the QR code, and a note is added to the original order."
+msgstr ""
+"新しい所有者は、既にこのサイトにアカウントを持っている必要があります。新しい所有者にはQRコードがメールで送信され、元の注文にメモが追加されます。"
+
+#: inc/dashboard/template/page-content.php:31
+msgid "Email address or user ID"
+msgstr "メールアドレスまたはユーザーID"
+
+#: inc/emails/class--emails.php:34
+msgid "Email Settings"
+msgstr "メール設定"
+
+#. translators: %d: order line id.
+#: inc/emails/class--emails.php:82
+#, php-format
+msgid ""
+"The completed order email was not sent: line #%d is not fully issued. Press "
+"Create under TPFW Product Actions, then resend the email from Order actions."
+msgstr ""
+"注文完了メールが送信されませんでした。行番号%dが完全に発行されていません。TPFW 製品アクションの [作成] "
+"をクリックしてから、注文アクションからメールを再送信してください。"
+
+#: inc/emails/class--emails.php:137
+msgid "Copied!"
+msgstr "コピーしました！"
+
+#: inc/emails/class--emails.php:138
+msgid "Failed to save settings."
+msgstr "設定の保存に失敗しました。"
+
+#: inc/emails/class--emails.php:312
+msgid "Purchased Items"
+msgstr "購入品"
+
+#: inc/emails/class--emails.php:335 inc/functions/class--functions.php:1112
+#: inc/functions/class--functions.php:1355
+#: inc/functions/class--functions.php:1418
+msgid "Your QR Code"
+msgstr "あなたのQRコード"
+
+#: inc/emails/class--emails.php:348 inc/functions/class--functions.php:1102
+#: inc/functions/class--functions.php:1345
+#: inc/functions/class--functions.php:1408
+#: inc/pass-wc-product/class--pass-wc-product.php:1485
+#: inc/settings/class--settings-tab.php:450
+msgid "Firstname"
+msgstr "ファーストネーム"
+
+#: inc/emails/class--emails.php:349 inc/functions/class--functions.php:1103
+#: inc/functions/class--functions.php:1346
+#: inc/functions/class--functions.php:1409
+#: inc/pass-wc-product/class--pass-wc-product.php:1486
+msgid "Lastname"
+msgstr "苗字"
+
+#: inc/emails/class--emails.php:353
+#: inc/ticket-wc-myaccount/template/page-content.php:191
+msgid "Add to Calendar"
+msgstr "カレンダーに追加"
+
+#: inc/emails/class--emails.php:422
+msgid "Email Settings have successfully been updated"
+msgstr "メール設定が正常に更新されました"
+
+#: inc/emails/template/page-content.php:10
+msgid "WooCommerce Order Confirmation"
+msgstr "WooCommerceの注文確認"
+
+#: inc/emails/template/page-content.php:11
+msgid ""
+"Appended to the standard WooCommerce order confirmation email whenever the "
+"order contains a ticket, timeslot ticket or pass. The QR codes are not "
+"issued yet at this point, so this text cannot show them."
+msgstr ""
+"チケット、タイムスロットチケット、またはパスが注文に含まれている場合、標準のWooCommerce注文確認メールにこのテキストが追加されます。現時点ではQRコードは発行されていないため、このテキストには表示されません。"
+
+#: inc/emails/template/page-content.php:16
+msgid "WooCommerce Completed Order"
+msgstr "WooCommerce 注文完了"
+
+#: inc/emails/template/page-content.php:17
+msgid ""
+"Appended to the WooCommerce completed order email whenever the order "
+"contains a ticket, timeslot ticket or pass. This is the first email that "
+"carries the QR codes, which are listed below this text."
+msgstr ""
+"チケット、タイムスロットチケット、またはパスを含む注文の場合、WooCommerceの注文完了メールにこのメールが添付されます。このメールには、このテキストの下に記載されているQRコードが初めて含まれています。"
+
+#: inc/emails/template/page-content.php:22
+msgid "Resend Ticket"
+msgstr "チケットを再送信"
+
+#: inc/emails/template/page-content.php:23
+msgid ""
+"Sent when a customer or admin manually resends a ticket's QR code from the "
+"order or account dashboard."
+msgstr "顧客または管理者が注文またはアカウントダッシュボードからチケットのQRコードを手動で再送信したときに送信されます。"
+
+#: inc/emails/template/page-content.php:28
+msgid "Resend Pass"
+msgstr "パスワードを再送信"
+
+#: inc/emails/template/page-content.php:29
+msgid ""
+"Sent when a customer or admin manually resends a pass's QR code from the "
+"order or account dashboard."
+msgstr "顧客または管理者が注文またはアカウントダッシュボードからパスのQRコードを手動で再送信したときに送信されます。"
+
+#: inc/emails/template/page-content.php:34
+msgid "Gifted Pass Invite - New User"
+msgstr "ギフトパス招待 - 新規ユーザー"
+
+#: inc/emails/template/page-content.php:35
+msgid ""
+"Sent to a guest pass recipient who doesn't have an account on this site yet,"
+" inviting them to create one."
+msgstr "このサイトにまだアカウントをお持ちでないゲストパスの受取人に送信され、アカウント作成を促します。"
+
+#: inc/emails/template/page-content.php:40
+msgid "Gifted Pass Invite - Existing User"
+msgstr "ギフトパス招待 - 既存ユーザー"
+
+#: inc/emails/template/page-content.php:41
+msgid ""
+"Sent to a guest pass recipient who already has an account on this site."
+msgstr "このサイトに既にアカウントをお持ちのゲストパス受取人宛に送信されました。"
+
+#: inc/emails/template/page-content.php:70
+msgid ""
+"These templates control the emails sent automatically alongside your regular"
+" WooCommerce order emails."
+msgstr "これらのテンプレートは、通常のWooCommerce注文メールと併せて自動的に送信されるメールを制御します。"
+
+#: inc/emails/template/page-content.php:71
+msgid ""
+"Expand a template below to edit its subject and message, and use the tags to"
+" insert live details like the customer's name or QR code."
+msgstr "以下のテンプレートを展開して件名とメッセージを編集し、タグを使用して顧客名やQRコードなどの詳細情報を挿入してください。"
+
+#. translators: %s: name of the email settings panel being toggled open or
+#. closed.
+#: inc/emails/template/page-content.php:97
+#, php-format
+msgid "Toggle panel: %s"
+msgstr "パネルの切り替え: %s"
+
+#: inc/emails/template/page-content.php:106
+msgid "Subject"
+msgstr "主題"
+
+#: inc/emails/template/page-content.php:111
+msgid "Message"
+msgstr "メッセージ"
+
+#: inc/emails/template/page-content.php:118
+msgid "Available tags - click to insert at your cursor:"
+msgstr "利用可能なタグ - クリックしてカーソル位置に挿入します:"
+
+#: inc/functions/class--functions.php:206 inc/scanner/class--scanner.php:67
+#: inc/scanner/class--scanner.php:68
+msgid "Scanner"
+msgstr "スキャナー"
+
+#: inc/functions/class--functions.php:344
+#: inc/functions/class--functions.php:662
+msgid "Missing Nano ID"
+msgstr "Nano IDがありません"
+
+#: inc/functions/class--functions.php:354
+#: inc/functions/class--functions.php:673
+msgid "QR code image does not seem to exist"
+msgstr "QRコード画像が存在しないようです"
+
+#: inc/functions/class--functions.php:382
+msgid "Ticket / Timeslot with given Nano ID does not seem to exist"
+msgstr "指定されたNano IDのチケット/タイムスロットは存在しないようです。"
+
+#: inc/functions/class--functions.php:397
+msgid "The product this ticket belongs to no longer exists"
+msgstr "このチケットが属する商品は既に存在しません。"
+
+#: inc/functions/class--functions.php:410
+#: inc/functions/class--functions.php:716
+msgid "QR code image could not be read"
+msgstr "QRコード画像が読み取れませんでした"
+
+#: inc/functions/class--functions.php:429
+#: inc/functions/class--functions.php:940
+#: inc/functions/class--functions.php:3580 inc/privacy/class--privacy.php:138
+#: inc/scanner/class--scanner.php:255
+#: inc/ticket-dashboard/class--ticket-dashboard.php:33
+#: inc/ticket-wc-product/class--ticket-wc-product.php:461
+msgid "Ticket"
+msgstr "チケット"
+
+#: inc/functions/class--functions.php:486
+msgid "The ticket PDF could not be generated"
+msgstr "チケットのPDFを生成できませんでした"
+
+#: inc/functions/class--functions.php:492
+#: inc/functions/class--functions.php:827
+msgid "PDF file successfully created and fetched"
+msgstr "PDFファイルが正常に作成され、取得されました。"
+
+#: inc/functions/class--functions.php:521
+#: inc/functions/class--functions.php:941 inc/scanner/class--scanner.php:256
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:33
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:351
+msgid "Timeslot Ticket"
+msgstr "タイムスロットチケット"
+
+#: inc/functions/class--functions.php:687
+#: inc/functions/class--functions.php:4401
+#: inc/functions/class--functions.php:4518
+msgid "Pass with given Nano ID does not seem to exist"
+msgstr "指定されたNano IDを持つパスは存在しないようです"
+
+#: inc/functions/class--functions.php:706
+msgid "The product this pass belongs to no longer exists"
+msgstr "このパスが属する製品は既に存在しません。"
+
+#: inc/functions/class--functions.php:722
+#: inc/functions/class--functions.php:942
+#: inc/functions/class--functions.php:3594
+#: inc/pass-dashboard/class--pass-dashboard.php:35
+#: inc/pass-dashboard/class--pass-dashboard.php:363
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:446
+#: inc/pass-wc-product/class--pass-wc-product.php:327
+#: inc/privacy/class--privacy.php:140 inc/scanner/class--scanner.php:257
+msgid "Pass"
+msgstr "合格"
+
+#: inc/functions/class--functions.php:722
+#: inc/pass-dashboard/class--pass-dashboard.php:312
+#: inc/pass-dashboard/class--pass-dashboard.php:364
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:124
+#: inc/pass-wc-myaccount/template/page-content.php:142
+#: inc/pass-wc-myaccount/template/page-content.php:187
+#: inc/pass-wc-product/class--pass-wc-product.php:313
+#: inc/pass-wc-product/class--pass-wc-product.php:385
+#: inc/scanner/class--scanner.php:258
+msgid "Guest Pass"
+msgstr "ゲストパス"
+
+#: inc/functions/class--functions.php:821
+msgid "The pass PDF could not be generated"
+msgstr "パスのPDFを生成できませんでした"
+
+#. translators: 1: codes redrawn so far, 2: codes in total.
+#: inc/functions/class--functions.php:915
+#: inc/functions/class--functions.php:2187
+#, php-format
+msgid "Redrawing %1$s of %2$s"
+msgstr "%1$s %2$sを再描画中"
+
+#. translators: %s: number of codes that could not be written.
+#: inc/functions/class--functions.php:917
+#: inc/functions/class--functions.php:2152
+#, php-format
+msgid "%s could not be written"
+msgid_plural "%s could not be written"
+msgstr[0] "%s件のコードを書き込めませんでした"
+
+#: inc/functions/class--functions.php:918
+msgid "Redrawn just now"
+msgstr "先ほど描き直しました"
+
+#: inc/functions/class--functions.php:919
+msgid "Starting..."
+msgstr "起動..."
+
+#: inc/functions/class--functions.php:939
+msgid "General"
+msgstr "一般的な"
+
+#: inc/functions/class--functions.php:943
+msgid "Scanner / API"
+msgstr "スキャナー／API"
+
+#: inc/functions/class--functions.php:948 inc/settings/class--settings.php:71
+#: inc/settings/class--settings.php:72
+msgid "Tickets & Passes"
+msgstr "チケット＆パス"
+
+#: inc/functions/class--functions.php:1053
+msgid "Ticket ID: "
+msgstr "チケットID: "
+
+#: inc/functions/class--functions.php:1156
+#: inc/functions/class--functions.php:1163
+#: inc/functions/class--functions.php:1170
+#: inc/functions/class--functions.php:1179
+#: inc/functions/class--functions.php:1188
+#: inc/functions/class--functions.php:1198
+msgid "Hi {{customer_name}},"
+msgstr "こんにちは {{customer_name}}、"
+
+#: inc/functions/class--functions.php:1157
+msgid ""
+"Thanks for your order at {{site_name}}. We will email your QR codes as soon "
+"as the order is completed - until then there is nothing you need to do."
+msgstr ""
+"{{site_name}}でのご注文ありがとうございます。ご注文が完了次第、QRコードをメールでお送りいたします。それまでは、お客様に行っていただくことは何もありません。"
+
+#: inc/functions/class--functions.php:1159
+msgid ""
+"Your tickets and passes will also appear under <a "
+"href=\"{{myaccount_url}}\">My Account</a>."
+msgstr "チケットとパスは<a href=\"{{myaccount_url}}\">「マイアカウント」</a>にも表示されます。"
+
+#: inc/functions/class--functions.php:1164
+msgid ""
+"Your order at {{site_name}} is complete. Your QR codes are below - have them"
+" ready at the door."
+msgstr "{{site_name}}でのご注文が完了しました。QRコードは下記に記載されていますので、玄関先でご準備ください。"
+
+#: inc/functions/class--functions.php:1166
+msgid ""
+"You can find them again at any time under <a href=\"{{myaccount_url}}\">My "
+"Account</a>."
+msgstr "それらはいつでも<a href=\"{{myaccount_url}}\">「マイアカウント」</a>から再度確認できます。"
+
+#: inc/functions/class--functions.php:1169
+msgid "Your ticket for {{site_name}} (order #{{order_id}})"
+msgstr "{{site_name}}のチケット（注文番号：{{order_id}}）"
+
+#: inc/functions/class--functions.php:1171
+msgid "Here is your ticket again - show the QR code below at the door."
+msgstr "こちらがチケットです。入口で下記のQRコードをご提示ください。"
+
+#: inc/functions/class--functions.php:1174
+msgid "Ticket ID: {{nano_id}}"
+msgstr "チケットID: {{nano_id}}"
+
+#: inc/functions/class--functions.php:1175
+#: inc/functions/class--functions.php:1184
+msgid "You can also find it under <a href=\"{{myaccount_url}}\">My Account</a>."
+msgstr "<a href=\"{{myaccount_url}}\">「マイアカウント」</a>からもアクセスできます。"
+
+#: inc/functions/class--functions.php:1178
+msgid "Your pass for {{site_name}} (order #{{order_id}})"
+msgstr "{{site_name}}（注文番号：{{order_id}}）のパス"
+
+#: inc/functions/class--functions.php:1180
+msgid "Here is your pass again - show the QR code below at the door."
+msgstr "こちらがパスです。入口で下記のQRコードをご提示ください。"
+
+#: inc/functions/class--functions.php:1183
+msgid "Pass ID: {{nano_id}}"
+msgstr "パスID: {{nano_id}}"
+
+#: inc/functions/class--functions.php:1187
+#: inc/functions/class--functions.php:1197
+msgid "{{buyer_name}} has sent you a pass for {{site_name}}"
+msgstr "{{buyer_name}} から {{site_name}} のパスが送信されました"
+
+#: inc/functions/class--functions.php:1189
+#: inc/functions/class--functions.php:1199
+msgid ""
+"{{buyer_name}} has bought you a pass for {{site_name}}. Show the QR code "
+"below at the door."
+msgstr "{{buyer_name}}様が{{site_name}}の入場パスをご購入されました。下記のQRコードを入口でご提示ください。"
+
+#: inc/functions/class--functions.php:1192
+msgid ""
+"We have created an account for you so you can find your pass again at any "
+"time:"
+msgstr "お客様がいつでもパスを再確認できるよう、アカウントを作成いたしました。"
+
+#: inc/functions/class--functions.php:1194
+msgid ""
+"Sign in at <a href=\"{{site_login}}\">{{site_login}}</a> and open <a "
+"href=\"{{myaccount_url}}\">My Account</a>."
+msgstr ""
+"<a href=\"{{site_login}}\">{{site_login}}</a>にサインインして、<a "
+"href=\"{{myaccount_url}}\">マイアカウント</a>を開いてください。"
+
+#: inc/functions/class--functions.php:1202
+msgid ""
+"It is also waiting for you under <a href=\"{{myaccount_url}}\">My "
+"Account</a>."
+msgstr "それは<a href=\"{{myaccount_url}}\">「マイアカウント」</a>にも掲載されています。"
+
+#: inc/functions/class--functions.php:1245
+#: inc/functions/class--functions.php:1254
+#: inc/functions/class--functions.php:1263
+#: inc/functions/class--functions.php:1276
+#: inc/functions/class--functions.php:1289
+#: inc/functions/class--functions.php:1304
+msgid "Name of your site"
+msgstr "サイト名"
+
+#: inc/functions/class--functions.php:1246
+#: inc/functions/class--functions.php:1255
+#: inc/functions/class--functions.php:1264
+#: inc/functions/class--functions.php:1277
+#: inc/functions/class--functions.php:1290
+#: inc/functions/class--functions.php:1305
+msgid "Login URL, to your site"
+msgstr "あなたのサイトへのログインURL"
+
+#: inc/functions/class--functions.php:1247
+#: inc/functions/class--functions.php:1256
+#: inc/functions/class--functions.php:1265
+#: inc/functions/class--functions.php:1278
+#: inc/functions/class--functions.php:1291
+#: inc/functions/class--functions.php:1306
+msgid "Site URL"
+msgstr "サイトURL"
+
+#: inc/functions/class--functions.php:1248
+#: inc/functions/class--functions.php:1257
+#: inc/functions/class--functions.php:1266
+#: inc/functions/class--functions.php:1279
+#: inc/functions/class--functions.php:1292
+#: inc/functions/class--functions.php:1307
+msgid "Direct URL to 'My Account'"
+msgstr "「マイアカウント」への直接URL"
+
+#: inc/functions/class--functions.php:1249
+#: inc/functions/class--functions.php:1258
+#: inc/functions/class--functions.php:1267
+#: inc/functions/class--functions.php:1280
+#: inc/functions/class--functions.php:1293
+#: inc/functions/class--functions.php:1294
+#: inc/functions/class--functions.php:1308
+#: inc/functions/class--functions.php:1309
+msgid "Name of the customer"
+msgstr "顧客名"
+
+#: inc/functions/class--functions.php:1250
+#: inc/functions/class--functions.php:1259
+#: inc/functions/class--functions.php:1272
+#: inc/functions/class--functions.php:1285
+#: inc/functions/class--functions.php:1300
+#: inc/functions/class--functions.php:1314
+msgid "The product note written on the product, if any"
+msgstr "製品に記載されている製品に関する注意事項（もしあれば）"
+
+#: inc/functions/class--functions.php:1268
+msgid "The Nano ID of the Ticket"
+msgstr "チケットのナノID"
+
+#: inc/functions/class--functions.php:1269
+msgid "Ticket QR Image"
+msgstr "チケットのQRコード画像"
+
+#: inc/functions/class--functions.php:1270
+#: inc/functions/class--functions.php:1283
+#: inc/functions/class--functions.php:1298
+#: inc/functions/class--functions.php:1312
+msgid "Direct URL link to the QR code"
+msgstr "QRコードへの直接URLリンク"
+
+#: inc/functions/class--functions.php:1271
+#: inc/functions/class--functions.php:1284
+#: inc/functions/class--functions.php:1299
+#: inc/functions/class--functions.php:1313
+msgid "The ID of the connected Order"
+msgstr "接続された注文のID"
+
+#: inc/functions/class--functions.php:1281
+#: inc/functions/class--functions.php:1296
+#: inc/functions/class--functions.php:1310
+msgid "The Nano ID of the Pass"
+msgstr "パスのナノID"
+
+#: inc/functions/class--functions.php:1282
+#: inc/functions/class--functions.php:1297
+#: inc/functions/class--functions.php:1311
+msgid "Pass QR Image"
+msgstr "QRコード画像を渡す"
+
+#: inc/functions/class--functions.php:1295
+msgid "Username of the new account and a link to choose its password"
+msgstr "新しいアカウントのユーザー名と、パスワードを選択するためのリンク"
+
+#: inc/functions/class--functions.php:1427
+msgid "Login Details"
+msgstr "ログイン情報"
+
+#: inc/functions/class--functions.php:1435
+msgid "Username"
+msgstr "ユーザー名"
+
+#: inc/functions/class--functions.php:1443
+msgid "Password"
+msgstr "パスワード"
+
+#: inc/functions/class--functions.php:1446
+msgid "Choose your password"
+msgstr "パスワードを選択してください"
+
+#: inc/functions/class--functions.php:1892
+msgid "Seconds"
+msgstr "秒"
+
+#: inc/functions/class--functions.php:1893
+msgid "Minutes"
+msgstr "分"
+
+#: inc/functions/class--functions.php:1894
+msgid "Hours"
+msgstr "営業時間"
+
+#: inc/functions/class--functions.php:1895
+msgid "Days"
+msgstr "日"
+
+#: inc/functions/class--functions.php:1896
+msgid "Weeks"
+msgstr "ウィークス"
+
+#: inc/functions/class--functions.php:1946
+msgid "Could not find the post id"
+msgstr "投稿IDが見つかりませんでした"
+
+#: inc/functions/class--functions.php:1965
+msgid "QR code preview image created"
+msgstr "QRコードのプレビュー画像が作成されました"
+
+#: inc/functions/class--functions.php:2035
+msgid "QR Appearance"
+msgstr "QRコードの外観"
+
+#: inc/functions/class--functions.php:2039
+msgid "Label Text"
+msgstr "ラベルテキスト"
+
+#: inc/functions/class--functions.php:2044
+msgid "Label Color"
+msgstr "ラベルの色"
+
+#: inc/functions/class--functions.php:2053
+#: inc/pass-settings/setting-pages/pass-page-content.php:56
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:58
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:55
+msgid "Background Color"
+msgstr "背景色"
+
+#: inc/functions/class--functions.php:2062
+msgid "Foreground Color"
+msgstr "前景色"
+
+#: inc/functions/class--functions.php:2075
+#: inc/settings/class--settings-tab.php:405
+msgid "Preview"
+msgstr "プレビュー"
+
+#: inc/functions/class--functions.php:2091
+msgid "Upload Logo"
+msgstr "ロゴをアップロード"
+
+#: inc/functions/class--functions.php:2092
+msgid "Remove Logo"
+msgstr "ロゴを削除"
+
+#: inc/functions/class--functions.php:2093
+msgid "Preview QR"
+msgstr "プレビューQR"
+
+#: inc/functions/class--functions.php:2128
+msgid "No codes issued yet - new ones are drawn with the settings above."
+msgstr "まだコードは発行されていません。新しいコードは上記の設定に基づいて作成されます。"
+
+#. translators: %s: number of QR codes already issued for this product.
+#: inc/functions/class--functions.php:2141
+#, php-format
+msgid "%s code issued"
+msgid_plural "%s codes issued"
+msgstr[0] "%s件のコードを発行済み"
+
+#. translators: %s: date and time the last redraw finished.
+#: inc/functions/class--functions.php:2160
+#, php-format
+msgid "Redrawn %s"
+msgstr "再描画%s"
+
+#: inc/functions/class--functions.php:2166
+msgid "Drawn with the settings they were sold under"
+msgstr "販売時の設定で描画"
+
+#: inc/functions/class--functions.php:2171
+msgid "Redraw"
+msgstr "再描画"
+
+#: inc/functions/class--functions.php:2199
+msgid "Save the product to redraw with these settings."
+msgstr "これらの設定で再描画するために、製品を保存します。"
+
+#: inc/functions/class--functions.php:2566
+msgid "Unknown"
+msgstr "未知"
+
+#: inc/functions/class--functions.php:3491
+msgid ""
+"This code is already being checked in on another scanner. Try again in a "
+"moment."
+msgstr "このコードは既に別のスキャナーで確認中です。しばらくしてからもう一度お試しください。"
+
+#: inc/functions/class--functions.php:3587 inc/privacy/class--privacy.php:139
+msgid "Timeslot ticket"
+msgstr "タイムスロットチケット"
+
+#: inc/functions/class--functions.php:3605 inc/privacy/class--privacy.php:146
+msgid "Guest pass"
+msgstr "ゲストパス"
+
+#: inc/functions/class--functions.php:3711
+#: inc/functions/class--functions.php:3791
+#: inc/functions/class--functions.php:3830
+msgid "The scanned code does not belong to a ticket or pass product"
+msgstr "スキャンされたコードは、チケットまたはパス製品のものではありません。"
+
+#: inc/functions/class--functions.php:3729
+#: inc/functions/class--functions.php:3884
+msgid "The check-in could not be recorded - nobody was let through, try again"
+msgstr "チェックインが記録されませんでした - 誰も通過できませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:3737
+msgid "This code has been cancelled and cannot be checked in"
+msgstr "このコードはキャンセルされたため、チェックインできません。"
+
+#: inc/functions/class--functions.php:3810
+msgid "The pass holder must check in before this guest pass can be used"
+msgstr "このゲストパスを使用するには、パス所有者は事前にチェックインする必要があります。"
+
+#. translators: 1: ticket, timeslot ticket, pass or guest pass. 2: start of
+#. the validity window. 3: end of it.
+#: inc/functions/class--functions.php:3820
+#, php-format
+msgid "%1$s is outside its validity window (%2$s - %3$s)"
+msgstr "%1$sは有効期間外です (%2$s - %3$s)"
+
+#. translators: 1: ticket, timeslot ticket, pass or guest pass. 2: the maximum
+#. number of uses.
+#: inc/functions/class--functions.php:3841
+#, php-format
+msgid "%1$s has already reached its maximum uses (%2$d)"
+msgstr "%1$sはすでに最大使用回数に達しています (%2$d)"
+
+#. translators: %s: ticket, timeslot ticket, pass or guest pass.
+#: inc/functions/class--functions.php:3860
+#, php-format
+msgid "%s is on cooldown after a previous check-in"
+msgstr "%sは前回のチェックイン後、クールダウン中です"
+
+#. translators: %s: ticket, timeslot ticket, pass or guest pass.
+#: inc/functions/class--functions.php:3898
+#, php-format
+msgid "%s is valid and checked in"
+msgstr "%sは有効で、チェック済みです"
+
+#: inc/functions/class--functions.php:4110
+msgid "Ticket Nano ID seems to be empty"
+msgstr "チケットNano IDは空欄のようです"
+
+#: inc/functions/class--functions.php:4111
+msgid "Ticket with given Nano ID does not seem to exist"
+msgstr "指定されたNano IDを持つチケットは存在しないようです。"
+
+#. translators: %s: ticket nano id
+#: inc/functions/class--functions.php:4113
+#, php-format
+msgid "Ticket with ID, %s, has been reset"
+msgstr "IDが%sのチケットがリセットされました"
+
+#. translators: %s: ticket nano id
+#: inc/functions/class--functions.php:4115
+#, php-format
+msgid "Cancelled Ticket with Nano ID: %s"
+msgstr "Nano ID: %sのキャンセル済みチケット"
+
+#: inc/functions/class--functions.php:4122
+msgid "Timeslot Nano ID seems to be empty"
+msgstr "タイムスロットNano IDは空になっているようです"
+
+#: inc/functions/class--functions.php:4123
+msgid "Timeslot Ticket with given Nano ID does not seem to exist"
+msgstr "指定されたNano IDのタイムスロットチケットは存在しないようです。"
+
+#. translators: %s: timeslot ticket nano id
+#: inc/functions/class--functions.php:4125
+#, php-format
+msgid "Timeslot Ticket with ID, %s, has been reset"
+msgstr "IDが%sのタイムスロットチケットがリセットされました"
+
+#. translators: %s: timeslot ticket nano id
+#: inc/functions/class--functions.php:4127
+#, php-format
+msgid "Cancelled Timeslot Ticket with Nano ID: %s"
+msgstr "Nano ID: %sのキャンセルされたタイムスロットチケット"
+
+#: inc/functions/class--functions.php:4145
+msgid "Unknown ticket type"
+msgstr "不明なチケットタイプ"
+
+#: inc/functions/class--functions.php:4212
+msgid "Ticket reset could not be saved. Refresh and retry."
+msgstr "チケットのリセットを保存できませんでした。ページを更新してもう一度お試しください。"
+
+#: inc/functions/class--functions.php:4216
+msgid "Ticket check-in history could not be reset. Retry."
+msgstr "チケットのチェックイン履歴をリセットできませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4220
+msgid "Ticket QR could not be restored. Retry."
+msgstr "チケットのQRコードを復元できませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4237
+msgid "Ticket reset but order-line metadata could not be saved. Retry."
+msgstr "チケットはリセットされましたが、注文明細のメタデータを保存できませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4276
+msgid "Ticket cancellation could not be saved. Refresh and retry."
+msgstr "チケットのキャンセルを保存できませんでした。ページを更新してもう一度お試しください。"
+
+#: inc/functions/class--functions.php:4284
+msgid "Ticket check-ins could not be cancelled. Retry."
+msgstr "チケットのチェックインはキャンセルできませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4311
+#: inc/ticket-wc-product/class--ticket-wc-product.php:866
+msgid "Ticket cancelled but order-line metadata could not be saved. Retry."
+msgstr "チケットはキャンセルされましたが、注文明細のメタデータを保存できませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4326
+msgid "Ticket already cancelled."
+msgstr "チケットは既にキャンセル済みです。"
+
+#: inc/functions/class--functions.php:4386
+#: inc/functions/class--functions.php:4503
+msgid "Pass Nano ID seems to be empty"
+msgstr "Pass Nano ID は空欄のようです"
+
+#: inc/functions/class--functions.php:4420
+msgid "Pass reset could not be saved. Refresh and retry."
+msgstr "パスワードのリセットを保存できませんでした。ページを更新してもう一度お試しください。"
+
+#: inc/functions/class--functions.php:4428
+msgid "Pass check-in history could not be reset. Retry."
+msgstr "パスのチェックイン履歴をリセットできませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4432
+msgid "Pass QR could not be restored. Retry."
+msgstr "QRコードを復元できませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4439
+msgid "Guest pass verification failed. Retry."
+msgstr "ゲストパスの認証に失敗しました。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4445
+msgid "Guest pass QR could not be restored. Retry."
+msgstr "ゲストパスのQRコードを復元できませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4461
+msgid "Pass reset but order-line metadata could not be saved. Retry."
+msgstr "リセットは成功しましたが、注文明細のメタデータを保存できませんでした。再試行してください。"
+
+#: inc/functions/class--functions.php:4468
+#: inc/pass-wc-product/class--pass-wc-product.php:1040
+msgid "Pass with ID"
+msgstr "IDでパス"
+
+#: inc/functions/class--functions.php:4468
+msgid "has been reset"
+msgstr "リセットされました"
+
+#: inc/functions/class--functions.php:4482
+msgid "Reset Pass with Nano ID"
+msgstr "Nano IDでパスワードをリセット"
+
+#: inc/functions/class--functions.php:4536
+msgid "Guest passes could not be loaded. Retry."
+msgstr "ゲストパスを読み込めませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4548
+msgid "Pass cancellation could not be saved. Refresh and retry."
+msgstr "パスのキャンセルを保存できませんでした。ページを更新してもう一度お試しください。"
+
+#: inc/functions/class--functions.php:4558
+msgid "Pass check-ins could not be cancelled. Retry."
+msgstr "パスのチェックインはキャンセルできませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4567
+msgid "Guest pass check-ins could not be cancelled. Retry."
+msgstr "ゲストパスでのチェックインはキャンセルできませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4581
+#: inc/pass-wc-product/class--pass-wc-product.php:1037
+msgid "Pass cancelled but order-line metadata could not be saved. Retry."
+msgstr "パスはキャンセルされましたが、注文明細のメタデータを保存できませんでした。再試行してください。"
+
+#: inc/functions/class--functions.php:4584
+msgid "Cancelled Pass with ID"
+msgstr "ID付きキャンセルパス"
+
+#: inc/functions/class--functions.php:4601
+msgid "Pass already cancelled."
+msgstr "パスは既にキャンセルされています。"
+
+#: inc/functions/class--functions.php:4602
+msgid "Cancelled Pass with Nano ID"
+msgstr "Nano IDでキャンセルされたパス"
+
+#: inc/functions/class--functions.php:4661
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:508
+msgid "Sunday"
+msgstr "日曜日"
+
+#: inc/functions/class--functions.php:4662
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:502
+msgid "Monday"
+msgstr "月曜日"
+
+#: inc/functions/class--functions.php:4663
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:503
+msgid "Tuesday"
+msgstr "火曜日"
+
+#: inc/functions/class--functions.php:4664
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:504
+msgid "Wednesday"
+msgstr "水曜日"
+
+#: inc/functions/class--functions.php:4665
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:505
+msgid "Thursday"
+msgstr "木曜日"
+
+#: inc/functions/class--functions.php:4666
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:506
+msgid "Friday"
+msgstr "金曜日"
+
+#: inc/functions/class--functions.php:4667
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:507
+msgid "Saturday"
+msgstr "土曜日"
+
+#: inc/functions/class--functions.php:4670
+msgid "Sun"
+msgstr "太陽"
+
+#: inc/functions/class--functions.php:4671
+msgid "Mon"
+msgstr "月曜日"
+
+#: inc/functions/class--functions.php:4672
+msgid "Tue"
+msgstr "火曜日"
+
+#: inc/functions/class--functions.php:4673
+msgid "Wed"
+msgstr "水曜日"
+
+#: inc/functions/class--functions.php:4674
+msgid "Thu"
+msgstr "木曜日"
+
+#: inc/functions/class--functions.php:4675
+msgid "Fri"
+msgstr "金曜日"
+
+#: inc/functions/class--functions.php:4676
+msgid "Sat"
+msgstr "土曜日"
+
+#: inc/functions/class--functions.php:4679
+msgid "Su"
+msgstr "スー"
+
+#: inc/functions/class--functions.php:4680
+msgid "Mo"
+msgstr "モ"
+
+#: inc/functions/class--functions.php:4681
+msgid "Tu"
+msgstr "トゥ"
+
+#: inc/functions/class--functions.php:4682
+msgid "We"
+msgstr "私たちは"
+
+#: inc/functions/class--functions.php:4683
+msgid "Th"
+msgstr "ト"
+
+#: inc/functions/class--functions.php:4684
+msgid "Fr"
+msgstr "フランス"
+
+#: inc/functions/class--functions.php:4685
+msgid "Sa"
+msgstr "サ"
+
+#: inc/functions/class--functions.php:4702
+msgid "Jan"
+msgstr "ジャン"
+
+#: inc/functions/class--functions.php:4703
+msgid "Feb"
+msgstr "2月"
+
+#: inc/functions/class--functions.php:4704
+msgid "Mar"
+msgstr "3月"
+
+#: inc/functions/class--functions.php:4705
+msgid "Apr"
+msgstr "4月"
+
+#: inc/functions/class--functions.php:4707
+msgid "Jun"
+msgstr "ジュン"
+
+#: inc/functions/class--functions.php:4708
+msgid "Jul"
+msgstr "7月"
+
+#: inc/functions/class--functions.php:4709
+msgid "Aug"
+msgstr "8月"
+
+#: inc/functions/class--functions.php:4710
+msgid "Sep"
+msgstr "9月"
+
+#: inc/functions/class--functions.php:4711
+msgid "Oct"
+msgstr "10月"
+
+#: inc/functions/class--functions.php:4712
+msgid "Nov"
+msgstr "11月"
+
+#: inc/functions/class--functions.php:4713
+msgid "Dec"
+msgstr "12月"
+
+#: inc/functions/class--functions.php:4715 inc/scanner/class--scanner.php:266
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:179
+msgid "Today"
+msgstr "今日"
+
+#: inc/functions/class--functions.php:4716
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:180
+msgid "Clear"
+msgstr "クリア"
+
+#: inc/functions/class--functions.php:4821
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:208
+msgid "No date yet"
+msgstr "日付はまだ決まっていません"
+
+#: inc/functions/class--functions.php:4824
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1590
+msgid "Select a date"
+msgstr "日付を選択してください"
+
+#: inc/functions/class--functions.php:4826
+msgid "Pick a start date before adding this to the cart."
+msgstr "カートに追加する前に、開始日を選択してください。"
+
+#: inc/functions/class--functions.php:4906
+msgid "Choose a valid sales window in ascending order."
+msgstr "有効な販売期間を昇順で選択してください。"
+
+#: inc/functions/class--functions.php:4913
+msgid "Sales window could not be saved. Retry."
+msgstr "販売ウィンドウを保存できませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:4948
+msgid "Choose valid selectable dates in ascending order."
+msgstr "有効な日付を昇順で選択してください。"
+
+#: inc/functions/class--functions.php:4957
+msgid "Selectable dates could not be saved. Retry."
+msgstr "選択した日付を保存できませんでした。もう一度お試しください。"
+
+#: inc/functions/class--functions.php:5056
+#: inc/settings/class--settings-tab.php:458
+msgid "Maximum uses"
+msgstr "最大使用回数"
+
+#: inc/functions/class--functions.php:5067
+msgid "Date"
+msgstr "日付"
+
+#: inc/functions/class--functions.php:5100
+msgid "Purchasable between"
+msgstr "購入可能期間"
+
+#. translators: 1: first date the product can be bought. 2: last date it can
+#. be bought.
+#: inc/functions/class--functions.php:5103
+#, php-format
+msgid "%1$s - %2$s"
+msgstr "%1$s - %2$s"
+
+#: inc/functions/class--functions.php:5161
+#: inc/pass-dashboard/class--pass-dashboard.php:37
+#: inc/pass-dashboard/class--pass-dashboard.php:211
+#: inc/pass-dashboard/class--pass-dashboard.php:232
+#: inc/pass-wc-myaccount/template/page-content.php:67
+#: inc/ticket-wc-myaccount/template/page-content.php:118
+msgid "Active"
+msgstr "アクティブ"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:80
+msgid "No matching order item found for the provided Order Line ID"
+msgstr "指定された注文明細IDに一致する注文品目が見つかりませんでした。"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:138
+msgid "Invalid request"
+msgstr "無効なリクエスト"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:145
+msgid "No profile image was found on that pass"
+msgstr "そのパスにはプロフィール画像が見つかりませんでした"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:154
+msgid "Pass Profile image have successfully been removed"
+msgstr "パスプロファイル画像が正常に削除されました"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:189
+msgid "Buyer"
+msgstr "買い手"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:190
+msgid "Profile Image"
+msgstr "プロフィール画像"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:191
+msgid "Holder Name"
+msgstr "所有者名"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:197
+#: inc/privacy/class--privacy.php:151
+#: inc/ticket-dashboard/class--ticket-dashboard.php:70
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:72
+msgid "Order"
+msgstr "注文"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:199
+#: inc/ticket-dashboard/class--ticket-dashboard.php:72
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:74
+msgid "Actions"
+msgstr "行動"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:299
+msgid "(deleted user)"
+msgstr "（削除されたユーザー）"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:308
+msgid "Delete Image"
+msgstr "画像を削除"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:362
+#: inc/privacy/class--privacy.php:148
+msgid "Type"
+msgstr "タイプ"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:365
+msgid "Parent pass ID"
+msgstr "保護者パスID"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:366
+msgid "Buyer user ID"
+msgstr "購入者ユーザーID"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:367
+msgid "Buyer email"
+msgstr "購入者のメールアドレス"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:368
+#: inc/privacy/class--privacy.php:157
+msgid "Holder name"
+msgstr "所有者名"
+
+#: inc/pass-settings/class--pass-settings.php:38
+#: inc/pass-wc-product/class--pass-wc-product.php:268
+msgid "Pass Settings"
+msgstr "パス設定"
+
+#: inc/pass-settings/class--pass-settings.php:39
+#: inc/pass-settings/setting-pages/pass-page-content.php:18
+#: inc/pass-wc-product/class--pass-wc-product.php:1438
+msgid ""
+"Add a name for each person this pass covers. You can optionally email "
+"someone their own copy of the pass."
+msgstr "このパスが適用される各人の名前を入力してください。必要に応じて、パスのコピーを相手にメールで送信することもできます。"
+
+#: inc/pass-settings/class--pass-settings.php:40
+msgid "Pass settings have successfully been updated"
+msgstr "パス設定が正常に更新されました"
+
+#: inc/pass-settings/class--pass-settings.php:41
+msgid "One of the pass colors is not a valid HEX format color"
+msgstr "パスカラーの1つが有効なHEX形式のカラーではありません"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:29
+msgid ""
+"Passes are one long-validity product that covers several people, each with "
+"their own name and optional pass copy."
+msgstr "パスは有効期限が長く、複数人をカバーする商品で、各人はそれぞれ自分の名前と、オプションでパスのコピーを記載できます。"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:30
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:32
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:29
+msgid ""
+"Turn the product type on below, then customize how it looks and behaves for "
+"customers."
+msgstr "下記の製品タイプをオンにして、顧客向けの表示方法や動作をカスタマイズしてください。"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:37
+msgid "Enable Pass Product"
+msgstr "パスプロダクトを有効にする"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:37
+msgid ""
+"Lets shop admins create long-validity passes, optionally including guest "
+"passes for other people."
+msgstr "ショップ管理者が、有効期限の長いパスを作成できるようにし、必要に応じて他の人向けのゲストパスも作成できるようにします。"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:46
+msgid "Persons Section Hint Text"
+msgstr "人物セクションのヒントテキスト"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:46
+msgid ""
+"Shown to customers just above the person fields on the pass product page, "
+"explaining what to fill in."
+msgstr "パス商品ページの人物入力欄のすぐ上に表示され、入力すべき内容を説明します。"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:53
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:55
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:52
+msgid "Accent Color"
+msgstr "アクセントカラー"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:53
+msgid ""
+"Used for the \"Person\" label, the card's left border, and focused input "
+"fields on the pass product page."
+msgstr "パス商品ページの「人物」ラベル、カードの左端、およびフォーカスされた入力フィールドに使用されます。"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:54
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:56
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:53
+msgid "Text Color"
+msgstr "テキストの色"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:54
+msgid ""
+"Main text color used for labels and hint text on the pass product page."
+msgstr "パス製品ページ上のラベルとヒントテキストに使用されるメインテキストカラー。"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:55
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:57
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:54
+msgid "Border Color"
+msgstr "枠線の色"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:55
+msgid ""
+"Used for the card border and the divider line above the email field on the "
+"pass product page."
+msgstr "カードの枠線と、パス商品ページのメールアドレス入力欄の上にある区切り線に使用されます。"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:56
+msgid "Background color of each person's card on the pass product page."
+msgstr "パス商品ページにおける各個人のカードの背景色。"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:57
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:59
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:56
+msgid "Hint Text Color"
+msgstr "ヒントテキストの色"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:57
+msgid ""
+"Color of the hint text shown above the person fields on the pass product "
+"page."
+msgstr "パス商品ページの人物入力欄の上に表示されるヒントテキストの色。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:115
+msgid "Failed to fetch guest passes."
+msgstr "ゲストパスの取得に失敗しました。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:116
+msgid ""
+"Are you sure the image complies with our guidelines? You can NOT change the "
+"image afterwards"
+msgstr "画像は弊社のガイドラインに準拠していますか？画像は後から変更することはできません。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:118
+msgid "Row ID not found"
+msgstr "行IDが見つかりません"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:119
+msgid "File input not found"
+msgstr "ファイル入力が見つかりません"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:120
+msgid "Please select only one file"
+msgstr "ファイルは1つだけ選択してください。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:121
+msgid "Please select a file"
+msgstr "ファイルを選択してください"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:122
+msgid "File size is greater than 8MB"
+msgstr "ファイルサイズが8MBを超えています"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:123
+msgid "File type not allowed"
+msgstr "ファイルの種類が許可されていません"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:125
+msgid "Guest Pass ID"
+msgstr "ゲストパスID"
+
+#. translators: %d: pass number within the guest pass modal's tabs.
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:127
+#, php-format
+msgid "Pass %d"
+msgstr "パス%d"
+
+#. translators: %d: pass number, used as an image alt text.
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:129
+#, php-format
+msgid "Guest Pass QR %d"
+msgstr "ゲストパスQRコード%d"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:132
+msgid "The upload could not be completed. Please try again."
+msgstr "アップロードを完了できませんでした。もう一度お試しください。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:133
+msgid "The pass could not be downloaded. Please try again."
+msgstr "パスをダウンロードできませんでした。もう一度お試しください。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:235
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:309
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:513
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:232
+msgid "Something went wrong"
+msgstr "何らかの問題が発生しました"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:241
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:315
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:519
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:238
+msgid "You must be logged in to upload an image"
+msgstr "画像をアップロードするにはログインする必要があります"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:247
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:321
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:327
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:541
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:244
+msgid "Nano ID seems to be missing"
+msgstr "Nano IDが見つからないようです"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:253
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:535
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:250
+msgid "Row ID seems to be missing"
+msgstr "行IDが欠落しているようです"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:275
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:349
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:572
+msgid "Failed to find pass with the given ID"
+msgstr "指定されたIDのパスワードが見つかりませんでした"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:445
+msgid "Guest"
+msgstr "ゲスト"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:470
+msgid ""
+"Your guest passes are being prepared in another window. Please try again in "
+"a moment."
+msgstr "ゲストパスは別のウィンドウで準備中です。しばらくしてからもう一度お試しください。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:476
+msgid "Error occured when trying to get guest pass's"
+msgstr "ゲストパスの取得中にエラーが発生しました"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:493
+msgid "Sucessfully fetched all guest pass's."
+msgstr "ゲストパスをすべて正常に取得しました。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:525
+msgid "Failed to upload iamge"
+msgstr "画像のアップロードに失敗しました"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:547
+msgid "Compressions functions seems not to be available"
+msgstr "圧縮機能は利用できないようです"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:580
+msgid "Profile image upload is not enabled for this product"
+msgstr "この製品ではプロフィール画像のアップロードはできません"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:589
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:806
+msgid ""
+"A profile image has already been uploaded for this pass and cannot be "
+"changed."
+msgstr "このパスには既にプロフィール画像がアップロードされているため、変更できません。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:595
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:613
+msgid "No image or invalid image uploaded"
+msgstr "画像がアップロードされていないか、無効な画像がアップロードされています。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:606
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:680
+msgid "The uploaded file is too big"
+msgstr "アップロードされたファイルが大きすぎます"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:607
+msgid "The upload did not complete. Please try again."
+msgstr "アップロードが完了しませんでした。もう一度お試しください。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:620
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:636
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:644
+msgid "Not image or invalid image uploaded"
+msgstr "画像がアップロードされていないか、無効な画像がアップロードされています"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:652
+msgid "File is not an image"
+msgstr "ファイルは画像ではありません"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:664
+msgid "The image is too large in pixels. Please upload a smaller photo."
+msgstr "画像が大きすぎるため、ピクセル数が多すぎます。より小さいサイズの写真をアップロードしてください。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:693
+msgid ""
+"The image compression method selected for this product is not available on "
+"this server"
+msgstr "この製品に選択された画像圧縮方法は、このサーバーでは利用できません。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:700
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:805
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:828
+msgid "The image could not be saved. Please try again."
+msgstr "画像を保存できませんでした。もう一度お試しください。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:716
+msgid "No valid Image compression for the given mime type"
+msgstr "指定されたMIMEタイプに対して有効な画像圧縮はありません"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:722
+msgid "The image could not be read"
+msgstr "画像が読み取れませんでした"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:782
+msgid "No valid Image compression algo selected for this product"
+msgstr "この製品には有効な画像圧縮アルゴリズムが選択されていません"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:791
+msgid "The image could not be saved. Please try again or contact the shop."
+msgstr "画像を保存できませんでした。もう一度お試しいただくか、ショップまでお問い合わせください。"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:844
+msgid "You have successfully uploaded an image to your membership card."
+msgstr "会員カードへの画像アップロードが完了しました。"
+
+#: inc/pass-wc-myaccount/template/page-content.php:20
+#: inc/ticket-wc-myaccount/template/page-content.php:54
+msgid "Show the QR code at the door, or download a printable copy."
+msgstr "入口でQRコードを提示するか、印刷可能なコピーをダウンロードしてください。"
+
+#: inc/pass-wc-myaccount/template/page-content.php:31
+msgid "You don't have any passes yet."
+msgstr "あなたはまだパスを持っていません。"
+
+#: inc/pass-wc-myaccount/template/page-content.php:33
+msgid "Browse passes"
+msgstr "パスを閲覧する"
+
+#: inc/pass-wc-myaccount/template/page-content.php:46
+msgid "Product Not Found"
+msgstr "商品が見つかりません"
+
+#. translators: %s: name of the product the QR code belongs to.
+#: inc/pass-wc-myaccount/template/page-content.php:78
+#: inc/ticket-wc-myaccount/template/page-content.php:139
+#, php-format
+msgid "QR code for %s"
+msgstr "%sの QR コード"
+
+#: inc/pass-wc-myaccount/template/page-content.php:122
+msgid "Add Profile Photo"
+msgstr "プロフィール写真を追加"
+
+#: inc/pass-wc-myaccount/template/page-content.php:125
+msgid "Save Photo"
+msgstr "写真を保存"
+
+#: inc/pass-wc-myaccount/template/page-content.php:168
+msgid "Pass pages"
+msgstr "パスページ"
+
+#: inc/pass-wc-myaccount/template/page-content.php:169
+#: inc/ticket-wc-myaccount/template/page-content.php:204
+msgid "Previous"
+msgstr "前の"
+
+#. translators: %d: page number.
+#: inc/pass-wc-myaccount/template/page-content.php:171
+#: inc/ticket-wc-myaccount/template/page-content.php:206
+#, php-format
+msgid "Page %d"
+msgstr "ページ%d"
+
+#: inc/pass-wc-myaccount/template/page-content.php:172
+#: inc/ticket-wc-myaccount/template/page-content.php:207
+msgid "Next"
+msgstr "次"
+
+#: inc/pass-wc-myaccount/template/page-content.php:188
+msgid "Scan one of these codes at check-in."
+msgstr "チェックイン時に、これらのコードのいずれかをスキャンしてください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:124
+#: inc/ticket-wc-product/class--ticket-wc-product.php:102
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:184
+msgid "Upload/Insert Logo"
+msgstr "ロゴをアップロード/挿入"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:125
+#: inc/ticket-wc-product/class--ticket-wc-product.php:103
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:185
+msgid "Use Selected"
+msgstr "選択したものを使用する"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:128
+#: inc/ticket-wc-product/class--ticket-wc-product.php:106
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:192
+msgid "The preview could not be generated. Please try again."
+msgstr "プレビューを生成できませんでした。もう一度お試しください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:170
+msgid "Pass Product"
+msgstr "パスプロダクト"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:275
+msgid "Pass QR"
+msgstr "QRコードを通過"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:282
+msgid "Guest Pass Settings"
+msgstr "ゲストパス設定"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:289
+msgid "Guest Pass QR"
+msgstr "ゲストパスQR"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:379
+msgid "Guest Passes"
+msgstr "ゲストパス"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:387
+msgid "Enable guest pass options for customers who purchase this product."
+msgstr "この製品を購入した顧客向けに、ゲストパスオプションを有効にする。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:393
+msgid "Number of Guest Pass's"
+msgstr "ゲストパスの枚数"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:397
+msgid ""
+"How many guest passes a customer receives when purchasing this product."
+msgstr "この商品を購入した顧客は、何枚のゲストパスを受け取ることができますか。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:408
+msgid "Guest Pass Checkin Cooldown"
+msgstr "ゲストパスチェックインクールダウン"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:409
+msgid ""
+"The minimum time required between check-ins on a guest pass that allows "
+"multiple uses."
+msgstr "複数回利用可能なゲストパスにおける、チェックイン間の最短必要時間。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:416
+msgid "Valid After Parent Check-in"
+msgstr "保護者のチェックイン後有効"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:417
+msgid ""
+"How long after the primary pass is checked in that its guest passes remain "
+"valid for check-in."
+msgstr "メインのパスがチェックインされてから、ゲストパスがチェックインに有効な期間はどれくらいですか。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:442
+msgid "Not available"
+msgstr "利用不可"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:446
+msgid "pass"
+msgstr "合格"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:451
+msgid "Profile Photos"
+msgstr "プロフィール写真"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:457
+msgid "Profile Image Upload"
+msgstr "プロフィール画像のアップロード"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:459
+msgid "Enable profile photo upload for customers who purchase this product."
+msgstr "この製品を購入した顧客向けに、プロフィール写真のアップロード機能を有効にします。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:463
+msgid "Image Compression Algorithm"
+msgstr "画像圧縮アルゴリズム"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:467
+msgid ""
+"Controls which library compresses uploaded profile photos. If no options are"
+" available, your host has neither the GD nor ImageMagick extension "
+"installed, so users won't be able to upload a photo."
+msgstr ""
+"アップロードされたプロフィール写真の圧縮に使用するライブラリを制御します。オプションが表示されない場合、ホストにGDまたはImageMagick拡張機能がインストールされていないため、ユーザーは写真をアップロードできません。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:471
+msgid "Max Image Size (MB)"
+msgstr "最大画像サイズ（MB）"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:475
+msgid "The maximum file size, in MB, allowed for an uploaded profile photo."
+msgstr "アップロード可能なプロフィール写真の最大ファイルサイズ（MB単位）。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:619
+msgid "Pass max usage does not seem to be set"
+msgstr "パス最大使用回数が設定されていないようです"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:628
+#: inc/ticket-wc-product/class--ticket-wc-product.php:642
+msgid "is missing a valid duration value"
+msgstr "有効な期間値がありません"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:652
+msgid ""
+"This pass was cancelled on the Passes screen. Press Reset there to issue it "
+"again."
+msgstr "このパスは「パス」画面でキャンセルされました。再度発行するには、そこで「リセット」を押してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:677
+msgid "Pass restoration failed; press Create to retry this line."
+msgstr "パスの復元に失敗しました。この行を再試行するには「作成」を押してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:690
+msgid ""
+"Pass usage reset failed after the pass was restored; it is no longer "
+"cancelled, so pressing Create again will not repeat this step. Clear its "
+"check-in history manually if needed."
+msgstr ""
+"パスが復元された後、パス使用状況のリセットに失敗しました。パスはキャンセルされていないため、再度「作成」を押してもこの手順は繰り返されません。必要に応じて、チェックイン履歴を手動でクリアしてください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:696
+msgid ""
+"Guest pass usage reset failed after the pass was restored; it is no longer "
+"cancelled, so pressing Create again will not repeat this step. Clear its "
+"check-in history manually if needed."
+msgstr ""
+"ゲストパスの使用状況リセットは、パスが復元された後に失敗しました。パスはキャンセルされていないため、再度「作成」を押してもこの手順は繰り返されません。必要に応じて、チェックイン履歴を手動で削除してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:707
+msgid "Pass restoration is incomplete; press Create to retry this line."
+msgstr "パスの復元が完了していません。「作成」を押してこの行を再試行してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:713
+msgid "Guest pass verification failed; press Create to retry this line."
+msgstr "ゲストパスの認証に失敗しました。「作成」を押して、この行を再試行してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:718
+msgid "Guest pass QR generation failed; press Create to retry this line."
+msgstr "ゲストパスのQRコード生成に失敗しました。「作成」を押して再試行してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:723
+#: inc/pass-wc-product/class--pass-wc-product.php:805
+msgid "Pass metadata could not be saved; press Create to retry this line."
+msgstr "パスのメタデータを保存できませんでした。「作成」を押してこの行を再試行してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:735
+msgid "Could not create a customer account for the gifted pass recipient"
+msgstr "ギフトパスの受取人用の顧客アカウントを作成できませんでした"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:745
+msgid ""
+"Gift recipient account state could not be saved; press Create to retry."
+msgstr "ギフト受取人のアカウント状態を保存できませんでした。「作成」を押して再試行してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:790
+msgid ""
+"The pass could not be written to the database - nothing was issued for this "
+"line"
+msgstr "パスをデータベースに書き込むことができませんでした - この行には何も発行されていません"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:802
+msgid "Pass QR or row verification failed; press Create to retry this line."
+msgstr "QRコード認証または行認証に失敗しました。「作成」を押してこの行を再試行してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:815
+msgid "Pass('s) for order line created"
+msgstr "注文明細行のパスが作成されました"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:816
+msgid "Pass issued; gift notification is queued for retry"
+msgstr "パスが発行されました。ギフト通知は再試行待ちです。"
+
+#. translators: 1: pass id, 2: recipient email address.
+#: inc/pass-wc-product/class--pass-wc-product.php:938
+#, php-format
+msgid ""
+"The gift email for pass %1$s could not be sent to %2$s after 5 retries. "
+"Resend it from the Passes screen."
+msgstr "パス%1$sのギフトメールは、5回の再試行後も%2$sに送信できませんでした。パス画面から再送信してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:984
+msgid "Passes could not be loaded for cancellation."
+msgstr "キャンセル用のパスを読み込むことができませんでした。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:989
+msgid "Pass for this order line already seems to be cancelled"
+msgstr "この注文明細のパスは既にキャンセルされているようです。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1008
+msgid "Guest passes could not be loaded for cancellation."
+msgstr "キャンセル用のゲストパスを読み込むことができませんでした。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1015
+msgid "Pass cancellation could not be saved. Retry this line."
+msgstr "パスのキャンセルを保存できませんでした。もう一度この行を試してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1023
+msgid "Pass check-ins could not be cancelled. Retry this line."
+msgstr "パスのチェックインはキャンセルできませんでした。もう一度この回線をお試しください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1030
+msgid "Guest pass check-ins could not be cancelled. Retry this line."
+msgstr "ゲストパスでのチェックインはキャンセルできませんでした。もう一度この回線をお試しください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1040
+msgid "cancelled from order"
+msgstr "注文からキャンセルされました"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1047
+msgid "All related passes have been cancelled"
+msgstr "関連するすべてのパスはキャンセルされました"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1048
+msgid "Pass was already cancelled"
+msgstr "パスは既にキャンセルされています"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1182
+#: inc/ticket-wc-product/class--ticket-wc-product.php:272
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2555
+msgid "This product is not available for purchase right now."
+msgstr "この商品は現在ご購入いただけません。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1190
+msgid "Please enter a name for every person on this pass."
+msgstr "このパスに登録する全員の名前を入力してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1197
+msgid "Please enter a first and last name for every person on this pass."
+msgstr "このパスに登録する全員の氏名（姓と名）を入力してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1202
+msgid ""
+"Please enter a valid email address for every person you chose to email."
+msgstr "メール送信先として選択した各人について、有効なメールアドレスを入力してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1213
+#: inc/ticket-wc-product/class--ticket-wc-product.php:282
+msgid "Please pick a start date before adding this to the cart."
+msgstr "カートに追加する前に、開始日を選択してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1219
+msgid "Please pick a date within the dates offered for this pass."
+msgstr "このパスで利用可能な期間の中から、ご希望の日付をお選びください。"
+
+#. translators: %s: product name
+#: inc/pass-wc-product/class--pass-wc-product.php:1281
+#: inc/ticket-wc-product/class--ticket-wc-product.php:350
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2444
+#, php-format
+msgid "%s is no longer on sale. Remove it from the cart to continue."
+msgstr "%sは販売終了しました。カートから削除して続行してください。"
+
+#. translators: %s: product name
+#: inc/pass-wc-product/class--pass-wc-product.php:1289
+#: inc/ticket-wc-product/class--ticket-wc-product.php:358
+#, php-format
+msgid ""
+"The start date picked for %s is no longer available. Remove it from the cart"
+" and pick another date."
+msgstr "%sに選択された開始日は利用できなくなりました。カートから削除して、別の日付を選択してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1374
+msgid "Name"
+msgstr "名前"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1460
+msgid "Select a Start Date"
+msgstr "開始日を選択してください"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1461
+msgid "Pick the date this pass should be valid from."
+msgstr "このパスの有効開始日を選択してください。"
+
+#. translators: %d: number of people on the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1467
+#, php-format
+msgid "%d person"
+msgstr "%d人"
+
+#. translators: %d: number of people on the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1467
+#, php-format
+msgid "%d people"
+msgstr "%d人"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1475
+msgid "One fewer person"
+msgstr "1人減"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1477
+msgid "One more person"
+msgstr "もう一人"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1490
+msgid "Email this person their own pass"
+msgstr "この人に自分のパスをメールで送る"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1493
+msgid "Enter a first and last name."
+msgstr "氏名（姓と名）を入力してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1495
+msgid "Email address"
+msgstr "電子メールアドレス"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1496
+msgid "Enter a valid email address."
+msgstr "有効なメールアドレスを入力してください。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1497
+msgid "They get their own copy of the pass at this address."
+msgstr "彼らはこの住所でパスのコピーを受け取ります。"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1501
+msgid "+ Add another person"
+msgstr "+ 他のユーザーを追加する"
+
+#. translators: 1: number of people named so far, 2: total number of people on
+#. the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1506
+#, php-format
+msgid "%1$s of %2$s named"
+msgstr "%1$sのうち%2$sが名前付き"
+
+#: inc/privacy/class--privacy.php:55 inc/privacy/class--privacy.php:68
+#: inc/privacy/class--privacy.php:164
+msgid "Tickets and passes"
+msgstr "チケットとパス"
+
+#: inc/privacy/class--privacy.php:86
+msgid ""
+"When you buy a ticket or pass we store it with your account or order: its "
+"validity dates, the order it came from and the times it was checked in at "
+"the entrance."
+msgstr ""
+"チケットやパスをご購入いただくと、有効期限、購入元の注文、入場口でのチェックイン日時などの情報がお客様のアカウントまたは注文情報に保存されます。"
+
+#: inc/privacy/class--privacy.php:87
+msgid ""
+"A pass also stores the holder's first and last name, and a photo if the "
+"holder uploads one, so staff can confirm who is using it."
+msgstr "パスには、所有者の氏名（姓と名）と、所有者がアップロードした場合は写真も保存されるため、スタッフは誰が使用しているかを確認できます。"
+
+#: inc/privacy/class--privacy.php:88
+msgid ""
+"When a pass is bought as a gift, the recipient's email address is used to "
+"create a customer account for them, and the pass is sent to that address."
+msgstr "パスがギフトとして購入された場合、受取人のメールアドレスを使用して顧客アカウントが作成され、そのアドレスにパスが送信されます。"
+
+#: inc/privacy/class--privacy.php:89
+msgid ""
+"On an erasure request the holder name and photo are removed and the ticket "
+"or pass is detached from the account. Tickets and passes for events that "
+"have not happened yet are kept until they have."
+msgstr ""
+"削除依頼があった場合、所有者名と写真が削除され、チケットまたはパスはアカウントから切り離されます。まだ開催されていないイベントのチケットおよびパスは、イベントが終了するまで保管されます。"
+
+#: inc/privacy/class--privacy.php:113
+msgid ""
+"Your tickets and passes could not be exported because of a database error. "
+"Try again."
+msgstr "データベースエラーのため、チケットとパスをエクスポートできませんでした。もう一度お試しください。"
+
+#: inc/privacy/class--privacy.php:158
+msgid "Holder photo"
+msgstr "ホルダー写真"
+
+#: inc/privacy/class--privacy.php:158
+msgid "Yes"
+msgstr "はい"
+
+#: inc/privacy/class--privacy.php:158
+msgid "No"
+msgstr "いいえ"
+
+#: inc/privacy/class--privacy.php:197 inc/privacy/class--privacy.php:242
+msgid ""
+"A ticket or pass could not be checked because of a database error. Run the "
+"erasure again."
+msgstr "データベースエラーのため、チケットまたはパスを確認できませんでした。再度消去処理を実行してください。"
+
+#: inc/privacy/class--privacy.php:221
+msgid ""
+"A ticket or pass could not be anonymised because of a database error. Run "
+"the erasure again."
+msgstr "データベースエラーのため、チケットまたはパスの匿名化ができませんでした。再度消去処理を実行してください。"
+
+#. translators: %d: number of tickets and passes kept
+#: inc/privacy/class--privacy.php:251
+#, php-format
+msgid ""
+"%d ticket or pass for an upcoming event was kept so it can still be used. "
+"Erase again after the event."
+msgid_plural ""
+"%d tickets or passes for upcoming events were kept so they can still be "
+"used. Erase again after the events."
+msgstr[0] "今後のイベントのチケットまたはパス%d件は、引き続き使用できるよう保持されました。イベント終了後に再度消去してください。"
+
+#: inc/product-type/class--product-type.php:195
+msgid "Could not find the nano id"
+msgstr "nano IDが見つかりませんでした"
+
+#: inc/product-type/class--product-type.php:202
+msgid "Could not find the item with the given nano id"
+msgstr "指定されたナノIDを持つアイテムが見つかりませんでした"
+
+#: inc/product-type/class--product-type.php:208
+msgid "You are not permitted to do this action"
+msgstr "この行為は許可されていません"
+
+#: inc/product-type/class--product-type.php:215
+msgid "Could not check in"
+msgstr "チェックインできませんでした"
+
+#: inc/product-type/class--product-type.php:222
+msgid "Successfully checked in"
+msgstr "チェックインに成功しました"
+
+#: inc/product-type/class--product-type.php:276
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:585
+msgid "Product Note"
+msgstr "製品に関する注意事項"
+
+#: inc/product-type/class--product-type.php:277
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:586
+msgid "Max 350 characters"
+msgstr "最大350文字"
+
+#: inc/product-type/class--product-type.php:284
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:593
+msgid "Note"
+msgstr "注記"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:287
+#, php-format
+msgid ""
+"Shown on the %s PDF, in the customer emails, on the order view and in My "
+"Account."
+msgstr "%s PDF、顧客メール、注文表示画面、およびマイアカウントに表示されます。"
+
+#: inc/product-type/class--product-type.php:298
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:619
+msgid "Access & Usage"
+msgstr "アクセスと利用"
+
+#: inc/product-type/class--product-type.php:304
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:626
+msgid "Max Uses"
+msgstr "最大使用回数"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:308
+#, php-format
+msgid ""
+"The maximum number of times a %s can be checked in before further check-ins "
+"are rejected."
+msgstr "%sがチェックインできる最大回数。この回数を超えると、それ以上のチェックインは拒否されます。"
+
+#: inc/product-type/class--product-type.php:313
+#: inc/product-type/class--product-type.php:378
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:640
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:758
+msgid "Show On Product Page"
+msgstr "商品ページに表示"
+
+#: inc/product-type/class--product-type.php:314
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:641
+msgid ""
+"Enable this to list the maximum number of uses in the details table on the "
+"product page."
+msgstr "これを有効にすると、商品ページの詳細表に最大使用回数が表示されます。"
+
+#: inc/product-type/class--product-type.php:324
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:672
+msgid "Check-in Rules"
+msgstr "チェックイン規則"
+
+#: inc/product-type/class--product-type.php:330
+msgid "Checkin Cooldown"
+msgstr "チェックインのクールダウン"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:332
+#, php-format
+msgid ""
+"The minimum time required between check-ins on a %s that allows multiple "
+"uses."
+msgstr "複数回の利用が可能な%sにおけるチェックイン間の最短時間。"
+
+#: inc/product-type/class--product-type.php:349
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:722
+msgid "Sales Window"
+msgstr "販売期間"
+
+#: inc/product-type/class--product-type.php:355
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:728
+msgid "Sales Timespan"
+msgstr "販売期間"
+
+#: inc/product-type/class--product-type.php:356
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:729
+msgid ""
+"Enable this to restrict purchasing to a specific date range - the product "
+"can only be bought while today's date falls within it."
+msgstr "これを有効にすると、購入できる期間を特定の日付範囲に制限できます。つまり、今日の日付がその期間内に含まれる場合にのみ、商品を購入できます。"
+
+#: inc/product-type/class--product-type.php:361
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:736
+msgid "Sales Timespan, Start Date"
+msgstr "販売期間、開始日"
+
+#: inc/product-type/class--product-type.php:362
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:737
+msgid "The date from which this product can be purchased."
+msgstr "この製品が購入可能になる日付。"
+
+#: inc/product-type/class--product-type.php:369
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:747
+msgid "Sales Timespan, End Date"
+msgstr "販売期間、終了日"
+
+#: inc/product-type/class--product-type.php:370
+msgid "The last date on which this product can be purchased."
+msgstr "この製品を購入できる最終日。"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:380
+#, php-format
+msgid ""
+"Enable this to list the dates between which the %s can be bought in the "
+"details table on the product page."
+msgstr "これを有効にすると、商品ページの詳細表に、 %sを購入できる期間が表示されます。"
+
+#: inc/product-type/class--product-type.php:404
+msgid "Validity Window"
+msgstr "有効期間"
+
+#: inc/product-type/class--product-type.php:410
+#: inc/product-type/class--product-type.php:417
+msgid "Predefined Start Date"
+msgstr "事前定義された開始日"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:412
+#, php-format
+msgid ""
+"Enable this to make the %s valid from a fixed date, instead of the validity "
+"period starting the moment it is purchased."
+msgstr "これを有効にすると、 %s有効期間が購入時点から始まるのではなく、固定された日付から開始されます。"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:419
+#, php-format
+msgid ""
+"The fixed date the %s becomes valid from, regardless of when it was "
+"purchased."
+msgstr "%sが有効になる固定の日付。購入時期に関わらず有効になります。"
+
+#: inc/product-type/class--product-type.php:428
+msgid "Customer Selected Start Date"
+msgstr "お客様が選択した開始日"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:430
+#, php-format
+msgid ""
+"Enable this to let the customer pick the date the %s is valid from, on the "
+"product page. Cannot be combined with a predefined start date."
+msgstr "これを有効にすると、商品ページで顧客が%sの有効開始日を選択できるようになります。事前定義された開始日と組み合わせることはできません。"
+
+#: inc/product-type/class--product-type.php:435
+msgid "Selectable From"
+msgstr "選択可能"
+
+#: inc/product-type/class--product-type.php:436
+msgid "The earliest date the customer can pick on the product page."
+msgstr "お客様が商品ページで選択できる最短の日付。"
+
+#: inc/product-type/class--product-type.php:444
+msgid "Selectable To"
+msgstr "選択可能"
+
+#: inc/product-type/class--product-type.php:445
+msgid "The latest date the customer can pick on the product page."
+msgstr "お客様が商品ページで選択できる最終日付。"
+
+#: inc/product-type/class--product-type.php:453
+msgid "Valid Duration"
+msgstr "有効期間"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:455
+#, php-format
+msgid "How long a %s is valid, from the point of purchase."
+msgstr "%sは購入時点からどのくらいの期間有効ですか。"
+
+#: inc/product-type/class--product-type.php:460
+msgid "Show Date On Product Page"
+msgstr "商品ページに日付を表示する"
+
+#: inc/product-type/class--product-type.php:461
+msgid ""
+"Enable this to list the predefined date in the details table on the product "
+"page."
+msgstr "これを有効にすると、商品ページの詳細表に、あらかじめ定義された日付が表示されます。"
+
+#: inc/product-type/class--product-type.php:467
+msgid "Show Valid from On Product Page"
+msgstr "商品ページで有効性を表示する"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:469
+#, php-format
+msgid ""
+"Enable this to list the date the %s becomes valid in the details table on "
+"the product page."
+msgstr "これを有効にすると、商品ページの詳細表に%sが有効になる日付が表示されます。"
+
+#: inc/product-type/class--product-type.php:475
+msgid "Show Valid to On Product Page"
+msgstr "商品ページに有効性を表示する"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:477
+#, php-format
+msgid ""
+"Enable this to list the date the %s expires in the details table on the "
+"product page."
+msgstr "これを有効にすると、商品ページの詳細表に%sの有効期限が表示されます。"
+
+#: inc/product-type/class--product-type.php:506
+msgid "Enter a positive validity duration."
+msgstr "有効期間を正の値で入力してください。"
+
+#: inc/product-type/class--product-type.php:515
+msgid "Product note could not be saved. Retry."
+msgstr "製品メモを保存できませんでした。もう一度お試しください。"
+
+#: inc/product-type/class--product-type.php:528
+msgid "Product setting could not be saved. Retry."
+msgstr "製品設定を保存できませんでした。もう一度お試しください。"
+
+#: inc/product-type/class--product-type.php:551
+msgid "Choose a valid predefined start date."
+msgstr "有効な事前定義済みの開始日を選択してください。"
+
+#: inc/product-type/class--product-type.php:558
+msgid "Predefined start date could not be saved. Retry."
+msgstr "事前に設定した開始日を保存できませんでした。もう一度お試しください。"
+
+#: inc/product-type/class--product-type.php:599
+#: inc/product-type/class--product-type.php:847
+msgid "Order could not be found."
+msgstr "注文が見つかりませんでした。"
+
+#. translators: %d: order line id.
+#: inc/product-type/class--product-type.php:637
+#, php-format
+msgid ""
+"Nothing was issued for line #%d - it is being issued in another request. "
+"Press Create to retry."
+msgstr "行番号%dに対しては何も発行されませんでした。別のリクエストで発行されます。「作成」を押して再試行してください。"
+
+#: inc/product-type/class--product-type.php:731
+msgid "Issued codes could not be loaded for this line."
+msgstr "この行に対して発行されたコードを読み込むことができませんでした。"
+
+#. translators: %s: ticket or pass id.
+#: inc/product-type/class--product-type.php:740
+#, php-format
+msgid "Refund could not revoke code %s; retry this line."
+msgstr "払い戻しコード%sを取り消すことができませんでした。この行を再試行してください。"
+
+#. translators: %s: ticket or pass id.
+#: inc/product-type/class--product-type.php:743
+#, php-format
+msgid "Refund could not update check-ins for code %s; retry this line."
+msgstr "コード%sのチェックイン情報を更新できませんでした。この行を再試行してください。"
+
+#: inc/product-type/class--product-type.php:756
+msgid "Refund noted; issued codes already match the remaining quantity"
+msgstr "返金処理完了。発行済みコードは既に残数量と一致しています。"
+
+#: inc/product-type/class--product-type.php:766
+msgid "Refund changed codes but line metadata could not be saved. Retry."
+msgstr "払い戻しコードを変更しましたが、明細行のメタデータを保存できませんでした。もう一度お試しください。"
+
+#. translators: 1: number of codes revoked, 2: their ids.
+#: inc/product-type/class--product-type.php:770
+#, php-format
+msgid "Refund: %1$d code(s) revoked (%2$s); the rest stay valid"
+msgstr "返金: %1$d個のコードが取り消されました (%2$s); 残りは有効です"
+
+#. translators: %d: order line id.
+#: inc/product-type/class--product-type.php:810
+#, php-format
+msgid ""
+"Nothing was changed on line #%d - it is being issued or cancelled in another"
+" request. Try again in a moment."
+msgstr "行番号%dに変更はありません。別のリクエストで発行またはキャンセルされています。しばらくしてからもう一度お試しください。"
+
+#: inc/product-type/class--product-type.php:864
+msgid "This line is busy; retry cancellation."
+msgstr "回線が混み合っています。キャンセルを再度お試しください。"
+
+#: inc/qr-redraw/class--qr-redraw.php:426
+msgid "Unknown product or QR type"
+msgstr "不明な製品またはQRコードの種類"
+
+#: inc/qr-redraw/class--qr-redraw.php:446
+msgid "There are no issued codes to redraw for this product."
+msgstr "この製品には、再描画するための発行済みコードはありません。"
+
+#: inc/scanner/class--scanner.php:185
+msgid ""
+"Your account is not allowed to check people in. Ask an administrator for the"
+" Scanner role."
+msgstr "あなたのアカウントではチェックインを行うことができません。管理者にスキャナーの役割を依頼してください。"
+
+#: inc/scanner/class--scanner.php:186
+msgid "Log in as someone else"
+msgstr "他のユーザーとしてログインする"
+
+#: inc/scanner/class--scanner.php:237
+msgid "Ticket valid and checked in"
+msgstr "チケットは有効でチェックイン済みです"
+
+#: inc/scanner/class--scanner.php:238
+msgid "Pass successfully checked in"
+msgstr "パスのチェックインに成功しました"
+
+#: inc/scanner/class--scanner.php:239
+msgid "Already checked in"
+msgstr "既にチェックイン済み"
+
+#: inc/scanner/class--scanner.php:240
+msgid "Ticket not found"
+msgstr "チケットが見つかりません"
+
+#: inc/scanner/class--scanner.php:241
+msgid "Not valid for today"
+msgstr "本日は無効です"
+
+#: inc/scanner/class--scanner.php:244 inc/scanner/class--scanner.php:310
+msgid "Starting camera..."
+msgstr "カメラを起動します..."
+
+#: inc/scanner/class--scanner.php:245
+msgid "Point the camera at a QR code"
+msgstr "カメラをQRコードに向けてください"
+
+#: inc/scanner/class--scanner.php:246
+msgid "Code ready - tap Check In"
+msgstr "コードの準備ができました - 「チェックイン」をタップしてください"
+
+#: inc/scanner/class--scanner.php:247
+msgid "Checking in..."
+msgstr "チェックイン中..."
+
+#: inc/scanner/class--scanner.php:248
+msgid "No camera found - tap Check In to see a sample result"
+msgstr "カメラが見つかりませんでした - サンプル結果を表示するには「チェックイン」をタップしてください"
+
+#: inc/scanner/class--scanner.php:249
+msgid "That QR code is not a ticket from this site."
+msgstr "そのQRコードは、このサイトのチケットではありません。"
+
+#: inc/scanner/class--scanner.php:250
+msgid "No connection to the site. Check the signal and try again."
+msgstr "サイトに接続できません。電波状況を確認して、もう一度お試しください。"
+
+#: inc/scanner/class--scanner.php:251
+msgid "No check-ins yet"
+msgstr "まだチェックインはありません"
+
+#: inc/scanner/class--scanner.php:252
+msgid "Could not load history. Tap to try again."
+msgstr "履歴を読み込めませんでした。タップしてもう一度お試しください。"
+
+#: inc/scanner/class--scanner.php:253
+msgid "Session expired - reload this page"
+msgstr "セッションの有効期限が切れました - このページを再読み込みしてください"
+
+#: inc/scanner/class--scanner.php:254
+msgid "That is not a ticket code or check-in link from this site."
+msgstr "これは当サイトからのチケットコードやチェックインリンクではありません。"
+
+#: inc/scanner/class--scanner.php:259
+msgid "Just now"
+msgstr "ちょうど今"
+
+#. translators: %d: number of minutes since the check-in, e.g. "5m ago".
+#: inc/scanner/class--scanner.php:261
+#, php-format
+msgid "%dm ago"
+msgstr "%d分前"
+
+#. translators: %d: number of hours since the check-in, e.g. "3h ago".
+#: inc/scanner/class--scanner.php:263
+#, php-format
+msgid "%dh ago"
+msgstr "%d時間前"
+
+#. translators: %d: number of days since the check-in, e.g. "2d ago".
+#: inc/scanner/class--scanner.php:265
+#, php-format
+msgid "%dd ago"
+msgstr "%d日前"
+
+#: inc/scanner/class--scanner.php:267
+msgid "Yesterday"
+msgstr "昨日"
+
+#: inc/scanner/class--scanner.php:295
+msgid "Check-in scanner"
+msgstr "チェックインスキャナー"
+
+#: inc/scanner/class--scanner.php:304 inc/scanner/class--scanner.php:328
+msgid "Menu"
+msgstr "メニュー"
+
+#: inc/scanner/class--scanner.php:311 inc/scanner/class--scanner.php:352
+msgid "Check In"
+msgstr "チェックイン"
+
+#: inc/scanner/class--scanner.php:316
+msgid "Toggle flashlight"
+msgstr "懐中電灯の切り替え"
+
+#: inc/scanner/class--scanner.php:343
+msgid "History"
+msgstr "歴史"
+
+#: inc/scanner/class--scanner.php:349
+msgid "Enter a code by hand"
+msgstr "コードを手動で入力してください"
+
+#: inc/scanner/class--scanner.php:351
+msgid "Ticket code or link"
+msgstr "チケットコードまたはリンク"
+
+#: inc/scanner/class--scanner.php:362
+msgid "Log out"
+msgstr "ログアウト"
+
+#: inc/scanner/class--scanner.php:370
+msgid "Back"
+msgstr "戻る"
+
+#: inc/scanner/class--scanner.php:371
+msgid "Check-in history"
+msgstr "チェックイン履歴"
+
+#: inc/scanner/class--scanner.php:372
+msgid "Refresh history"
+msgstr "履歴を更新"
+
+#: inc/settings/class--settings-tab.php:162
+msgid "The settings could not be saved. Please try again."
+msgstr "設定を保存できませんでした。もう一度お試しください。"
+
+#: inc/settings/class--settings-tab.php:163
+msgid "Settings saved."
+msgstr "設定が保存されました。"
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:334
+#, php-format
+msgid "Pick %s"
+msgstr "%sを選択してください"
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:335
+#, php-format
+msgid "%s as a hex value"
+msgstr "%s 16進数で表す"
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:336
+msgid "Use default color"
+msgstr "デフォルトの色を使用する"
+
+#: inc/settings/class--settings-tab.php:407
+msgid "Light theme"
+msgstr "ライトテーマ"
+
+#: inc/settings/class--settings-tab.php:408
+msgid "Dark theme"
+msgstr "ダークテーマ"
+
+#: inc/settings/class--settings-tab.php:416
+msgid ""
+"Everything around the card - the page background, the price and the Add to "
+"cart button - belongs to your theme, not to these settings."
+msgstr "カード周辺のすべて（ページの背景、価格、カートに追加ボタンなど）は、これらの設定ではなく、テーマに属します。"
+
+#: inc/settings/class--settings-tab.php:429
+msgid "MO"
+msgstr "MO"
+
+#: inc/settings/class--settings-tab.php:429
+msgid "TU"
+msgstr "TU"
+
+#: inc/settings/class--settings-tab.php:430
+msgid "WE"
+msgstr "私たちは"
+
+#: inc/settings/class--settings-tab.php:430
+msgid "TH"
+msgstr "TH"
+
+#: inc/settings/class--settings-tab.php:431
+msgid "FR"
+msgstr "FR"
+
+#: inc/settings/class--settings-tab.php:431
+msgid "SA"
+msgstr "SA"
+
+#: inc/settings/class--settings-tab.php:432
+msgid "SU"
+msgstr "SU"
+
+#: inc/settings/class--settings-tab.php:440
+msgid "Add a name for each person this pass covers."
+msgstr "このパスが適用される各人の名前を記入してください。"
+
+#: inc/settings/class--settings-tab.php:442
+msgid "2 people"
+msgstr "2人"
+
+#: inc/settings/class--settings-tab.php:446
+msgid "Alex Rivera"
+msgstr "アレックス・リベラ"
+
+#: inc/settings/class--settings-tab.php:452
+msgid "1 of 2 named"
+msgstr "2人中1人が名前を挙げた"
+
+#: inc/settings/class--settings-tab.php:457
+msgid "12-09-2026"
+msgstr "2026年12月9日"
+
+#: inc/settings/class--settings-tab.php:464
+#: inc/ticket-wc-product/class--ticket-wc-product.php:244
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1572
+msgid "Select a Date"
+msgstr "日付を選択してください"
+
+#: inc/settings/class--settings-tab.php:467
+msgid "12 Sep"
+msgstr "9月12日"
+
+#: inc/settings/class--settings-tab.php:467
+msgid "2 tickets"
+msgstr "チケット2枚"
+
+#: inc/settings/class--settings-tab.php:469
+msgid "September, 2026"
+msgstr "2026年9月"
+
+#: inc/settings/class--settings-tab.php:479
+msgid "8 left"
+msgstr "残り8個"
+
+#: inc/settings/class--settings-tab.php:480
+msgid "2 left"
+msgstr "残り2点"
+
+#: inc/settings/class--settings-tab.php:482
+msgid "Valid from 12 September 2026"
+msgstr "2026年9月12日から有効"
+
+#: inc/settings/class--settings.php:30
+msgid "Settings"
+msgstr "設定"
+
+#: inc/settings/class--settings.php:113
+msgid "Choose one of the listed date formats."
+msgstr "表示されている日付形式の中から1つを選択してください。"
+
+#: inc/settings/class--settings.php:120
+msgid "General settings have successfully been updated"
+msgstr "一般設定が正常に更新されました"
+
+#: inc/settings/setting-pages/page-content.php:25
+msgid "General settings for the Tickets & Passes plugin."
+msgstr "チケット＆パスプラグインの一般設定。"
+
+#: inc/settings/setting-pages/page-content.php:26
+msgid "These apply across your whole store."
+msgstr "これらは店舗全体に適用されます。"
+
+#: inc/settings/setting-pages/page-content.php:32
+msgid "Display Date Format"
+msgstr "日付の表示形式"
+
+#: inc/settings/setting-pages/page-content.php:32
+msgid ""
+"Controls how dates and times are displayed across the plugin's dashboards "
+"and customer-facing pages."
+msgstr "プラグインのダッシュボードおよび顧客向けページ全体で、日付と時刻の表示方法を制御します。"
+
+#: inc/settings/setting-pages/page-content.php:57
+msgid "Enable Analytics Dashboard"
+msgstr "アナリティクスダッシュボードを有効にする"
+
+#: inc/settings/setting-pages/page-content.php:57
+msgid ""
+"Adds a dashboard showing check-in and sales statistics for tickets, timeslot"
+" tickets and passes."
+msgstr "チケット、タイムスロットチケット、パスのチェックイン状況と販売統計を表示するダッシュボードを追加します。"
+
+#: inc/settings/setting-pages/page-content.php:78
+msgid "Private file protection"
+msgstr "プライベートファイル保護"
+
+#: inc/settings/setting-pages/page-content.php:84
+msgid ""
+"Nothing to do. Your server reads .htaccess, and the plugin writes one into "
+"its upload folder that denies direct access."
+msgstr ""
+"特に何もする必要はありません。サーバーは.htaccessファイルを読み込み、プラグインはアップロードフォルダに直接アクセスを拒否する.htaccessファイルを書き込みます。"
+
+#: inc/settings/setting-pages/page-content.php:90
+msgid ""
+"Your ticket QR codes, PDFs and pass photos are already private: they are "
+"served through the plugin, which checks on every request that the caller is "
+"allowed to see them, and they live in a folder with a random name. "
+"Everything works as it is."
+msgstr ""
+"チケットのQRコード、PDFファイル、パスの写真は既に非公開になっています。これらはプラグインを通じて配信され、リクエストごとに呼び出し元が閲覧権限を持っているかどうかが確認され、ランダムな名前のフォルダに保存されます。現状のままで問題ありません。"
+
+#: inc/settings/setting-pages/page-content.php:96
+msgid ""
+"This server did not identify itself, so one of the two rules below may "
+"apply. Apache and LiteSpeed need nothing - they read the .htaccess the "
+"plugin already writes."
+msgstr ""
+"このサーバーは自身を識別しなかったため、以下の2つのルールのいずれかが適用される場合があります。ApacheとLiteSpeedは何も必要ありません。プラグインが既に書き込んだ.htaccessファイルを読み取ります。"
+
+#. translators: 1: server name, e.g. nginx. 2: config file name, e.g.
+#. nginx.conf.
+#: inc/settings/setting-pages/page-content.php:102
+#, php-format
+msgid ""
+"%1$s ignores .htaccess files, so if you want a second lock on the door, add "
+"this to %2$s and reload the server. Click the box to select it."
+msgstr ""
+"%1$s .htaccess "
+"ファイルを無視します。ドアに二重ロックが必要な場合は、これを%2$sに追加してサーバーを再起動してください。選択するにはボックスをクリックしてください。"
+
+#: inc/settings/setting-pages/page-content.php:129
+msgid ""
+"It blocks direct links to the plugin's upload folder only - not the rest of "
+"your media library, and not the plugin's own file route, which is what the "
+"links in your customers' emails use."
+msgstr ""
+"この機能は、プラグインのアップロードフォルダへの直接リンクのみをブロックします。メディアライブラリの残りの部分や、顧客からのメールに含まれるリンクが使用するプラグイン独自のファイルパスはブロックされません。"
+
+#: inc/ticket-dashboard/class--ticket-dashboard.php:64
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:65
+msgid "User ID"
+msgstr "ユーザーID"
+
+#: inc/ticket-dashboard/class--ticket-dashboard.php:65
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:67
+msgid "Ticket ID"
+msgstr "チケットID"
+
+#: inc/ticket-settings/class--ticket-settings.php:40
+#: inc/ticket-wc-product/class--ticket-wc-product.php:435
+msgid "Ticket Settings"
+msgstr "チケット設定"
+
+#: inc/ticket-settings/class--ticket-settings.php:41
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:20
+#: inc/ticket-wc-product/class--ticket-wc-product.php:236
+msgid "Pick the date this ticket should be valid from."
+msgstr "このチケットの有効開始日を選択してください。"
+
+#: inc/ticket-settings/class--ticket-settings.php:42
+msgid "Ticket settings have successfully been updated"
+msgstr "チケット設定が正常に更新されました"
+
+#: inc/ticket-settings/class--ticket-settings.php:43
+msgid "One of the ticket colors is not a valid HEX format color"
+msgstr "チケットの色の一つが有効なHEX形式の色ではありません"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:31
+msgid ""
+"Tickets are simple, non-timed entry products - one product, one QR code, no "
+"time slot attached."
+msgstr "チケットはシンプルな、時間指定のない入場商品です。商品1点につきQRコード1つ、時間帯は指定されていません。"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:39
+msgid "Enable Ticket Product"
+msgstr "チケット製品を有効にする"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:39
+msgid ""
+"Lets shop admins create simple, non-timed entry tickets as a WooCommerce "
+"product type."
+msgstr "ショップ管理者が、時間制限のないシンプルな入場券をWooCommerceの商品タイプとして作成できるようにしましょう。"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:48
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:45
+msgid "Date Picker Hint Text"
+msgstr "日付選択のヒントテキスト"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:48
+msgid ""
+"Shown to customers just above the calendar on the ticket product page, "
+"explaining what to do. Only visible when the ticket lets the customer choose"
+" a start date."
+msgstr "チケット商品ページのカレンダーのすぐ上に表示され、お客様への手順を説明します。チケットで開始日を選択できる場合にのみ表示されます。"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:55
+msgid ""
+"Used for the selected date in the calendar and the chosen date pill on the "
+"ticket product page, and for the card border and buttons on My Account -> "
+"Tickets."
+msgstr "カレンダーで選択された日付、チケット商品ページの選択日付ピル、および「マイアカウント」→「チケット」のカード枠とボタンに使用されます。"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:56
+msgid ""
+"Main text color used for the ticket details list and the calendar dates on "
+"the ticket product page."
+msgstr "チケット商品ページにおけるチケット詳細一覧とカレンダー日付に使用されるメインテキストカラー。"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:57
+msgid ""
+"Used for the card outlines and row separators on the ticket product page."
+msgstr "チケット商品ページのカードの枠線と行区切り線に使用されます。"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:58
+msgid ""
+"Background color of the ticket details card and the calendar on the ticket "
+"product page."
+msgstr "チケット商品ページ上のチケット詳細カードとカレンダーの背景色。"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:59
+msgid ""
+"Color of the hint text above the calendar, the detail labels and the "
+"validity summary on the ticket product page."
+msgstr "チケット商品ページ上のカレンダー上部のヒントテキスト、詳細ラベル、および有効期限概要の色。"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:60
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:57
+msgid "Day Name Color"
+msgstr "曜日名 色"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:60
+msgid ""
+"Color of the weekday header row (MO, TU, WE...) in the calendar on the "
+"ticket product page."
+msgstr "チケット商品ページのカレンダーにおける、曜日ヘッダー行（月、火、水…）の色。"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:61
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:58
+msgid "Month/Year Title Color"
+msgstr "月/年 タイトル 色"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:61
+msgid ""
+"Color of the calendar's month/year heading (e.g. \"August, 2026\") on the "
+"ticket product page."
+msgstr "チケット商品ページに表示されるカレンダーの月/年の見出しの色（例：「2026年8月」）。"
+
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:107
+msgid "The ticket could not be downloaded. Please try again."
+msgstr "チケットをダウンロードできませんでした。もう一度お試しください。"
+
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:285
+msgid "Failed to find ticket with the given ID"
+msgstr "指定されたIDのチケットが見つかりませんでした"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:65
+msgid "You don't have any tickets yet."
+msgstr "まだチケットをお持ちではありません。"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:67
+msgid "Browse tickets"
+msgstr "チケットを閲覧する"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:79
+msgid "No Variation Found"
+msgstr "バリエーションは見つかりませんでした"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:81
+msgid "No Price Found"
+msgstr "価格が見つかりませんでした"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:166
+msgid "Uses left"
+msgstr "左を使用する"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:203
+msgid "Ticket pages"
+msgstr "チケットページ"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:128
+msgid "Ticket Product"
+msgstr "チケット商品"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:288
+msgid "Please pick a date within the dates offered for this ticket."
+msgstr "このチケットで利用可能な日程の中から、ご希望の日付をお選びください。"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:440
+msgid "Ticket QR"
+msgstr "チケットQR"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:491
+msgid "ticket"
+msgstr "チケット"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:632
+msgid "is missing a max usage value"
+msgstr "最大使用量の値がありません"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:700
+msgid "Ticket restoration failed; press Create to retry this line."
+msgstr "チケットの復元に失敗しました。「作成」を押してこの行を再試行してください。"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:714
+msgid "Ticket quantity update failed; press Create to retry this line."
+msgstr "チケット数量の更新に失敗しました。「作成」ボタンを押して、この行を再試行してください。"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:758
+msgid "Ticket creation was incomplete; press Create to retry this line."
+msgstr "チケットの作成が完了しませんでした。「作成」ボタンを押して、この行を再試行してください。"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:772
+msgid "Ticket count is incomplete; press Create to retry this line."
+msgstr "チケットのカウントが完了していません。「作成」を押してこの行を再試行してください。"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:778
+msgid "Ticket QR generation failed; press Create to retry this line."
+msgstr "チケットのQRコード生成に失敗しました。「作成」を押して再試行してください。"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:791
+msgid "Ticket metadata could not be saved; press Create to retry this line."
+msgstr "チケットのメタデータを保存できませんでした。「作成」を押して、この行を再試行してください。"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:795
+msgid "Ticket for order line created"
+msgstr "注文明細のチケットが作成されました"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:830
+msgid "Tickets could not be loaded for cancellation."
+msgstr "キャンセル用のチケットを読み込むことができませんでした。"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:834
+msgid "Ticket for this order line already seems to be cancelled"
+msgstr "この注文明細のチケットは既にキャンセルされているようです。"
+
+#. translators: %s: ticket or pass id.
+#: inc/ticket-wc-product/class--ticket-wc-product.php:853
+#, php-format
+msgid "Ticket %s could not be cancelled. Retry this line."
+msgstr "チケット%sはキャンセルできませんでした。もう一度この行をお試しください。"
+
+#. translators: %s: ticket or pass id.
+#: inc/ticket-wc-product/class--ticket-wc-product.php:860
+#, php-format
+msgid "Ticket %s check-ins could not be cancelled. Retry this line."
+msgstr "チケット番号%sチェックインはキャンセルできませんでした。もう一度この行をお試しください。"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:869
+msgid "Ticket with ID"
+msgstr "身分証明書付きチケット"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:869
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2200
+msgid "cancelled"
+msgstr "キャンセル"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:876
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2221
+msgid "All related tickets have been cancelled"
+msgstr "関連するチケットはすべてキャンセルされました"
+
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:66
+msgid "Timeslot ID"
+msgstr "タイムスロットID"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:40
+msgid "Timeslot Ticket Settings"
+msgstr "タイムスロットチケット設定"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:41
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:17
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1541
+msgid "Pick an available date below, then choose a time."
+msgstr "下記から利用可能な日付を選択し、次に時間を選択してください。"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:42
+msgid "Timeslot Ticket settings have successfully been updated"
+msgstr "タイムスロットチケットの設定が正常に更新されました"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:43
+msgid "One of the timeslot ticket colors is not a valid HEX format color"
+msgstr "タイムスロットチケットの色の一つが有効なHEX形式の色ではありません"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:28
+msgid ""
+"Timeslot tickets are tied to a specific date and time slot, with a set "
+"capacity per slot."
+msgstr "タイムスロットチケットは特定の日時枠に紐づいており、各枠には定員が設定されています。"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:36
+msgid "Enable Timeslot Ticket Product"
+msgstr "タイムスロットチケット商品を有効にする"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:36
+msgid ""
+"Lets shop admins create tickets tied to a specific date and time slot, with "
+"a set capacity per slot."
+msgstr "ショップ管理者が、特定の日時枠に関連付けられたチケットを作成し、各枠ごとに定員を設定できるようにします。"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:45
+msgid ""
+"Shown to customers just above the calendar on the timeslot ticket product "
+"page, explaining what to do."
+msgstr "タイムスロットチケットの商品ページにあるカレンダーのすぐ上に表示され、顧客が何をすべきかを説明します。"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:52
+msgid ""
+"Used for the date picker and the selected/available time slot pills on the "
+"timeslot ticket product page."
+msgstr "タイムスロットチケット商品ページの日付選択機能と、選択済み/利用可能なタイムスロットを表示するボタンに使用されます。"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:53
+msgid ""
+"Main text color used for labels and time slot text on the timeslot ticket "
+"product page."
+msgstr "タイムスロットチケット商品ページにおけるラベルおよびタイムスロットテキストに使用されるメインテキストカラー。"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:54
+msgid ""
+"Used for the calendar and time slot pill borders on the timeslot ticket "
+"product page."
+msgstr "タイムスロットチケット商品ページのカレンダーとタイムスロットの枠線に使用されます。"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:55
+msgid ""
+"Background color of the calendar and the available time slot pills on the "
+"timeslot ticket product page."
+msgstr "タイムスロットチケット商品ページ上のカレンダーと利用可能なタイムスロットを示すピルの背景色。"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:56
+msgid ""
+"Color of the hint text shown above the calendar on the timeslot ticket "
+"product page."
+msgstr "タイムスロットチケット商品ページのカレンダーの上に表示されるヒントテキストの色。"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:57
+msgid ""
+"Color of the weekday header row (MO, TU, WE...) in the calendar on the "
+"timeslot ticket product page."
+msgstr "タイムスロットチケット商品ページのカレンダーにおける、曜日ヘッダー行（月、火、水…）の色。"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:58
+msgid ""
+"Color of the calendar's month/year heading (e.g. \"August, 2026\") on the "
+"timeslot ticket product page."
+msgstr "タイムスロットチケット商品ページにおけるカレンダーの月/年の見出しの色（例：「2026年8月」）。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:186
+msgid ""
+"Accepting, will also cancel the recurring timeslot and all its timeslots + "
+"cancel all the connected timeslot tickets"
+msgstr "承認すると、定期タイムスロットとそのすべてのタイムスロットがキャンセルされ、関連するすべてのタイムスロットチケットもキャンセルされます。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:187
+msgid ""
+"Accepting, will cancel the timeslot and also cancel all its connected "
+"tickets"
+msgstr "承諾すると、タイムスロットがキャンセルされ、関連するすべてのチケットもキャンセルされます。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:195
+msgid "On sale"
+msgstr "セール中"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:196
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1711
+msgid "Sold out"
+msgstr "完売"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:197
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:954
+msgid "Past"
+msgstr "過去"
+
+#. translators: %d: number of places still available.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:199
+#, php-format
+msgid "%d left"
+msgstr "残り%d"
+
+#. translators: %d: number of timeslots.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:201
+#, php-format
+msgid "%d timeslot"
+msgstr "%dタイムスロット"
+
+#. translators: %d: number of timeslots.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:203
+#, php-format
+msgid "%d timeslots"
+msgstr "%dタイムスロット"
+
+#. translators: %d: number of recurring rules.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:205
+#, php-format
+msgid "%d recurring timeslot"
+msgstr "%d繰り返しのタイムスロット"
+
+#. translators: %d: number of recurring rules.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:207
+#, php-format
+msgid "%d recurring timeslots"
+msgstr "%d繰り返しのタイムスロット"
+
+#. translators: %d: number of timeslots the current filter is hiding.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:210
+#, php-format
+msgid "%d hidden by filter"
+msgstr "%dフィルターにより非表示"
+
+#. translators: 1: "3 timeslots". 2: tickets sold that day. 3: total places
+#. that day.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:212
+#, php-format
+msgid "%1$s · %2$d of %3$d sold"
+msgstr "%1$s · %2$d %3$dが販売されました"
+
+#. translators: 1: tickets sold. 2: total places.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:214
+#, php-format
+msgid "%1$d of %2$d places sold"
+msgstr "%1$d / %2$d席が販売されました"
+
+#. translators: 1: weekday. 2: start time. 3: end time.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:216
+#, php-format
+msgid "Every %1$s, %2$s–%3$s"
+msgstr "%1$s %2$s %3$s"
+
+#. translators: 1: first week number. 2: last week number. 3: places per
+#. timeslot.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:218
+#, php-format
+msgid "· weeks %1$s–%2$s · %3$s places each"
+msgstr "・週%1$s – %2$s・各%3$s箇所"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:323
+msgid "Timeslot Settings"
+msgstr "タイムスロット設定"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:329
+msgid "Timeslot QR"
+msgstr "タイムスロットQR"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:431
+msgid "Places"
+msgstr "場所"
+
+#. translators: 1: number of places already sold. 2: input field holding the
+#. total number of places.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:449
+#, php-format
+msgid "%1$s of %2$s sold"
+msgstr "%1$s %2$sが販売されました"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:461
+msgid "See timeslot tickets"
+msgstr "タイムスロットチケットを見る"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:462
+msgid "Cancel timeslot"
+msgstr "キャンセルされたタイムスロット"
+
+#. translators: 1: how many timeslots the series has generated. 2: tickets
+#. sold across them. 3: total places across them.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:521
+#, php-format
+msgid "%1$d timeslot · %2$d of %3$d sold"
+msgid_plural "%1$d timeslots · %2$d of %3$d sold"
+msgstr[0] "%1$d件のタイムスロット · %3$d中%2$d販売済み"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:526
+msgid "Force create timeslots"
+msgstr "強制的にタイムスロットを作成する"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:527
+msgid "Cancel recurring timeslot"
+msgstr "定期的な時間帯をキャンセルする"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:527
+msgid "Cancel Series"
+msgstr "シリーズキャンセル"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:533
+msgid "Weekday"
+msgstr "平日"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:541
+msgid "Week Start"
+msgstr "週の始まり"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:545
+msgid "Week End"
+msgstr "週末"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:549
+msgid "Time Start"
+msgstr "開始時刻"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:553
+msgid "Time End"
+msgstr "タイムエンド"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:557
+msgid "Quantity"
+msgstr "量"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:595
+msgid ""
+"A short note shown on the ticket PDF, in the customer emails, on the order "
+"view and in My Account. Max 350 characters."
+msgstr "チケットのPDFファイル、顧客へのメール、注文明細、およびマイアカウントに表示される短いメモです。最大350文字。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:629
+msgid ""
+"The maximum number of times a timeslot ticket can be checked in before "
+"further check-ins are rejected."
+msgstr "タイムスロットチケットをチェックインできる最大回数。この回数を超えると、それ以上のチェックインは拒否されます。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:678
+msgid "Before Checkin Duration"
+msgstr "チェックイン前期間"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:679
+msgid "How long before the timeslot's start time a ticket can be checked in."
+msgstr "チケットは、時間帯の開始時刻の何時前からチェックインできますか？"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:685
+msgid "Timeslot Ticket Cooldown"
+msgstr "タイムスロットチケットのクールダウン"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:686
+msgid ""
+"The minimum time required between check-ins on a timeslot ticket that allows"
+" multiple uses."
+msgstr "複数回利用可能なタイムスロットチケットにおいて、チェックインとチェックインの間隔として必要な最短時間。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:748
+msgid "The date after which this product can no longer be purchased."
+msgstr "この製品が購入できなくなる日付。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:759
+msgid ""
+"Enable this to list the dates between which the ticket can be bought in the "
+"details table on the product page."
+msgstr "このオプションを有効にすると、商品ページの詳細表に、チケットを購入できる期間が表示されます。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:801
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:818
+msgid "Pending"
+msgstr "保留中"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:802
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:819
+msgid "On-Hold"
+msgstr "保留中"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:804
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:821
+msgid "Failed"
+msgstr "失敗した"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:805
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:822
+msgid "Checkout-draft"
+msgstr "チェックアウトドラフト"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:828
+msgid "Reservations"
+msgstr "予約"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:834
+msgid "Enable Timeslot Ticket Reservations"
+msgstr "時間帯別チケット予約を有効にする"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:835
+msgid ""
+"Enabling this will temporarily reserve a timeslot's available spot for a "
+"customer once added to their cart, so it can't be sold to someone else while"
+" they checkout."
+msgstr ""
+"これを有効にすると、顧客がカートに時間枠を追加した時点で、その時間枠の空き枠が一時的に確保され、顧客が決済手続きを行っている間に他の人に販売されることがなくなります。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:841
+msgid "Reservation Duration"
+msgstr "予約期間"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:842
+msgid ""
+"How long a timeslot stays reserved for a customer after being added to their"
+" cart."
+msgstr "顧客がカートに追加した後、その時間帯が顧客のために予約されたままになる期間。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:849
+msgid "Order Created, Reservation Duration Added"
+msgstr "注文が作成され、予約期間が追加されました。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:850
+msgid ""
+"Extra time added to the reservation once an order is created at checkout but"
+" not yet paid, to allow time to complete payment."
+msgstr ""
+"注文がチェックアウト時に作成されたものの、まだ支払いが完了していない場合、支払いを完了するための時間を確保するため、予約に余分な時間が追加されます。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:859
+msgid "Delete Reservation, WC Statuses"
+msgstr "予約、WCステータスの削除"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:860
+msgid ""
+"Which order statuses cause the reservation to be deleted once its "
+"reservation time has passed."
+msgstr "予約時間が経過した時点で、どの注文ステータスによって予約が削除されるのか。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:872
+msgid "Delete Orderline, WC Statuses"
+msgstr "注文明細、WCステータスの削除"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:873
+msgid ""
+"Which order statuses cause the timeslot ticket to be removed from the order "
+"once its reservation time has passed."
+msgstr "予約時間が経過した時点で、どの注文ステータスによってタイムスロットチケットが注文から削除されるのか。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:900
+msgid "Recurring"
+msgstr "繰り返し"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:906
+msgid "Enable Recurring Timeslot Tickets"
+msgstr "定期購入可能な時間帯チケットを有効にする"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:907
+msgid ""
+"Enabling this lets you define a weekly recurring pattern instead of adding "
+"individual timeslots one by one - future timeslots are then generated "
+"automatically from that pattern."
+msgstr ""
+"これを有効にすると、個々のタイムスロットを一つずつ追加する代わりに、週ごとの繰り返しパターンを定義できるようになります。そうすれば、今後のタイムスロットはそのパターンに基づいて自動的に生成されます。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:914
+msgid "Recurring Future"
+msgstr "繰り返し発生する未来"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:916
+msgid ""
+"How many weeks ahead of today timeslots should automatically be generated "
+"for."
+msgstr "今日から何週間先の時間帯を自動的に生成する必要がありますか。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:940
+msgid "Timeslots"
+msgstr "時間帯"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:942
+msgid "Add Timeslot"
+msgstr "タイムスロットを追加"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:943
+msgid "Add Recurring Timeslot"
+msgstr "定期的な時間帯を追加する"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:955
+msgid "Upcoming"
+msgstr "近日公開"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1088
+msgid "No timeslots yet"
+msgstr "まだ時間帯は決まっていません"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1093
+msgid "Add a recurring timeslot to generate a weekly pattern of timeslots."
+msgstr "定期的な時間帯を追加すると、週ごとの時間帯パターンが生成されます。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1097
+msgid ""
+"Add a timeslot, or turn on \"Enable Recurring Timeslot Tickets\" above to "
+"generate a weekly pattern instead."
+msgstr "時間帯を追加するか、上の「定期時間帯チケットを有効にする」をオンにして、週ごとのパターンを生成してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1133
+msgid "Choose a valid start and end week in ascending order."
+msgstr "有効な開始週と終了週を昇順で選択してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1135
+msgid "Choose a weekday from Monday to Sunday."
+msgstr "月曜日から日曜日までの平日を選択してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1139
+msgid "The slot end time must be later than its start time."
+msgstr "スロットの終了時刻は、開始時刻より後でなければなりません。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1154
+msgid "Enter a positive slot quantity."
+msgstr "正のスロット数を入力してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1160
+msgid "The slot needs valid dates and an end later than its start."
+msgstr "スロットには有効な日付が必要で、終了日は開始日よりも後である必要があります。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1182
+msgid "Timeslot setting could not be saved. Retry."
+msgstr "時間帯設定を保存できませんでした。もう一度お試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1205
+msgid "Timeslots must be submitted as rows."
+msgstr "時間帯は行単位で提出する必要があります。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1224
+msgid "A timeslot that does not belong to this product was not saved."
+msgstr "この製品に属さない時間帯は保存されませんでした。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1308
+msgid "Recurring timeslot could not be saved. Retry."
+msgstr "定期的な時間帯を保存できませんでした。もう一度お試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1315
+msgid "A new timeslot must start in the future."
+msgstr "新しい時間帯は将来開始されなければならない。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1345
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1375
+msgid "Timeslot could not be saved. Retry."
+msgstr "タイムスロットを保存できませんでした。もう一度お試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1387
+msgid "Enter a positive before check-in duration."
+msgstr "チェックイン前に、滞在期間の正の値を入力してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1388
+msgid "Enter a positive cooldown duration."
+msgstr "正のクールダウン時間を入力してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1389
+msgid "Enter a positive whole number of max uses."
+msgstr "最大使用回数を正の整数で入力してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1484
+msgid "Timeslot Ticket Product"
+msgstr "タイムスロットチケット商品"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1521
+msgid ""
+"There are no upcoming timeslots for this product right now. Please check "
+"back later."
+msgstr "現在、この製品の予約可能な時間帯はありません。後ほど再度ご確認ください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1583
+msgid "One fewer ticket"
+msgstr "チケットが1枚少ない"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1584
+#, php-format
+msgid "%d ticket"
+msgstr "%dチケット"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1584
+#, php-format
+msgid "%d tickets"
+msgstr "%dチケット"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1585
+msgid "One more ticket"
+msgstr "あと1枚チケット"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1595
+msgid "Available Times"
+msgstr "利用可能な時間帯"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1596
+msgid "No date selected"
+msgstr "日付が選択されていません"
+
+#. translators: 1: time the timeslot ends, e.g. 14:45. 2: how long it lasts,
+#. in minutes.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1684
+#, php-format
+msgid "until %1$s · %2$d min"
+msgstr "%1$s · %2$d分まで"
+
+#. translators: 1: date the timeslot ends. 2: time it ends, e.g. 14:45.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1689
+#, php-format
+msgid "until %1$s at %2$s"
+msgstr "%1$sから%2$sまで"
+
+#. translators: %d: number of places still available in this timeslot.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1716
+#, php-format
+msgid "%d spot left"
+msgid_plural "%d spots left"
+msgstr[0] "残り%d席"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1728
+msgid "Pick a date to see available times"
+msgstr "日付を選択して、利用可能な時間を確認してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1853
+msgid ""
+"The timeslot is being booked by another checkout right now, so no tickets "
+"were created for this line. Press Create on the order to try again."
+msgstr ""
+"現在、この時間帯は別のレジで予約されているため、この列のチケットは作成されませんでした。もう一度試すには、注文画面の「作成」ボタンを押してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1886
+msgid "Timeslot product, seems to have no timeslots set"
+msgstr "タイムスロット商品ですが、タイムスロットが設定されていないようです。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1896
+msgid ""
+"This Timeslot product Requires a reservation ID to be created, but seems to "
+"have no reservation ID"
+msgstr "このタイムスロット商品は予約IDの作成が必要ですが、予約IDが登録されていないようです。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1905
+msgid "Timeslot ID does not seem to be set"
+msgstr "タイムスロットIDが設定されていないようです"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1923
+msgid "Unable to find a matching timeslot"
+msgstr "一致する時間帯が見つかりませんでした"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1945
+msgid ""
+"Seems like the maximum number of tickets already created for the following "
+"timeslot"
+msgstr "次の時間帯に既に作成されたチケットの最大枚数に達したようです。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1956
+msgid "Timeslot Ticket max usage does not seem to be set"
+msgstr "タイムスロットチケットの最大使用回数は設定されていないようです。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1966
+msgid "is missing a valid before check-in duration value"
+msgstr "チェックイン前の有効な期間値が欠落しています"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1978
+msgid "is missing a valid cooldown duration value"
+msgstr "有効なクールダウン期間の値がありません"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2036
+msgid "Timeslot ticket restoration failed; press Create to retry this line."
+msgstr "タイムスロットチケットの復元に失敗しました。「作成」を押して、この行を再試行してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2050
+msgid ""
+"Timeslot ticket quantity update failed; press Create to retry this line."
+msgstr "時間帯別チケットの枚数更新に失敗しました。「作成」を押して再試行してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2082
+msgid ""
+"Timeslot ticket creation was incomplete; press Create to retry this line."
+msgstr "タイムスロットチケットの作成が完了しませんでした。「作成」を押して、この行を再試行してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2096
+msgid "Timeslot ticket count is incomplete; press Create to retry this line."
+msgstr "時間帯別チケットの枚数が正しくありません。「作成」を押して、この行を再試行してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2102
+msgid "Timeslot ticket QR generation failed; press Create to retry this line."
+msgstr "タイムスロットチケットのQRコード生成に失敗しました。「作成」を押して再試行してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2115
+msgid ""
+"Timeslot ticket metadata could not be saved; press Create to retry this "
+"line."
+msgstr "タイムスロットチケットのメタデータを保存できませんでした。「作成」を押して、この行を再試行してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2129
+msgid ""
+"Timeslot reservation could not be closed; press Create to retry this line."
+msgstr "タイムスロットの予約を完了できませんでした。もう一度「作成」を押して再試行してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2134
+msgid "Timeslot Ticket for order line created"
+msgstr "注文明細のタイムスロットチケットが作成されました"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2171
+msgid "Timeslot tickets could not be loaded for cancellation."
+msgstr "キャンセル用のタイムスロットチケットを読み込むことができませんでした。"
+
+#. translators: %s: ticket or pass id.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2185
+#, php-format
+msgid "Timeslot ticket %s could not be cancelled. Retry this line."
+msgstr "タイムスロットチケット%sはキャンセルできませんでした。もう一度この回線をお試しください。"
+
+#. translators: %s: ticket or pass id.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2192
+#, php-format
+msgid "Timeslot ticket %s check-ins could not be cancelled. Retry."
+msgstr "タイムスロットチケット%sチェックインはキャンセルできませんでした。もう一度お試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2197
+msgid ""
+"Timeslot ticket cancelled but order-line metadata could not be saved. Retry."
+msgstr "タイムスロットチケットはキャンセルされましたが、注文明細のメタデータを保存できませんでした。もう一度お試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2200
+msgid "Timeslot Ticket with ID"
+msgstr "タイムスロットチケットと身分証明書"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2217
+msgid "Timeslot reservation could not be released. Retry this line."
+msgstr "予約した時間帯を解放できませんでした。もう一度この回線をお試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2265
+msgid ""
+"The quantity of a timeslot booking cannot be changed in the cart. Remove it "
+"and book again instead."
+msgstr "カート内では、予約した時間帯の数量を変更することはできません。カートから削除して、再度予約してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2393
+msgid "the reserved timeslot"
+msgstr "予約された時間帯"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2394
+msgid ""
+"The following product was removed because the reservation was no longer "
+"valid:"
+msgstr "予約が無効になったため、以下の商品は削除されました。"
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2455
+#, php-format
+msgid ""
+"The timeslot booked for %s is no longer available. Remove it from the cart "
+"and pick another one."
+msgstr "%sに予約されていた時間帯は利用できなくなりました。カートから削除して、別の時間帯を選択してください。"
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2480
+#, php-format
+msgid ""
+"The timeslot booked for %s is being booked by someone else right now. Please"
+" try again in a moment."
+msgstr "%sに予約されていた時間帯は、現在他のお客様が予約中です。しばらくしてからもう一度お試しください。"
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2486
+#, php-format
+msgid ""
+"The timeslot booked for %s no longer has enough free places. Remove it from "
+"the cart and pick another one."
+msgstr "%sに予約した時間帯には、空きが足りなくなりました。カートから削除して、別の時間帯を選択してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2547
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2614
+msgid "Please pick a timeslot before adding this to the cart."
+msgstr "カートに追加する前に、ご希望の時間帯を選択してください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2567
+msgid "That timeslot is no longer available. Please pick another one."
+msgstr "その時間帯は既に予約済みです。別の時間帯をお選びください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2587
+msgid "Unable to add because this timeslot has insufficient availability."
+msgstr "この時間帯は空き状況が不十分なため、追加できません。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2622
+msgid "That timeslot is no longer available."
+msgstr "その時間帯はもう利用できません。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2651
+msgid "Unable to reserve this timeslot. Please try again."
+msgstr "この時間帯は予約できませんでした。もう一度お試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2724
+msgid "Admin only - Timeslot ID"
+msgstr "管理者専用 - タイムスロットID"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2732
+msgid "Admin only - Reservation ID"
+msgstr "管理者専用 - 予約ID"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2757
+msgid "Reservation Time Left"
+msgstr "予約残り時間"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2923
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2987
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3072
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3104
+msgid "Missing timeslot parameter"
+msgstr "タイムスロットパラメータがありません"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2936
+msgid "Timeslot is missing or already cancelled."
+msgstr "時間帯が指定されていないか、既にキャンセルされています。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2942
+msgid "Timeslot tickets could not be loaded."
+msgstr "タイムスロットチケットを読み込めませんでした。"
+
+#. translators: %s: comma-separated ticket ids.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2954
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3031
+#, php-format
+msgid ""
+"These connected tickets could not be cancelled: %s. Nothing else was "
+"changed; retry."
+msgstr "これらの関連チケットはキャンセルできませんでした： %s。他に変更はありません。もう一度お試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2961
+msgid "Timeslot could not be cancelled. Refresh and retry."
+msgstr "予約した時間帯をキャンセルできませんでした。ページを更新してもう一度お試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2963
+msgid "Timeslot and connected tickets cancelled"
+msgstr "時間帯と関連チケットがキャンセルされました"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3000
+msgid "Recurring rule is missing or already cancelled."
+msgstr "定期ルールが設定されていないか、既にキャンセルされています。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3007
+msgid "Recurring slots could not be loaded."
+msgstr "定期配信枠を読み込むことができませんでした。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3018
+msgid "Connected tickets could not be loaded."
+msgstr "接続済みのチケットを読み込めませんでした。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3039
+msgid "Recurring slots could not be cancelled. Retry."
+msgstr "定期予約はキャンセルできませんでした。もう一度お試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3046
+msgid "Recurring rule could not be cancelled. Refresh and retry."
+msgstr "定期実行ルールをキャンセルできませんでした。ページを更新してもう一度お試しください。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3048
+msgid "Recurring Timeslot and connected timeslot&tickets cancelled"
+msgstr "定期タイムスロットと関連タイムスロット＆チケットがキャンセルされました"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3079
+msgid "Recurring timeslot children force created"
+msgstr "繰り返し発生するタイムスロットの子要素が強制的に作成されます"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3138
+msgid "Generated timeslots"
+msgstr "生成されたタイムスロット"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3161
+msgid "No Timeslots Found"
+msgstr "空き時間帯が見つかりませんでした"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3162
+msgid "This recurring timeslot have no connected timeslots yet."
+msgstr "この定期放送枠には、まだ接続されている放送枠がありません。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3163
+msgid ""
+"Timeslots are automaticly created/updated every hour, if the recurring "
+"timeslot have valid settings. You can wait for the next time timeslots are "
+"created/updated, or you can force timeslot creation by pressing the \"Force "
+"Create\" button next to the timeslot."
+msgstr ""
+"繰り返し予約する時間帯に有効な設定がある場合、時間帯は1時間ごとに自動的に作成/更新されます。次回の時間帯作成/更新まで待つことも、時間帯の横にある「強制作成」ボタンを押して強制的に作成することもできます。"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3168
+msgid "+ Add Manual Timeslot"
+msgstr "+ 手動タイムスロットを追加"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3174
+msgid "timeslot children fetched"
+msgstr "タイムスロットの子要素を取得"
+
+#: tickets-passes-for-woocommerce.php:121
+msgid ""
+"Tickets & Passes for WooCommerce requires WooCommerce to be installed and "
+"active. It has been deactivated."
+msgstr ""
+"Tickets & Passes for "
+"WooCommerceは、WooCommerceがインストールされ、有効化されている必要があります。現在は無効化されています。"
+
+#: tickets-passes-for-woocommerce.php:148
+msgid ""
+"Tickets & Passes for WooCommerce requires WooCommerce to be installed and "
+"active."
+msgstr ""
+"Tickets & Passes for "
+"WooCommerceを使用するには、WooCommerceがインストールされ、有効化されている必要があります。"
+
+#: tickets-passes-for-woocommerce.php:149
+#: tickets-passes-for-woocommerce.php:164
+msgid "Plugin activation error"
+msgstr "プラグインの有効化エラー"
+
+#: tickets-passes-for-woocommerce.php:163
+msgid ""
+"Tickets & Passes for WooCommerce could not create its database tables, so it"
+" has not been activated. Check the server error log and try again."
+msgstr ""
+"Tickets & Passes for "
+"WooCommerceはデータベーステーブルを作成できなかったため、有効化されませんでした。サーバーのエラーログを確認して、もう一度お試しください。"

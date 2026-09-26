@@ -1,0 +1,5085 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tickets & Passes for WooCommerce 1.6.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/tickets-passes-for-woocommerce\n"
+"POT-Creation-Date: 2026-09-26T08:45:06+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: sv_SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: tickets-passes-for-woocommerce\n"
+"X-Generator: WP-CLI 2.12.0\n"
+
+#. Plugin Name of the plugin
+#: tickets-passes-for-woocommerce.php inc/privacy/class--privacy.php:91
+msgid "Tickets & Passes for WooCommerce"
+msgstr "Biljetter och pass för WooCommerce"
+
+#. Description of the plugin
+#: tickets-passes-for-woocommerce.php
+msgid ""
+"Sell tickets, timeslot bookings and passes with WooCommerce, and check "
+"visitors in at the door with a built-in QR scanner."
+msgstr ""
+"Sälj biljetter, bokningar av tidsluckor och pass med WooCommerce och checka "
+"in besökare vid dörren med en inbyggd QR-skanner."
+
+#. Author of the plugin
+#: tickets-passes-for-woocommerce.php
+msgid "Magnus V."
+msgstr "Magnus V."
+
+#: class--main.php:235
+msgid "First Name"
+msgstr "Förnamn"
+
+#: class--main.php:236
+msgid "Last Name"
+msgstr "Efternamn"
+
+#: class--main.php:237 inc/functions/class--functions.php:944
+#: inc/pass-wc-product/class--pass-wc-product.php:1381
+msgid "Email"
+msgstr "E-post"
+
+#: class--main.php:240 class--main.php:241
+#: inc/dashboard/class--dashboard.php:1057
+#: inc/functions/class--functions.php:441
+#: inc/functions/class--functions.php:777
+#: inc/functions/class--functions.php:5086
+#: inc/pass-dashboard/class--pass-dashboard.php:194
+#: inc/pass-wc-myaccount/template/page-content.php:98
+#: inc/pass-wc-product/class--pass-wc-product.php:1406
+#: inc/privacy/class--privacy.php:152 inc/settings/class--settings-tab.php:457
+#: inc/ticket-dashboard/class--ticket-dashboard.php:67
+#: inc/ticket-wc-myaccount/template/page-content.php:89
+#: inc/ticket-wc-product/class--ticket-wc-product.php:556
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:70
+msgid "Valid from"
+msgstr "Giltig från"
+
+#: class--main.php:242 inc/dashboard/class--dashboard.php:1058
+#: inc/dashboard/class--dashboard.php:1208
+#: inc/functions/class--functions.php:445
+#: inc/functions/class--functions.php:782
+#: inc/functions/class--functions.php:5090
+#: inc/pass-wc-myaccount/template/page-content.php:102
+#: inc/pass-wc-product/class--pass-wc-product.php:1411
+#: inc/privacy/class--privacy.php:153
+#: inc/ticket-wc-myaccount/template/page-content.php:90
+#: inc/ticket-wc-product/class--ticket-wc-product.php:561
+msgid "Valid to"
+msgstr "Giltig till"
+
+#: class--main.php:243 inc/ticket-wc-myaccount/template/page-content.php:89
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:437
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2741
+msgid "Start"
+msgstr "Start"
+
+#: class--main.php:244 inc/ticket-wc-myaccount/template/page-content.php:90
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:439
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2746
+msgid "End"
+msgstr "Avsluta"
+
+#: class--main.php:253 inc/pass-dashboard/class--pass-dashboard.php:192
+msgid "Pass ID"
+msgstr "Lösenords-ID"
+
+#. translators: %d: running number of the ticket within the order, e.g.
+#. "Ticket ID #2".
+#: class--main.php:258
+#, php-format
+msgid "Ticket ID #%d"
+msgstr "Ärende-ID # %d"
+
+#: inc/admin/class--admin.php:66 inc/dashboard/class--dashboard.php:302
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:191
+msgid "The action could not be completed. Please try again."
+msgstr "Åtgärden kunde inte slutföras. Försök igen."
+
+#: inc/admin/class--admin.php:126
+msgid "TPFW Product Actions"
+msgstr "TPFW-produktåtgärder"
+
+#: inc/admin/class--admin.php:147
+msgid "Tickets, Timeslot Tickets & Pass's"
+msgstr "Biljetter, tidsluckor och pass"
+
+#: inc/admin/class--admin.php:148
+msgid "Create"
+msgstr "Skapa"
+
+#: inc/admin/class--admin.php:149 inc/dashboard/class--dashboard.php:779
+#: inc/dashboard/class--dashboard.php:1184
+#: inc/dashboard/template/page-content.php:35
+#: inc/functions/class--functions.php:2194
+#: inc/pass-dashboard/class--pass-dashboard.php:317
+#: inc/pass-wc-myaccount/template/page-content.php:124
+#: inc/scanner/class--scanner.php:312
+msgid "Cancel"
+msgstr "Avboka"
+
+#: inc/admin/class--admin.php:169 inc/admin/class--admin.php:213
+#: inc/analytics-dashboard/class--analytics-dashboard.php:220
+#: inc/analytics-dashboard/class--analytics-dashboard.php:299
+#: inc/analytics-dashboard/class--analytics-dashboard.php:388
+#: inc/api/class--api-settings.php:74 inc/emails/class--emails.php:387
+#: inc/functions/class--functions.php:1925
+#: inc/settings/class--settings-tab.php:211
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2917
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2981
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3066
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3098
+msgid "Current user does not have admin privileges"
+msgstr "Nuvarande användare har inte administratörsbehörighet"
+
+#: inc/admin/class--admin.php:175 inc/admin/class--admin.php:219
+msgid "Order ID seems to be missing"
+msgstr "Order-ID verkar saknas"
+
+#: inc/admin/class--admin.php:191
+msgid "Some lines could not be cancelled. Review the order notes and retry."
+msgstr ""
+"Vissa rader kunde inte avbrytas. Granska orderanteckningarna och försök "
+"igen."
+
+#: inc/admin/class--admin.php:196
+msgid "Pass's cancelled for order"
+msgstr "Passet har annullerats för beställning"
+
+#: inc/admin/class--admin.php:233
+msgid "Some lines could not be issued. Review the order notes and retry."
+msgstr ""
+"Vissa rader kunde inte utfärdas. Granska orderanteckningarna och försök "
+"igen."
+
+#: inc/admin/class--admin.php:238
+msgid "Tickets, Timeslot Tickets & Pass's created for order"
+msgstr "Biljetter, tidsluckor och pass skapade för beställning"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:126
+#: inc/analytics-dashboard/class--analytics-dashboard.php:127
+#: inc/analytics-dashboard/pages/page-content.php:36
+msgid "Analytics"
+msgstr "Analys"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:173
+msgid "The statistics could not be loaded. Please try again."
+msgstr "Statistiken kunde inte laddas. Försök igen."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:174
+#: inc/dashboard/class--dashboard.php:1180
+#: inc/pass-dashboard/class--pass-dashboard.php:309
+msgid "Checkin"
+msgstr "Incheckning"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:176
+#: inc/functions/class--functions.php:4688
+msgid "January"
+msgstr "januari"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:177
+#: inc/functions/class--functions.php:4689
+msgid "February"
+msgstr "februari"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:178
+#: inc/functions/class--functions.php:4690
+msgid "March"
+msgstr "Mars"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:179
+#: inc/functions/class--functions.php:4691
+msgid "April"
+msgstr "april"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:180
+#: inc/functions/class--functions.php:4692
+#: inc/functions/class--functions.php:4706
+msgid "May"
+msgstr "Maj"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:181
+#: inc/functions/class--functions.php:4693
+msgid "June"
+msgstr "Juni"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:182
+#: inc/functions/class--functions.php:4694
+msgid "July"
+msgstr "Juli"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:183
+#: inc/functions/class--functions.php:4695
+msgid "August"
+msgstr "Augusti"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:184
+#: inc/functions/class--functions.php:4696
+msgid "September"
+msgstr "september"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:185
+#: inc/functions/class--functions.php:4697
+msgid "October"
+msgstr "oktober"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:186
+#: inc/functions/class--functions.php:4698
+msgid "November"
+msgstr "november"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:187
+#: inc/functions/class--functions.php:4699
+msgid "December"
+msgstr "December"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:225
+#: inc/analytics-dashboard/class--analytics-dashboard.php:394
+#: inc/analytics-dashboard/class--analytics-dashboard.php:400
+msgid "The start date seems not to be set"
+msgstr "Startdatumet verkar inte vara fastställt"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:230
+msgid "The end date seems not to be set"
+msgstr "Slutdatumet verkar inte vara fastställt"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:235
+#: inc/analytics-dashboard/class--analytics-dashboard.php:406
+msgid "The product id seems not to be set, or not an array"
+msgstr "Produkt-ID:t verkar inte vara angivet, eller inte en array"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:242
+#: inc/analytics-dashboard/class--analytics-dashboard.php:414
+msgid "Choose a valid date range and ticket or pass products."
+msgstr "Välj ett giltigt datumintervall och biljett- eller passprodukter."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:255
+msgid "There are no check-ins in the selected range to export"
+msgstr "Det finns inga incheckningar i det valda intervallet att exportera"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer ID"
+msgstr "Kund-ID"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer Email"
+msgstr "Kundens e-postadress"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer Name"
+msgstr "Kundnamn"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+#: inc/dashboard/class--dashboard.php:1053
+msgid "Product ID"
+msgstr "Produkt-ID"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Product Name"
+msgstr "Produktnamn"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Checkin Date"
+msgstr "Incheckningsdatum"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:305
+msgid "The year date seems not to be set"
+msgstr "Årsdatumet verkar inte vara fastställt"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:311
+msgid "The month date seems not to be set"
+msgstr "Månadsdatumet verkar inte vara inställt"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:317
+msgid "The day date seems not to be set"
+msgstr "Datumet verkar inte vara satt"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:323
+msgid "The product id seems not to be set or not an array"
+msgstr "Produkt-ID:t verkar inte vara angivet eller inte en array"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:334
+msgid "Choose a valid day and ticket or pass products."
+msgstr "Välj en giltig dag och biljett eller passprodukter."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:369
+#: inc/analytics-dashboard/class--analytics-dashboard.php:455
+msgid "Succesful fetched all available data"
+msgstr "All tillgänglig data har hämtats"
+
+#: inc/analytics-dashboard/pages/page-content.php:23
+#: inc/ticket-dashboard/class--ticket-dashboard.php:32
+#: inc/ticket-dashboard/class--ticket-dashboard.php:34
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:152
+#: inc/ticket-wc-myaccount/template/page-content.php:52
+msgid "Tickets"
+msgstr "Biljetter"
+
+#: inc/analytics-dashboard/pages/page-content.php:24
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:32
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:34
+msgid "Timeslot Tickets"
+msgstr "Tidsluckabiljetter"
+
+#: inc/analytics-dashboard/pages/page-content.php:25
+#: inc/pass-dashboard/class--pass-dashboard.php:34
+#: inc/pass-dashboard/class--pass-dashboard.php:36
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:178
+#: inc/pass-wc-myaccount/template/page-content.php:18
+#: inc/pass-wc-product/class--pass-wc-product.php:1470
+#: inc/settings/class--settings-tab.php:439
+msgid "Passes"
+msgstr "Pass"
+
+#: inc/analytics-dashboard/pages/page-content.php:37
+msgid "Check-ins recorded at the door, day by day and hour by hour."
+msgstr ""
+"Incheckningar registrerades vid dörren, dag för dag och timme för timme."
+
+#: inc/analytics-dashboard/pages/page-content.php:47
+msgid "Year"
+msgstr "År"
+
+#: inc/analytics-dashboard/pages/page-content.php:62
+#: inc/functions/class--functions.php:1093
+#: inc/functions/class--functions.php:1336
+#: inc/functions/class--functions.php:1399
+msgid "Products"
+msgstr "Produkter"
+
+#: inc/analytics-dashboard/pages/page-content.php:65
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:956
+msgid "All"
+msgstr "Alla"
+
+#: inc/analytics-dashboard/pages/page-content.php:66
+msgid "None"
+msgstr "Ingen"
+
+#. translators: 1: number of products currently selected, 2: total number of
+#. products available.
+#: inc/analytics-dashboard/pages/page-content.php:70
+#, php-format
+msgid "%1$s of %2$s selected"
+msgstr "%1$s av %2$s valda"
+
+#: inc/analytics-dashboard/pages/page-content.php:110
+msgid "Show check-ins"
+msgstr "Visa incheckningar"
+
+#: inc/analytics-dashboard/pages/page-content.php:117
+msgid "Check-ins by day"
+msgstr "Incheckningar per dag"
+
+#: inc/analytics-dashboard/pages/page-content.php:118
+msgid "Select a day to break it down by hour."
+msgstr "Välj en dag för att dela upp det per timme."
+
+#: inc/analytics-dashboard/pages/page-content.php:120
+msgid "Export year"
+msgstr "Exportår"
+
+#: inc/analytics-dashboard/pages/page-content.php:125
+#: inc/dashboard/class--dashboard.php:1059
+#: inc/pass-dashboard/class--pass-dashboard.php:195
+#: inc/privacy/class--privacy.php:160
+#: inc/ticket-dashboard/class--ticket-dashboard.php:68
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:69
+msgid "Check-ins"
+msgstr "Incheckningar"
+
+#: inc/analytics-dashboard/pages/page-content.php:129
+msgid "Busiest day"
+msgstr "Mest hektisk dag"
+
+#: inc/analytics-dashboard/pages/page-content.php:133
+msgid "Days with check-ins"
+msgstr "Dagar med incheckning"
+
+#: inc/analytics-dashboard/pages/page-content.php:141
+msgid "No check-ins were recorded for this year and selection."
+msgstr "Inga incheckningar registrerades för detta år och urval."
+
+#: inc/analytics-dashboard/pages/page-content.php:145
+msgid "Quiet"
+msgstr "Tyst"
+
+#: inc/analytics-dashboard/pages/page-content.php:149
+msgid "Busy"
+msgstr "Upptagen"
+
+#: inc/analytics-dashboard/pages/page-content.php:156
+msgid "Check-ins by hour"
+msgstr "Incheckningar per timme"
+
+#: inc/analytics-dashboard/pages/page-content.php:160
+msgid "Go to date"
+msgstr "Gå till dejt"
+
+#: inc/analytics-dashboard/pages/page-content.php:162
+msgid "Export day"
+msgstr "Exportdag"
+
+#: inc/analytics-dashboard/pages/page-content.php:169
+msgid "Select a day above, or pick a date, to see when people arrived."
+msgstr "Välj en dag ovan, eller välj ett datum, för att se när folk anlände."
+
+#: inc/analytics-dashboard/pages/page-content.php:170
+msgid "Nobody checked in on this day."
+msgstr "Ingen checkade in den här dagen."
+
+#: inc/api/class--api-settings.php:33
+msgid "Scanner / API Settings"
+msgstr "Skanner-/API-inställningar"
+
+#. translators: %s: HTTP status the colour is for, e.g. 202
+#: inc/api/class--api-settings.php:108
+#, php-format
+msgid "Status %s color is not a valid HEX format color"
+msgstr "Statusfärgen %s är inte en giltig HEX-färg"
+
+#: inc/api/class--api-settings.php:126
+msgid "Scanner / API Settings have successfully been updated"
+msgstr "Skanner-/API-inställningarna har uppdaterats"
+
+#: inc/api/class--api.php:141
+msgid "Timeslot ticket could not be found"
+msgstr "Tidsluckbiljetten kunde inte hittas"
+
+#: inc/api/class--api.php:191 inc/api/class--api.php:192
+#: inc/scanner/class--scanner.php:179 inc/scanner/class--scanner.php:184
+msgid "Access denied"
+msgstr "Åtkomst nekad"
+
+#: inc/api/class--api.php:274
+msgid "Check-in must be sent as POST"
+msgstr "Incheckning måste skickas som POST"
+
+#: inc/api/class--api.php:305
+msgid "Guest Pass could not be found with the given id"
+msgstr "Gästpasset kunde inte hittas med det angivna ID:t"
+
+#: inc/api/class--api.php:313 inc/api/class--api.php:356
+msgid "Parent Pass could not be found with the given id"
+msgstr "Föräldrapasset kunde inte hittas med det angivna ID:t"
+
+#: inc/api/class--api.php:368
+msgid "Timeslot / Ticket / Pass could not be found with the given id"
+msgstr "Tidslucka/biljett/pass kunde inte hittas med angivet id"
+
+#: inc/api/setting-pages/api-page-content.php:52
+msgid ""
+"Checks in a ticket, timeslot ticket or pass. One nano id namespace covers "
+"all three - the endpoint works out which type the scanned code belongs to. "
+"POST, because it writes: a GET on this path is refused with 405 and never "
+"checks anyone in."
+msgstr ""
+"Checkar in en biljett, en timeslot-biljett eller ett pass. Ett nano-id-"
+"namnutrymme täcker alla tre - slutpunkten räknar ut vilken typ den skannade "
+"koden tillhör. POST, eftersom den skriver: en GET på den här sökvägen vägras"
+" med 405 och checkar aldrig in någon."
+
+#: inc/api/setting-pages/api-page-content.php:53
+#: inc/api/setting-pages/api-page-content.php:66
+#: inc/api/setting-pages/api-page-content.php:79
+msgid "Scanner role or manage_woocommerce"
+msgstr "Skannerroll eller manage_woocommerce"
+
+#: inc/api/setting-pages/api-page-content.php:55
+msgid ""
+"Checked in. Body carries sMessage, valid_from, valid_to, max_uses, "
+"sHolderName and sPhotoURL (passes) and sHexColor. Never the database row."
+msgstr ""
+"Incheckad. Kroppen innehåller sMessage, valid_from, valid_to, max_uses, "
+"sHolderName och sPhotoURL (passes) samt sHexColor. Aldrig databasraden."
+
+#: inc/api/setting-pages/api-page-content.php:56
+msgid ""
+"Refused for a reason the door staff needs to read: outside its validity "
+"window, on cooldown after a previous scan (iCooldown, iCooldownOver), "
+"already at its maximum uses, or being scanned at another door at the same "
+"moment. Body carries sMessage and sHexColor."
+msgstr ""
+"Avvisad av en anledning som dörrpersonalen behöver läsa: utanför "
+"giltighetsfönstret, vid nedkylning efter en tidigare skanning (iCooldown, "
+"iCooldownOver), redan vid maximal användning, eller skannas vid en annan "
+"dörr samtidigt. Kroppen bär sMessage och sHexColor."
+
+#: inc/api/setting-pages/api-page-content.php:57
+msgid ""
+"No valid credentials, or no ticket, timeslot ticket or pass matches the id."
+msgstr ""
+"Inga giltiga inloggningsuppgifter, eller ingen biljett, tidsluckabiljett "
+"eller passerkort matchar ID:t."
+
+#: inc/api/setting-pages/api-page-content.php:58
+#: inc/api/setting-pages/api-page-content.php:71
+msgid "Sent as GET. Nothing was checked in - resend as POST."
+msgstr "Skickat som GET. Ingenting checkades in – skicka igen som POST."
+
+#: inc/api/setting-pages/api-page-content.php:59
+#: inc/api/setting-pages/api-page-content.php:72
+msgid ""
+"The nano id in the path is not shaped like one, so nothing was looked up."
+msgstr "Nano-ID:t i sökvägen är inte format som ett, så ingenting söktes upp."
+
+#: inc/api/setting-pages/api-page-content.php:65
+msgid ""
+"Checks in a guest pass - a pass issued under a parent pass. Same responses "
+"as the endpoint above, plus sPhotoURL on success when the guest has a "
+"profile photo."
+msgstr ""
+"Checkar in ett gästpass – ett pass som utfärdats under ett överordnat pass. "
+"Samma svar som slutpunkten ovan, plus sPhotoURL vid lyckat resultat när "
+"gästen har ett profilfoto."
+
+#: inc/api/setting-pages/api-page-content.php:68
+msgid ""
+"Checked in. Body carries sMessage, sHolderName, sPhotoURL and sHexColor."
+msgstr ""
+"Incheckad. Kroppen innehåller sMessage, sHolderName, sPhotoURL och "
+"sHexColor."
+
+#: inc/api/setting-pages/api-page-content.php:69
+msgid ""
+"Outside its validity window, on cooldown, at its maximum uses, or being "
+"scanned at another door at the same moment."
+msgstr ""
+"Utanför sitt giltighetsfönster, vid nedkylning, vid maximal användning eller"
+" skannas vid en annan dörr samtidigt."
+
+#: inc/api/setting-pages/api-page-content.php:70
+msgid ""
+"No valid credentials, or the guest pass (or its parent pass) could not be "
+"found."
+msgstr ""
+"Inga giltiga inloggningsuppgifter, eller så kunde inte gästlösenordet (eller"
+" dess överordnade lösenord) hittas."
+
+#: inc/api/setting-pages/api-page-content.php:78
+msgid ""
+"The 50 most recent check-ins performed by the authenticated scanner account,"
+" newest first. Use it to fill a history list in your app. Each entry has "
+"sTypeKey (ticket, timeslot, pass or guestpass), sHolderName and sCreatedUTC,"
+" an ISO-8601 timestamp carrying the site timezone offset."
+msgstr ""
+"De 50 senaste incheckningarna som utförts av det autentiserade "
+"skannerkontot, de nyaste först. Använd den för att fylla i en historiklista "
+"i din app. Varje post har sTypeKey (biljett, tidslucka, pass eller "
+"gästpass), sHolderName och sCreatedUTC, en ISO-8601-tidsstämpel som anger "
+"webbplatsens tidszonsförskjutning."
+
+#: inc/api/setting-pages/api-page-content.php:81
+msgid ""
+"Body carries aHistory, an array of entries. An account that has scanned "
+"nothing gets an empty array."
+msgstr ""
+"Kroppen innehåller en historik, en array med poster. Ett konto som inte har "
+"skannat någonting får en tom array."
+
+#: inc/api/setting-pages/api-page-content.php:82
+msgid "No valid credentials."
+msgstr "Inga giltiga inloggningsuppgifter."
+
+#: inc/api/setting-pages/api-page-content.php:88
+msgid ""
+"Returns a timeslot ticket as a calendar file. This one is deliberately open:"
+" the nano id in the URL is itself the secret, and the confirmation email "
+"hands it to the customer so they can add their booking to a calendar on any "
+"device."
+msgstr ""
+"Returnerar en tidsluckbiljett som en kalenderfil. Den här är avsiktligt "
+"öppen: nano-ID:t i URL:en är i sig hemligheten, och bekräftelsemejlet lämnar"
+" den till kunden så att de kan lägga till sin bokning i en kalender på "
+"vilken enhet som helst."
+
+#: inc/api/setting-pages/api-page-content.php:89
+msgid "None - the nano id is the secret"
+msgstr "Inget - nano-ID:t är hemligheten"
+
+#: inc/api/setting-pages/api-page-content.php:91
+msgid "A text/calendar file, not JSON."
+msgstr "En text-/kalenderfil, inte JSON."
+
+#: inc/api/setting-pages/api-page-content.php:92
+msgid "No timeslot ticket matches the id."
+msgstr "Ingen tidsluckabiljett matchar id:t."
+
+#: inc/api/setting-pages/api-page-content.php:102
+msgid ""
+"This is the check-in API external scanner apps use to validate tickets, "
+"timeslot tickets and passes."
+msgstr ""
+"Detta är det inchecknings-API som externa skannerappar använder för att "
+"validera biljetter, tidsluckor och pass."
+
+#: inc/api/setting-pages/api-page-content.php:103
+msgid ""
+"Turn the API and the built-in scanner page on or off below, and set the "
+"colors returned to the scanner for each scan result."
+msgstr ""
+"Slå på eller av API:et och den inbyggda skannersidan nedan, och ställ in "
+"färgerna som returneras till skannern för varje skanningsresultat."
+
+#: inc/api/setting-pages/api-page-content.php:108
+msgid "A note on the built-in scanner"
+msgstr "En anmärkning om den inbyggda skannern"
+
+#: inc/api/setting-pages/api-page-content.php:109
+msgid ""
+"The check-in page that ships with this plugin does the job: it opens the "
+"camera in a browser, decodes the QR code and checks the visitor in. For a "
+"small door, or a venue scanning a few hundred people a night, it is all you "
+"need."
+msgstr ""
+"Incheckningssidan som medföljer det här pluginet gör jobbet: den öppnar "
+"kameran i en webbläsare, avkodar QR-koden och checkar in besökaren. För en "
+"liten dörr eller en lokal som skannar några hundra personer per kväll är det"
+" allt du behöver."
+
+#: inc/api/setting-pages/api-page-content.php:110
+msgid ""
+"It is not the optimal tool, though. A browser page cannot drive a phone the "
+"way a native app can: focus and decoding are slower, every single scan needs"
+" a live connection, and a locked screen or a switched tab interrupts the "
+"camera. If you scan at volume, or at a gate where the signal is poor, a "
+"standalone native scanner app will be faster and far more reliable."
+msgstr ""
+"Det är dock inte det optimala verktyget. En webbsida kan inte styra en "
+"telefon på samma sätt som en inbyggd app: fokus och avkodning är "
+"långsammare, varje skanning kräver en live-anslutning och en låst skärm "
+"eller en flik som byts ut avbryter kameran. Om du skannar med hög volym, "
+"eller vid en grind där signalen är dålig, kommer en fristående inbyggd "
+"skannerapp att vara snabbare och mycket mer tillförlitlig."
+
+#: inc/api/setting-pages/api-page-content.php:111
+msgid ""
+"That is what the API is for. Turn it on and any app - one your developer "
+"builds, or an existing scanner app that can call a URL - can check tickets, "
+"timeslot tickets and passes in against this site. The endpoints are "
+"documented below: plain authenticated HTTP requests - a POST to check "
+"someone in, a GET to read - so a working prototype is an afternoon of work "
+"rather than a project."
+msgstr ""
+"Det är vad API:et är till för. Slå på det så kan vilken app som helst – en "
+"som din utvecklare bygger, eller en befintlig skannerapp som kan anropa en "
+"URL – kontrollera ärenden, tidsfack och skicka in mot den här webbplatsen. "
+"Slutpunkterna dokumenteras nedan: vanliga autentiserade HTTP-förfrågningar –"
+" en POST för att checka in någon, en GET för att läsa – så en fungerande "
+"prototyp är en eftermiddags arbete snarare än ett projekt."
+
+#. translators: %s: link to the plugin support forum.
+#: inc/api/setting-pages/api-page-content.php:115
+#, php-format
+msgid ""
+"If you would rather not build it yourself, get in touch on %s and we can see"
+" if we can figure something out."
+msgstr ""
+"Om du hellre inte vill bygga det själv, kontakta oss på %s så kan vi se om "
+"vi kan hitta något."
+
+#: inc/api/setting-pages/api-page-content.php:116
+msgid "the plugin support forum"
+msgstr "plugin-supportforumet"
+
+#: inc/api/setting-pages/api-page-content.php:123
+msgid "Enable API"
+msgstr "Aktivera API"
+
+#: inc/api/setting-pages/api-page-content.php:123
+msgid ""
+"An API is how an external app - like a scanner app on your door staff's "
+"phones - talks to this site to check tickets in and out. Turn this on only "
+"if something outside this site needs to call the check-in endpoints; the "
+"built-in scanner below works without it."
+msgstr ""
+"Ett API är hur en extern app – som en skannerapp på dörrpersonalens "
+"telefoner – kommunicerar med den här webbplatsen för att checka in och ut "
+"biljetter. Aktivera detta bara om något utanför den här webbplatsen behöver "
+"anropa incheckningsslutpunkterna; den inbyggda skannern nedan fungerar utan "
+"den."
+
+#: inc/api/setting-pages/api-page-content.php:134
+msgid "API endpoint reference"
+msgstr "API-slutpunktsreferens"
+
+#: inc/api/setting-pages/api-page-content.php:136
+msgid "Base URL"
+msgstr "Bas-URL"
+
+#: inc/api/setting-pages/api-page-content.php:138
+msgid ""
+"Every path below is relative to that. Check-in is a POST; everything else is"
+" a GET. All return JSON, apart from the calendar file."
+msgstr ""
+"Varje sökväg nedan är relativ till det. Incheckning är en POST; allt annat "
+"är en GET. Alla returnerar JSON, förutom kalenderfilen."
+
+#: inc/api/setting-pages/api-page-content.php:140
+msgid "Authentication"
+msgstr "Autentisering"
+
+#: inc/api/setting-pages/api-page-content.php:141
+msgid ""
+"HTTP Basic authentication with an Application Password for a WordPress "
+"account on this site that holds the Scanner role, or any account that can "
+"manage WooCommerce. The account's real login password is not accepted. "
+"Create one account per device so the check-in history tells you which door "
+"did what."
+msgstr ""
+"HTTP Basic-autentisering med ett applikationslösenord för ett WordPress-"
+"konto på den här webbplatsen som innehar skannerrollen, eller något konto "
+"som kan hantera WooCommerce. Kontots riktiga inloggningslösenord accepteras "
+"inte. Skapa ett konto per enhet så att incheckningshistoriken visar vilken "
+"dörr som gjorde vad."
+
+#: inc/api/setting-pages/api-page-content.php:142
+msgid ""
+"WordPress generates Application Passwords on the user's profile page (Users "
+"> Profile > Application Passwords). Each one is shown once, only works for "
+"API requests, never opens wp-admin, and can be revoked on its own without "
+"touching the account. Send requests over HTTPS: WordPress only accepts "
+"Application Passwords over a secure connection, and Basic authentication "
+"puts the credential in a header on every single request."
+msgstr ""
+"WordPress genererar applikationslösenord på användarens profilsida "
+"(Användare > Profil > Applikationslösenord). Varje lösenord visas en gång, "
+"fungerar bara för API-förfrågningar, öppnar aldrig wp-admin och kan "
+"återkallas på egen hand utan att kontot behöver vidröras. Skicka "
+"förfrågningar via HTTPS: WordPress accepterar bara applikationslösenord över"
+" en säker anslutning, och grundläggande autentisering placerar "
+"inloggningsuppgifterna i en rubrik på varje enskild förfrågan."
+
+#: inc/api/setting-pages/api-page-content.php:143
+msgid ""
+"Outside callers are only accepted while Enable API is on above. The built-in"
+" scanner page authenticates with its own login session instead, so it keeps "
+"working either way."
+msgstr ""
+"Externa anrop accepteras endast när Aktivera API är aktiverat ovan. Den "
+"inbyggda skannersidan autentiserar sig istället med sin egen "
+"inloggningssession, så den fortsätter att fungera oavsett vilket."
+
+#: inc/api/setting-pages/api-page-content.php:145
+msgid "Endpoints"
+msgstr "Slutpunkter"
+
+#: inc/api/setting-pages/api-page-content.php:150
+msgid "Requires:"
+msgstr "Kräver:"
+
+#: inc/api/setting-pages/api-page-content.php:159
+msgid "Result colors"
+msgstr "Resultatfärger"
+
+#: inc/api/setting-pages/api-page-content.php:160
+msgid ""
+"Every JSON response carries sHexColor, the color configured above for that "
+"outcome. Painting your result screen with it means the colors your staff "
+"learn to read are set here, in wp-admin, and not baked into the app."
+msgstr ""
+"Varje JSON-svar bär sHexColor, färgen som konfigurerats ovan för det "
+"resultatet. Att måla din resultatskärm med den innebär att färgerna som din "
+"personal lär sig att läsa ställs in här, i wp-admin, och inte inbyggda i "
+"appen."
+
+#: inc/api/setting-pages/api-page-content.php:162
+msgid "Example"
+msgstr "Exempel"
+
+#: inc/api/setting-pages/api-page-content.php:164
+msgid ""
+"A nano id is 21 characters of A-Z, a-z and 0-9. The QR code itself contains "
+"the full check-in URL for this site (…/scanner/checkin/<nano id>, with "
+"/guest appended for a guest pass), so your app can either request that URL "
+"directly or take the last path segment and build the request against this "
+"site's REST base."
+msgstr ""
+"Ett nano-ID består av 21 tecken bestående av A-Z, a-z och 0-9. Själva QR-"
+"koden innehåller den fullständiga inchecknings-URL:en för den här "
+"webbplatsen (…/scanner/checkin/<nano id>, med /guest tillagt för ett "
+"gästpass), så din app kan antingen begära den URL:en direkt eller ta det "
+"sista sökvägssegmentet och bygga begäran mot den här webbplatsens REST-bas."
+
+#: inc/api/setting-pages/api-page-content.php:170
+msgid "Enable built-in scanner"
+msgstr "Aktivera inbyggd skanner"
+
+#: inc/api/setting-pages/api-page-content.php:170
+msgid ""
+"Turns on the check-in page at /check-in/ - a full-screen camera scanner your"
+" door staff open on a phone, with no wp-admin around it. They sign in with a"
+" WordPress account that has the Scanner role, and a link to it appears in "
+"this plugin's menu. Leave it off if you check people in with a separate "
+"scanner app instead. This toggle is independent of the API above."
+msgstr ""
+"Aktiverar incheckningssidan på /check-in/ - en helskärmskamera som skannar "
+"din dörrpersonal på en telefon, utan wp-admin runt den. De loggar in med ett"
+" WordPress-konto som har rollen Skanner, och en länk till den visas i "
+"plugin-menyn. Lämna den avstängd om du checkar in personer med en separat "
+"skannerapp istället. Den här växlingsfunktionen är oberoende av API:et ovan."
+
+#: inc/api/setting-pages/api-page-content.php:182
+msgid "Successful Check-in (200)"
+msgstr "Lyckad incheckning (200)"
+
+#: inc/api/setting-pages/api-page-content.php:182
+msgid ""
+"Color the scanner app should show when a ticket, timeslot ticket or pass is "
+"successfully checked in."
+msgstr ""
+"Färgen som skannerappen ska visa när en biljett, en tidsluckabiljett eller "
+"ett pass har checkats in."
+
+#: inc/api/setting-pages/api-page-content.php:187
+#: inc/api/setting-pages/api-page-content.php:197
+#: inc/api/setting-pages/api-page-content.php:207
+#: inc/functions/class--functions.php:2048
+#: inc/functions/class--functions.php:2057
+#: inc/functions/class--functions.php:2066
+msgid "Reset to the default color"
+msgstr "Återställ till standardfärgen"
+
+#: inc/api/setting-pages/api-page-content.php:192
+msgid "Not Valid or Already Used (202)"
+msgstr "Inte giltig eller redan använd (202)"
+
+#: inc/api/setting-pages/api-page-content.php:192
+msgid ""
+"Color shown when a scan happens outside its valid time window, on cooldown "
+"after a previous scan, or after it has already reached its maximum uses."
+msgstr ""
+"Färg som visas när en skanning sker utanför dess giltiga tidsfönster, vid "
+"nedkylning efter en tidigare skanning eller efter att den redan har nått sin"
+" maximala användning."
+
+#: inc/api/setting-pages/api-page-content.php:202
+msgid "Invalid Request (406)"
+msgstr "Ogiltig begäran (406)"
+
+#: inc/api/setting-pages/api-page-content.php:202
+msgid ""
+"Color shown when the request itself is invalid, e.g. the scanned code "
+"doesn't match any known ticket, timeslot ticket or pass."
+msgstr ""
+"Färg som visas när själva begäran är ogiltig, t.ex. den skannade koden "
+"matchar inte någon känd biljett, tidsluckabiljett eller passerkort."
+
+#: inc/api/setting-pages/api-page-content.php:213
+#: inc/emails/template/page-content.php:131
+#: inc/pass-settings/setting-pages/pass-page-content.php:64
+#: inc/settings/setting-pages/page-content.php:67
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:68
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:65
+msgid "Save Settings"
+msgstr "Spara inställningar"
+
+#: inc/cronjobs/class--cronjobs.php:84
+msgid "Once per Minute"
+msgstr "En gång per minut"
+
+#: inc/dashboard/class--dashboard.php:134
+#: inc/dashboard/class--dashboard.php:184
+#: inc/dashboard/class--dashboard.php:340
+#: inc/qr-redraw/class--qr-redraw.php:416
+msgid "This action is only allowed for site admins"
+msgstr "Den här åtgärden är endast tillåten för webbplatsadministratörer"
+
+#: inc/dashboard/class--dashboard.php:196
+#: inc/dashboard/class--dashboard.php:381
+msgid "No matching row found for the provided Nano ID"
+msgstr "Ingen matchande rad hittades för det angivna Nano-ID:t"
+
+#: inc/dashboard/class--dashboard.php:303
+msgid "Sent"
+msgstr "Skickat"
+
+#: inc/dashboard/class--dashboard.php:304
+msgid "Cancel this item? Its QR code will stop working until it is reset."
+msgstr ""
+"Vill du avbryta den här artikeln? QR-koden slutar fungera tills den "
+"återställs."
+
+#: inc/dashboard/class--dashboard.php:305
+msgid "Reset this item? Its recorded check-ins will be cleared."
+msgstr ""
+"Vill du återställa det här objektet? Dess inspelade incheckningar kommer att"
+" raderas."
+
+#: inc/dashboard/class--dashboard.php:306
+msgid ""
+"Remove this profile photo? The holder will be able to upload a new one."
+msgstr ""
+"Vill du ta bort det här profilfotot? Innehavaren kommer att kunna ladda upp "
+"ett nytt."
+
+#: inc/dashboard/class--dashboard.php:307
+msgid "Apply this action to every selected row?"
+msgstr "Tillämpa den här åtgärden på varje markerad rad?"
+
+#: inc/dashboard/class--dashboard.php:308
+msgid "Transferred"
+msgstr "Överförd"
+
+#: inc/dashboard/class--dashboard.php:356
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:117
+msgid "Nano ID not found"
+msgstr "Nano-ID hittades inte"
+
+#: inc/dashboard/class--dashboard.php:393
+msgid ""
+"This item was bought as a guest, and its order has no valid billing email to"
+" send to"
+msgstr ""
+"Den här varan köptes som gäst, och beställningen har ingen giltig "
+"faktureringsadress att skicka till"
+
+#: inc/dashboard/class--dashboard.php:401
+msgid "User with the given ID, was not found"
+msgstr "Användare med angivet ID hittades inte"
+
+#. translators: %s: email address the ticket or pass was sent to
+#: inc/dashboard/class--dashboard.php:413
+#, php-format
+msgid "Successfully resent to %s"
+msgstr "Lyckades skickas om till %s"
+
+#: inc/dashboard/class--dashboard.php:432
+msgid "Order not found"
+msgstr "Beställningen hittades inte"
+
+#: inc/dashboard/class--dashboard.php:439
+msgid "The product this ticket was bought from no longer exists"
+msgstr "Produkten som denna biljett köptes från finns inte längre"
+
+#: inc/dashboard/class--dashboard.php:446
+msgid "Email Message was empty, so no email was send"
+msgstr "Meddelandet var tomt, så inget e-postmeddelande skickades"
+
+#: inc/dashboard/class--dashboard.php:462
+msgid ""
+"The mailer did not accept the message - check the site's email settings."
+msgstr ""
+"Avsändaren accepterade inte meddelandet – kontrollera webbplatsens "
+"e-postinställningar."
+
+#: inc/dashboard/class--dashboard.php:490
+msgid ""
+"No account was found for that email address or user ID. The new holder needs"
+" an account on this site first."
+msgstr ""
+"Inget konto hittades för den e-postadressen eller användar-ID:t. Den nya "
+"innehavaren behöver först ett konto på den här webbplatsen."
+
+#: inc/dashboard/class--dashboard.php:498
+msgid "No active row was found for the provided Nano ID"
+msgstr "Ingen aktiv rad hittades för det angivna Nano-ID:t"
+
+#: inc/dashboard/class--dashboard.php:502
+msgid "That account already holds this item."
+msgstr "Det kontot innehåller redan den här artikeln."
+
+#: inc/dashboard/class--dashboard.php:513
+msgid "Transfer could not be saved. Please try again."
+msgstr "Överföringen kunde inte sparas. Försök igen."
+
+#: inc/dashboard/class--dashboard.php:514
+msgid ""
+"This item changed while you were transferring it. Refresh and try again."
+msgstr ""
+"Det här objektet ändrades medan du överförde det. Uppdatera och försök igen."
+
+#. translators: 1: row type ("Ticket"), 2: nano id, 3: previous holder, 4: new
+#. holder, 5: admin who did it
+#: inc/dashboard/class--dashboard.php:525
+#, php-format
+msgid "%1$s %2$s transferred from %3$s to %4$s by %5$s."
+msgstr "%1$s %2$s överfördes från %3$s till %4$s av %5$s ."
+
+#. translators: %s: new holder's email address
+#: inc/dashboard/class--dashboard.php:536
+#, php-format
+msgid "Transferred and emailed to %s"
+msgstr "Överfört och skickat via e-post till %s"
+
+#. translators: 1: new holder's email address, 2: why the email was not sent
+#: inc/dashboard/class--dashboard.php:538
+#, php-format
+msgid "Transferred to %1$s, but the email could not be sent: %2$s"
+msgstr "Överfördes till %1$s, men e-postmeddelandet kunde inte skickas: %2$s"
+
+#: inc/dashboard/class--dashboard.php:577
+msgid "Successfully reset"
+msgstr "Återställd"
+
+#: inc/dashboard/class--dashboard.php:614
+#: inc/dashboard/class--dashboard.php:1090
+#: inc/dashboard/class--dashboard.php:1111
+#: inc/functions/class--functions.php:5164
+#: inc/pass-dashboard/class--pass-dashboard.php:214
+#: inc/pass-dashboard/class--pass-dashboard.php:227
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:803
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:820
+msgid "Cancelled"
+msgstr "Avbruten"
+
+#: inc/dashboard/class--dashboard.php:615
+msgid "Successfully cancelled"
+msgstr "Avbruten"
+
+#: inc/dashboard/class--dashboard.php:726
+msgid "Filter by status"
+msgstr "Filtrera efter status"
+
+#: inc/dashboard/class--dashboard.php:728
+msgid "All statuses"
+msgstr "Alla statusar"
+
+#: inc/dashboard/class--dashboard.php:733
+#: inc/dashboard/class--dashboard.php:734
+msgid "Search"
+msgstr "Söka"
+
+#: inc/dashboard/class--dashboard.php:735
+msgid "Filter"
+msgstr "Filtrera"
+
+#. translators: %s: number of rows the current search and filter match.
+#: inc/dashboard/class--dashboard.php:750
+#, php-format
+msgid "Download CSV (%s row)"
+msgid_plural "Download CSV (%s rows)"
+msgstr[0] "Ladda ner CSV (%s rad)"
+msgstr[1] "Ladda ner CSV (%s rader)"
+
+#: inc/dashboard/class--dashboard.php:780
+#: inc/dashboard/class--dashboard.php:1183
+#: inc/pass-dashboard/class--pass-dashboard.php:314
+msgid "Reset"
+msgstr "Återställa"
+
+#. translators: 1: rows cancelled, 2: rows selected
+#: inc/dashboard/class--dashboard.php:839
+#, php-format
+msgid "%1$d of %2$d selected rows cancelled."
+msgstr "%1$d av %2$d valda rader avbrutna."
+
+#. translators: 1: rows reset, 2: rows selected
+#: inc/dashboard/class--dashboard.php:841
+#, php-format
+msgid "%1$d of %2$d selected rows reset."
+msgstr "%1$d av %2$d valda rader återställdes."
+
+#: inc/dashboard/class--dashboard.php:1049 inc/privacy/class--privacy.php:149
+msgid "ID"
+msgstr "ID"
+
+#: inc/dashboard/class--dashboard.php:1050
+#: inc/pass-dashboard/class--pass-dashboard.php:193
+#: inc/ticket-dashboard/class--ticket-dashboard.php:66
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:68
+msgid "Status"
+msgstr "Status"
+
+#: inc/dashboard/class--dashboard.php:1051
+msgid "Holder user ID"
+msgstr "Innehavarens användar-ID"
+
+#: inc/dashboard/class--dashboard.php:1052
+msgid "Holder email"
+msgstr "Innehavarens e-postadress"
+
+#: inc/dashboard/class--dashboard.php:1054 inc/emails/class--emails.php:332
+#: inc/pass-dashboard/class--pass-dashboard.php:196
+#: inc/privacy/class--privacy.php:150
+#: inc/ticket-dashboard/class--ticket-dashboard.php:69
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:71
+msgid "Product"
+msgstr "Produkt"
+
+#: inc/dashboard/class--dashboard.php:1055
+msgid "Order ID"
+msgstr "Order-ID"
+
+#: inc/dashboard/class--dashboard.php:1060
+msgid "Max uses"
+msgstr "Max användningsområden"
+
+#: inc/dashboard/class--dashboard.php:1061
+#: inc/pass-dashboard/class--pass-dashboard.php:198
+#: inc/ticket-dashboard/class--ticket-dashboard.php:71
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:73
+msgid "Created"
+msgstr "Skapad"
+
+#: inc/dashboard/class--dashboard.php:1091
+#: inc/dashboard/class--dashboard.php:1108
+#: inc/functions/class--functions.php:5160
+#: inc/product-type/class--product-type.php:229
+#: inc/ticket-wc-myaccount/template/page-content.php:103
+msgid "Used"
+msgstr "Begagnad"
+
+#: inc/dashboard/class--dashboard.php:1092
+#: inc/dashboard/class--dashboard.php:1109
+#: inc/functions/class--functions.php:5162
+#: inc/pass-dashboard/class--pass-dashboard.php:212
+#: inc/pass-dashboard/class--pass-dashboard.php:230
+#: inc/pass-wc-myaccount/template/page-content.php:57
+#: inc/ticket-wc-myaccount/template/page-content.php:108
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2758
+msgid "Expired"
+msgstr "Utgången"
+
+#: inc/dashboard/class--dashboard.php:1093
+#: inc/dashboard/class--dashboard.php:1110
+#: inc/functions/class--functions.php:5163
+#: inc/pass-dashboard/class--pass-dashboard.php:213
+#: inc/pass-dashboard/class--pass-dashboard.php:229
+#: inc/pass-dashboard/class--pass-dashboard.php:231
+#: inc/pass-wc-myaccount/template/page-content.php:62
+#: inc/ticket-wc-myaccount/template/page-content.php:113
+msgid "Not valid yet"
+msgstr "Inte giltig än"
+
+#: inc/dashboard/class--dashboard.php:1094
+#: inc/dashboard/class--dashboard.php:1107
+#: inc/functions/class--functions.php:5159
+#: inc/product-type/class--product-type.php:229
+msgid "Partial"
+msgstr "Partiell"
+
+#: inc/dashboard/class--dashboard.php:1095
+#: inc/dashboard/class--dashboard.php:1106
+#: inc/functions/class--functions.php:5158
+#: inc/product-type/class--product-type.php:229
+#: inc/ticket-dashboard/class--ticket-dashboard.php:35
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:35
+msgid "Unused"
+msgstr "Oanvänd"
+
+#: inc/dashboard/class--dashboard.php:1159
+#: inc/pass-wc-myaccount/template/page-content.php:155
+#: inc/ticket-wc-myaccount/template/page-content.php:182
+msgid "Download"
+msgstr "Ladda ner"
+
+#: inc/dashboard/class--dashboard.php:1176
+#: inc/dashboard/template/page-content.php:36
+msgid "Transfer"
+msgstr "Överföra"
+
+#: inc/dashboard/class--dashboard.php:1181
+#: inc/pass-dashboard/class--pass-dashboard.php:315
+msgid "Resend"
+msgstr "Skicka igen"
+
+#: inc/dashboard/class--dashboard.php:1201
+msgid "(deleted product)"
+msgstr "(borttagen produkt)"
+
+#: inc/dashboard/template/page-content.php:29
+msgid "Transfer to another customer"
+msgstr "Överföring till en annan kund"
+
+#: inc/dashboard/template/page-content.php:30
+msgid ""
+"The new holder must already have an account on this site. They will be "
+"emailed the QR code, and a note is added to the original order."
+msgstr ""
+"Den nya innehavaren måste redan ha ett konto på den här webbplatsen. QR-"
+"koden kommer att skickas via e-post och en anteckning läggs till i den "
+"ursprungliga beställningen."
+
+#: inc/dashboard/template/page-content.php:31
+msgid "Email address or user ID"
+msgstr "E-postadress eller användar-ID"
+
+#: inc/emails/class--emails.php:34
+msgid "Email Settings"
+msgstr "E-postinställningar"
+
+#. translators: %d: order line id.
+#: inc/emails/class--emails.php:82
+#, php-format
+msgid ""
+"The completed order email was not sent: line #%d is not fully issued. Press "
+"Create under TPFW Product Actions, then resend the email from Order actions."
+msgstr ""
+"Det slutförda beställningsmejlet skickades inte: rad # %d är inte "
+"fullständigt utfärdad. Tryck på Skapa under TPFW-produktåtgärder och skicka "
+"sedan om mejlet från orderåtgärder."
+
+#: inc/emails/class--emails.php:137
+msgid "Copied!"
+msgstr "Kopierad!"
+
+#: inc/emails/class--emails.php:138
+msgid "Failed to save settings."
+msgstr "Det gick inte att spara inställningarna."
+
+#: inc/emails/class--emails.php:312
+msgid "Purchased Items"
+msgstr "Köpta varor"
+
+#: inc/emails/class--emails.php:335 inc/functions/class--functions.php:1112
+#: inc/functions/class--functions.php:1355
+#: inc/functions/class--functions.php:1418
+msgid "Your QR Code"
+msgstr "Din QR-kod"
+
+#: inc/emails/class--emails.php:348 inc/functions/class--functions.php:1102
+#: inc/functions/class--functions.php:1345
+#: inc/functions/class--functions.php:1408
+#: inc/pass-wc-product/class--pass-wc-product.php:1485
+#: inc/settings/class--settings-tab.php:450
+msgid "Firstname"
+msgstr "Förnamn"
+
+#: inc/emails/class--emails.php:349 inc/functions/class--functions.php:1103
+#: inc/functions/class--functions.php:1346
+#: inc/functions/class--functions.php:1409
+#: inc/pass-wc-product/class--pass-wc-product.php:1486
+msgid "Lastname"
+msgstr "Efternamn"
+
+#: inc/emails/class--emails.php:353
+#: inc/ticket-wc-myaccount/template/page-content.php:191
+msgid "Add to Calendar"
+msgstr "Lägg till i kalendern"
+
+#: inc/emails/class--emails.php:422
+msgid "Email Settings have successfully been updated"
+msgstr "E-postinställningarna har uppdaterats"
+
+#: inc/emails/template/page-content.php:10
+msgid "WooCommerce Order Confirmation"
+msgstr "WooCommerce orderbekräftelse"
+
+#: inc/emails/template/page-content.php:11
+msgid ""
+"Appended to the standard WooCommerce order confirmation email whenever the "
+"order contains a ticket, timeslot ticket or pass. The QR codes are not "
+"issued yet at this point, so this text cannot show them."
+msgstr ""
+"Bifogas till WooCommerces orderbekräftelse via e-post varje gång "
+"beställningen innehåller en biljett, en tidsluckabiljett eller ett pass. QR-"
+"koderna är ännu inte utfärdade, så den här texten kan inte visa dem."
+
+#: inc/emails/template/page-content.php:16
+msgid "WooCommerce Completed Order"
+msgstr "WooCommerce slutförd beställning"
+
+#: inc/emails/template/page-content.php:17
+msgid ""
+"Appended to the WooCommerce completed order email whenever the order "
+"contains a ticket, timeslot ticket or pass. This is the first email that "
+"carries the QR codes, which are listed below this text."
+msgstr ""
+"Bifogas till e-postmeddelandet om slutförd WooCommerce-beställning när "
+"beställningen innehåller en biljett, en tidsbiljett eller ett pass. Detta är"
+" det första e-postmeddelandet som innehåller QR-koderna, vilka listas under "
+"den här texten."
+
+#: inc/emails/template/page-content.php:22
+msgid "Resend Ticket"
+msgstr "Skicka om ärendet"
+
+#: inc/emails/template/page-content.php:23
+msgid ""
+"Sent when a customer or admin manually resends a ticket's QR code from the "
+"order or account dashboard."
+msgstr ""
+"Skickas när en kund eller administratör manuellt skickar om en biljetts QR-"
+"kod från order- eller kontoöversikten."
+
+#: inc/emails/template/page-content.php:28
+msgid "Resend Pass"
+msgstr "Skicka om kortet"
+
+#: inc/emails/template/page-content.php:29
+msgid ""
+"Sent when a customer or admin manually resends a pass's QR code from the "
+"order or account dashboard."
+msgstr ""
+"Skickas när en kund eller administratör manuellt skickar om QR-koden för ett"
+" lösenkort från order- eller kontoöversikten."
+
+#: inc/emails/template/page-content.php:34
+msgid "Gifted Pass Invite - New User"
+msgstr "Inbjudan till gåvokort – ny användare"
+
+#: inc/emails/template/page-content.php:35
+msgid ""
+"Sent to a guest pass recipient who doesn't have an account on this site yet,"
+" inviting them to create one."
+msgstr ""
+"Skickas till en mottagare av gästpass som ännu inte har ett konto på den här"
+" webbplatsen, med en inbjudan att skapa ett."
+
+#: inc/emails/template/page-content.php:40
+msgid "Gifted Pass Invite - Existing User"
+msgstr "Inbjudan till gåvokort – befintlig användare"
+
+#: inc/emails/template/page-content.php:41
+msgid ""
+"Sent to a guest pass recipient who already has an account on this site."
+msgstr ""
+"Skickas till en mottagare av gästpasset som redan har ett konto på den här "
+"webbplatsen."
+
+#: inc/emails/template/page-content.php:70
+msgid ""
+"These templates control the emails sent automatically alongside your regular"
+" WooCommerce order emails."
+msgstr ""
+"Dessa mallar styr de e-postmeddelanden som skickas automatiskt tillsammans "
+"med dina vanliga WooCommerce-beställningsmejl."
+
+#: inc/emails/template/page-content.php:71
+msgid ""
+"Expand a template below to edit its subject and message, and use the tags to"
+" insert live details like the customer's name or QR code."
+msgstr ""
+"Expandera en mall nedan för att redigera dess ämne och meddelande och använd"
+" taggarna för att infoga information i realtid, som kundens namn eller QR-"
+"kod."
+
+#. translators: %s: name of the email settings panel being toggled open or
+#. closed.
+#: inc/emails/template/page-content.php:97
+#, php-format
+msgid "Toggle panel: %s"
+msgstr "Växla panel: %s"
+
+#: inc/emails/template/page-content.php:106
+msgid "Subject"
+msgstr "Ämne"
+
+#: inc/emails/template/page-content.php:111
+msgid "Message"
+msgstr "Meddelande"
+
+#: inc/emails/template/page-content.php:118
+msgid "Available tags - click to insert at your cursor:"
+msgstr "Tillgängliga taggar – klicka för att infoga vid markören:"
+
+#: inc/functions/class--functions.php:206 inc/scanner/class--scanner.php:67
+#: inc/scanner/class--scanner.php:68
+msgid "Scanner"
+msgstr "Scanner"
+
+#: inc/functions/class--functions.php:344
+#: inc/functions/class--functions.php:662
+msgid "Missing Nano ID"
+msgstr "Nano-ID saknas"
+
+#: inc/functions/class--functions.php:354
+#: inc/functions/class--functions.php:673
+msgid "QR code image does not seem to exist"
+msgstr "QR-kodbilden verkar inte finnas"
+
+#: inc/functions/class--functions.php:382
+msgid "Ticket / Timeslot with given Nano ID does not seem to exist"
+msgstr "Ärendet/Tidsluckan med angivet Nano-ID verkar inte existera"
+
+#: inc/functions/class--functions.php:397
+msgid "The product this ticket belongs to no longer exists"
+msgstr "Produkten som denna biljett tillhör finns inte längre"
+
+#: inc/functions/class--functions.php:410
+#: inc/functions/class--functions.php:716
+msgid "QR code image could not be read"
+msgstr "QR-kodbilden kunde inte läsas"
+
+#: inc/functions/class--functions.php:429
+#: inc/functions/class--functions.php:940
+#: inc/functions/class--functions.php:3580 inc/privacy/class--privacy.php:138
+#: inc/scanner/class--scanner.php:255
+#: inc/ticket-dashboard/class--ticket-dashboard.php:33
+#: inc/ticket-wc-product/class--ticket-wc-product.php:461
+msgid "Ticket"
+msgstr "Biljett"
+
+#: inc/functions/class--functions.php:486
+msgid "The ticket PDF could not be generated"
+msgstr "Det gick inte att generera ärendets PDF-fil"
+
+#: inc/functions/class--functions.php:492
+#: inc/functions/class--functions.php:827
+msgid "PDF file successfully created and fetched"
+msgstr "PDF-filen har skapats och hämtats"
+
+#: inc/functions/class--functions.php:521
+#: inc/functions/class--functions.php:941 inc/scanner/class--scanner.php:256
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:33
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:351
+msgid "Timeslot Ticket"
+msgstr "Tidsluckabiljett"
+
+#: inc/functions/class--functions.php:687
+#: inc/functions/class--functions.php:4401
+#: inc/functions/class--functions.php:4518
+msgid "Pass with given Nano ID does not seem to exist"
+msgstr "Lösenordet med angivet Nano-ID verkar inte finnas"
+
+#: inc/functions/class--functions.php:706
+msgid "The product this pass belongs to no longer exists"
+msgstr "Produkten som detta pass tillhör finns inte längre"
+
+#: inc/functions/class--functions.php:722
+#: inc/functions/class--functions.php:942
+#: inc/functions/class--functions.php:3594
+#: inc/pass-dashboard/class--pass-dashboard.php:35
+#: inc/pass-dashboard/class--pass-dashboard.php:363
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:446
+#: inc/pass-wc-product/class--pass-wc-product.php:327
+#: inc/privacy/class--privacy.php:140 inc/scanner/class--scanner.php:257
+msgid "Pass"
+msgstr "Passera"
+
+#: inc/functions/class--functions.php:722
+#: inc/pass-dashboard/class--pass-dashboard.php:312
+#: inc/pass-dashboard/class--pass-dashboard.php:364
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:124
+#: inc/pass-wc-myaccount/template/page-content.php:142
+#: inc/pass-wc-myaccount/template/page-content.php:187
+#: inc/pass-wc-product/class--pass-wc-product.php:313
+#: inc/pass-wc-product/class--pass-wc-product.php:385
+#: inc/scanner/class--scanner.php:258
+msgid "Guest Pass"
+msgstr "Gästpass"
+
+#: inc/functions/class--functions.php:821
+msgid "The pass PDF could not be generated"
+msgstr "Det gick inte att generera PDF-filen för pass"
+
+#. translators: 1: codes redrawn so far, 2: codes in total.
+#: inc/functions/class--functions.php:915
+#: inc/functions/class--functions.php:2187
+#, php-format
+msgid "Redrawing %1$s of %2$s"
+msgstr "Ritar om %1$s av %2$s"
+
+#. translators: %s: number of codes that could not be written.
+#: inc/functions/class--functions.php:917
+#: inc/functions/class--functions.php:2152
+#, php-format
+msgid "%s could not be written"
+msgid_plural "%s could not be written"
+msgstr[0] "%s kod kunde inte skrivas"
+msgstr[1] "%s koder kunde inte skrivas"
+
+#: inc/functions/class--functions.php:918
+msgid "Redrawn just now"
+msgstr "Ritad om just nu"
+
+#: inc/functions/class--functions.php:919
+msgid "Starting..."
+msgstr "Startande..."
+
+#: inc/functions/class--functions.php:939
+msgid "General"
+msgstr "Allmän"
+
+#: inc/functions/class--functions.php:943
+msgid "Scanner / API"
+msgstr "Skanner / API"
+
+#: inc/functions/class--functions.php:948 inc/settings/class--settings.php:71
+#: inc/settings/class--settings.php:72
+msgid "Tickets & Passes"
+msgstr "Biljetter och pass"
+
+#: inc/functions/class--functions.php:1053
+msgid "Ticket ID: "
+msgstr "Ärende-ID: "
+
+#: inc/functions/class--functions.php:1156
+#: inc/functions/class--functions.php:1163
+#: inc/functions/class--functions.php:1170
+#: inc/functions/class--functions.php:1179
+#: inc/functions/class--functions.php:1188
+#: inc/functions/class--functions.php:1198
+msgid "Hi {{customer_name}},"
+msgstr "Hej {{customer_name}},"
+
+#: inc/functions/class--functions.php:1157
+msgid ""
+"Thanks for your order at {{site_name}}. We will email your QR codes as soon "
+"as the order is completed - until then there is nothing you need to do."
+msgstr ""
+"Tack för din beställning på {{site_name}}. Vi skickar dina QR-koder via "
+"e-post så snart beställningen är slutförd – fram till dess behöver du inte "
+"göra något."
+
+#: inc/functions/class--functions.php:1159
+msgid ""
+"Your tickets and passes will also appear under <a "
+"href=\"{{myaccount_url}}\">My Account</a>."
+msgstr ""
+"Dina biljetter och pass kommer också att visas under <a "
+"href=\"{{myaccount_url}}\">Mitt konto</a> ."
+
+#: inc/functions/class--functions.php:1164
+msgid ""
+"Your order at {{site_name}} is complete. Your QR codes are below - have them"
+" ready at the door."
+msgstr ""
+"Din beställning på {{site_name}} är klar. Dina QR-koder finns nedan – ha dem"
+" redo vid dörren."
+
+#: inc/functions/class--functions.php:1166
+msgid ""
+"You can find them again at any time under <a href=\"{{myaccount_url}}\">My "
+"Account</a>."
+msgstr ""
+"Du kan hitta dem igen när som helst under <a href=\"{{myaccount_url}}\">Mitt"
+" konto</a> ."
+
+#: inc/functions/class--functions.php:1169
+msgid "Your ticket for {{site_name}} (order #{{order_id}})"
+msgstr "Din biljett för {{site_name}} (beställningsnummer {{order_id}})"
+
+#: inc/functions/class--functions.php:1171
+msgid "Here is your ticket again - show the QR code below at the door."
+msgstr "Här är din biljett igen – visa QR-koden nedan i dörren."
+
+#: inc/functions/class--functions.php:1174
+msgid "Ticket ID: {{nano_id}}"
+msgstr "Ärende-ID: {{nano_id}}"
+
+#: inc/functions/class--functions.php:1175
+#: inc/functions/class--functions.php:1184
+msgid "You can also find it under <a href=\"{{myaccount_url}}\">My Account</a>."
+msgstr "Du hittar den även under <a href=\"{{myaccount_url}}\">Mitt konto</a> ."
+
+#: inc/functions/class--functions.php:1178
+msgid "Your pass for {{site_name}} (order #{{order_id}})"
+msgstr "Ditt pass för {{site_name}} (beställningsnummer {{order_id}})"
+
+#: inc/functions/class--functions.php:1180
+msgid "Here is your pass again - show the QR code below at the door."
+msgstr "Här är ditt passerkort igen – visa QR-koden nedan vid dörren."
+
+#: inc/functions/class--functions.php:1183
+msgid "Pass ID: {{nano_id}}"
+msgstr "Lösenords-ID: {{nano_id}}"
+
+#: inc/functions/class--functions.php:1187
+#: inc/functions/class--functions.php:1197
+msgid "{{buyer_name}} has sent you a pass for {{site_name}}"
+msgstr "{{buyer_name}} har skickat ett biljettkort till dig för {{site_name}}"
+
+#: inc/functions/class--functions.php:1189
+#: inc/functions/class--functions.php:1199
+msgid ""
+"{{buyer_name}} has bought you a pass for {{site_name}}. Show the QR code "
+"below at the door."
+msgstr ""
+"{{buyer_name}} har köpt ett pass till dig för {{site_name}}. Visa QR-koden "
+"nedan vid dörren."
+
+#: inc/functions/class--functions.php:1192
+msgid ""
+"We have created an account for you so you can find your pass again at any "
+"time:"
+msgstr ""
+"Vi har skapat ett konto åt dig så att du kan hitta ditt pass igen när som "
+"helst:"
+
+#: inc/functions/class--functions.php:1194
+msgid ""
+"Sign in at <a href=\"{{site_login}}\">{{site_login}}</a> and open <a "
+"href=\"{{myaccount_url}}\">My Account</a>."
+msgstr ""
+"Logga in på <a href=\"{{site_login}}\">{{site_login}}</a> och öppna <a "
+"href=\"{{myaccount_url}}\">Mitt konto</a> ."
+
+#: inc/functions/class--functions.php:1202
+msgid ""
+"It is also waiting for you under <a href=\"{{myaccount_url}}\">My "
+"Account</a>."
+msgstr ""
+"Den väntar också på dig under <a href=\"{{myaccount_url}}\">Mitt konto</a> ."
+
+#: inc/functions/class--functions.php:1245
+#: inc/functions/class--functions.php:1254
+#: inc/functions/class--functions.php:1263
+#: inc/functions/class--functions.php:1276
+#: inc/functions/class--functions.php:1289
+#: inc/functions/class--functions.php:1304
+msgid "Name of your site"
+msgstr "Namn på din webbplats"
+
+#: inc/functions/class--functions.php:1246
+#: inc/functions/class--functions.php:1255
+#: inc/functions/class--functions.php:1264
+#: inc/functions/class--functions.php:1277
+#: inc/functions/class--functions.php:1290
+#: inc/functions/class--functions.php:1305
+msgid "Login URL, to your site"
+msgstr "Inloggnings-URL, till din webbplats"
+
+#: inc/functions/class--functions.php:1247
+#: inc/functions/class--functions.php:1256
+#: inc/functions/class--functions.php:1265
+#: inc/functions/class--functions.php:1278
+#: inc/functions/class--functions.php:1291
+#: inc/functions/class--functions.php:1306
+msgid "Site URL"
+msgstr "Webbplatsens URL"
+
+#: inc/functions/class--functions.php:1248
+#: inc/functions/class--functions.php:1257
+#: inc/functions/class--functions.php:1266
+#: inc/functions/class--functions.php:1279
+#: inc/functions/class--functions.php:1292
+#: inc/functions/class--functions.php:1307
+msgid "Direct URL to 'My Account'"
+msgstr "Direkt URL till \"Mitt konto\""
+
+#: inc/functions/class--functions.php:1249
+#: inc/functions/class--functions.php:1258
+#: inc/functions/class--functions.php:1267
+#: inc/functions/class--functions.php:1280
+#: inc/functions/class--functions.php:1293
+#: inc/functions/class--functions.php:1294
+#: inc/functions/class--functions.php:1308
+#: inc/functions/class--functions.php:1309
+msgid "Name of the customer"
+msgstr "Kundens namn"
+
+#: inc/functions/class--functions.php:1250
+#: inc/functions/class--functions.php:1259
+#: inc/functions/class--functions.php:1272
+#: inc/functions/class--functions.php:1285
+#: inc/functions/class--functions.php:1300
+#: inc/functions/class--functions.php:1314
+msgid "The product note written on the product, if any"
+msgstr "Produktinformationen som finns skriven på produkten, om sådan finns"
+
+#: inc/functions/class--functions.php:1268
+msgid "The Nano ID of the Ticket"
+msgstr "Ärendets nano-ID"
+
+#: inc/functions/class--functions.php:1269
+msgid "Ticket QR Image"
+msgstr "QR-bild för biljett"
+
+#: inc/functions/class--functions.php:1270
+#: inc/functions/class--functions.php:1283
+#: inc/functions/class--functions.php:1298
+#: inc/functions/class--functions.php:1312
+msgid "Direct URL link to the QR code"
+msgstr "Direkt URL-länk till QR-koden"
+
+#: inc/functions/class--functions.php:1271
+#: inc/functions/class--functions.php:1284
+#: inc/functions/class--functions.php:1299
+#: inc/functions/class--functions.php:1313
+msgid "The ID of the connected Order"
+msgstr "ID för den anslutna ordern"
+
+#: inc/functions/class--functions.php:1281
+#: inc/functions/class--functions.php:1296
+#: inc/functions/class--functions.php:1310
+msgid "The Nano ID of the Pass"
+msgstr "Nano-ID för passet"
+
+#: inc/functions/class--functions.php:1282
+#: inc/functions/class--functions.php:1297
+#: inc/functions/class--functions.php:1311
+msgid "Pass QR Image"
+msgstr "Pass QR-bild"
+
+#: inc/functions/class--functions.php:1295
+msgid "Username of the new account and a link to choose its password"
+msgstr "Användarnamn för det nya kontot och en länk för att välja lösenord"
+
+#: inc/functions/class--functions.php:1427
+msgid "Login Details"
+msgstr "Inloggningsuppgifter"
+
+#: inc/functions/class--functions.php:1435
+msgid "Username"
+msgstr "Användarnamn"
+
+#: inc/functions/class--functions.php:1443
+msgid "Password"
+msgstr "Lösenord"
+
+#: inc/functions/class--functions.php:1446
+msgid "Choose your password"
+msgstr "Välj ditt lösenord"
+
+#: inc/functions/class--functions.php:1892
+msgid "Seconds"
+msgstr "Sekunder"
+
+#: inc/functions/class--functions.php:1893
+msgid "Minutes"
+msgstr "Minuter"
+
+#: inc/functions/class--functions.php:1894
+msgid "Hours"
+msgstr "Timmar"
+
+#: inc/functions/class--functions.php:1895
+msgid "Days"
+msgstr "Dagar"
+
+#: inc/functions/class--functions.php:1896
+msgid "Weeks"
+msgstr "Veckor"
+
+#: inc/functions/class--functions.php:1946
+msgid "Could not find the post id"
+msgstr "Kunde inte hitta inläggets ID"
+
+#: inc/functions/class--functions.php:1965
+msgid "QR code preview image created"
+msgstr "Förhandsgranskningsbild för QR-kod skapad"
+
+#: inc/functions/class--functions.php:2035
+msgid "QR Appearance"
+msgstr "QR-utseende"
+
+#: inc/functions/class--functions.php:2039
+msgid "Label Text"
+msgstr "Etiketttext"
+
+#: inc/functions/class--functions.php:2044
+msgid "Label Color"
+msgstr "Etikettfärg"
+
+#: inc/functions/class--functions.php:2053
+#: inc/pass-settings/setting-pages/pass-page-content.php:56
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:58
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:55
+msgid "Background Color"
+msgstr "Bakgrundsfärg"
+
+#: inc/functions/class--functions.php:2062
+msgid "Foreground Color"
+msgstr "Förgrundsfärg"
+
+#: inc/functions/class--functions.php:2075
+#: inc/settings/class--settings-tab.php:405
+msgid "Preview"
+msgstr "Förhandsvisning"
+
+#: inc/functions/class--functions.php:2091
+msgid "Upload Logo"
+msgstr "Ladda upp logotyp"
+
+#: inc/functions/class--functions.php:2092
+msgid "Remove Logo"
+msgstr "Ta bort logotyp"
+
+#: inc/functions/class--functions.php:2093
+msgid "Preview QR"
+msgstr "Förhandsgranska QR-kod"
+
+#: inc/functions/class--functions.php:2128
+msgid "No codes issued yet - new ones are drawn with the settings above."
+msgstr "Inga koder utfärdade ännu – nya har ritats med inställningarna ovan."
+
+#. translators: %s: number of QR codes already issued for this product.
+#: inc/functions/class--functions.php:2141
+#, php-format
+msgid "%s code issued"
+msgid_plural "%s codes issued"
+msgstr[0] "%s kod utfärdad"
+msgstr[1] "%s koder utfärdade"
+
+#. translators: %s: date and time the last redraw finished.
+#: inc/functions/class--functions.php:2160
+#, php-format
+msgid "Redrawn %s"
+msgstr "Omritad %s"
+
+#: inc/functions/class--functions.php:2166
+msgid "Drawn with the settings they were sold under"
+msgstr "Ritade med de inställningar de såldes under"
+
+#: inc/functions/class--functions.php:2171
+msgid "Redraw"
+msgstr "Rita om"
+
+#: inc/functions/class--functions.php:2199
+msgid "Save the product to redraw with these settings."
+msgstr "Spara produkten för att rita om med dessa inställningar."
+
+#: inc/functions/class--functions.php:2566
+msgid "Unknown"
+msgstr "Okänd"
+
+#: inc/functions/class--functions.php:3491
+msgid ""
+"This code is already being checked in on another scanner. Try again in a "
+"moment."
+msgstr ""
+"Den här koden checkas redan in på en annan skanner. Försök igen om en stund."
+
+#: inc/functions/class--functions.php:3587 inc/privacy/class--privacy.php:139
+msgid "Timeslot ticket"
+msgstr "Tidsluckabiljett"
+
+#: inc/functions/class--functions.php:3605 inc/privacy/class--privacy.php:146
+msgid "Guest pass"
+msgstr "Gästpass"
+
+#: inc/functions/class--functions.php:3711
+#: inc/functions/class--functions.php:3791
+#: inc/functions/class--functions.php:3830
+msgid "The scanned code does not belong to a ticket or pass product"
+msgstr "Den skannade koden tillhör inte en biljett- eller passprodukt"
+
+#: inc/functions/class--functions.php:3729
+#: inc/functions/class--functions.php:3884
+msgid "The check-in could not be recorded - nobody was let through, try again"
+msgstr ""
+"Incheckningen kunde inte spelas in - ingen släpptes igenom, försök igen."
+
+#: inc/functions/class--functions.php:3737
+msgid "This code has been cancelled and cannot be checked in"
+msgstr "Den här koden har annullerats och kan inte checkas in"
+
+#: inc/functions/class--functions.php:3810
+msgid "The pass holder must check in before this guest pass can be used"
+msgstr "Passinnehavaren måste checka in innan detta gästpass kan användas"
+
+#. translators: 1: ticket, timeslot ticket, pass or guest pass. 2: start of
+#. the validity window. 3: end of it.
+#: inc/functions/class--functions.php:3820
+#, php-format
+msgid "%1$s is outside its validity window (%2$s - %3$s)"
+msgstr "%1$s ligger utanför sitt giltighetsfönster (%2$s - %3$s)"
+
+#. translators: 1: ticket, timeslot ticket, pass or guest pass. 2: the maximum
+#. number of uses.
+#: inc/functions/class--functions.php:3841
+#, php-format
+msgid "%1$s has already reached its maximum uses (%2$d)"
+msgstr "%1$s har redan nått sin maximala användning (%2$d)"
+
+#. translators: %s: ticket, timeslot ticket, pass or guest pass.
+#: inc/functions/class--functions.php:3860
+#, php-format
+msgid "%s is on cooldown after a previous check-in"
+msgstr "%s är på nedkylningstid efter en tidigare incheckning"
+
+#. translators: %s: ticket, timeslot ticket, pass or guest pass.
+#: inc/functions/class--functions.php:3898
+#, php-format
+msgid "%s is valid and checked in"
+msgstr "%s är giltig och incheckad"
+
+#: inc/functions/class--functions.php:4110
+msgid "Ticket Nano ID seems to be empty"
+msgstr "Ärendets nano-ID verkar vara tomt"
+
+#: inc/functions/class--functions.php:4111
+msgid "Ticket with given Nano ID does not seem to exist"
+msgstr "Ärendet med angivet Nano-ID verkar inte finnas"
+
+#. translators: %s: ticket nano id
+#: inc/functions/class--functions.php:4113
+#, php-format
+msgid "Ticket with ID, %s, has been reset"
+msgstr "Ärendet med ID, %s, har återställts"
+
+#. translators: %s: ticket nano id
+#: inc/functions/class--functions.php:4115
+#, php-format
+msgid "Cancelled Ticket with Nano ID: %s"
+msgstr "Avbruten biljett med Nano-ID: %s"
+
+#: inc/functions/class--functions.php:4122
+msgid "Timeslot Nano ID seems to be empty"
+msgstr "Tidsluckan Nano-ID verkar vara tomt"
+
+#: inc/functions/class--functions.php:4123
+msgid "Timeslot Ticket with given Nano ID does not seem to exist"
+msgstr "Tidsluckbiljetten med angivet Nano-ID verkar inte existera"
+
+#. translators: %s: timeslot ticket nano id
+#: inc/functions/class--functions.php:4125
+#, php-format
+msgid "Timeslot Ticket with ID, %s, has been reset"
+msgstr "Tidsluckbiljett med ID, %s, har återställts"
+
+#. translators: %s: timeslot ticket nano id
+#: inc/functions/class--functions.php:4127
+#, php-format
+msgid "Cancelled Timeslot Ticket with Nano ID: %s"
+msgstr "Avbruten tidsluckebiljett med Nano-ID: %s"
+
+#: inc/functions/class--functions.php:4145
+msgid "Unknown ticket type"
+msgstr "Okänd biljettyp"
+
+#: inc/functions/class--functions.php:4212
+msgid "Ticket reset could not be saved. Refresh and retry."
+msgstr ""
+"Det gick inte att spara återställningen av ärendet. Uppdatera och försök "
+"igen."
+
+#: inc/functions/class--functions.php:4216
+msgid "Ticket check-in history could not be reset. Retry."
+msgstr ""
+"Det gick inte att återställa historiken för biljettincheckningen. Försök "
+"igen."
+
+#: inc/functions/class--functions.php:4220
+msgid "Ticket QR could not be restored. Retry."
+msgstr "Det gick inte att återställa ärendets QR. Försök igen."
+
+#: inc/functions/class--functions.php:4237
+msgid "Ticket reset but order-line metadata could not be saved. Retry."
+msgstr ""
+"Ärendet återställdes men orderradsmetadata kunde inte sparas. Försök igen."
+
+#: inc/functions/class--functions.php:4276
+msgid "Ticket cancellation could not be saved. Refresh and retry."
+msgstr ""
+"Det gick inte att spara avbokningen av biljetten. Uppdatera och försök igen."
+
+#: inc/functions/class--functions.php:4284
+msgid "Ticket check-ins could not be cancelled. Retry."
+msgstr "Det gick inte att avbryta biljettincheckningarna. Försök igen."
+
+#: inc/functions/class--functions.php:4311
+#: inc/ticket-wc-product/class--ticket-wc-product.php:866
+msgid "Ticket cancelled but order-line metadata could not be saved. Retry."
+msgstr ""
+"Ärendet avbröts men orderradens metadata kunde inte sparas. Försök igen."
+
+#: inc/functions/class--functions.php:4326
+msgid "Ticket already cancelled."
+msgstr "Biljetten är redan avbokad."
+
+#: inc/functions/class--functions.php:4386
+#: inc/functions/class--functions.php:4503
+msgid "Pass Nano ID seems to be empty"
+msgstr "Pass Nano ID verkar vara tomt"
+
+#: inc/functions/class--functions.php:4420
+msgid "Pass reset could not be saved. Refresh and retry."
+msgstr ""
+"Det gick inte att spara återställningen av pass. Uppdatera och försök igen."
+
+#: inc/functions/class--functions.php:4428
+msgid "Pass check-in history could not be reset. Retry."
+msgstr ""
+"Det gick inte att återställa incheckningshistoriken för passet. Försök igen."
+
+#: inc/functions/class--functions.php:4432
+msgid "Pass QR could not be restored. Retry."
+msgstr "Det gick inte att återställa QR-koden. Försök igen."
+
+#: inc/functions/class--functions.php:4439
+msgid "Guest pass verification failed. Retry."
+msgstr "Verifiering av gästlösenord misslyckades. Försök igen."
+
+#: inc/functions/class--functions.php:4445
+msgid "Guest pass QR could not be restored. Retry."
+msgstr "Gästpassets QR kunde inte återställas. Försök igen."
+
+#: inc/functions/class--functions.php:4461
+msgid "Pass reset but order-line metadata could not be saved. Retry."
+msgstr ""
+"Godkänd återställning men orderradsmetadata kunde inte sparas. Försök igen."
+
+#: inc/functions/class--functions.php:4468
+#: inc/pass-wc-product/class--pass-wc-product.php:1040
+msgid "Pass with ID"
+msgstr "Pass med legitimation"
+
+#: inc/functions/class--functions.php:4468
+msgid "has been reset"
+msgstr "har återställts"
+
+#: inc/functions/class--functions.php:4482
+msgid "Reset Pass with Nano ID"
+msgstr "Återställ lösenord med Nano-ID"
+
+#: inc/functions/class--functions.php:4536
+msgid "Guest passes could not be loaded. Retry."
+msgstr "Gästpass kunde inte laddas. Försök igen."
+
+#: inc/functions/class--functions.php:4548
+msgid "Pass cancellation could not be saved. Refresh and retry."
+msgstr ""
+"Det gick inte att spara avbokningen av kortet. Uppdatera och försök igen."
+
+#: inc/functions/class--functions.php:4558
+msgid "Pass check-ins could not be cancelled. Retry."
+msgstr "Det gick inte att avbryta incheckningarna för pass. Försök igen."
+
+#: inc/functions/class--functions.php:4567
+msgid "Guest pass check-ins could not be cancelled. Retry."
+msgstr "Incheckningar för gästpass kunde inte avbrytas. Försök igen."
+
+#: inc/functions/class--functions.php:4581
+#: inc/pass-wc-product/class--pass-wc-product.php:1037
+msgid "Pass cancelled but order-line metadata could not be saved. Retry."
+msgstr ""
+"Godkännandet avbröts men orderradsmetadata kunde inte sparas. Försök igen."
+
+#: inc/functions/class--functions.php:4584
+msgid "Cancelled Pass with ID"
+msgstr "Avbrutet pass med legitimation"
+
+#: inc/functions/class--functions.php:4601
+msgid "Pass already cancelled."
+msgstr "Passet är redan avbrutet."
+
+#: inc/functions/class--functions.php:4602
+msgid "Cancelled Pass with Nano ID"
+msgstr "Avbrutet pass med Nano-ID"
+
+#: inc/functions/class--functions.php:4661
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:508
+msgid "Sunday"
+msgstr "söndag"
+
+#: inc/functions/class--functions.php:4662
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:502
+msgid "Monday"
+msgstr "måndag"
+
+#: inc/functions/class--functions.php:4663
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:503
+msgid "Tuesday"
+msgstr "tisdag"
+
+#: inc/functions/class--functions.php:4664
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:504
+msgid "Wednesday"
+msgstr "onsdag"
+
+#: inc/functions/class--functions.php:4665
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:505
+msgid "Thursday"
+msgstr "torsdag"
+
+#: inc/functions/class--functions.php:4666
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:506
+msgid "Friday"
+msgstr "Fredag"
+
+#: inc/functions/class--functions.php:4667
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:507
+msgid "Saturday"
+msgstr "lördag"
+
+#: inc/functions/class--functions.php:4670
+msgid "Sun"
+msgstr "Solen"
+
+#: inc/functions/class--functions.php:4671
+msgid "Mon"
+msgstr "mån"
+
+#: inc/functions/class--functions.php:4672
+msgid "Tue"
+msgstr "Tis"
+
+#: inc/functions/class--functions.php:4673
+msgid "Wed"
+msgstr "ons"
+
+#: inc/functions/class--functions.php:4674
+msgid "Thu"
+msgstr "tors"
+
+#: inc/functions/class--functions.php:4675
+msgid "Fri"
+msgstr "fre"
+
+#: inc/functions/class--functions.php:4676
+msgid "Sat"
+msgstr "lör"
+
+#: inc/functions/class--functions.php:4679
+msgid "Su"
+msgstr "Sö"
+
+#: inc/functions/class--functions.php:4680
+msgid "Mo"
+msgstr "Må"
+
+#: inc/functions/class--functions.php:4681
+msgid "Tu"
+msgstr "Tis"
+
+#: inc/functions/class--functions.php:4682
+msgid "We"
+msgstr "Vi"
+
+#: inc/functions/class--functions.php:4683
+msgid "Th"
+msgstr "To"
+
+#: inc/functions/class--functions.php:4684
+msgid "Fr"
+msgstr "Fr"
+
+#: inc/functions/class--functions.php:4685
+msgid "Sa"
+msgstr "Lör"
+
+#: inc/functions/class--functions.php:4702
+msgid "Jan"
+msgstr "Jan"
+
+#: inc/functions/class--functions.php:4703
+msgid "Feb"
+msgstr "februari"
+
+#: inc/functions/class--functions.php:4704
+msgid "Mar"
+msgstr "Mars"
+
+#: inc/functions/class--functions.php:4705
+msgid "Apr"
+msgstr "april"
+
+#: inc/functions/class--functions.php:4707
+msgid "Jun"
+msgstr "juni"
+
+#: inc/functions/class--functions.php:4708
+msgid "Jul"
+msgstr "Juli"
+
+#: inc/functions/class--functions.php:4709
+msgid "Aug"
+msgstr "Aug"
+
+#: inc/functions/class--functions.php:4710
+msgid "Sep"
+msgstr "Sep"
+
+#: inc/functions/class--functions.php:4711
+msgid "Oct"
+msgstr "okt"
+
+#: inc/functions/class--functions.php:4712
+msgid "Nov"
+msgstr "nov"
+
+#: inc/functions/class--functions.php:4713
+msgid "Dec"
+msgstr "dec"
+
+#: inc/functions/class--functions.php:4715 inc/scanner/class--scanner.php:266
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:179
+msgid "Today"
+msgstr "I dag"
+
+#: inc/functions/class--functions.php:4716
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:180
+msgid "Clear"
+msgstr "Rensa"
+
+#: inc/functions/class--functions.php:4821
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:208
+msgid "No date yet"
+msgstr "Inget datum ännu"
+
+#: inc/functions/class--functions.php:4824
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1590
+msgid "Select a date"
+msgstr "Välj ett datum"
+
+#: inc/functions/class--functions.php:4826
+msgid "Pick a start date before adding this to the cart."
+msgstr "Välj ett startdatum innan du lägger till detta i varukorgen."
+
+#: inc/functions/class--functions.php:4906
+msgid "Choose a valid sales window in ascending order."
+msgstr "Välj ett giltigt försäljningsfönster i stigande ordning."
+
+#: inc/functions/class--functions.php:4913
+msgid "Sales window could not be saved. Retry."
+msgstr "Försäljningsfönstret kunde inte sparas. Försök igen."
+
+#: inc/functions/class--functions.php:4948
+msgid "Choose valid selectable dates in ascending order."
+msgstr "Välj giltiga valbara datum i stigande ordning."
+
+#: inc/functions/class--functions.php:4957
+msgid "Selectable dates could not be saved. Retry."
+msgstr "Valbara datum kunde inte sparas. Försök igen."
+
+#: inc/functions/class--functions.php:5056
+#: inc/settings/class--settings-tab.php:458
+msgid "Maximum uses"
+msgstr "Maximal användning"
+
+#: inc/functions/class--functions.php:5067
+msgid "Date"
+msgstr "Datum"
+
+#: inc/functions/class--functions.php:5100
+msgid "Purchasable between"
+msgstr "Kan köpas mellan"
+
+#. translators: 1: first date the product can be bought. 2: last date it can
+#. be bought.
+#: inc/functions/class--functions.php:5103
+#, php-format
+msgid "%1$s - %2$s"
+msgstr "%1$s - %2$s"
+
+#: inc/functions/class--functions.php:5161
+#: inc/pass-dashboard/class--pass-dashboard.php:37
+#: inc/pass-dashboard/class--pass-dashboard.php:211
+#: inc/pass-dashboard/class--pass-dashboard.php:232
+#: inc/pass-wc-myaccount/template/page-content.php:67
+#: inc/ticket-wc-myaccount/template/page-content.php:118
+msgid "Active"
+msgstr "Aktiv"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:80
+msgid "No matching order item found for the provided Order Line ID"
+msgstr "Ingen matchande orderartikel hittades för det angivna orderrads-ID:t"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:138
+msgid "Invalid request"
+msgstr "Ogiltig begäran"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:145
+msgid "No profile image was found on that pass"
+msgstr "Ingen profilbild hittades på det passet"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:154
+msgid "Pass Profile image have successfully been removed"
+msgstr "Passprofilbilden har tagits bort"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:189
+msgid "Buyer"
+msgstr "Köpare"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:190
+msgid "Profile Image"
+msgstr "Profilbild"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:191
+msgid "Holder Name"
+msgstr "Innehavarens namn"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:197
+#: inc/privacy/class--privacy.php:151
+#: inc/ticket-dashboard/class--ticket-dashboard.php:70
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:72
+msgid "Order"
+msgstr "Beställa"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:199
+#: inc/ticket-dashboard/class--ticket-dashboard.php:72
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:74
+msgid "Actions"
+msgstr "Åtgärder"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:299
+msgid "(deleted user)"
+msgstr "(borttagen användare)"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:308
+msgid "Delete Image"
+msgstr "Ta bort bild"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:362
+#: inc/privacy/class--privacy.php:148
+msgid "Type"
+msgstr "Typ"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:365
+msgid "Parent pass ID"
+msgstr "Föräldrapass-ID"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:366
+msgid "Buyer user ID"
+msgstr "Köparens användar-ID"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:367
+msgid "Buyer email"
+msgstr "Köparens e-postadress"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:368
+#: inc/privacy/class--privacy.php:157
+msgid "Holder name"
+msgstr "Innehavarens namn"
+
+#: inc/pass-settings/class--pass-settings.php:38
+#: inc/pass-wc-product/class--pass-wc-product.php:268
+msgid "Pass Settings"
+msgstr "Passinställningar"
+
+#: inc/pass-settings/class--pass-settings.php:39
+#: inc/pass-settings/setting-pages/pass-page-content.php:18
+#: inc/pass-wc-product/class--pass-wc-product.php:1438
+msgid ""
+"Add a name for each person this pass covers. You can optionally email "
+"someone their own copy of the pass."
+msgstr ""
+"Lägg till ett namn för varje person som detta pass täcker. Du kan valfritt "
+"skicka ett eget exemplar av passet till någon via e-post."
+
+#: inc/pass-settings/class--pass-settings.php:40
+msgid "Pass settings have successfully been updated"
+msgstr "Lösenordsinställningarna har uppdaterats"
+
+#: inc/pass-settings/class--pass-settings.php:41
+msgid "One of the pass colors is not a valid HEX format color"
+msgstr "En av passfärgerna är inte en giltig HEX-formatfärg"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:29
+msgid ""
+"Passes are one long-validity product that covers several people, each with "
+"their own name and optional pass copy."
+msgstr ""
+"Kort är en produkt med lång giltighetstid som täcker flera personer, var och"
+" en med sitt eget namn och valfri kortkopia."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:30
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:32
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:29
+msgid ""
+"Turn the product type on below, then customize how it looks and behaves for "
+"customers."
+msgstr ""
+"Aktivera produkttypen nedan och anpassa sedan hur den ser ut och beter sig "
+"för kunderna."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:37
+msgid "Enable Pass Product"
+msgstr "Aktivera godkänd produkt"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:37
+msgid ""
+"Lets shop admins create long-validity passes, optionally including guest "
+"passes for other people."
+msgstr ""
+"Låter butiksadministratörer skapa pass med lång giltighetstid, valfritt "
+"inklusive gästpass för andra personer."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:46
+msgid "Persons Section Hint Text"
+msgstr "Ledtext för personavsnitt"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:46
+msgid ""
+"Shown to customers just above the person fields on the pass product page, "
+"explaining what to fill in."
+msgstr ""
+"Visas för kunder precis ovanför personfälten på produktsidan för passet, och"
+" förklarar vad som ska fyllas i."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:53
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:55
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:52
+msgid "Accent Color"
+msgstr "Accentfärg"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:53
+msgid ""
+"Used for the \"Person\" label, the card's left border, and focused input "
+"fields on the pass product page."
+msgstr ""
+"Används för etiketten \"Person\", kortets vänstra kant och fokuserade "
+"inmatningsfält på kortets produktsida."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:54
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:56
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:53
+msgid "Text Color"
+msgstr "Textfärg"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:54
+msgid ""
+"Main text color used for labels and hint text on the pass product page."
+msgstr ""
+"Huvudtextfärg som används för etiketter och ledtext på produktsidan för "
+"passet."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:55
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:57
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:54
+msgid "Border Color"
+msgstr "Kantfärg"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:55
+msgid ""
+"Used for the card border and the divider line above the email field on the "
+"pass product page."
+msgstr ""
+"Används för kortkanten och avdelarlinjen ovanför e-postfältet på "
+"produktsidan för passet."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:56
+msgid "Background color of each person's card on the pass product page."
+msgstr "Bakgrundsfärgen på varje persons kort på produktsidan för passet."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:57
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:59
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:56
+msgid "Hint Text Color"
+msgstr "Färg på ledtext"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:57
+msgid ""
+"Color of the hint text shown above the person fields on the pass product "
+"page."
+msgstr ""
+"Färgen på tipstexten som visas ovanför personfälten på produktsidan för "
+"passet."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:115
+msgid "Failed to fetch guest passes."
+msgstr "Misslyckades med att hämta gästpass."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:116
+msgid ""
+"Are you sure the image complies with our guidelines? You can NOT change the "
+"image afterwards"
+msgstr ""
+"Är du säker på att bilden följer våra riktlinjer? Du kan INTE ändra bilden i"
+" efterhand."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:118
+msgid "Row ID not found"
+msgstr "Rad-ID hittades inte"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:119
+msgid "File input not found"
+msgstr "Filinmatningen hittades inte"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:120
+msgid "Please select only one file"
+msgstr "Välj endast en fil"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:121
+msgid "Please select a file"
+msgstr "Välj en fil"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:122
+msgid "File size is greater than 8MB"
+msgstr "Filstorleken är större än 8 MB"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:123
+msgid "File type not allowed"
+msgstr "Filtyp är inte tillåten"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:125
+msgid "Guest Pass ID"
+msgstr "Gästpass-ID"
+
+#. translators: %d: pass number within the guest pass modal's tabs.
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:127
+#, php-format
+msgid "Pass %d"
+msgstr "Godkänd %d"
+
+#. translators: %d: pass number, used as an image alt text.
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:129
+#, php-format
+msgid "Guest Pass QR %d"
+msgstr "Gästkort QR %d"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:132
+msgid "The upload could not be completed. Please try again."
+msgstr "Uppladdningen kunde inte slutföras. Försök igen."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:133
+msgid "The pass could not be downloaded. Please try again."
+msgstr "Passet kunde inte laddas ner. Försök igen."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:235
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:309
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:513
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:232
+msgid "Something went wrong"
+msgstr "Något gick fel"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:241
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:315
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:519
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:238
+msgid "You must be logged in to upload an image"
+msgstr "Du måste vara inloggad för att ladda upp en bild"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:247
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:321
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:327
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:541
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:244
+msgid "Nano ID seems to be missing"
+msgstr "Nano-ID verkar saknas"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:253
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:535
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:250
+msgid "Row ID seems to be missing"
+msgstr "Rad-ID verkar saknas"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:275
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:349
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:572
+msgid "Failed to find pass with the given ID"
+msgstr "Kunde inte hitta kortet med angivet ID"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:445
+msgid "Guest"
+msgstr "Gäst"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:470
+msgid ""
+"Your guest passes are being prepared in another window. Please try again in "
+"a moment."
+msgstr "Dina gästpass förbereds i ett annat fönster. Försök igen om en stund."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:476
+msgid "Error occured when trying to get guest pass's"
+msgstr "Ett fel uppstod när jag försökte hämta gästpass"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:493
+msgid "Sucessfully fetched all guest pass's."
+msgstr "Alla gästpass har hämtats."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:525
+msgid "Failed to upload iamge"
+msgstr "Misslyckades med att ladda upp bild"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:547
+msgid "Compressions functions seems not to be available"
+msgstr "Kompressionsfunktionerna verkar inte vara tillgängliga"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:580
+msgid "Profile image upload is not enabled for this product"
+msgstr "Uppladdning av profilbilder är inte aktiverad för den här produkten"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:589
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:806
+msgid ""
+"A profile image has already been uploaded for this pass and cannot be "
+"changed."
+msgstr ""
+"En profilbild har redan laddats upp för detta pass och kan inte ändras."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:595
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:613
+msgid "No image or invalid image uploaded"
+msgstr "Ingen bild eller ogiltig bild uppladdad"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:606
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:680
+msgid "The uploaded file is too big"
+msgstr "Den uppladdade filen är för stor"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:607
+msgid "The upload did not complete. Please try again."
+msgstr "Uppladdningen slutfördes inte. Försök igen."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:620
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:636
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:644
+msgid "Not image or invalid image uploaded"
+msgstr "Ingen bild eller ogiltig bild uppladdad"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:652
+msgid "File is not an image"
+msgstr "Filen är inte en bild"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:664
+msgid "The image is too large in pixels. Please upload a smaller photo."
+msgstr "Bilden är för stor i pixlar. Vänligen ladda upp ett mindre foto."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:693
+msgid ""
+"The image compression method selected for this product is not available on "
+"this server"
+msgstr ""
+"Den bildkomprimeringsmetod som valts för den här produkten är inte "
+"tillgänglig på den här servern"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:700
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:805
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:828
+msgid "The image could not be saved. Please try again."
+msgstr "Bilden kunde inte sparas. Försök igen."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:716
+msgid "No valid Image compression for the given mime type"
+msgstr "Ingen giltig bildkomprimering för den angivna mime-typen"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:722
+msgid "The image could not be read"
+msgstr "Bilden kunde inte läsas"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:782
+msgid "No valid Image compression algo selected for this product"
+msgstr "Ingen giltig bildkomprimeringsalgoritm vald för den här produkten"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:791
+msgid "The image could not be saved. Please try again or contact the shop."
+msgstr "Bilden kunde inte sparas. Försök igen eller kontakta butiken."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:844
+msgid "You have successfully uploaded an image to your membership card."
+msgstr "Du har laddat upp en bild till ditt medlemskort."
+
+#: inc/pass-wc-myaccount/template/page-content.php:20
+#: inc/ticket-wc-myaccount/template/page-content.php:54
+msgid "Show the QR code at the door, or download a printable copy."
+msgstr "Visa QR-koden vid dörren eller ladda ner en utskrivbar kopia."
+
+#: inc/pass-wc-myaccount/template/page-content.php:31
+msgid "You don't have any passes yet."
+msgstr "Du har inga pass än."
+
+#: inc/pass-wc-myaccount/template/page-content.php:33
+msgid "Browse passes"
+msgstr "Bläddra bland pass"
+
+#: inc/pass-wc-myaccount/template/page-content.php:46
+msgid "Product Not Found"
+msgstr "Produkten hittades inte"
+
+#. translators: %s: name of the product the QR code belongs to.
+#: inc/pass-wc-myaccount/template/page-content.php:78
+#: inc/ticket-wc-myaccount/template/page-content.php:139
+#, php-format
+msgid "QR code for %s"
+msgstr "QR-kod för %s"
+
+#: inc/pass-wc-myaccount/template/page-content.php:122
+msgid "Add Profile Photo"
+msgstr "Lägg till profilfoto"
+
+#: inc/pass-wc-myaccount/template/page-content.php:125
+msgid "Save Photo"
+msgstr "Spara foto"
+
+#: inc/pass-wc-myaccount/template/page-content.php:168
+msgid "Pass pages"
+msgstr "Passsidor"
+
+#: inc/pass-wc-myaccount/template/page-content.php:169
+#: inc/ticket-wc-myaccount/template/page-content.php:204
+msgid "Previous"
+msgstr "Tidigare"
+
+#. translators: %d: page number.
+#: inc/pass-wc-myaccount/template/page-content.php:171
+#: inc/ticket-wc-myaccount/template/page-content.php:206
+#, php-format
+msgid "Page %d"
+msgstr "Sida %d"
+
+#: inc/pass-wc-myaccount/template/page-content.php:172
+#: inc/ticket-wc-myaccount/template/page-content.php:207
+msgid "Next"
+msgstr "Nästa"
+
+#: inc/pass-wc-myaccount/template/page-content.php:188
+msgid "Scan one of these codes at check-in."
+msgstr "Skanna en av dessa koder vid incheckningen."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:124
+#: inc/ticket-wc-product/class--ticket-wc-product.php:102
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:184
+msgid "Upload/Insert Logo"
+msgstr "Ladda upp/Infoga logotyp"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:125
+#: inc/ticket-wc-product/class--ticket-wc-product.php:103
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:185
+msgid "Use Selected"
+msgstr "Använd valda"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:128
+#: inc/ticket-wc-product/class--ticket-wc-product.php:106
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:192
+msgid "The preview could not be generated. Please try again."
+msgstr "Förhandsgranskningen kunde inte genereras. Försök igen."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:170
+msgid "Pass Product"
+msgstr "Godkänd produkt"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:275
+msgid "Pass QR"
+msgstr "Skicka QR-kod"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:282
+msgid "Guest Pass Settings"
+msgstr "Inställningar för gästpass"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:289
+msgid "Guest Pass QR"
+msgstr "QR-kod för gästpass"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:379
+msgid "Guest Passes"
+msgstr "Gästpass"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:387
+msgid "Enable guest pass options for customers who purchase this product."
+msgstr "Aktivera gästpassalternativ för kunder som köper den här produkten."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:393
+msgid "Number of Guest Pass's"
+msgstr "Antal gästpass"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:397
+msgid ""
+"How many guest passes a customer receives when purchasing this product."
+msgstr "Hur många gästkort en kund får vid köp av den här produkten."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:408
+msgid "Guest Pass Checkin Cooldown"
+msgstr "Nedkylningstid för incheckning av gästpass"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:409
+msgid ""
+"The minimum time required between check-ins on a guest pass that allows "
+"multiple uses."
+msgstr ""
+"Minsta tid som krävs mellan incheckningar på ett gästpass som tillåter flera"
+" användningar."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:416
+msgid "Valid After Parent Check-in"
+msgstr "Gäller efter föräldraincheckning"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:417
+msgid ""
+"How long after the primary pass is checked in that its guest passes remain "
+"valid for check-in."
+msgstr ""
+"Hur länge efter att det primära passet har checkats in som dess gästpass "
+"förblir giltiga för incheckning."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:442
+msgid "Not available"
+msgstr "Inte tillgänglig"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:446
+msgid "pass"
+msgstr "passera"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:451
+msgid "Profile Photos"
+msgstr "Profilfoton"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:457
+msgid "Profile Image Upload"
+msgstr "Uppladdning av profilbild"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:459
+msgid "Enable profile photo upload for customers who purchase this product."
+msgstr ""
+"Aktivera uppladdning av profilfoto för kunder som köper den här produkten."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:463
+msgid "Image Compression Algorithm"
+msgstr "Bildkomprimeringsalgoritm"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:467
+msgid ""
+"Controls which library compresses uploaded profile photos. If no options are"
+" available, your host has neither the GD nor ImageMagick extension "
+"installed, so users won't be able to upload a photo."
+msgstr ""
+"Styr vilket bibliotek som komprimerar uppladdade profilfoton. Om inga "
+"alternativ är tillgängliga har din värd varken GD- eller ImageMagick-"
+"tillägget installerat, så användare kommer inte att kunna ladda upp ett "
+"foto."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:471
+msgid "Max Image Size (MB)"
+msgstr "Maximal bildstorlek (MB)"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:475
+msgid "The maximum file size, in MB, allowed for an uploaded profile photo."
+msgstr ""
+"Den maximala filstorleken, i MB, som tillåts för ett uppladdat profilfoto."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:619
+msgid "Pass max usage does not seem to be set"
+msgstr "Maximal användning för pass verkar inte vara inställd"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:628
+#: inc/ticket-wc-product/class--ticket-wc-product.php:642
+msgid "is missing a valid duration value"
+msgstr "saknar ett giltigt varaktighetsvärde"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:652
+msgid ""
+"This pass was cancelled on the Passes screen. Press Reset there to issue it "
+"again."
+msgstr ""
+"Detta pass har annullerats på skärmen Pass. Tryck på Återställ där för att "
+"utfärda det igen."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:677
+msgid "Pass restoration failed; press Create to retry this line."
+msgstr ""
+"Återställningen av pass misslyckades; tryck på Skapa för att försöka igen "
+"med den här raden."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:690
+msgid ""
+"Pass usage reset failed after the pass was restored; it is no longer "
+"cancelled, so pressing Create again will not repeat this step. Clear its "
+"check-in history manually if needed."
+msgstr ""
+"Återställningen av passanvändningen misslyckades efter att passet "
+"återställdes; det är inte längre avbrutet, så att trycka på Skapa igen "
+"upprepar inte det här steget. Rensa incheckningshistoriken manuellt om det "
+"behövs."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:696
+msgid ""
+"Guest pass usage reset failed after the pass was restored; it is no longer "
+"cancelled, so pressing Create again will not repeat this step. Clear its "
+"check-in history manually if needed."
+msgstr ""
+"Återställningen av gästpassanvändningen misslyckades efter att passet "
+"återställdes; det är inte längre avbrutet, så att trycka på Skapa igen "
+"upprepar inte det här steget. Rensa incheckningshistoriken manuellt om det "
+"behövs."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:707
+msgid "Pass restoration is incomplete; press Create to retry this line."
+msgstr ""
+"Återställningen av pass är ofullständig; tryck på Skapa för att försöka igen"
+" med den här raden."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:713
+msgid "Guest pass verification failed; press Create to retry this line."
+msgstr ""
+"Verifiering av gästlösenord misslyckades. Tryck på Skapa för att försöka "
+"igen med den här raden."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:718
+msgid "Guest pass QR generation failed; press Create to retry this line."
+msgstr ""
+"Genereringen av QR för gästlösenord misslyckades. Tryck på Skapa för att "
+"försöka igen med den här raden."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:723
+#: inc/pass-wc-product/class--pass-wc-product.php:805
+msgid "Pass metadata could not be saved; press Create to retry this line."
+msgstr ""
+"Det gick inte att spara metadata för överföringen. Tryck på Skapa för att "
+"försöka igen med den här raden."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:735
+msgid "Could not create a customer account for the gifted pass recipient"
+msgstr "Det gick inte att skapa ett kundkonto för mottagaren av gåvokortet"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:745
+msgid ""
+"Gift recipient account state could not be saved; press Create to retry."
+msgstr ""
+"Gåvomottagarens kontostatus kunde inte sparas. Tryck på Skapa för att "
+"försöka igen."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:790
+msgid ""
+"The pass could not be written to the database - nothing was issued for this "
+"line"
+msgstr ""
+"Passet kunde inte skrivas till databasen - inget utfärdades för den här "
+"raden"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:802
+msgid "Pass QR or row verification failed; press Create to retry this line."
+msgstr ""
+"Verifieringen av QR-kod eller rad misslyckades. Tryck på Skapa för att "
+"försöka igen med raden."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:815
+msgid "Pass('s) for order line created"
+msgstr "Godkännande(n) för orderrad skapad"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:816
+msgid "Pass issued; gift notification is queued for retry"
+msgstr "Pass utfärdat; gåvoaviseringen är i kö för nytt försök"
+
+#. translators: 1: pass id, 2: recipient email address.
+#: inc/pass-wc-product/class--pass-wc-product.php:938
+#, php-format
+msgid ""
+"The gift email for pass %1$s could not be sent to %2$s after 5 retries. "
+"Resend it from the Passes screen."
+msgstr ""
+"Gåvomejlet för pass %1$s kunde inte skickas till %2$s efter 5 försök. Skicka"
+" det igen från Pass-skärmen."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:984
+msgid "Passes could not be loaded for cancellation."
+msgstr "Det gick inte att ladda korten för avbokning."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:989
+msgid "Pass for this order line already seems to be cancelled"
+msgstr "Passet för den här orderraden verkar redan vara annullerat"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1008
+msgid "Guest passes could not be loaded for cancellation."
+msgstr "Gästpass kunde inte laddas för avbokning."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1015
+msgid "Pass cancellation could not be saved. Retry this line."
+msgstr ""
+"Det gick inte att spara avbokningen av passet. Försök igen på den här raden."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1023
+msgid "Pass check-ins could not be cancelled. Retry this line."
+msgstr ""
+"Det gick inte att avbryta incheckningarna för pass. Försök igen på den här "
+"raden."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1030
+msgid "Guest pass check-ins could not be cancelled. Retry this line."
+msgstr ""
+"Incheckningar för gästpass kunde inte avbrytas. Försök igen på den här "
+"raden."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1040
+msgid "cancelled from order"
+msgstr "avbruten från beställning"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1047
+msgid "All related passes have been cancelled"
+msgstr "Alla relaterade pass har annullerats"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1048
+msgid "Pass was already cancelled"
+msgstr "Passet var redan avbrutet"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1182
+#: inc/ticket-wc-product/class--ticket-wc-product.php:272
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2555
+msgid "This product is not available for purchase right now."
+msgstr "Den här produkten är inte tillgänglig för köp just nu."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1190
+msgid "Please enter a name for every person on this pass."
+msgstr "Ange ett namn för varje person på detta pass."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1197
+msgid "Please enter a first and last name for every person on this pass."
+msgstr "Ange för- och efternamn för varje person på detta pass."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1202
+msgid ""
+"Please enter a valid email address for every person you chose to email."
+msgstr ""
+"Ange en giltig e-postadress för varje person du valt att skicka e-post till."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1213
+#: inc/ticket-wc-product/class--ticket-wc-product.php:282
+msgid "Please pick a start date before adding this to the cart."
+msgstr "Välj ett startdatum innan du lägger till detta i varukorgen."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1219
+msgid "Please pick a date within the dates offered for this pass."
+msgstr "Vänligen välj ett datum inom de datum som erbjuds för detta pass."
+
+#. translators: %s: product name
+#: inc/pass-wc-product/class--pass-wc-product.php:1281
+#: inc/ticket-wc-product/class--ticket-wc-product.php:350
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2444
+#, php-format
+msgid "%s is no longer on sale. Remove it from the cart to continue."
+msgstr ""
+"%s är inte längre till salu. Ta bort den från varukorgen för att fortsätta."
+
+#. translators: %s: product name
+#: inc/pass-wc-product/class--pass-wc-product.php:1289
+#: inc/ticket-wc-product/class--ticket-wc-product.php:358
+#, php-format
+msgid ""
+"The start date picked for %s is no longer available. Remove it from the cart"
+" and pick another date."
+msgstr ""
+"Startdatumet som valts för %s är inte längre tillgängligt. Ta bort det från "
+"varukorgen och välj ett annat datum."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1374
+msgid "Name"
+msgstr "Namn"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1460
+msgid "Select a Start Date"
+msgstr "Välj ett startdatum"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1461
+msgid "Pick the date this pass should be valid from."
+msgstr "Välj det datum som detta pass ska vara giltigt från."
+
+#. translators: %d: number of people on the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1467
+#, php-format
+msgid "%d person"
+msgstr "%d person"
+
+#. translators: %d: number of people on the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1467
+#, php-format
+msgid "%d people"
+msgstr "%d personer"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1475
+msgid "One fewer person"
+msgstr "En person färre"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1477
+msgid "One more person"
+msgstr "En person till"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1490
+msgid "Email this person their own pass"
+msgstr "Mejla den här personen deras eget lösenord"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1493
+msgid "Enter a first and last name."
+msgstr "Ange ett förnamn och ett efternamn."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1495
+msgid "Email address"
+msgstr "E-postadress"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1496
+msgid "Enter a valid email address."
+msgstr "Ange en giltig e-postadress."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1497
+msgid "They get their own copy of the pass at this address."
+msgstr "De får sin egen kopia av passet på den här adressen."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1501
+msgid "+ Add another person"
+msgstr "+ Lägg till ytterligare en person"
+
+#. translators: 1: number of people named so far, 2: total number of people on
+#. the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1506
+#, php-format
+msgid "%1$s of %2$s named"
+msgstr "%1$s av %2$s namngivna"
+
+#: inc/privacy/class--privacy.php:55 inc/privacy/class--privacy.php:68
+#: inc/privacy/class--privacy.php:164
+msgid "Tickets and passes"
+msgstr "Biljetter och pass"
+
+#: inc/privacy/class--privacy.php:86
+msgid ""
+"When you buy a ticket or pass we store it with your account or order: its "
+"validity dates, the order it came from and the times it was checked in at "
+"the entrance."
+msgstr ""
+"När du köper en biljett eller ett pass lagrar vi det tillsammans med ditt "
+"konto eller din beställning: dess giltighetsdatum, beställningen den kom "
+"ifrån och tiderna då den checkades in vid entrén."
+
+#: inc/privacy/class--privacy.php:87
+msgid ""
+"A pass also stores the holder's first and last name, and a photo if the "
+"holder uploads one, so staff can confirm who is using it."
+msgstr ""
+"Ett passerkort lagrar även innehavarens för- och efternamn, och ett foto om "
+"innehavaren laddar upp ett, så att personalen kan bekräfta vem som använder "
+"det."
+
+#: inc/privacy/class--privacy.php:88
+msgid ""
+"When a pass is bought as a gift, the recipient's email address is used to "
+"create a customer account for them, and the pass is sent to that address."
+msgstr ""
+"När ett pass köps som present används mottagarens e-postadress för att skapa"
+" ett kundkonto åt dem, och passet skickas till den adressen."
+
+#: inc/privacy/class--privacy.php:89
+msgid ""
+"On an erasure request the holder name and photo are removed and the ticket "
+"or pass is detached from the account. Tickets and passes for events that "
+"have not happened yet are kept until they have."
+msgstr ""
+"Vid en begäran om radering tas innehavarens namn och foto bort och biljetten"
+" eller passet kopplas bort från kontot. Biljetter och pass till evenemang "
+"som ännu inte har ägt rum sparas tills de har ägt rum."
+
+#: inc/privacy/class--privacy.php:113
+msgid ""
+"Your tickets and passes could not be exported because of a database error. "
+"Try again."
+msgstr ""
+"Dina biljetter och pass kunde inte exporteras på grund av ett databasfel. "
+"Försök igen."
+
+#: inc/privacy/class--privacy.php:158
+msgid "Holder photo"
+msgstr "Hållarfoto"
+
+#: inc/privacy/class--privacy.php:158
+msgid "Yes"
+msgstr "Ja"
+
+#: inc/privacy/class--privacy.php:158
+msgid "No"
+msgstr "Inga"
+
+#: inc/privacy/class--privacy.php:197 inc/privacy/class--privacy.php:242
+msgid ""
+"A ticket or pass could not be checked because of a database error. Run the "
+"erasure again."
+msgstr ""
+"En biljett eller ett passerkort kunde inte kontrolleras på grund av ett "
+"databasfel. Kör raderingen igen."
+
+#: inc/privacy/class--privacy.php:221
+msgid ""
+"A ticket or pass could not be anonymised because of a database error. Run "
+"the erasure again."
+msgstr ""
+"En biljett eller ett passerkort kunde inte anonymiseras på grund av ett "
+"databasfel. Kör raderingen igen."
+
+#. translators: %d: number of tickets and passes kept
+#: inc/privacy/class--privacy.php:251
+#, php-format
+msgid ""
+"%d ticket or pass for an upcoming event was kept so it can still be used. "
+"Erase again after the event."
+msgid_plural ""
+"%d tickets or passes for upcoming events were kept so they can still be "
+"used. Erase again after the events."
+msgstr[0] ""
+"%d biljett eller pass för ett kommande evenemang sparades så att det "
+"fortfarande kan användas. Radera igen efter evenemanget."
+msgstr[1] ""
+"%d biljetter eller pass till kommande evenemang sparades så att de "
+"fortfarande kan användas. Radera igen efter evenemangen."
+
+#: inc/product-type/class--product-type.php:195
+msgid "Could not find the nano id"
+msgstr "Kunde inte hitta nano-ID:t"
+
+#: inc/product-type/class--product-type.php:202
+msgid "Could not find the item with the given nano id"
+msgstr "Kunde inte hitta objektet med det angivna nano-ID:t"
+
+#: inc/product-type/class--product-type.php:208
+msgid "You are not permitted to do this action"
+msgstr "Du har inte tillåtelse att utföra den här åtgärden"
+
+#: inc/product-type/class--product-type.php:215
+msgid "Could not check in"
+msgstr "Kunde inte checka in"
+
+#: inc/product-type/class--product-type.php:222
+msgid "Successfully checked in"
+msgstr "Incheckningen har lyckats"
+
+#: inc/product-type/class--product-type.php:276
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:585
+msgid "Product Note"
+msgstr "Produktinformation"
+
+#: inc/product-type/class--product-type.php:277
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:586
+msgid "Max 350 characters"
+msgstr "Max 350 tecken"
+
+#: inc/product-type/class--product-type.php:284
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:593
+msgid "Note"
+msgstr "Notera"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:287
+#, php-format
+msgid ""
+"Shown on the %s PDF, in the customer emails, on the order view and in My "
+"Account."
+msgstr ""
+"Visas i PDF-filen %s, i kundernas e-postmeddelanden, i ordervyn och i Mitt "
+"konto."
+
+#: inc/product-type/class--product-type.php:298
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:619
+msgid "Access & Usage"
+msgstr "Åtkomst och användning"
+
+#: inc/product-type/class--product-type.php:304
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:626
+msgid "Max Uses"
+msgstr "Maximal användning"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:308
+#, php-format
+msgid ""
+"The maximum number of times a %s can be checked in before further check-ins "
+"are rejected."
+msgstr ""
+"Det maximala antalet gånger en %s kan checkas in innan ytterligare "
+"incheckningar avvisas."
+
+#: inc/product-type/class--product-type.php:313
+#: inc/product-type/class--product-type.php:378
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:640
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:758
+msgid "Show On Product Page"
+msgstr "Visa på produktsidan"
+
+#: inc/product-type/class--product-type.php:314
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:641
+msgid ""
+"Enable this to list the maximum number of uses in the details table on the "
+"product page."
+msgstr ""
+"Aktivera detta för att lista det maximala antalet användningsområden i "
+"detaljtabellen på produktsidan."
+
+#: inc/product-type/class--product-type.php:324
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:672
+msgid "Check-in Rules"
+msgstr "Incheckningsregler"
+
+#: inc/product-type/class--product-type.php:330
+msgid "Checkin Cooldown"
+msgstr "Nedkylning vid incheckning"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:332
+#, php-format
+msgid ""
+"The minimum time required between check-ins on a %s that allows multiple "
+"uses."
+msgstr ""
+"Minsta tid som krävs mellan incheckningar på en %s som tillåter flera "
+"användningar."
+
+#: inc/product-type/class--product-type.php:349
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:722
+msgid "Sales Window"
+msgstr "Försäljningsfönster"
+
+#: inc/product-type/class--product-type.php:355
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:728
+msgid "Sales Timespan"
+msgstr "Försäljningstidsspann"
+
+#: inc/product-type/class--product-type.php:356
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:729
+msgid ""
+"Enable this to restrict purchasing to a specific date range - the product "
+"can only be bought while today's date falls within it."
+msgstr ""
+"Aktivera detta för att begränsa köp till ett specifikt datumintervall – "
+"produkten kan endast köpas medan dagens datum infaller inom det."
+
+#: inc/product-type/class--product-type.php:361
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:736
+msgid "Sales Timespan, Start Date"
+msgstr "Försäljningsperiod, startdatum"
+
+#: inc/product-type/class--product-type.php:362
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:737
+msgid "The date from which this product can be purchased."
+msgstr "Datumet från vilket denna produkt kan köpas."
+
+#: inc/product-type/class--product-type.php:369
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:747
+msgid "Sales Timespan, End Date"
+msgstr "Försäljningsperiod, slutdatum"
+
+#: inc/product-type/class--product-type.php:370
+msgid "The last date on which this product can be purchased."
+msgstr "Sista datum då denna produkt kan köpas."
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:380
+#, php-format
+msgid ""
+"Enable this to list the dates between which the %s can be bought in the "
+"details table on the product page."
+msgstr ""
+"Aktivera detta för att lista datumen mellan vilka %s kan köpas i "
+"detaljtabellen på produktsidan."
+
+#: inc/product-type/class--product-type.php:404
+msgid "Validity Window"
+msgstr "Giltighetsfönster"
+
+#: inc/product-type/class--product-type.php:410
+#: inc/product-type/class--product-type.php:417
+msgid "Predefined Start Date"
+msgstr "Fördefinierat startdatum"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:412
+#, php-format
+msgid ""
+"Enable this to make the %s valid from a fixed date, instead of the validity "
+"period starting the moment it is purchased."
+msgstr ""
+"Aktivera detta för att göra %s giltig från ett fast datum, istället för att "
+"giltighetsperioden börjar från det ögonblick då den köps."
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:419
+#, php-format
+msgid ""
+"The fixed date the %s becomes valid from, regardless of when it was "
+"purchased."
+msgstr ""
+"Det fasta datum då %s blir giltigt från och med, oavsett när det köptes."
+
+#: inc/product-type/class--product-type.php:428
+msgid "Customer Selected Start Date"
+msgstr "Kundens valda startdatum"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:430
+#, php-format
+msgid ""
+"Enable this to let the customer pick the date the %s is valid from, on the "
+"product page. Cannot be combined with a predefined start date."
+msgstr ""
+"Aktivera detta för att låta kunden välja det datum då %s är giltigt från, på"
+" produktsidan. Kan inte kombineras med ett fördefinierat startdatum."
+
+#: inc/product-type/class--product-type.php:435
+msgid "Selectable From"
+msgstr "Valbar från"
+
+#: inc/product-type/class--product-type.php:436
+msgid "The earliest date the customer can pick on the product page."
+msgstr "Det tidigaste datum kunden kan välja på produktsidan."
+
+#: inc/product-type/class--product-type.php:444
+msgid "Selectable To"
+msgstr "Valbar till"
+
+#: inc/product-type/class--product-type.php:445
+msgid "The latest date the customer can pick on the product page."
+msgstr "Det senaste datumet kunden kan välja på produktsidan."
+
+#: inc/product-type/class--product-type.php:453
+msgid "Valid Duration"
+msgstr "Giltig varaktighet"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:455
+#, php-format
+msgid "How long a %s is valid, from the point of purchase."
+msgstr "Hur länge ett %s är giltigt, från inköpstillfället."
+
+#: inc/product-type/class--product-type.php:460
+msgid "Show Date On Product Page"
+msgstr "Visa datum på produktsidan"
+
+#: inc/product-type/class--product-type.php:461
+msgid ""
+"Enable this to list the predefined date in the details table on the product "
+"page."
+msgstr ""
+"Aktivera detta för att lista det fördefinierade datumet i detaljtabellen på "
+"produktsidan."
+
+#: inc/product-type/class--product-type.php:467
+msgid "Show Valid from On Product Page"
+msgstr "Visa giltigt från på produktsidan"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:469
+#, php-format
+msgid ""
+"Enable this to list the date the %s becomes valid in the details table on "
+"the product page."
+msgstr ""
+"Aktivera detta för att lista datumet då %s blir giltig i detaljtabellen på "
+"produktsidan."
+
+#: inc/product-type/class--product-type.php:475
+msgid "Show Valid to On Product Page"
+msgstr "Visa giltigt till på produktsidan"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:477
+#, php-format
+msgid ""
+"Enable this to list the date the %s expires in the details table on the "
+"product page."
+msgstr ""
+"Aktivera detta för att lista datumet då %s upphör att gälla i detaljtabellen"
+" på produktsidan."
+
+#: inc/product-type/class--product-type.php:506
+msgid "Enter a positive validity duration."
+msgstr "Ange en positiv giltighetstid."
+
+#: inc/product-type/class--product-type.php:515
+msgid "Product note could not be saved. Retry."
+msgstr "Produktinformationen kunde inte sparas. Försök igen."
+
+#: inc/product-type/class--product-type.php:528
+msgid "Product setting could not be saved. Retry."
+msgstr "Produktinställningen kunde inte sparas. Försök igen."
+
+#: inc/product-type/class--product-type.php:551
+msgid "Choose a valid predefined start date."
+msgstr "Välj ett giltigt fördefinierat startdatum."
+
+#: inc/product-type/class--product-type.php:558
+msgid "Predefined start date could not be saved. Retry."
+msgstr "Det fördefinierade startdatumet kunde inte sparas. Försök igen."
+
+#: inc/product-type/class--product-type.php:599
+#: inc/product-type/class--product-type.php:847
+msgid "Order could not be found."
+msgstr "Beställningen kunde inte hittas."
+
+#. translators: %d: order line id.
+#: inc/product-type/class--product-type.php:637
+#, php-format
+msgid ""
+"Nothing was issued for line #%d - it is being issued in another request. "
+"Press Create to retry."
+msgstr ""
+"Ingenting utfärdades för rad # %d – den utfärdas i en annan begäran. Tryck "
+"på Skapa för att försöka igen."
+
+#: inc/product-type/class--product-type.php:731
+msgid "Issued codes could not be loaded for this line."
+msgstr "Utfärdade koder kunde inte läsas in för den här raden."
+
+#. translators: %s: ticket or pass id.
+#: inc/product-type/class--product-type.php:740
+#, php-format
+msgid "Refund could not revoke code %s; retry this line."
+msgstr ""
+"Återbetalningen kunde inte återkalla koden %s ; försök igen med den här "
+"raden."
+
+#. translators: %s: ticket or pass id.
+#: inc/product-type/class--product-type.php:743
+#, php-format
+msgid "Refund could not update check-ins for code %s; retry this line."
+msgstr ""
+"Återbetalningen kunde inte uppdatera incheckningarna för koden %s ; försök "
+"igen på den här raden."
+
+#: inc/product-type/class--product-type.php:756
+msgid "Refund noted; issued codes already match the remaining quantity"
+msgstr ""
+"Återbetalning noterad; utfärdade koder matchar redan den återstående "
+"kvantiteten"
+
+#: inc/product-type/class--product-type.php:766
+msgid "Refund changed codes but line metadata could not be saved. Retry."
+msgstr ""
+"Återbetalningskoden ändrades men radens metadata kunde inte sparas. Försök "
+"igen."
+
+#. translators: 1: number of codes revoked, 2: their ids.
+#: inc/product-type/class--product-type.php:770
+#, php-format
+msgid "Refund: %1$d code(s) revoked (%2$s); the rest stay valid"
+msgstr "Återbetalning: %1$d kod(er) återkallad (%2$s); resten förblir giltiga"
+
+#. translators: %d: order line id.
+#: inc/product-type/class--product-type.php:810
+#, php-format
+msgid ""
+"Nothing was changed on line #%d - it is being issued or cancelled in another"
+" request. Try again in a moment."
+msgstr ""
+"Ingenting ändrades på rad # %d – den utfärdas eller annulleras i en annan "
+"begäran. Försök igen om en stund."
+
+#: inc/product-type/class--product-type.php:864
+msgid "This line is busy; retry cancellation."
+msgstr "Den här linjen är upptagen; försök att avbryta igen."
+
+#: inc/qr-redraw/class--qr-redraw.php:426
+msgid "Unknown product or QR type"
+msgstr "Okänd produkt eller QR-typ"
+
+#: inc/qr-redraw/class--qr-redraw.php:446
+msgid "There are no issued codes to redraw for this product."
+msgstr "Det finns inga utfärdade koder att rita om för den här produkten."
+
+#: inc/scanner/class--scanner.php:185
+msgid ""
+"Your account is not allowed to check people in. Ask an administrator for the"
+" Scanner role."
+msgstr ""
+"Ditt konto har inte tillåtelse att checka in personer. Fråga en "
+"administratör om skannerrollen."
+
+#: inc/scanner/class--scanner.php:186
+msgid "Log in as someone else"
+msgstr "Logga in som någon annan"
+
+#: inc/scanner/class--scanner.php:237
+msgid "Ticket valid and checked in"
+msgstr "Biljetten är giltig och incheckad"
+
+#: inc/scanner/class--scanner.php:238
+msgid "Pass successfully checked in"
+msgstr "Passet har checkats in"
+
+#: inc/scanner/class--scanner.php:239
+msgid "Already checked in"
+msgstr "Redan incheckad"
+
+#: inc/scanner/class--scanner.php:240
+msgid "Ticket not found"
+msgstr "Biljetten hittades inte"
+
+#: inc/scanner/class--scanner.php:241
+msgid "Not valid for today"
+msgstr "Inte giltig för idag"
+
+#: inc/scanner/class--scanner.php:244 inc/scanner/class--scanner.php:310
+msgid "Starting camera..."
+msgstr "Startar kameran..."
+
+#: inc/scanner/class--scanner.php:245
+msgid "Point the camera at a QR code"
+msgstr "Rikta kameran mot en QR-kod"
+
+#: inc/scanner/class--scanner.php:246
+msgid "Code ready - tap Check In"
+msgstr "Koden är klar – tryck på Checka in"
+
+#: inc/scanner/class--scanner.php:247
+msgid "Checking in..."
+msgstr "Checkar in..."
+
+#: inc/scanner/class--scanner.php:248
+msgid "No camera found - tap Check In to see a sample result"
+msgstr ""
+"Ingen kamera hittades – tryck på Checka in för att se ett exempelresultat"
+
+#: inc/scanner/class--scanner.php:249
+msgid "That QR code is not a ticket from this site."
+msgstr "Den QR-koden är inte en biljett från den här webbplatsen."
+
+#: inc/scanner/class--scanner.php:250
+msgid "No connection to the site. Check the signal and try again."
+msgstr ""
+"Ingen anslutning till webbplatsen. Kontrollera signalen och försök igen."
+
+#: inc/scanner/class--scanner.php:251
+msgid "No check-ins yet"
+msgstr "Inga incheckningar ännu"
+
+#: inc/scanner/class--scanner.php:252
+msgid "Could not load history. Tap to try again."
+msgstr "Det gick inte att läsa in historiken. Tryck för att försöka igen."
+
+#: inc/scanner/class--scanner.php:253
+msgid "Session expired - reload this page"
+msgstr "Sessionen har gått ut – ladda om den här sidan"
+
+#: inc/scanner/class--scanner.php:254
+msgid "That is not a ticket code or check-in link from this site."
+msgstr ""
+"Det är inte en biljettkod eller incheckningslänk från den här webbplatsen."
+
+#: inc/scanner/class--scanner.php:259
+msgid "Just now"
+msgstr "Just nu"
+
+#. translators: %d: number of minutes since the check-in, e.g. "5m ago".
+#: inc/scanner/class--scanner.php:261
+#, php-format
+msgid "%dm ago"
+msgstr "%d minuter sedan"
+
+#. translators: %d: number of hours since the check-in, e.g. "3h ago".
+#: inc/scanner/class--scanner.php:263
+#, php-format
+msgid "%dh ago"
+msgstr "%d timmar sedan"
+
+#. translators: %d: number of days since the check-in, e.g. "2d ago".
+#: inc/scanner/class--scanner.php:265
+#, php-format
+msgid "%dd ago"
+msgstr "%d dagar sedan"
+
+#: inc/scanner/class--scanner.php:267
+msgid "Yesterday"
+msgstr "I går"
+
+#: inc/scanner/class--scanner.php:295
+msgid "Check-in scanner"
+msgstr "Incheckningsskanner"
+
+#: inc/scanner/class--scanner.php:304 inc/scanner/class--scanner.php:328
+msgid "Menu"
+msgstr "Meny"
+
+#: inc/scanner/class--scanner.php:311 inc/scanner/class--scanner.php:352
+msgid "Check In"
+msgstr "Checka in"
+
+#: inc/scanner/class--scanner.php:316
+msgid "Toggle flashlight"
+msgstr "Växla ficklampan"
+
+#: inc/scanner/class--scanner.php:343
+msgid "History"
+msgstr "Historia"
+
+#: inc/scanner/class--scanner.php:349
+msgid "Enter a code by hand"
+msgstr "Ange en kod manuellt"
+
+#: inc/scanner/class--scanner.php:351
+msgid "Ticket code or link"
+msgstr "Biljettkod eller länk"
+
+#: inc/scanner/class--scanner.php:362
+msgid "Log out"
+msgstr "Logga ut"
+
+#: inc/scanner/class--scanner.php:370
+msgid "Back"
+msgstr "Tillbaka"
+
+#: inc/scanner/class--scanner.php:371
+msgid "Check-in history"
+msgstr "Incheckningshistorik"
+
+#: inc/scanner/class--scanner.php:372
+msgid "Refresh history"
+msgstr "Uppdatera historik"
+
+#: inc/settings/class--settings-tab.php:162
+msgid "The settings could not be saved. Please try again."
+msgstr "Inställningarna kunde inte sparas. Försök igen."
+
+#: inc/settings/class--settings-tab.php:163
+msgid "Settings saved."
+msgstr "Inställningarna är sparade."
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:334
+#, php-format
+msgid "Pick %s"
+msgstr "Välj %s"
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:335
+#, php-format
+msgid "%s as a hex value"
+msgstr "%s som ett hexagonalt värde"
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:336
+msgid "Use default color"
+msgstr "Använd standardfärg"
+
+#: inc/settings/class--settings-tab.php:407
+msgid "Light theme"
+msgstr "Ljust tema"
+
+#: inc/settings/class--settings-tab.php:408
+msgid "Dark theme"
+msgstr "Mörkt tema"
+
+#: inc/settings/class--settings-tab.php:416
+msgid ""
+"Everything around the card - the page background, the price and the Add to "
+"cart button - belongs to your theme, not to these settings."
+msgstr ""
+"Allt runt kortet – sidans bakgrund, priset och knappen Lägg till i "
+"varukorgen – tillhör ditt tema, inte dessa inställningar."
+
+#: inc/settings/class--settings-tab.php:429
+msgid "MO"
+msgstr "MO"
+
+#: inc/settings/class--settings-tab.php:429
+msgid "TU"
+msgstr "TU"
+
+#: inc/settings/class--settings-tab.php:430
+msgid "WE"
+msgstr "VI"
+
+#: inc/settings/class--settings-tab.php:430
+msgid "TH"
+msgstr "TH"
+
+#: inc/settings/class--settings-tab.php:431
+msgid "FR"
+msgstr "FR"
+
+#: inc/settings/class--settings-tab.php:431
+msgid "SA"
+msgstr "Sydafrika"
+
+#: inc/settings/class--settings-tab.php:432
+msgid "SU"
+msgstr "SU"
+
+#: inc/settings/class--settings-tab.php:440
+msgid "Add a name for each person this pass covers."
+msgstr "Lägg till ett namn för varje person som detta pass täcker."
+
+#: inc/settings/class--settings-tab.php:442
+msgid "2 people"
+msgstr "2 personer"
+
+#: inc/settings/class--settings-tab.php:446
+msgid "Alex Rivera"
+msgstr "Alex Rivera"
+
+#: inc/settings/class--settings-tab.php:452
+msgid "1 of 2 named"
+msgstr "1 av 2 namngivna"
+
+#: inc/settings/class--settings-tab.php:457
+msgid "12-09-2026"
+msgstr "2026-09-12"
+
+#: inc/settings/class--settings-tab.php:464
+#: inc/ticket-wc-product/class--ticket-wc-product.php:244
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1572
+msgid "Select a Date"
+msgstr "Välj ett datum"
+
+#: inc/settings/class--settings-tab.php:467
+msgid "12 Sep"
+msgstr "12 sep"
+
+#: inc/settings/class--settings-tab.php:467
+msgid "2 tickets"
+msgstr "2 biljetter"
+
+#: inc/settings/class--settings-tab.php:469
+msgid "September, 2026"
+msgstr "september 2026"
+
+#: inc/settings/class--settings-tab.php:479
+msgid "8 left"
+msgstr "8 kvar"
+
+#: inc/settings/class--settings-tab.php:480
+msgid "2 left"
+msgstr "2 kvar"
+
+#: inc/settings/class--settings-tab.php:482
+msgid "Valid from 12 September 2026"
+msgstr "Gäller från 12 september 2026"
+
+#: inc/settings/class--settings.php:30
+msgid "Settings"
+msgstr "Inställningar"
+
+#: inc/settings/class--settings.php:113
+msgid "Choose one of the listed date formats."
+msgstr "Välj ett av de listade datumformaten."
+
+#: inc/settings/class--settings.php:120
+msgid "General settings have successfully been updated"
+msgstr "Allmänna inställningar har uppdaterats"
+
+#: inc/settings/setting-pages/page-content.php:25
+msgid "General settings for the Tickets & Passes plugin."
+msgstr "Allmänna inställningar för pluginet Biljetter och pass."
+
+#: inc/settings/setting-pages/page-content.php:26
+msgid "These apply across your whole store."
+msgstr "Dessa gäller i hela din butik."
+
+#: inc/settings/setting-pages/page-content.php:32
+msgid "Display Date Format"
+msgstr "Visa datumformat"
+
+#: inc/settings/setting-pages/page-content.php:32
+msgid ""
+"Controls how dates and times are displayed across the plugin's dashboards "
+"and customer-facing pages."
+msgstr ""
+"Styr hur datum och tider visas på plugin-programmets instrumentpaneler och "
+"kundvända sidor."
+
+#: inc/settings/setting-pages/page-content.php:57
+msgid "Enable Analytics Dashboard"
+msgstr "Aktivera Analytics-instrumentpanelen"
+
+#: inc/settings/setting-pages/page-content.php:57
+msgid ""
+"Adds a dashboard showing check-in and sales statistics for tickets, timeslot"
+" tickets and passes."
+msgstr ""
+"Lägger till en instrumentpanel som visar inchecknings- och "
+"försäljningsstatistik för biljetter, tidsluckor och pass."
+
+#: inc/settings/setting-pages/page-content.php:78
+msgid "Private file protection"
+msgstr "Skydd av privata filer"
+
+#: inc/settings/setting-pages/page-content.php:84
+msgid ""
+"Nothing to do. Your server reads .htaccess, and the plugin writes one into "
+"its upload folder that denies direct access."
+msgstr ""
+"Inget att göra. Din server läser .htaccess, och pluginet skriver en till sin"
+" uppladdningsmapp som nekar direkt åtkomst."
+
+#: inc/settings/setting-pages/page-content.php:90
+msgid ""
+"Your ticket QR codes, PDFs and pass photos are already private: they are "
+"served through the plugin, which checks on every request that the caller is "
+"allowed to see them, and they live in a folder with a random name. "
+"Everything works as it is."
+msgstr ""
+"Dina QR-koder, PDF-filer och foton på dina biljetter är redan privata: de "
+"visas via plugin-programmet, som kontrollerar att den som ringer har "
+"tillåtelse att se dem på varje begäran, och de finns i en mapp med ett "
+"slumpmässigt namn. Allt fungerar som det är."
+
+#: inc/settings/setting-pages/page-content.php:96
+msgid ""
+"This server did not identify itself, so one of the two rules below may "
+"apply. Apache and LiteSpeed need nothing - they read the .htaccess the "
+"plugin already writes."
+msgstr ""
+"Den här servern identifierade sig inte, så en av de två reglerna nedan kan "
+"gälla. Apache och LiteSpeed behöver ingenting – de läser .htaccess-filen som"
+" plugin-programmet redan skriver."
+
+#. translators: 1: server name, e.g. nginx. 2: config file name, e.g.
+#. nginx.conf.
+#: inc/settings/setting-pages/page-content.php:102
+#, php-format
+msgid ""
+"%1$s ignores .htaccess files, so if you want a second lock on the door, add "
+"this to %2$s and reload the server. Click the box to select it."
+msgstr ""
+"%1$s ignorerar .htaccess-filer, så om du vill ha ett andra lås på dörren, "
+"lägg till detta i %2$s och ladda om servern. Klicka i rutan för att markera "
+"den."
+
+#: inc/settings/setting-pages/page-content.php:129
+msgid ""
+"It blocks direct links to the plugin's upload folder only - not the rest of "
+"your media library, and not the plugin's own file route, which is what the "
+"links in your customers' emails use."
+msgstr ""
+"Den blockerar endast direkta länkar till pluginets uppladdningsmapp – inte "
+"resten av ditt mediebibliotek och inte pluginets egen filrutt, vilket är vad"
+" länkarna i dina kunders e-postmeddelanden använder."
+
+#: inc/ticket-dashboard/class--ticket-dashboard.php:64
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:65
+msgid "User ID"
+msgstr "Användar-ID"
+
+#: inc/ticket-dashboard/class--ticket-dashboard.php:65
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:67
+msgid "Ticket ID"
+msgstr "Ärende-ID"
+
+#: inc/ticket-settings/class--ticket-settings.php:40
+#: inc/ticket-wc-product/class--ticket-wc-product.php:435
+msgid "Ticket Settings"
+msgstr "Ärendeinställningar"
+
+#: inc/ticket-settings/class--ticket-settings.php:41
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:20
+#: inc/ticket-wc-product/class--ticket-wc-product.php:236
+msgid "Pick the date this ticket should be valid from."
+msgstr "Välj det datum som denna biljett ska vara giltig från."
+
+#: inc/ticket-settings/class--ticket-settings.php:42
+msgid "Ticket settings have successfully been updated"
+msgstr "Ärendeinställningarna har uppdaterats"
+
+#: inc/ticket-settings/class--ticket-settings.php:43
+msgid "One of the ticket colors is not a valid HEX format color"
+msgstr "En av biljettfärgerna är inte en giltig HEX-formatfärg"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:31
+msgid ""
+"Tickets are simple, non-timed entry products - one product, one QR code, no "
+"time slot attached."
+msgstr ""
+"Biljetterna är enkla, tidsbegränsade entréprodukter – en produkt, en QR-kod,"
+" ingen tidslucka."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:39
+msgid "Enable Ticket Product"
+msgstr "Aktivera ärendeprodukt"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:39
+msgid ""
+"Lets shop admins create simple, non-timed entry tickets as a WooCommerce "
+"product type."
+msgstr ""
+"Låter butiksadministratörer skapa enkla, tidsbegränsade entrébiljetter som "
+"en WooCommerce-produkttyp."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:48
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:45
+msgid "Date Picker Hint Text"
+msgstr "Tipstext för datumväljare"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:48
+msgid ""
+"Shown to customers just above the calendar on the ticket product page, "
+"explaining what to do. Only visible when the ticket lets the customer choose"
+" a start date."
+msgstr ""
+"Visas för kunder precis ovanför kalendern på biljettens produktsida, med "
+"förklaring av vad de ska göra. Syns endast när biljetten låter kunden välja "
+"ett startdatum."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:55
+msgid ""
+"Used for the selected date in the calendar and the chosen date pill on the "
+"ticket product page, and for the card border and buttons on My Account -> "
+"Tickets."
+msgstr ""
+"Används för valt datum i kalendern och valt datum på biljettsidan, och för "
+"kortkanten och knapparna på Mitt konto -> Biljetter."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:56
+msgid ""
+"Main text color used for the ticket details list and the calendar dates on "
+"the ticket product page."
+msgstr ""
+"Huvudtextfärg som används för biljettinformationslistan och kalenderdatumen "
+"på biljettproduktsidan."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:57
+msgid ""
+"Used for the card outlines and row separators on the ticket product page."
+msgstr "Används för kortkonturer och radavgränsare på biljettproduktsidan."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:58
+msgid ""
+"Background color of the ticket details card and the calendar on the ticket "
+"product page."
+msgstr ""
+"Bakgrundsfärgen på biljettinformationskortet och kalendern på "
+"biljettproduktsidan."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:59
+msgid ""
+"Color of the hint text above the calendar, the detail labels and the "
+"validity summary on the ticket product page."
+msgstr ""
+"Färgen på tipstexten ovanför kalendern, detaljetiketterna och "
+"giltighetssammanfattningen på biljettproduktsidan."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:60
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:57
+msgid "Day Name Color"
+msgstr "Dagens namnfärg"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:60
+msgid ""
+"Color of the weekday header row (MO, TU, WE...) in the calendar on the "
+"ticket product page."
+msgstr ""
+"Färg på veckodagens rubrikrad (MÅ, TI, ONS...) i kalendern på ärendets "
+"produktsida."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:61
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:58
+msgid "Month/Year Title Color"
+msgstr "Månad/År Titelfärg"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:61
+msgid ""
+"Color of the calendar's month/year heading (e.g. \"August, 2026\") on the "
+"ticket product page."
+msgstr ""
+"Färgen på kalenderns månads-/årsrubrik (t.ex. \"augusti 2026\") på "
+"biljettproduktsidan."
+
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:107
+msgid "The ticket could not be downloaded. Please try again."
+msgstr "Det gick inte att ladda ner biljetten. Försök igen."
+
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:285
+msgid "Failed to find ticket with the given ID"
+msgstr "Kunde inte hitta biljetten med angivet ID"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:65
+msgid "You don't have any tickets yet."
+msgstr "Du har inga biljetter än."
+
+#: inc/ticket-wc-myaccount/template/page-content.php:67
+msgid "Browse tickets"
+msgstr "Bläddra bland biljetter"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:79
+msgid "No Variation Found"
+msgstr "Ingen variant hittades"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:81
+msgid "No Price Found"
+msgstr "Inget pris hittades"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:166
+msgid "Uses left"
+msgstr "Använder kvar"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:203
+msgid "Ticket pages"
+msgstr "Ärendesidor"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:128
+msgid "Ticket Product"
+msgstr "Biljettprodukt"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:288
+msgid "Please pick a date within the dates offered for this ticket."
+msgstr "Vänligen välj ett datum inom de datum som erbjuds för denna biljett."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:440
+msgid "Ticket QR"
+msgstr "Biljett-QR"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:491
+msgid "ticket"
+msgstr "biljett"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:632
+msgid "is missing a max usage value"
+msgstr "saknar ett maximalt användningsvärde"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:700
+msgid "Ticket restoration failed; press Create to retry this line."
+msgstr ""
+"Återställningen av ärendet misslyckades; tryck på Skapa för att försöka igen"
+" med den här raden."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:714
+msgid "Ticket quantity update failed; press Create to retry this line."
+msgstr ""
+"Uppdateringen av ärendeantal misslyckades; tryck på Skapa för att försöka "
+"igen med den här raden."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:758
+msgid "Ticket creation was incomplete; press Create to retry this line."
+msgstr ""
+"Skapandet av ärendet slutfördes inte; tryck på Skapa för att försöka igen på"
+" den här raden."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:772
+msgid "Ticket count is incomplete; press Create to retry this line."
+msgstr ""
+"Ärenderäkningen är ofullständig; tryck på Skapa för att försöka igen på den "
+"här raden."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:778
+msgid "Ticket QR generation failed; press Create to retry this line."
+msgstr ""
+"Genereringen av ärende-QR misslyckades. Tryck på Skapa för att försöka igen "
+"med den här raden."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:791
+msgid "Ticket metadata could not be saved; press Create to retry this line."
+msgstr ""
+"Det gick inte att spara ärendets metadata. Tryck på Skapa för att försöka "
+"igen med den här raden."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:795
+msgid "Ticket for order line created"
+msgstr "Ärende för orderrad skapad"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:830
+msgid "Tickets could not be loaded for cancellation."
+msgstr "Biljetterna kunde inte laddas för avbokning."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:834
+msgid "Ticket for this order line already seems to be cancelled"
+msgstr "Ärendet för den här orderraden verkar redan vara avbrutet"
+
+#. translators: %s: ticket or pass id.
+#: inc/ticket-wc-product/class--ticket-wc-product.php:853
+#, php-format
+msgid "Ticket %s could not be cancelled. Retry this line."
+msgstr "Ärende %s kunde inte avbrytas. Försök igen på den här raden."
+
+#. translators: %s: ticket or pass id.
+#: inc/ticket-wc-product/class--ticket-wc-product.php:860
+#, php-format
+msgid "Ticket %s check-ins could not be cancelled. Retry this line."
+msgstr ""
+"Incheckningar för biljett %s kunde inte avbrytas. Försök igen på den här "
+"raden."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:869
+msgid "Ticket with ID"
+msgstr "Biljett med legitimation"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:869
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2200
+msgid "cancelled"
+msgstr "avbruten"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:876
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2221
+msgid "All related tickets have been cancelled"
+msgstr "Alla relaterade biljetter har annullerats"
+
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:66
+msgid "Timeslot ID"
+msgstr "Tidslucka-ID"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:40
+msgid "Timeslot Ticket Settings"
+msgstr "Inställningar för tidsluckabiljett"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:41
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:17
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1541
+msgid "Pick an available date below, then choose a time."
+msgstr "Välj ett tillgängligt datum nedan och välj sedan en tid."
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:42
+msgid "Timeslot Ticket settings have successfully been updated"
+msgstr "Inställningarna för tidsluckbiljetter har uppdaterats"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:43
+msgid "One of the timeslot ticket colors is not a valid HEX format color"
+msgstr "En av tidsluckans biljettfärger är inte en giltig HEX-formatfärg"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:28
+msgid ""
+"Timeslot tickets are tied to a specific date and time slot, with a set "
+"capacity per slot."
+msgstr ""
+"Tidsluckbiljetter är knutna till ett specifikt datum och tidslucka, med en "
+"fast kapacitet per lucka."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:36
+msgid "Enable Timeslot Ticket Product"
+msgstr "Aktivera produkt för tidslotbiljett"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:36
+msgid ""
+"Lets shop admins create tickets tied to a specific date and time slot, with "
+"a set capacity per slot."
+msgstr ""
+"Låter butiksadministratörer skapa ärenden kopplade till ett specifikt datum "
+"och tidslucka, med en fast kapacitet per lucka."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:45
+msgid ""
+"Shown to customers just above the calendar on the timeslot ticket product "
+"page, explaining what to do."
+msgstr ""
+"Visas för kunder precis ovanför kalendern på produktsidan för tidsluckans "
+"biljett, med förklaring av vad de ska göra."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:52
+msgid ""
+"Used for the date picker and the selected/available time slot pills on the "
+"timeslot ticket product page."
+msgstr ""
+"Används för datumväljaren och de valda/tillgängliga tidsluckspillerna på "
+"produktsidan för tidsluckbiljetten."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:53
+msgid ""
+"Main text color used for labels and time slot text on the timeslot ticket "
+"product page."
+msgstr ""
+"Huvudtextfärg som används för etiketter och tidslucktext på produktsidan för"
+" tidsluckbiljetter."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:54
+msgid ""
+"Used for the calendar and time slot pill borders on the timeslot ticket "
+"product page."
+msgstr ""
+"Används för kalendern och tidsluckans kanter på produktsidan för tidsluckans"
+" biljett."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:55
+msgid ""
+"Background color of the calendar and the available time slot pills on the "
+"timeslot ticket product page."
+msgstr ""
+"Bakgrundsfärgen på kalendern och de tillgängliga tidsluckorna på "
+"produktsidan för tidsluckorna."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:56
+msgid ""
+"Color of the hint text shown above the calendar on the timeslot ticket "
+"product page."
+msgstr ""
+"Färgen på tipstexten som visas ovanför kalendern på produktsidan för "
+"tidsluckbiljetten."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:57
+msgid ""
+"Color of the weekday header row (MO, TU, WE...) in the calendar on the "
+"timeslot ticket product page."
+msgstr ""
+"Färg på veckodagens rubrikrad (MÅN, TI, ONS...) i kalendern på produktsidan "
+"för tidsluckornas biljett."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:58
+msgid ""
+"Color of the calendar's month/year heading (e.g. \"August, 2026\") on the "
+"timeslot ticket product page."
+msgstr ""
+"Färgen på kalenderns månads-/årsrubrik (t.ex. \"augusti 2026\") på "
+"produktsidan för tidsluckor."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:186
+msgid ""
+"Accepting, will also cancel the recurring timeslot and all its timeslots + "
+"cancel all the connected timeslot tickets"
+msgstr ""
+"Om du accepterar detta avbryts även den återkommande tidsluckan och alla "
+"dess tidsluckor + alla anslutna tidsluckor."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:187
+msgid ""
+"Accepting, will cancel the timeslot and also cancel all its connected "
+"tickets"
+msgstr ""
+"Accepterar detta, vilket avbryter tidsluckan och även alla tillhörande "
+"biljetter"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:195
+msgid "On sale"
+msgstr "Till salu"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:196
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1711
+msgid "Sold out"
+msgstr "Slutsåld"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:197
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:954
+msgid "Past"
+msgstr "Förbi"
+
+#. translators: %d: number of places still available.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:199
+#, php-format
+msgid "%d left"
+msgstr "%d kvar"
+
+#. translators: %d: number of timeslots.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:201
+#, php-format
+msgid "%d timeslot"
+msgstr "%d tidslucka"
+
+#. translators: %d: number of timeslots.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:203
+#, php-format
+msgid "%d timeslots"
+msgstr "%d tidsluckor"
+
+#. translators: %d: number of recurring rules.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:205
+#, php-format
+msgid "%d recurring timeslot"
+msgstr "%d återkommande tidslucka"
+
+#. translators: %d: number of recurring rules.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:207
+#, php-format
+msgid "%d recurring timeslots"
+msgstr "%d återkommande tidsluckor"
+
+#. translators: %d: number of timeslots the current filter is hiding.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:210
+#, php-format
+msgid "%d hidden by filter"
+msgstr "%d dold av filter"
+
+#. translators: 1: "3 timeslots". 2: tickets sold that day. 3: total places
+#. that day.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:212
+#, php-format
+msgid "%1$s · %2$d of %3$d sold"
+msgstr "%1$s · %2$d av %3$d sålda"
+
+#. translators: 1: tickets sold. 2: total places.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:214
+#, php-format
+msgid "%1$d of %2$d places sold"
+msgstr "%1$d av %2$d platser sålda"
+
+#. translators: 1: weekday. 2: start time. 3: end time.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:216
+#, php-format
+msgid "Every %1$s, %2$s–%3$s"
+msgstr "Varje %1$s, %2$s – %3$s"
+
+#. translators: 1: first week number. 2: last week number. 3: places per
+#. timeslot.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:218
+#, php-format
+msgid "· weeks %1$s–%2$s · %3$s places each"
+msgstr "· veckor %1$s – %2$s · %3$s platser vardera"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:323
+msgid "Timeslot Settings"
+msgstr "Inställningar för tidslucka"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:329
+msgid "Timeslot QR"
+msgstr "Tidslucka QR"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:431
+msgid "Places"
+msgstr "Platser"
+
+#. translators: 1: number of places already sold. 2: input field holding the
+#. total number of places.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:449
+#, php-format
+msgid "%1$s of %2$s sold"
+msgstr "%1$s av %2$s sålda"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:461
+msgid "See timeslot tickets"
+msgstr "Se tidsluckor"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:462
+msgid "Cancel timeslot"
+msgstr "Avbryt tidslucka"
+
+#. translators: 1: how many timeslots the series has generated. 2: tickets
+#. sold across them. 3: total places across them.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:521
+#, php-format
+msgid "%1$d timeslot · %2$d of %3$d sold"
+msgid_plural "%1$d timeslots · %2$d of %3$d sold"
+msgstr[0] "%1$d tidslucka · %2$d av %3$d sålda"
+msgstr[1] "%1$d tidsluckor · %2$d av %3$d sålda"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:526
+msgid "Force create timeslots"
+msgstr "Tvinga fram tidsluckor"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:527
+msgid "Cancel recurring timeslot"
+msgstr "Avbryt återkommande tidslucka"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:527
+msgid "Cancel Series"
+msgstr "Avbryt serie"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:533
+msgid "Weekday"
+msgstr "Veckodag"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:541
+msgid "Week Start"
+msgstr "Veckans början"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:545
+msgid "Week End"
+msgstr "Helgslut"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:549
+msgid "Time Start"
+msgstr "Tidsstart"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:553
+msgid "Time End"
+msgstr "Tidens slut"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:557
+msgid "Quantity"
+msgstr "Kvantitet"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:595
+msgid ""
+"A short note shown on the ticket PDF, in the customer emails, on the order "
+"view and in My Account. Max 350 characters."
+msgstr ""
+"En kort notering som visas i ärendets PDF, i kundernas e-postmeddelanden, i "
+"ordervyn och i Mitt konto. Max 350 tecken."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:629
+msgid ""
+"The maximum number of times a timeslot ticket can be checked in before "
+"further check-ins are rejected."
+msgstr ""
+"Det maximala antalet gånger en tidsluckabiljett kan checkas in innan "
+"ytterligare incheckningar avvisas."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:678
+msgid "Before Checkin Duration"
+msgstr "Före incheckningstid"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:679
+msgid "How long before the timeslot's start time a ticket can be checked in."
+msgstr "Hur länge före tidsluckans starttid kan en biljett checkas in."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:685
+msgid "Timeslot Ticket Cooldown"
+msgstr "Tidsluckabiljettens nedkylningstid"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:686
+msgid ""
+"The minimum time required between check-ins on a timeslot ticket that allows"
+" multiple uses."
+msgstr ""
+"Minsta tid som krävs mellan incheckningar på en tidsluckabiljett som "
+"tillåter flera användningar."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:748
+msgid "The date after which this product can no longer be purchased."
+msgstr "Datumet efter vilket denna produkt inte längre kan köpas."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:759
+msgid ""
+"Enable this to list the dates between which the ticket can be bought in the "
+"details table on the product page."
+msgstr ""
+"Aktivera detta för att lista datumen mellan vilka biljetten kan köpas i "
+"detaljtabellen på produktsidan."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:801
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:818
+msgid "Pending"
+msgstr "I avvaktan på"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:802
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:819
+msgid "On-Hold"
+msgstr "Parkerad"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:804
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:821
+msgid "Failed"
+msgstr "Misslyckades"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:805
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:822
+msgid "Checkout-draft"
+msgstr "Kassautkast"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:828
+msgid "Reservations"
+msgstr "Bokningar"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:834
+msgid "Enable Timeslot Ticket Reservations"
+msgstr "Aktivera reservationer av tidsluckor"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:835
+msgid ""
+"Enabling this will temporarily reserve a timeslot's available spot for a "
+"customer once added to their cart, so it can't be sold to someone else while"
+" they checkout."
+msgstr ""
+"Om du aktiverar detta reserveras tillfälligt en ledig plats i en tidslucka "
+"för en kund när den har lagts till i deras varukorg, så att den inte kan "
+"säljas till någon annan under kassan."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:841
+msgid "Reservation Duration"
+msgstr "Reservationslängd"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:842
+msgid ""
+"How long a timeslot stays reserved for a customer after being added to their"
+" cart."
+msgstr ""
+"Hur länge en tidslucka är reserverad för en kund efter att den har lagts "
+"till i kundvagnen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:849
+msgid "Order Created, Reservation Duration Added"
+msgstr "Beställning skapad, reservationsvaraktighet tillagd"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:850
+msgid ""
+"Extra time added to the reservation once an order is created at checkout but"
+" not yet paid, to allow time to complete payment."
+msgstr ""
+"Extra tid läggs till reservationen när en beställning skapas i kassan men "
+"ännu inte betalats, för att ge tid att slutföra betalningen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:859
+msgid "Delete Reservation, WC Statuses"
+msgstr "Ta bort reservation, WC-statusar"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:860
+msgid ""
+"Which order statuses cause the reservation to be deleted once its "
+"reservation time has passed."
+msgstr ""
+"Vilka orderstatusar gör att reservationen raderas när reservationstiden har "
+"passerat."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:872
+msgid "Delete Orderline, WC Statuses"
+msgstr "Ta bort orderrad, WC-statusar"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:873
+msgid ""
+"Which order statuses cause the timeslot ticket to be removed from the order "
+"once its reservation time has passed."
+msgstr ""
+"Vilka orderstatusar gör att tidsluckbiljetten tas bort från ordern när "
+"reservationstiden har passerat."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:900
+msgid "Recurring"
+msgstr "Återkommande"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:906
+msgid "Enable Recurring Timeslot Tickets"
+msgstr "Aktivera återkommande tidsluckor"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:907
+msgid ""
+"Enabling this lets you define a weekly recurring pattern instead of adding "
+"individual timeslots one by one - future timeslots are then generated "
+"automatically from that pattern."
+msgstr ""
+"Genom att aktivera detta kan du definiera ett återkommande veckomönster "
+"istället för att lägga till enskilda tidsluckor en efter en – framtida "
+"tidsluckor genereras sedan automatiskt från det mönstret."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:914
+msgid "Recurring Future"
+msgstr "Återkommande framtid"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:916
+msgid ""
+"How many weeks ahead of today timeslots should automatically be generated "
+"for."
+msgstr ""
+"För hur många veckor framåt i tiden tidsluckor ska genereras automatiskt."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:940
+msgid "Timeslots"
+msgstr "Tidsluckor"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:942
+msgid "Add Timeslot"
+msgstr "Lägg till tidslucka"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:943
+msgid "Add Recurring Timeslot"
+msgstr "Lägg till återkommande tidslucka"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:955
+msgid "Upcoming"
+msgstr "Kommande"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1088
+msgid "No timeslots yet"
+msgstr "Inga tidsluckor ännu"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1093
+msgid "Add a recurring timeslot to generate a weekly pattern of timeslots."
+msgstr ""
+"Lägg till en återkommande tidslucka för att generera ett veckovis mönster av"
+" tidsluckor."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1097
+msgid ""
+"Add a timeslot, or turn on \"Enable Recurring Timeslot Tickets\" above to "
+"generate a weekly pattern instead."
+msgstr ""
+"Lägg till en tidslucka eller aktivera \"Aktivera återkommande "
+"tidsluckbiljetter\" ovan för att generera ett veckomönster istället."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1133
+msgid "Choose a valid start and end week in ascending order."
+msgstr "Välj en giltig start- och slutvecka i stigande ordning."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1135
+msgid "Choose a weekday from Monday to Sunday."
+msgstr "Välj en vardag från måndag till söndag."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1139
+msgid "The slot end time must be later than its start time."
+msgstr "Sluttiden för tidsluckan måste vara senare än starttiden."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1154
+msgid "Enter a positive slot quantity."
+msgstr "Ange en positiv slotkvantitet."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1160
+msgid "The slot needs valid dates and an end later than its start."
+msgstr ""
+"Tidsluckan behöver giltiga datum och ett senare slut än dess startdatum."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1182
+msgid "Timeslot setting could not be saved. Retry."
+msgstr "Tidsluckinställningen kunde inte sparas. Försök igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1205
+msgid "Timeslots must be submitted as rows."
+msgstr "Tidsluckor måste skickas in som rader."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1224
+msgid "A timeslot that does not belong to this product was not saved."
+msgstr "En tidslucka som inte tillhör den här produkten sparades inte."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1308
+msgid "Recurring timeslot could not be saved. Retry."
+msgstr "Återkommande tidslucka kunde inte sparas. Försök igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1315
+msgid "A new timeslot must start in the future."
+msgstr "En ny tidslucka måste starta i framtiden."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1345
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1375
+msgid "Timeslot could not be saved. Retry."
+msgstr "Tidsluckan kunde inte sparas. Försök igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1387
+msgid "Enter a positive before check-in duration."
+msgstr "Ange ett positivt värde före incheckningstid."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1388
+msgid "Enter a positive cooldown duration."
+msgstr "Ange en positiv nedkylningstid."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1389
+msgid "Enter a positive whole number of max uses."
+msgstr "Ange ett positivt heltal för maximala användningar."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1484
+msgid "Timeslot Ticket Product"
+msgstr "Produkt för tidsluckabiljett"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1521
+msgid ""
+"There are no upcoming timeslots for this product right now. Please check "
+"back later."
+msgstr ""
+"Det finns inga kommande tidsluckor för den här produkten just nu. Vänligen "
+"kom tillbaka senare."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1583
+msgid "One fewer ticket"
+msgstr "En biljett mindre"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1584
+#, php-format
+msgid "%d ticket"
+msgstr "%d biljett"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1584
+#, php-format
+msgid "%d tickets"
+msgstr "%d biljetter"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1585
+msgid "One more ticket"
+msgstr "En biljett till"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1595
+msgid "Available Times"
+msgstr "Tillgängliga tider"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1596
+msgid "No date selected"
+msgstr "Inget datum valt"
+
+#. translators: 1: time the timeslot ends, e.g. 14:45. 2: how long it lasts,
+#. in minutes.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1684
+#, php-format
+msgid "until %1$s · %2$d min"
+msgstr "tills %1$s · %2$d min"
+
+#. translators: 1: date the timeslot ends. 2: time it ends, e.g. 14:45.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1689
+#, php-format
+msgid "until %1$s at %2$s"
+msgstr "till %1$s kl. %2$s"
+
+#. translators: %d: number of places still available in this timeslot.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1716
+#, php-format
+msgid "%d spot left"
+msgid_plural "%d spots left"
+msgstr[0] "%d plats kvar"
+msgstr[1] "%d platser kvar"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1728
+msgid "Pick a date to see available times"
+msgstr "Välj ett datum för att se tillgängliga tider"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1853
+msgid ""
+"The timeslot is being booked by another checkout right now, so no tickets "
+"were created for this line. Press Create on the order to try again."
+msgstr ""
+"Tidsluckan bokas just nu av en annan kassa, så inga ärenden skapades för den"
+" här raden. Tryck på Skapa på beställningen för att försöka igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1886
+msgid "Timeslot product, seems to have no timeslots set"
+msgstr "Tidsluckaprodukt, verkar inte ha några tidsluckor inställda"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1896
+msgid ""
+"This Timeslot product Requires a reservation ID to be created, but seems to "
+"have no reservation ID"
+msgstr ""
+"Denna tidsluckaprodukt kräver att ett reservations-ID skapas, men verkar "
+"sakna reservations-ID."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1905
+msgid "Timeslot ID does not seem to be set"
+msgstr "Tidsluckans ID verkar inte vara inställt"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1923
+msgid "Unable to find a matching timeslot"
+msgstr "Det gick inte att hitta en matchande tidslucka"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1945
+msgid ""
+"Seems like the maximum number of tickets already created for the following "
+"timeslot"
+msgstr ""
+"Verkar som att det maximala antalet biljetter redan har skapats för följande"
+" tidslucka"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1956
+msgid "Timeslot Ticket max usage does not seem to be set"
+msgstr "Maximal användning av tidsluckbiljett verkar inte vara inställd"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1966
+msgid "is missing a valid before check-in duration value"
+msgstr "saknar ett giltigt värde för varaktighet före incheckning"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1978
+msgid "is missing a valid cooldown duration value"
+msgstr "saknar ett giltigt värde för nedkylningstid"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2036
+msgid "Timeslot ticket restoration failed; press Create to retry this line."
+msgstr ""
+"Återställningen av tidsluckbiljetten misslyckades. Tryck på Skapa för att "
+"försöka igen med den här raden."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2050
+msgid ""
+"Timeslot ticket quantity update failed; press Create to retry this line."
+msgstr ""
+"Uppdatering av antal tidsluckor för biljetter misslyckades. Tryck på Skapa "
+"för att försöka igen med den här raden."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2082
+msgid ""
+"Timeslot ticket creation was incomplete; press Create to retry this line."
+msgstr ""
+"Skapandet av tidsluckbiljetten var inte slutfört; tryck på Skapa för att "
+"försöka igen på den här raden."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2096
+msgid "Timeslot ticket count is incomplete; press Create to retry this line."
+msgstr ""
+"Antalet tidsluckor är ofullständigt; tryck på Skapa för att försöka igen på "
+"den här raden."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2102
+msgid "Timeslot ticket QR generation failed; press Create to retry this line."
+msgstr ""
+"Genereringen av QR för tidsluckbiljett misslyckades. Tryck på Skapa för att "
+"försöka igen med den här raden."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2115
+msgid ""
+"Timeslot ticket metadata could not be saved; press Create to retry this "
+"line."
+msgstr ""
+"Det gick inte att spara metadata för tidsluckor. Tryck på Skapa för att "
+"försöka igen med den här raden."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2129
+msgid ""
+"Timeslot reservation could not be closed; press Create to retry this line."
+msgstr ""
+"Tidsluckreservationen kunde inte stängas; tryck på Skapa för att försöka "
+"igen med den här raden."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2134
+msgid "Timeslot Ticket for order line created"
+msgstr "Tidsluckbiljett för orderrad skapad"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2171
+msgid "Timeslot tickets could not be loaded for cancellation."
+msgstr "Tidsluckbiljetter kunde inte laddas för avbokning."
+
+#. translators: %s: ticket or pass id.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2185
+#, php-format
+msgid "Timeslot ticket %s could not be cancelled. Retry this line."
+msgstr ""
+"Tidsluckbiljetten %s kunde inte avbrytas. Försök igen på den här raden."
+
+#. translators: %s: ticket or pass id.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2192
+#, php-format
+msgid "Timeslot ticket %s check-ins could not be cancelled. Retry."
+msgstr ""
+"Incheckningar för tidsluckabiljett %s kunde inte avbrytas. Försök igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2197
+msgid ""
+"Timeslot ticket cancelled but order-line metadata could not be saved. Retry."
+msgstr ""
+"Tidsluckbiljetten avbröts men orderradsmetadata kunde inte sparas. Försök "
+"igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2200
+msgid "Timeslot Ticket with ID"
+msgstr "Tidsluckabiljett med legitimation"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2217
+msgid "Timeslot reservation could not be released. Retry this line."
+msgstr ""
+"Tidsluckreservationen kunde inte frigöras. Försök igen med den här raden."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2265
+msgid ""
+"The quantity of a timeslot booking cannot be changed in the cart. Remove it "
+"and book again instead."
+msgstr ""
+"Antalet för en tidsluckabokning kan inte ändras i varukorgen. Ta bort den "
+"och boka igen istället."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2393
+msgid "the reserved timeslot"
+msgstr "den reserverade tidsluckan"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2394
+msgid ""
+"The following product was removed because the reservation was no longer "
+"valid:"
+msgstr ""
+"Följande produkt togs bort eftersom reservationen inte längre var giltig:"
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2455
+#, php-format
+msgid ""
+"The timeslot booked for %s is no longer available. Remove it from the cart "
+"and pick another one."
+msgstr ""
+"Tidsluckan som bokats för %s är inte längre tillgänglig. Ta bort den från "
+"varukorgen och välj en annan."
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2480
+#, php-format
+msgid ""
+"The timeslot booked for %s is being booked by someone else right now. Please"
+" try again in a moment."
+msgstr ""
+"Tidsluckan som bokats för %s bokas just nu av någon annan. Försök igen om en"
+" stund."
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2486
+#, php-format
+msgid ""
+"The timeslot booked for %s no longer has enough free places. Remove it from "
+"the cart and pick another one."
+msgstr ""
+"Tidsluckan som bokats för %s har inte längre tillräckligt med lediga "
+"platser. Ta bort den från varukorgen och välj en annan."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2547
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2614
+msgid "Please pick a timeslot before adding this to the cart."
+msgstr "Välj en tidslucka innan du lägger till detta i varukorgen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2567
+msgid "That timeslot is no longer available. Please pick another one."
+msgstr "Den tidsluckan är inte längre tillgänglig. Välj en annan."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2587
+msgid "Unable to add because this timeslot has insufficient availability."
+msgstr ""
+"Det gick inte att lägga till eftersom den här tidsluckan inte har "
+"tillräckligt med tillgänglighet."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2622
+msgid "That timeslot is no longer available."
+msgstr "Den tidsluckan är inte längre tillgänglig."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2651
+msgid "Unable to reserve this timeslot. Please try again."
+msgstr "Det gick inte att reservera den här tidsluckan. Försök igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2724
+msgid "Admin only - Timeslot ID"
+msgstr "Endast administratör - Tidslucka-ID"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2732
+msgid "Admin only - Reservation ID"
+msgstr "Endast administratör - Boknings-ID"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2757
+msgid "Reservation Time Left"
+msgstr "Bokningstid kvar"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2923
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2987
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3072
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3104
+msgid "Missing timeslot parameter"
+msgstr "Saknad tidsluckparameter"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2936
+msgid "Timeslot is missing or already cancelled."
+msgstr "Tidsluckan saknas eller är redan avbruten."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2942
+msgid "Timeslot tickets could not be loaded."
+msgstr "Tidsluckorna kunde inte laddas."
+
+#. translators: %s: comma-separated ticket ids.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2954
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3031
+#, php-format
+msgid ""
+"These connected tickets could not be cancelled: %s. Nothing else was "
+"changed; retry."
+msgstr ""
+"Dessa kopplade ärenden kunde inte avbrytas: %s . Inget annat ändrades; "
+"försök igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2961
+msgid "Timeslot could not be cancelled. Refresh and retry."
+msgstr "Tidsluckan kunde inte avbrytas. Uppdatera och försök igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2963
+msgid "Timeslot and connected tickets cancelled"
+msgstr "Tidslucka och anslutna biljetter avbrutna"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3000
+msgid "Recurring rule is missing or already cancelled."
+msgstr "Återkommande regel saknas eller är redan avbruten."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3007
+msgid "Recurring slots could not be loaded."
+msgstr "Återkommande platser kunde inte läsas in."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3018
+msgid "Connected tickets could not be loaded."
+msgstr "Kopplade biljetter kunde inte laddas."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3039
+msgid "Recurring slots could not be cancelled. Retry."
+msgstr "Återkommande tidsluckor kunde inte avbrytas. Försök igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3046
+msgid "Recurring rule could not be cancelled. Refresh and retry."
+msgstr "Återkommande regel kunde inte avbrytas. Uppdatera och försök igen."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3048
+msgid "Recurring Timeslot and connected timeslot&tickets cancelled"
+msgstr "Återkommande tidslucka och anslutna tidsluckor och biljetter avbrutna"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3079
+msgid "Recurring timeslot children force created"
+msgstr "Återkommande tidsluckunderordnade tvingas skapas"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3138
+msgid "Generated timeslots"
+msgstr "Genererade tidsluckor"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3161
+msgid "No Timeslots Found"
+msgstr "Inga tidsluckor hittades"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3162
+msgid "This recurring timeslot have no connected timeslots yet."
+msgstr "Denna återkommande tidslucka har inga kopplade tidsluckor ännu."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3163
+msgid ""
+"Timeslots are automaticly created/updated every hour, if the recurring "
+"timeslot have valid settings. You can wait for the next time timeslots are "
+"created/updated, or you can force timeslot creation by pressing the \"Force "
+"Create\" button next to the timeslot."
+msgstr ""
+"Tidsluckor skapas/uppdateras automatiskt varje timme, om den återkommande "
+"tidsluckan har giltiga inställningar. Du kan vänta på nästa gång tidsluckor "
+"skapas/uppdateras, eller så kan du tvinga fram skapande av tidslucka genom "
+"att trycka på knappen \"Tvinga fram skapande\" bredvid tidsluckan."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3168
+msgid "+ Add Manual Timeslot"
+msgstr "+ Lägg till manuell tidslucka"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3174
+msgid "timeslot children fetched"
+msgstr "hämtade tidsluckunderordnade"
+
+#: tickets-passes-for-woocommerce.php:121
+msgid ""
+"Tickets & Passes for WooCommerce requires WooCommerce to be installed and "
+"active. It has been deactivated."
+msgstr ""
+"Biljetter och pass för WooCommerce kräver att WooCommerce är installerat och"
+" aktivt. Det har inaktiverats."
+
+#: tickets-passes-for-woocommerce.php:148
+msgid ""
+"Tickets & Passes for WooCommerce requires WooCommerce to be installed and "
+"active."
+msgstr ""
+"Biljetter och pass för WooCommerce kräver att WooCommerce är installerat och"
+" aktivt."
+
+#: tickets-passes-for-woocommerce.php:149
+#: tickets-passes-for-woocommerce.php:164
+msgid "Plugin activation error"
+msgstr "Fel vid aktivering av plugin-programmet"
+
+#: tickets-passes-for-woocommerce.php:163
+msgid ""
+"Tickets & Passes for WooCommerce could not create its database tables, so it"
+" has not been activated. Check the server error log and try again."
+msgstr ""
+"Biljetter och pass för WooCommerce kunde inte skapa sina databastabeller, så"
+" det har inte aktiverats. Kontrollera serverfelloggen och försök igen."

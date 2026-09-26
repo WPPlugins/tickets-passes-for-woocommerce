@@ -1,0 +1,5130 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Tickets & Passes for WooCommerce 1.6.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/tickets-passes-for-woocommerce\n"
+"POT-Creation-Date: 2026-09-26T08:45:06+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: tr_TR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: tickets-passes-for-woocommerce\n"
+"X-Generator: WP-CLI 2.12.0\n"
+
+#. Plugin Name of the plugin
+#: tickets-passes-for-woocommerce.php inc/privacy/class--privacy.php:91
+msgid "Tickets & Passes for WooCommerce"
+msgstr "WooCommerce için Biletler ve Geçiş Kartları"
+
+#. Description of the plugin
+#: tickets-passes-for-woocommerce.php
+msgid ""
+"Sell tickets, timeslot bookings and passes with WooCommerce, and check "
+"visitors in at the door with a built-in QR scanner."
+msgstr ""
+"WooCommerce ile bilet, zaman dilimi rezervasyonu ve geçiş kartı satışı yapın"
+" ve yerleşik QR tarayıcı ile ziyaretçilerin girişlerini kontrol edin."
+
+#. Author of the plugin
+#: tickets-passes-for-woocommerce.php
+msgid "Magnus V."
+msgstr "Magnus V."
+
+#: class--main.php:235
+msgid "First Name"
+msgstr "İlk adı"
+
+#: class--main.php:236
+msgid "Last Name"
+msgstr "Soy isim"
+
+#: class--main.php:237 inc/functions/class--functions.php:944
+#: inc/pass-wc-product/class--pass-wc-product.php:1381
+msgid "Email"
+msgstr "E-posta"
+
+#: class--main.php:240 class--main.php:241
+#: inc/dashboard/class--dashboard.php:1057
+#: inc/functions/class--functions.php:441
+#: inc/functions/class--functions.php:777
+#: inc/functions/class--functions.php:5086
+#: inc/pass-dashboard/class--pass-dashboard.php:194
+#: inc/pass-wc-myaccount/template/page-content.php:98
+#: inc/pass-wc-product/class--pass-wc-product.php:1406
+#: inc/privacy/class--privacy.php:152 inc/settings/class--settings-tab.php:457
+#: inc/ticket-dashboard/class--ticket-dashboard.php:67
+#: inc/ticket-wc-myaccount/template/page-content.php:89
+#: inc/ticket-wc-product/class--ticket-wc-product.php:556
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:70
+msgid "Valid from"
+msgstr "Geçerlilik tarihi:"
+
+#: class--main.php:242 inc/dashboard/class--dashboard.php:1058
+#: inc/dashboard/class--dashboard.php:1208
+#: inc/functions/class--functions.php:445
+#: inc/functions/class--functions.php:782
+#: inc/functions/class--functions.php:5090
+#: inc/pass-wc-myaccount/template/page-content.php:102
+#: inc/pass-wc-product/class--pass-wc-product.php:1411
+#: inc/privacy/class--privacy.php:153
+#: inc/ticket-wc-myaccount/template/page-content.php:90
+#: inc/ticket-wc-product/class--ticket-wc-product.php:561
+msgid "Valid to"
+msgstr "Geçerlilik tarihi"
+
+#: class--main.php:243 inc/ticket-wc-myaccount/template/page-content.php:89
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:437
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2741
+msgid "Start"
+msgstr "Başlangıç"
+
+#: class--main.php:244 inc/ticket-wc-myaccount/template/page-content.php:90
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:439
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2746
+msgid "End"
+msgstr "Son"
+
+#: class--main.php:253 inc/pass-dashboard/class--pass-dashboard.php:192
+msgid "Pass ID"
+msgstr "Kimlik Numarasını Geçin"
+
+#. translators: %d: running number of the ticket within the order, e.g.
+#. "Ticket ID #2".
+#: class--main.php:258
+#, php-format
+msgid "Ticket ID #%d"
+msgstr "Bilet Kimliği # %d"
+
+#: inc/admin/class--admin.php:66 inc/dashboard/class--dashboard.php:302
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:191
+msgid "The action could not be completed. Please try again."
+msgstr "İşlem tamamlanamadı. Lütfen tekrar deneyin."
+
+#: inc/admin/class--admin.php:126
+msgid "TPFW Product Actions"
+msgstr "TPFW Ürün Eylemleri"
+
+#: inc/admin/class--admin.php:147
+msgid "Tickets, Timeslot Tickets & Pass's"
+msgstr "Biletler, Zaman Dilimi Biletleri ve Geçiş Kartları"
+
+#: inc/admin/class--admin.php:148
+msgid "Create"
+msgstr "Yaratmak"
+
+#: inc/admin/class--admin.php:149 inc/dashboard/class--dashboard.php:779
+#: inc/dashboard/class--dashboard.php:1184
+#: inc/dashboard/template/page-content.php:35
+#: inc/functions/class--functions.php:2194
+#: inc/pass-dashboard/class--pass-dashboard.php:317
+#: inc/pass-wc-myaccount/template/page-content.php:124
+#: inc/scanner/class--scanner.php:312
+msgid "Cancel"
+msgstr "İptal etmek"
+
+#: inc/admin/class--admin.php:169 inc/admin/class--admin.php:213
+#: inc/analytics-dashboard/class--analytics-dashboard.php:220
+#: inc/analytics-dashboard/class--analytics-dashboard.php:299
+#: inc/analytics-dashboard/class--analytics-dashboard.php:388
+#: inc/api/class--api-settings.php:74 inc/emails/class--emails.php:387
+#: inc/functions/class--functions.php:1925
+#: inc/settings/class--settings-tab.php:211
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2917
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2981
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3066
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3098
+msgid "Current user does not have admin privileges"
+msgstr "Mevcut kullanıcının yönetici ayrıcalıkları yok."
+
+#: inc/admin/class--admin.php:175 inc/admin/class--admin.php:219
+msgid "Order ID seems to be missing"
+msgstr "Sipariş numarası eksik görünüyor."
+
+#: inc/admin/class--admin.php:191
+msgid "Some lines could not be cancelled. Review the order notes and retry."
+msgstr ""
+"Bazı siparişler iptal edilemedi. Sipariş notlarını inceleyin ve tekrar "
+"deneyin."
+
+#: inc/admin/class--admin.php:196
+msgid "Pass's cancelled for order"
+msgstr "Sipariş nedeniyle geçiş iptal edildi."
+
+#: inc/admin/class--admin.php:233
+msgid "Some lines could not be issued. Review the order notes and retry."
+msgstr ""
+"Bazı satırlar gönderilemedi. Sipariş notlarını inceleyin ve tekrar deneyin."
+
+#: inc/admin/class--admin.php:238
+msgid "Tickets, Timeslot Tickets & Pass's created for order"
+msgstr ""
+"Biletler, Zaman Dilimi Biletleri ve Geçiş Kartları sipariş üzerine "
+"oluşturulmaktadır."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:126
+#: inc/analytics-dashboard/class--analytics-dashboard.php:127
+#: inc/analytics-dashboard/pages/page-content.php:36
+msgid "Analytics"
+msgstr "Analitik"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:173
+msgid "The statistics could not be loaded. Please try again."
+msgstr "İstatistikler yüklenemedi. Lütfen tekrar deneyin."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:174
+#: inc/dashboard/class--dashboard.php:1180
+#: inc/pass-dashboard/class--pass-dashboard.php:309
+msgid "Checkin"
+msgstr "Giriş"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:176
+#: inc/functions/class--functions.php:4688
+msgid "January"
+msgstr "Ocak"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:177
+#: inc/functions/class--functions.php:4689
+msgid "February"
+msgstr "Şubat"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:178
+#: inc/functions/class--functions.php:4690
+msgid "March"
+msgstr "Mart"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:179
+#: inc/functions/class--functions.php:4691
+msgid "April"
+msgstr "Nisan"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:180
+#: inc/functions/class--functions.php:4692
+#: inc/functions/class--functions.php:4706
+msgid "May"
+msgstr "Mayıs"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:181
+#: inc/functions/class--functions.php:4693
+msgid "June"
+msgstr "Haziran"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:182
+#: inc/functions/class--functions.php:4694
+msgid "July"
+msgstr "Temmuz"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:183
+#: inc/functions/class--functions.php:4695
+msgid "August"
+msgstr "Ağustos"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:184
+#: inc/functions/class--functions.php:4696
+msgid "September"
+msgstr "Eylül"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:185
+#: inc/functions/class--functions.php:4697
+msgid "October"
+msgstr "Ekim"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:186
+#: inc/functions/class--functions.php:4698
+msgid "November"
+msgstr "Kasım"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:187
+#: inc/functions/class--functions.php:4699
+msgid "December"
+msgstr "Aralık"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:225
+#: inc/analytics-dashboard/class--analytics-dashboard.php:394
+#: inc/analytics-dashboard/class--analytics-dashboard.php:400
+msgid "The start date seems not to be set"
+msgstr "Başlangıç tarihi henüz belirlenmemiş gibi görünüyor."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:230
+msgid "The end date seems not to be set"
+msgstr "Bitiş tarihi henüz belirlenmemiş gibi görünüyor."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:235
+#: inc/analytics-dashboard/class--analytics-dashboard.php:406
+msgid "The product id seems not to be set, or not an array"
+msgstr "Ürün kimliği ayarlanmamış veya bir dizi değil gibi görünüyor."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:242
+#: inc/analytics-dashboard/class--analytics-dashboard.php:414
+msgid "Choose a valid date range and ticket or pass products."
+msgstr "Geçerli bir tarih aralığı ve bilet veya geçiş kartı ürünü seçin."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:255
+msgid "There are no check-ins in the selected range to export"
+msgstr "Seçilen aralıkta dışa aktarılacak hiçbir giriş kaydı bulunmamaktadır."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer ID"
+msgstr "Müşteri Kimliği"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer Email"
+msgstr "Müşteri E-postası"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Customer Name"
+msgstr "Müşteri Adı"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+#: inc/dashboard/class--dashboard.php:1053
+msgid "Product ID"
+msgstr "Ürün Kimliği"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Product Name"
+msgstr "Ürün Adı"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:264
+msgid "Checkin Date"
+msgstr "Giriş Tarihi"
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:305
+msgid "The year date seems not to be set"
+msgstr "Yıl tarihi belirlenmemiş gibi görünüyor."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:311
+msgid "The month date seems not to be set"
+msgstr "Ay tarihi ayarlanmamış gibi görünüyor."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:317
+msgid "The day date seems not to be set"
+msgstr "Gün ve tarih ayarlanmamış gibi görünüyor."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:323
+msgid "The product id seems not to be set or not an array"
+msgstr "Ürün kimliği ayarlanmamış veya bir dizi değil gibi görünüyor."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:334
+msgid "Choose a valid day and ticket or pass products."
+msgstr "Geçerli bir gün ve bilet veya geçiş kartı ürünü seçin."
+
+#: inc/analytics-dashboard/class--analytics-dashboard.php:369
+#: inc/analytics-dashboard/class--analytics-dashboard.php:455
+msgid "Succesful fetched all available data"
+msgstr "Mevcut tüm veriler başarıyla alındı."
+
+#: inc/analytics-dashboard/pages/page-content.php:23
+#: inc/ticket-dashboard/class--ticket-dashboard.php:32
+#: inc/ticket-dashboard/class--ticket-dashboard.php:34
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:152
+#: inc/ticket-wc-myaccount/template/page-content.php:52
+msgid "Tickets"
+msgstr "Biletler"
+
+#: inc/analytics-dashboard/pages/page-content.php:24
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:32
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:34
+msgid "Timeslot Tickets"
+msgstr "Zaman Dilimi Biletleri"
+
+#: inc/analytics-dashboard/pages/page-content.php:25
+#: inc/pass-dashboard/class--pass-dashboard.php:34
+#: inc/pass-dashboard/class--pass-dashboard.php:36
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:178
+#: inc/pass-wc-myaccount/template/page-content.php:18
+#: inc/pass-wc-product/class--pass-wc-product.php:1470
+#: inc/settings/class--settings-tab.php:439
+msgid "Passes"
+msgstr "Geçişler"
+
+#: inc/analytics-dashboard/pages/page-content.php:37
+msgid "Check-ins recorded at the door, day by day and hour by hour."
+msgstr "Girişler kapıda gün gün ve saat saat kaydedilir."
+
+#: inc/analytics-dashboard/pages/page-content.php:47
+msgid "Year"
+msgstr "Yıl"
+
+#: inc/analytics-dashboard/pages/page-content.php:62
+#: inc/functions/class--functions.php:1093
+#: inc/functions/class--functions.php:1336
+#: inc/functions/class--functions.php:1399
+msgid "Products"
+msgstr "Ürünler"
+
+#: inc/analytics-dashboard/pages/page-content.php:65
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:956
+msgid "All"
+msgstr "Tüm"
+
+#: inc/analytics-dashboard/pages/page-content.php:66
+msgid "None"
+msgstr "Hiçbiri"
+
+#. translators: 1: number of products currently selected, 2: total number of
+#. products available.
+#: inc/analytics-dashboard/pages/page-content.php:70
+#, php-format
+msgid "%1$s of %2$s selected"
+msgstr "%2$s kişiden %1$s seçildi"
+
+#: inc/analytics-dashboard/pages/page-content.php:110
+msgid "Show check-ins"
+msgstr "Girişleri göster"
+
+#: inc/analytics-dashboard/pages/page-content.php:117
+msgid "Check-ins by day"
+msgstr "Günlere göre girişler"
+
+#: inc/analytics-dashboard/pages/page-content.php:118
+msgid "Select a day to break it down by hour."
+msgstr "Saatlere göre ayrıntılı analiz yapmak için bir gün seçin."
+
+#: inc/analytics-dashboard/pages/page-content.php:120
+msgid "Export year"
+msgstr "İhracat yılı"
+
+#: inc/analytics-dashboard/pages/page-content.php:125
+#: inc/dashboard/class--dashboard.php:1059
+#: inc/pass-dashboard/class--pass-dashboard.php:195
+#: inc/privacy/class--privacy.php:160
+#: inc/ticket-dashboard/class--ticket-dashboard.php:68
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:69
+msgid "Check-ins"
+msgstr "Giriş işlemleri"
+
+#: inc/analytics-dashboard/pages/page-content.php:129
+msgid "Busiest day"
+msgstr "En yoğun gün"
+
+#: inc/analytics-dashboard/pages/page-content.php:133
+msgid "Days with check-ins"
+msgstr "Giriş işlemlerinin yapıldığı günler"
+
+#: inc/analytics-dashboard/pages/page-content.php:141
+msgid "No check-ins were recorded for this year and selection."
+msgstr "Bu yıl ve seçim için herhangi bir giriş kaydı yapılmadı."
+
+#: inc/analytics-dashboard/pages/page-content.php:145
+msgid "Quiet"
+msgstr "Sessizlik"
+
+#: inc/analytics-dashboard/pages/page-content.php:149
+msgid "Busy"
+msgstr "Meşgul"
+
+#: inc/analytics-dashboard/pages/page-content.php:156
+msgid "Check-ins by hour"
+msgstr "Saat başı girişler"
+
+#: inc/analytics-dashboard/pages/page-content.php:160
+msgid "Go to date"
+msgstr "Randevuya git"
+
+#: inc/analytics-dashboard/pages/page-content.php:162
+msgid "Export day"
+msgstr "İhracat günü"
+
+#: inc/analytics-dashboard/pages/page-content.php:169
+msgid "Select a day above, or pick a date, to see when people arrived."
+msgstr ""
+"Yukarıdan bir gün seçin veya bir tarih belirleyin, böylece kişilerin ne "
+"zaman geldiğini görebilirsiniz."
+
+#: inc/analytics-dashboard/pages/page-content.php:170
+msgid "Nobody checked in on this day."
+msgstr "Bugün kimse giriş yapmadı."
+
+#: inc/api/class--api-settings.php:33
+msgid "Scanner / API Settings"
+msgstr "Tarayıcı / API Ayarları"
+
+#. translators: %s: HTTP status the colour is for, e.g. 202
+#: inc/api/class--api-settings.php:108
+#, php-format
+msgid "Status %s color is not a valid HEX format color"
+msgstr "Durum %s rengi geçerli bir HEX formatında renk değil."
+
+#: inc/api/class--api-settings.php:126
+msgid "Scanner / API Settings have successfully been updated"
+msgstr "Tarayıcı/API ayarları başarıyla güncellendi."
+
+#: inc/api/class--api.php:141
+msgid "Timeslot ticket could not be found"
+msgstr "Zaman dilimi bileti bulunamadı."
+
+#: inc/api/class--api.php:191 inc/api/class--api.php:192
+#: inc/scanner/class--scanner.php:179 inc/scanner/class--scanner.php:184
+msgid "Access denied"
+msgstr "Erişim engellendi"
+
+#: inc/api/class--api.php:274
+msgid "Check-in must be sent as POST"
+msgstr "Giriş işlemleri posta yoluyla gönderilmelidir."
+
+#: inc/api/class--api.php:305
+msgid "Guest Pass could not be found with the given id"
+msgstr "Verilen kimlik numarasıyla misafir kartı bulunamadı."
+
+#: inc/api/class--api.php:313 inc/api/class--api.php:356
+msgid "Parent Pass could not be found with the given id"
+msgstr "Verilen kimlik numarasıyla Ebeveyn Şifresi bulunamadı."
+
+#: inc/api/class--api.php:368
+msgid "Timeslot / Ticket / Pass could not be found with the given id"
+msgstr ""
+"Verilen kimlik numarasıyla zaman dilimi / bilet / geçiş kartı bulunamadı."
+
+#: inc/api/setting-pages/api-page-content.php:52
+msgid ""
+"Checks in a ticket, timeslot ticket or pass. One nano id namespace covers "
+"all three - the endpoint works out which type the scanned code belongs to. "
+"POST, because it writes: a GET on this path is refused with 405 and never "
+"checks anyone in."
+msgstr ""
+"Bilet, zaman dilimi bileti veya geçiş kartını kontrol eder. Tek bir nano "
+"kimlik ad alanı üçünü de kapsar - uç nokta taranan kodun hangi türe ait "
+"olduğunu belirler. POST, çünkü şu şekilde yazıyor: bu yolda yapılan bir GET "
+"isteği 405 hatasıyla reddedilir ve hiç kimseyi kaydetmez."
+
+#: inc/api/setting-pages/api-page-content.php:53
+#: inc/api/setting-pages/api-page-content.php:66
+#: inc/api/setting-pages/api-page-content.php:79
+msgid "Scanner role or manage_woocommerce"
+msgstr "Tarayıcı rolü veya manage_woocommerce"
+
+#: inc/api/setting-pages/api-page-content.php:55
+msgid ""
+"Checked in. Body carries sMessage, valid_from, valid_to, max_uses, "
+"sHolderName and sPhotoURL (passes) and sHexColor. Never the database row."
+msgstr ""
+"Giriş yapıldı. Gövde, sMessage, valid_from, valid_to, max_uses, sHolderName "
+"ve sPhotoURL (geçer) ve sHexColor bilgilerini içerir. Veritabanındaki satır "
+"asla gönderilmez."
+
+#: inc/api/setting-pages/api-page-content.php:56
+msgid ""
+"Refused for a reason the door staff needs to read: outside its validity "
+"window, on cooldown after a previous scan (iCooldown, iCooldownOver), "
+"already at its maximum uses, or being scanned at another door at the same "
+"moment. Body carries sMessage and sHexColor."
+msgstr ""
+"Kapı görevlilerinin okuması gereken bir nedenden dolayı reddedildi: "
+"geçerlilik süresi dışında olması, önceki taramadan sonra bekleme modunda "
+"olması (iCooldown, iCooldownOver), zaten maksimum kullanım sayısına ulaşmış "
+"olması veya aynı anda başka bir kapıda taranıyor olması. Gövde sMessage ve "
+"sHexColor içerir."
+
+#: inc/api/setting-pages/api-page-content.php:57
+msgid ""
+"No valid credentials, or no ticket, timeslot ticket or pass matches the id."
+msgstr ""
+"Geçerli kimlik bilgisi yok veya bilet, zaman dilimi bileti veya şifre "
+"kimlikle eşleşmiyor."
+
+#: inc/api/setting-pages/api-page-content.php:58
+#: inc/api/setting-pages/api-page-content.php:71
+msgid "Sent as GET. Nothing was checked in - resend as POST."
+msgstr ""
+"GET isteği gönderildi. Hiçbir şey kontrol edilmedi - POST isteği olarak "
+"yeniden gönderiliyor."
+
+#: inc/api/setting-pages/api-page-content.php:59
+#: inc/api/setting-pages/api-page-content.php:72
+msgid ""
+"The nano id in the path is not shaped like one, so nothing was looked up."
+msgstr ""
+"Yoldaki nano kimliği nano şeklinde değil, bu yüzden hiçbir arama yapılmadı."
+
+#: inc/api/setting-pages/api-page-content.php:65
+msgid ""
+"Checks in a guest pass - a pass issued under a parent pass. Same responses "
+"as the endpoint above, plus sPhotoURL on success when the guest has a "
+"profile photo."
+msgstr ""
+"Misafir geçiş kartını kontrol eder - ebeveyn geçiş kartı altında verilen bir"
+" geçiş kartı. Yukarıdaki uç noktayla aynı yanıtları verir, ayrıca misafirin "
+"profil fotoğrafı varsa başarılı olduğunda sPhotoURL gönderir."
+
+#: inc/api/setting-pages/api-page-content.php:68
+msgid ""
+"Checked in. Body carries sMessage, sHolderName, sPhotoURL and sHexColor."
+msgstr ""
+"Giriş işlemi tamamlandı. Mesajda sMesaj, sSahipAdı, sFotoğrafURL'si ve "
+"sHexColor bilgileri yer alıyor."
+
+#: inc/api/setting-pages/api-page-content.php:69
+msgid ""
+"Outside its validity window, on cooldown, at its maximum uses, or being "
+"scanned at another door at the same moment."
+msgstr ""
+"Geçerlilik süresi dışında, bekleme süresindeyken, maksimum kullanım sayısına"
+" ulaştığında veya aynı anda başka bir kapıdan taranırken."
+
+#: inc/api/setting-pages/api-page-content.php:70
+msgid ""
+"No valid credentials, or the guest pass (or its parent pass) could not be "
+"found."
+msgstr ""
+"Geçerli kimlik bilgisi bulunamadı veya misafir kartı (ya da ana kartı) "
+"bulunamadı."
+
+#: inc/api/setting-pages/api-page-content.php:78
+msgid ""
+"The 50 most recent check-ins performed by the authenticated scanner account,"
+" newest first. Use it to fill a history list in your app. Each entry has "
+"sTypeKey (ticket, timeslot, pass or guestpass), sHolderName and sCreatedUTC,"
+" an ISO-8601 timestamp carrying the site timezone offset."
+msgstr ""
+"Doğrulanmış tarayıcı hesabı tarafından gerçekleştirilen en son 50 giriş "
+"işlemi, en yeniden başlayarak listelenir. Bunu uygulamanızdaki bir geçmiş "
+"listesini doldurmak için kullanın. Her girişin sTypeKey (bilet, zaman "
+"dilimi, geçiş veya misafir geçişi), sHolderName ve sCreatedUTC (site saat "
+"dilimi farkını taşıyan bir ISO-8601 zaman damgası) bilgileri vardır."
+
+#: inc/api/setting-pages/api-page-content.php:81
+msgid ""
+"Body carries aHistory, an array of entries. An account that has scanned "
+"nothing gets an empty array."
+msgstr ""
+"Gövde, bir dizi girdi içeren bir \"Geçmiş\" (History) taşır. Hiçbir şey "
+"taranmamış bir hesap boş bir dizi alır."
+
+#: inc/api/setting-pages/api-page-content.php:82
+msgid "No valid credentials."
+msgstr "Geçerli kimlik bilgisi bulunamadı."
+
+#: inc/api/setting-pages/api-page-content.php:88
+msgid ""
+"Returns a timeslot ticket as a calendar file. This one is deliberately open:"
+" the nano id in the URL is itself the secret, and the confirmation email "
+"hands it to the customer so they can add their booking to a calendar on any "
+"device."
+msgstr ""
+"Zaman dilimi biletini takvim dosyası olarak döndürür. Bu özellik bilerek "
+"açık bırakılmıştır: URL'deki nano kimliği gizli bilgidir ve onay e-postası "
+"bu bilgiyi müşteriye ileterek rezervasyonlarını herhangi bir cihazda takvime"
+" eklemelerini sağlar."
+
+#: inc/api/setting-pages/api-page-content.php:89
+msgid "None - the nano id is the secret"
+msgstr "Hiçbiri - nano kimliği gizli bilgi."
+
+#: inc/api/setting-pages/api-page-content.php:91
+msgid "A text/calendar file, not JSON."
+msgstr "JSON değil, metin/takvim dosyası."
+
+#: inc/api/setting-pages/api-page-content.php:92
+msgid "No timeslot ticket matches the id."
+msgstr "Kimlik numarasına uyan hiçbir zaman dilimi bileti bulunamadı."
+
+#: inc/api/setting-pages/api-page-content.php:102
+msgid ""
+"This is the check-in API external scanner apps use to validate tickets, "
+"timeslot tickets and passes."
+msgstr ""
+"Bu, harici tarayıcı uygulamalarının biletleri, zaman dilimi biletlerini ve "
+"geçiş kartlarını doğrulamak için kullandığı giriş yapma API'sidir."
+
+#: inc/api/setting-pages/api-page-content.php:103
+msgid ""
+"Turn the API and the built-in scanner page on or off below, and set the "
+"colors returned to the scanner for each scan result."
+msgstr ""
+"Aşağıdan API'yi ve yerleşik tarayıcı sayfasını açıp kapatabilir ve her "
+"tarama sonucu için tarayıcıya döndürülecek renkleri ayarlayabilirsiniz."
+
+#: inc/api/setting-pages/api-page-content.php:108
+msgid "A note on the built-in scanner"
+msgstr "Dahili tarayıcıyla ilgili bir not"
+
+#: inc/api/setting-pages/api-page-content.php:109
+msgid ""
+"The check-in page that ships with this plugin does the job: it opens the "
+"camera in a browser, decodes the QR code and checks the visitor in. For a "
+"small door, or a venue scanning a few hundred people a night, it is all you "
+"need."
+msgstr ""
+"Bu eklentiyle birlikte gelen giriş sayfası işini görüyor: kamerayı bir "
+"tarayıcıda açıyor, QR kodunu çözüyor ve ziyaretçiyi giriş yapıyor. Küçük bir"
+" kapı veya gecede birkaç yüz kişiyi tarayan bir mekan için ihtiyacınız olan "
+"tek şey bu."
+
+#: inc/api/setting-pages/api-page-content.php:110
+msgid ""
+"It is not the optimal tool, though. A browser page cannot drive a phone the "
+"way a native app can: focus and decoding are slower, every single scan needs"
+" a live connection, and a locked screen or a switched tab interrupts the "
+"camera. If you scan at volume, or at a gate where the signal is poor, a "
+"standalone native scanner app will be faster and far more reliable."
+msgstr ""
+"Ancak bu en ideal araç değil. Bir tarayıcı sayfası, yerel bir uygulamanın "
+"yapabildiği gibi telefonu çalıştıramaz: odaklanma ve kod çözme daha "
+"yavaştır, her tarama için canlı bağlantı gerekir ve kilitli ekran veya sekme"
+" değiştirme kamerayı kesintiye uğratır. Çok sayıda tarama yapıyorsanız veya "
+"sinyalin zayıf olduğu bir kapıda tarama yapıyorsanız, bağımsız bir yerel "
+"tarayıcı uygulaması daha hızlı ve çok daha güvenilir olacaktır."
+
+#: inc/api/setting-pages/api-page-content.php:111
+msgid ""
+"That is what the API is for. Turn it on and any app - one your developer "
+"builds, or an existing scanner app that can call a URL - can check tickets, "
+"timeslot tickets and passes in against this site. The endpoints are "
+"documented below: plain authenticated HTTP requests - a POST to check "
+"someone in, a GET to read - so a working prototype is an afternoon of work "
+"rather than a project."
+msgstr ""
+"API'nin amacı da bu zaten. API'yi açtığınızda, geliştiricinizin oluşturduğu "
+"herhangi bir uygulama veya bir URL'yi çağırabilen mevcut bir tarayıcı "
+"uygulaması, bu siteye karşı biletleri, zaman dilimi biletlerini ve geçiş "
+"kartlarını kontrol edebilir. Uç noktalar aşağıda belgelenmiştir: basit "
+"kimlik doğrulamalı HTTP istekleri - birini kontrol etmek için POST, okumak "
+"için GET - bu nedenle çalışan bir prototip, bir proje yerine bir öğleden "
+"sonralık bir çalışma gerektirir."
+
+#. translators: %s: link to the plugin support forum.
+#: inc/api/setting-pages/api-page-content.php:115
+#, php-format
+msgid ""
+"If you would rather not build it yourself, get in touch on %s and we can see"
+" if we can figure something out."
+msgstr ""
+"Eğer kendiniz yapmak istemiyorsanız, %s adresinden bizimle iletişime geçin, "
+"bir çözüm bulup bulamayacağımıza bakalım."
+
+#: inc/api/setting-pages/api-page-content.php:116
+msgid "the plugin support forum"
+msgstr "eklenti destek forumu"
+
+#: inc/api/setting-pages/api-page-content.php:123
+msgid "Enable API"
+msgstr "API'yi etkinleştirin"
+
+#: inc/api/setting-pages/api-page-content.php:123
+msgid ""
+"An API is how an external app - like a scanner app on your door staff's "
+"phones - talks to this site to check tickets in and out. Turn this on only "
+"if something outside this site needs to call the check-in endpoints; the "
+"built-in scanner below works without it."
+msgstr ""
+"API, kapı görevlilerinizin telefonlarındaki tarayıcı uygulaması gibi harici "
+"bir uygulamanın, giriş ve çıkış biletlerini kontrol etmek için bu siteyle "
+"iletişim kurma yöntemidir. Bunu yalnızca bu sitenin dışından bir şeyin giriş"
+" uç noktalarını çağırması gerekiyorsa etkinleştirin; aşağıdaki yerleşik "
+"tarayıcı, bu özellik olmadan da çalışır."
+
+#: inc/api/setting-pages/api-page-content.php:134
+msgid "API endpoint reference"
+msgstr "API uç nokta referansı"
+
+#: inc/api/setting-pages/api-page-content.php:136
+msgid "Base URL"
+msgstr "Temel URL"
+
+#: inc/api/setting-pages/api-page-content.php:138
+msgid ""
+"Every path below is relative to that. Check-in is a POST; everything else is"
+" a GET. All return JSON, apart from the calendar file."
+msgstr ""
+"Aşağıdaki her yol buna göre belirlenir. Giriş işlemi POST isteğidir; diğer "
+"her şey GET isteğidir. Takvim dosyası hariç tümü JSON döndürür."
+
+#: inc/api/setting-pages/api-page-content.php:140
+msgid "Authentication"
+msgstr "Kimlik doğrulama"
+
+#: inc/api/setting-pages/api-page-content.php:141
+msgid ""
+"HTTP Basic authentication with an Application Password for a WordPress "
+"account on this site that holds the Scanner role, or any account that can "
+"manage WooCommerce. The account's real login password is not accepted. "
+"Create one account per device so the check-in history tells you which door "
+"did what."
+msgstr ""
+"Bu sitede Tarayıcı rolüne sahip bir WordPress hesabı veya WooCommerce'i "
+"yönetebilen herhangi bir hesap için Uygulama Parolası ile HTTP Temel kimlik "
+"doğrulaması kullanılır. Hesabın gerçek giriş parolası kabul edilmez. Her "
+"cihaz için bir hesap oluşturun, böylece giriş geçmişi hangi kapının ne "
+"yaptığını size gösterir."
+
+#: inc/api/setting-pages/api-page-content.php:142
+msgid ""
+"WordPress generates Application Passwords on the user's profile page (Users "
+"> Profile > Application Passwords). Each one is shown once, only works for "
+"API requests, never opens wp-admin, and can be revoked on its own without "
+"touching the account. Send requests over HTTPS: WordPress only accepts "
+"Application Passwords over a secure connection, and Basic authentication "
+"puts the credential in a header on every single request."
+msgstr ""
+"WordPress, kullanıcı profil sayfasında (Kullanıcılar > Profil > Uygulama "
+"Şifreleri) Uygulama Şifreleri oluşturur. Her biri yalnızca bir kez "
+"gösterilir, sadece API istekleri için geçerlidir, asla wp-admin'i açmaz ve "
+"hesaba dokunmadan kendi kendine iptal edilebilir. İstekleri HTTPS üzerinden "
+"gönderin: WordPress, Uygulama Şifrelerini yalnızca güvenli bir bağlantı "
+"üzerinden kabul eder ve Temel kimlik doğrulama, kimlik bilgilerini her "
+"istekte bir başlığa yerleştirir."
+
+#: inc/api/setting-pages/api-page-content.php:143
+msgid ""
+"Outside callers are only accepted while Enable API is on above. The built-in"
+" scanner page authenticates with its own login session instead, so it keeps "
+"working either way."
+msgstr ""
+"Dışarıdan gelen aramalar yalnızca yukarıdaki \"API'yi Etkinleştir\" seçeneği"
+" açıkken kabul edilir. Dahili tarayıcı sayfası bunun yerine kendi oturum "
+"açma işlemiyle kimlik doğrulaması yapar, bu nedenle her iki durumda da "
+"çalışmaya devam eder."
+
+#: inc/api/setting-pages/api-page-content.php:145
+msgid "Endpoints"
+msgstr "Uç noktalar"
+
+#: inc/api/setting-pages/api-page-content.php:150
+msgid "Requires:"
+msgstr "Gereklilikler:"
+
+#: inc/api/setting-pages/api-page-content.php:159
+msgid "Result colors"
+msgstr "Sonuç renkleri"
+
+#: inc/api/setting-pages/api-page-content.php:160
+msgid ""
+"Every JSON response carries sHexColor, the color configured above for that "
+"outcome. Painting your result screen with it means the colors your staff "
+"learn to read are set here, in wp-admin, and not baked into the app."
+msgstr ""
+"Her JSON yanıtı, o sonuç için yukarıda yapılandırılan renk olan sHexColor'ı "
+"içerir. Sonuç ekranınızı bu renkle boyamak, personelinizin okumayı öğrendiği"
+" renklerin burada, wp-admin'de ayarlandığı ve uygulamaya entegre edilmediği "
+"anlamına gelir."
+
+#: inc/api/setting-pages/api-page-content.php:162
+msgid "Example"
+msgstr "Örnek"
+
+#: inc/api/setting-pages/api-page-content.php:164
+msgid ""
+"A nano id is 21 characters of A-Z, a-z and 0-9. The QR code itself contains "
+"the full check-in URL for this site (…/scanner/checkin/<nano id>, with "
+"/guest appended for a guest pass), so your app can either request that URL "
+"directly or take the last path segment and build the request against this "
+"site's REST base."
+msgstr ""
+"Nano kimliği, A-Z, a-z ve 0-9 rakamlarından oluşan 21 karakterden oluşur. QR"
+" kodunun kendisi, bu site için tam giriş URL'sini içerir "
+"(…/scanner/checkin/<nano id>, misafir geçişi için sonuna /guest eklenerek), "
+"böylece uygulamanız bu URL'ye doğrudan istekte bulunabilir veya son yol "
+"parçasını alıp bu sitenin REST tabanına göre istek oluşturabilir."
+
+#: inc/api/setting-pages/api-page-content.php:170
+msgid "Enable built-in scanner"
+msgstr "Dahili tarayıcıyı etkinleştirin"
+
+#: inc/api/setting-pages/api-page-content.php:170
+msgid ""
+"Turns on the check-in page at /check-in/ - a full-screen camera scanner your"
+" door staff open on a phone, with no wp-admin around it. They sign in with a"
+" WordPress account that has the Scanner role, and a link to it appears in "
+"this plugin's menu. Leave it off if you check people in with a separate "
+"scanner app instead. This toggle is independent of the API above."
+msgstr ""
+"/check-in/ adresindeki giriş sayfasını etkinleştirir; bu, kapı "
+"görevlilerinizin telefonlarında açtığı, etrafında wp-admin bulunmayan tam "
+"ekran bir kamera tarayıcısıdır. Görevliler, Tarayıcı rolüne sahip bir "
+"WordPress hesabıyla giriş yaparlar ve bu eklentinin menüsünde ona giden bir "
+"bağlantı görünür. Bunun yerine ayrı bir tarayıcı uygulamasıyla giriş "
+"yapıyorsanız bu özelliği kapalı bırakabilirsiniz. Bu geçiş, yukarıdaki "
+"API'den bağımsızdır."
+
+#: inc/api/setting-pages/api-page-content.php:182
+msgid "Successful Check-in (200)"
+msgstr "Başarılı Giriş (200)"
+
+#: inc/api/setting-pages/api-page-content.php:182
+msgid ""
+"Color the scanner app should show when a ticket, timeslot ticket or pass is "
+"successfully checked in."
+msgstr ""
+"Tarayıcı uygulamasının, bilet, zaman dilimi bileti veya geçiş kartı "
+"başarıyla kontrol edildiğinde göstermesi gereken renk."
+
+#: inc/api/setting-pages/api-page-content.php:187
+#: inc/api/setting-pages/api-page-content.php:197
+#: inc/api/setting-pages/api-page-content.php:207
+#: inc/functions/class--functions.php:2048
+#: inc/functions/class--functions.php:2057
+#: inc/functions/class--functions.php:2066
+msgid "Reset to the default color"
+msgstr "Varsayılan renge sıfırla"
+
+#: inc/api/setting-pages/api-page-content.php:192
+msgid "Not Valid or Already Used (202)"
+msgstr "Geçersiz veya Zaten Kullanılmış (202)"
+
+#: inc/api/setting-pages/api-page-content.php:192
+msgid ""
+"Color shown when a scan happens outside its valid time window, on cooldown "
+"after a previous scan, or after it has already reached its maximum uses."
+msgstr ""
+"Tarama işlemi geçerli zaman aralığının dışında gerçekleştiğinde, önceki "
+"taramadan sonra bekleme süresinde olduğunda veya maksimum kullanım sayısına "
+"ulaşıldığında gösterilen renk."
+
+#: inc/api/setting-pages/api-page-content.php:202
+msgid "Invalid Request (406)"
+msgstr "Geçersiz İstek (406)"
+
+#: inc/api/setting-pages/api-page-content.php:202
+msgid ""
+"Color shown when the request itself is invalid, e.g. the scanned code "
+"doesn't match any known ticket, timeslot ticket or pass."
+msgstr ""
+"İsteğin kendisi geçersiz olduğunda gösterilen renk; örneğin, taranan kod "
+"bilinen hiçbir bilet, zaman dilimi bileti veya geçiş kartıyla "
+"eşleşmediğinde."
+
+#: inc/api/setting-pages/api-page-content.php:213
+#: inc/emails/template/page-content.php:131
+#: inc/pass-settings/setting-pages/pass-page-content.php:64
+#: inc/settings/setting-pages/page-content.php:67
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:68
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:65
+msgid "Save Settings"
+msgstr "Ayarları Kaydet"
+
+#: inc/cronjobs/class--cronjobs.php:84
+msgid "Once per Minute"
+msgstr "Dakikada bir kez"
+
+#: inc/dashboard/class--dashboard.php:134
+#: inc/dashboard/class--dashboard.php:184
+#: inc/dashboard/class--dashboard.php:340
+#: inc/qr-redraw/class--qr-redraw.php:416
+msgid "This action is only allowed for site admins"
+msgstr "Bu işlem yalnızca site yöneticileri tarafından gerçekleştirilebilir."
+
+#: inc/dashboard/class--dashboard.php:196
+#: inc/dashboard/class--dashboard.php:381
+msgid "No matching row found for the provided Nano ID"
+msgstr "Verilen Nano ID için eşleşen satır bulunamadı."
+
+#: inc/dashboard/class--dashboard.php:303
+msgid "Sent"
+msgstr "Gönderilmiş"
+
+#: inc/dashboard/class--dashboard.php:304
+msgid "Cancel this item? Its QR code will stop working until it is reset."
+msgstr ""
+"Bu öğeyi iptal etmek mi istiyorsunuz? Sıfırlanana kadar QR kodu çalışmayı "
+"durduracaktır."
+
+#: inc/dashboard/class--dashboard.php:305
+msgid "Reset this item? Its recorded check-ins will be cleared."
+msgstr "Bu öğeyi sıfırla? Kaydedilen girişler silinecektir."
+
+#: inc/dashboard/class--dashboard.php:306
+msgid ""
+"Remove this profile photo? The holder will be able to upload a new one."
+msgstr ""
+"Bu profil fotoğrafını kaldırmak mı istiyorsunuz? Fotoğrafı yükleyen kişi "
+"yeni bir fotoğraf yükleyebilecek."
+
+#: inc/dashboard/class--dashboard.php:307
+msgid "Apply this action to every selected row?"
+msgstr "Bu işlemi seçili tüm satırlara uygulamak mı istiyorsunuz?"
+
+#: inc/dashboard/class--dashboard.php:308
+msgid "Transferred"
+msgstr "Aktarıldı"
+
+#: inc/dashboard/class--dashboard.php:356
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:117
+msgid "Nano ID not found"
+msgstr "Nano ID bulunamadı."
+
+#: inc/dashboard/class--dashboard.php:393
+msgid ""
+"This item was bought as a guest, and its order has no valid billing email to"
+" send to"
+msgstr ""
+"Bu ürün misafir olarak satın alındı ve siparişin gönderileceği geçerli bir "
+"fatura e-postası bulunmuyor."
+
+#: inc/dashboard/class--dashboard.php:401
+msgid "User with the given ID, was not found"
+msgstr "Verilen kimlik numarasına sahip kullanıcı bulunamadı."
+
+#. translators: %s: email address the ticket or pass was sent to
+#: inc/dashboard/class--dashboard.php:413
+#, php-format
+msgid "Successfully resent to %s"
+msgstr "%s adresine başarıyla yeniden gönderildi."
+
+#: inc/dashboard/class--dashboard.php:432
+msgid "Order not found"
+msgstr "Sipariş bulunamadı."
+
+#: inc/dashboard/class--dashboard.php:439
+msgid "The product this ticket was bought from no longer exists"
+msgstr "Bu biletin satın alındığı ürün artık mevcut değil."
+
+#: inc/dashboard/class--dashboard.php:446
+msgid "Email Message was empty, so no email was send"
+msgstr "E-posta mesajı boştu, bu nedenle e-posta gönderilmedi."
+
+#: inc/dashboard/class--dashboard.php:462
+msgid ""
+"The mailer did not accept the message - check the site's email settings."
+msgstr ""
+"E-posta gönderici mesajı kabul etmedi - lütfen sitenin e-posta ayarlarını "
+"kontrol edin."
+
+#: inc/dashboard/class--dashboard.php:490
+msgid ""
+"No account was found for that email address or user ID. The new holder needs"
+" an account on this site first."
+msgstr ""
+"Bu e-posta adresi veya kullanıcı kimliği için herhangi bir hesap bulunamadı."
+" Yeni hesap sahibinin öncelikle bu sitede bir hesap oluşturması gerekiyor."
+
+#: inc/dashboard/class--dashboard.php:498
+msgid "No active row was found for the provided Nano ID"
+msgstr "Verilen Nano ID için aktif bir satır bulunamadı."
+
+#: inc/dashboard/class--dashboard.php:502
+msgid "That account already holds this item."
+msgstr "Bu hesapta bu ürün zaten mevcut."
+
+#: inc/dashboard/class--dashboard.php:513
+msgid "Transfer could not be saved. Please try again."
+msgstr "Transfer kaydedilemedi. Lütfen tekrar deneyin."
+
+#: inc/dashboard/class--dashboard.php:514
+msgid ""
+"This item changed while you were transferring it. Refresh and try again."
+msgstr "Bu öğe, aktarım sırasında değişti. Sayfayı yenileyip tekrar deneyin."
+
+#. translators: 1: row type ("Ticket"), 2: nano id, 3: previous holder, 4: new
+#. holder, 5: admin who did it
+#: inc/dashboard/class--dashboard.php:525
+#, php-format
+msgid "%1$s %2$s transferred from %3$s to %4$s by %5$s."
+msgstr "%1$s %2$s %3$s 'den %4$s e %5$s tarafından aktarıldı."
+
+#. translators: %s: new holder's email address
+#: inc/dashboard/class--dashboard.php:536
+#, php-format
+msgid "Transferred and emailed to %s"
+msgstr "%s adresine aktarıldı ve e-posta ile gönderildi."
+
+#. translators: 1: new holder's email address, 2: why the email was not sent
+#: inc/dashboard/class--dashboard.php:538
+#, php-format
+msgid "Transferred to %1$s, but the email could not be sent: %2$s"
+msgstr "%1$s adresine aktarıldı, ancak e-posta gönderilemedi: %2$s"
+
+#: inc/dashboard/class--dashboard.php:577
+msgid "Successfully reset"
+msgstr "Sıfırlama işlemi başarıyla tamamlandı."
+
+#: inc/dashboard/class--dashboard.php:614
+#: inc/dashboard/class--dashboard.php:1090
+#: inc/dashboard/class--dashboard.php:1111
+#: inc/functions/class--functions.php:5164
+#: inc/pass-dashboard/class--pass-dashboard.php:214
+#: inc/pass-dashboard/class--pass-dashboard.php:227
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:803
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:820
+msgid "Cancelled"
+msgstr "İptal edildi"
+
+#: inc/dashboard/class--dashboard.php:615
+msgid "Successfully cancelled"
+msgstr "Başarıyla iptal edildi"
+
+#: inc/dashboard/class--dashboard.php:726
+msgid "Filter by status"
+msgstr "Duruma göre filtrele"
+
+#: inc/dashboard/class--dashboard.php:728
+msgid "All statuses"
+msgstr "Tüm durumlar"
+
+#: inc/dashboard/class--dashboard.php:733
+#: inc/dashboard/class--dashboard.php:734
+msgid "Search"
+msgstr "Aramak"
+
+#: inc/dashboard/class--dashboard.php:735
+msgid "Filter"
+msgstr "Filtrele"
+
+#. translators: %s: number of rows the current search and filter match.
+#: inc/dashboard/class--dashboard.php:750
+#, php-format
+msgid "Download CSV (%s row)"
+msgid_plural "Download CSV (%s rows)"
+msgstr[0] "CSV indir (%s satır)"
+msgstr[1] "CSV indir (%s satır)"
+
+#: inc/dashboard/class--dashboard.php:780
+#: inc/dashboard/class--dashboard.php:1183
+#: inc/pass-dashboard/class--pass-dashboard.php:314
+msgid "Reset"
+msgstr "Sıfırla"
+
+#. translators: 1: rows cancelled, 2: rows selected
+#: inc/dashboard/class--dashboard.php:839
+#, php-format
+msgid "%1$d of %2$d selected rows cancelled."
+msgstr "Seçilen %2$d satırdan %1$d iptal edildi."
+
+#. translators: 1: rows reset, 2: rows selected
+#: inc/dashboard/class--dashboard.php:841
+#, php-format
+msgid "%1$d of %2$d selected rows reset."
+msgstr "Seçilen %2$d satırdan %1$d sıfırlandı."
+
+#: inc/dashboard/class--dashboard.php:1049 inc/privacy/class--privacy.php:149
+msgid "ID"
+msgstr "İD"
+
+#: inc/dashboard/class--dashboard.php:1050
+#: inc/pass-dashboard/class--pass-dashboard.php:193
+#: inc/ticket-dashboard/class--ticket-dashboard.php:66
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:68
+msgid "Status"
+msgstr "Durum"
+
+#: inc/dashboard/class--dashboard.php:1051
+msgid "Holder user ID"
+msgstr "Kullanıcı kimliği sahibi"
+
+#: inc/dashboard/class--dashboard.php:1052
+msgid "Holder email"
+msgstr "E-posta sahibi"
+
+#: inc/dashboard/class--dashboard.php:1054 inc/emails/class--emails.php:332
+#: inc/pass-dashboard/class--pass-dashboard.php:196
+#: inc/privacy/class--privacy.php:150
+#: inc/ticket-dashboard/class--ticket-dashboard.php:69
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:71
+msgid "Product"
+msgstr "Ürün"
+
+#: inc/dashboard/class--dashboard.php:1055
+msgid "Order ID"
+msgstr "Sipariş Kimliği"
+
+#: inc/dashboard/class--dashboard.php:1060
+msgid "Max uses"
+msgstr "Max kullanıyor"
+
+#: inc/dashboard/class--dashboard.php:1061
+#: inc/pass-dashboard/class--pass-dashboard.php:198
+#: inc/ticket-dashboard/class--ticket-dashboard.php:71
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:73
+msgid "Created"
+msgstr "Oluşturuldu"
+
+#: inc/dashboard/class--dashboard.php:1091
+#: inc/dashboard/class--dashboard.php:1108
+#: inc/functions/class--functions.php:5160
+#: inc/product-type/class--product-type.php:229
+#: inc/ticket-wc-myaccount/template/page-content.php:103
+msgid "Used"
+msgstr "Kullanılmış"
+
+#: inc/dashboard/class--dashboard.php:1092
+#: inc/dashboard/class--dashboard.php:1109
+#: inc/functions/class--functions.php:5162
+#: inc/pass-dashboard/class--pass-dashboard.php:212
+#: inc/pass-dashboard/class--pass-dashboard.php:230
+#: inc/pass-wc-myaccount/template/page-content.php:57
+#: inc/ticket-wc-myaccount/template/page-content.php:108
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2758
+msgid "Expired"
+msgstr "Günü geçmiş"
+
+#: inc/dashboard/class--dashboard.php:1093
+#: inc/dashboard/class--dashboard.php:1110
+#: inc/functions/class--functions.php:5163
+#: inc/pass-dashboard/class--pass-dashboard.php:213
+#: inc/pass-dashboard/class--pass-dashboard.php:229
+#: inc/pass-dashboard/class--pass-dashboard.php:231
+#: inc/pass-wc-myaccount/template/page-content.php:62
+#: inc/ticket-wc-myaccount/template/page-content.php:113
+msgid "Not valid yet"
+msgstr "Henüz geçerli değil"
+
+#: inc/dashboard/class--dashboard.php:1094
+#: inc/dashboard/class--dashboard.php:1107
+#: inc/functions/class--functions.php:5159
+#: inc/product-type/class--product-type.php:229
+msgid "Partial"
+msgstr "Kısmi"
+
+#: inc/dashboard/class--dashboard.php:1095
+#: inc/dashboard/class--dashboard.php:1106
+#: inc/functions/class--functions.php:5158
+#: inc/product-type/class--product-type.php:229
+#: inc/ticket-dashboard/class--ticket-dashboard.php:35
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:35
+msgid "Unused"
+msgstr "Kullanılmamış"
+
+#: inc/dashboard/class--dashboard.php:1159
+#: inc/pass-wc-myaccount/template/page-content.php:155
+#: inc/ticket-wc-myaccount/template/page-content.php:182
+msgid "Download"
+msgstr "İndirmek"
+
+#: inc/dashboard/class--dashboard.php:1176
+#: inc/dashboard/template/page-content.php:36
+msgid "Transfer"
+msgstr "Transfer"
+
+#: inc/dashboard/class--dashboard.php:1181
+#: inc/pass-dashboard/class--pass-dashboard.php:315
+msgid "Resend"
+msgstr "Yeniden gönder"
+
+#: inc/dashboard/class--dashboard.php:1201
+msgid "(deleted product)"
+msgstr "(silinmiş ürün)"
+
+#: inc/dashboard/template/page-content.php:29
+msgid "Transfer to another customer"
+msgstr "Başka bir müşteriye aktar"
+
+#: inc/dashboard/template/page-content.php:30
+msgid ""
+"The new holder must already have an account on this site. They will be "
+"emailed the QR code, and a note is added to the original order."
+msgstr ""
+"Yeni hesap sahibinin bu sitede zaten bir hesabı olmalıdır. QR kodu "
+"kendilerine e-posta ile gönderilecek ve orijinal siparişe bir not "
+"eklenecektir."
+
+#: inc/dashboard/template/page-content.php:31
+msgid "Email address or user ID"
+msgstr "E-posta adresi veya kullanıcı kimliği"
+
+#: inc/emails/class--emails.php:34
+msgid "Email Settings"
+msgstr "E-posta Ayarları"
+
+#. translators: %d: order line id.
+#: inc/emails/class--emails.php:82
+#, php-format
+msgid ""
+"The completed order email was not sent: line #%d is not fully issued. Press "
+"Create under TPFW Product Actions, then resend the email from Order actions."
+msgstr ""
+"Tamamlanan sipariş e-postası gönderilmedi: %d numaralı satır tam olarak "
+"düzenlenmedi. TPFW Ürün İşlemleri altında Oluştur'a basın, ardından Sipariş "
+"işlemleri bölümünden e-postayı yeniden gönderin."
+
+#: inc/emails/class--emails.php:137
+msgid "Copied!"
+msgstr "Kopyalandı!"
+
+#: inc/emails/class--emails.php:138
+msgid "Failed to save settings."
+msgstr "Ayarlar kaydedilemedi."
+
+#: inc/emails/class--emails.php:312
+msgid "Purchased Items"
+msgstr "Satın Alınan Ürünler"
+
+#: inc/emails/class--emails.php:335 inc/functions/class--functions.php:1112
+#: inc/functions/class--functions.php:1355
+#: inc/functions/class--functions.php:1418
+msgid "Your QR Code"
+msgstr "QR Kodunuz"
+
+#: inc/emails/class--emails.php:348 inc/functions/class--functions.php:1102
+#: inc/functions/class--functions.php:1345
+#: inc/functions/class--functions.php:1408
+#: inc/pass-wc-product/class--pass-wc-product.php:1485
+#: inc/settings/class--settings-tab.php:450
+msgid "Firstname"
+msgstr "İlk adı"
+
+#: inc/emails/class--emails.php:349 inc/functions/class--functions.php:1103
+#: inc/functions/class--functions.php:1346
+#: inc/functions/class--functions.php:1409
+#: inc/pass-wc-product/class--pass-wc-product.php:1486
+msgid "Lastname"
+msgstr "Soy isim"
+
+#: inc/emails/class--emails.php:353
+#: inc/ticket-wc-myaccount/template/page-content.php:191
+msgid "Add to Calendar"
+msgstr "Takvime Ekle"
+
+#: inc/emails/class--emails.php:422
+msgid "Email Settings have successfully been updated"
+msgstr "E-posta ayarları başarıyla güncellendi."
+
+#: inc/emails/template/page-content.php:10
+msgid "WooCommerce Order Confirmation"
+msgstr "WooCommerce Sipariş Onayı"
+
+#: inc/emails/template/page-content.php:11
+msgid ""
+"Appended to the standard WooCommerce order confirmation email whenever the "
+"order contains a ticket, timeslot ticket or pass. The QR codes are not "
+"issued yet at this point, so this text cannot show them."
+msgstr ""
+"Sipariş bir bilet, zaman dilimi bileti veya geçiş kartı içeriyorsa, standart"
+" WooCommerce sipariş onay e-postasına eklenir. QR kodları henüz "
+"yayınlanmadığı için bu metin onları gösteremez."
+
+#: inc/emails/template/page-content.php:16
+msgid "WooCommerce Completed Order"
+msgstr "WooCommerce Tamamlanmış Sipariş"
+
+#: inc/emails/template/page-content.php:17
+msgid ""
+"Appended to the WooCommerce completed order email whenever the order "
+"contains a ticket, timeslot ticket or pass. This is the first email that "
+"carries the QR codes, which are listed below this text."
+msgstr ""
+"Sipariş bir bilet, zaman dilimi bileti veya geçiş kartı içeriyorsa, "
+"WooCommerce tamamlanmış sipariş e-postasına eklenir. Bu, QR kodlarını içeren"
+" ilk e-postadır ve QR kodları bu metnin altında listelenmiştir."
+
+#: inc/emails/template/page-content.php:22
+msgid "Resend Ticket"
+msgstr "Bileti Yeniden Gönder"
+
+#: inc/emails/template/page-content.php:23
+msgid ""
+"Sent when a customer or admin manually resends a ticket's QR code from the "
+"order or account dashboard."
+msgstr ""
+"Müşteri veya yönetici, sipariş veya hesap kontrol panelinden bir biletin QR "
+"kodunu manuel olarak yeniden gönderdiğinde gönderilir."
+
+#: inc/emails/template/page-content.php:28
+msgid "Resend Pass"
+msgstr "Şifreyi Yeniden Gönder"
+
+#: inc/emails/template/page-content.php:29
+msgid ""
+"Sent when a customer or admin manually resends a pass's QR code from the "
+"order or account dashboard."
+msgstr ""
+"Müşteri veya yönetici, sipariş veya hesap kontrol panelinden bir geçiş "
+"kartının QR kodunu manuel olarak yeniden gönderdiğinde gönderilir."
+
+#: inc/emails/template/page-content.php:34
+msgid "Gifted Pass Invite - New User"
+msgstr "Hediye Edilen Geçiş Daveti - Yeni Kullanıcı"
+
+#: inc/emails/template/page-content.php:35
+msgid ""
+"Sent to a guest pass recipient who doesn't have an account on this site yet,"
+" inviting them to create one."
+msgstr ""
+"Bu siteye henüz hesabı olmayan bir misafir kartı alıcısına gönderilen bu "
+"e-posta, onları hesap oluşturmaya davet ediyor."
+
+#: inc/emails/template/page-content.php:40
+msgid "Gifted Pass Invite - Existing User"
+msgstr "Hediye Edilen Geçiş Daveti - Mevcut Kullanıcı"
+
+#: inc/emails/template/page-content.php:41
+msgid ""
+"Sent to a guest pass recipient who already has an account on this site."
+msgstr ""
+"Bu sitede zaten hesabı olan bir misafir geçiş kartı alıcısına gönderildi."
+
+#: inc/emails/template/page-content.php:70
+msgid ""
+"These templates control the emails sent automatically alongside your regular"
+" WooCommerce order emails."
+msgstr ""
+"Bu şablonlar, normal WooCommerce sipariş e-postalarınızla birlikte otomatik "
+"olarak gönderilen e-postaları kontrol eder."
+
+#: inc/emails/template/page-content.php:71
+msgid ""
+"Expand a template below to edit its subject and message, and use the tags to"
+" insert live details like the customer's name or QR code."
+msgstr ""
+"Aşağıdaki şablonlardan birini genişleterek konusunu ve mesajını "
+"düzenleyebilir, etiketleri kullanarak müşteri adı veya QR kodu gibi canlı "
+"ayrıntılar ekleyebilirsiniz."
+
+#. translators: %s: name of the email settings panel being toggled open or
+#. closed.
+#: inc/emails/template/page-content.php:97
+#, php-format
+msgid "Toggle panel: %s"
+msgstr "Paneli aç/kapat: %s"
+
+#: inc/emails/template/page-content.php:106
+msgid "Subject"
+msgstr "Ders"
+
+#: inc/emails/template/page-content.php:111
+msgid "Message"
+msgstr "Mesaj"
+
+#: inc/emails/template/page-content.php:118
+msgid "Available tags - click to insert at your cursor:"
+msgstr ""
+"Kullanılabilir etiketler - imlecinizin bulunduğu yere eklemek için tıklayın:"
+
+#: inc/functions/class--functions.php:206 inc/scanner/class--scanner.php:67
+#: inc/scanner/class--scanner.php:68
+msgid "Scanner"
+msgstr "Tarayıcı"
+
+#: inc/functions/class--functions.php:344
+#: inc/functions/class--functions.php:662
+msgid "Missing Nano ID"
+msgstr "Eksik Nano Kimliği"
+
+#: inc/functions/class--functions.php:354
+#: inc/functions/class--functions.php:673
+msgid "QR code image does not seem to exist"
+msgstr "QR kod görseli mevcut görünmüyor."
+
+#: inc/functions/class--functions.php:382
+msgid "Ticket / Timeslot with given Nano ID does not seem to exist"
+msgstr "Verilen Nano ID ile eşleşen bilet/zaman dilimi mevcut görünmüyor."
+
+#: inc/functions/class--functions.php:397
+msgid "The product this ticket belongs to no longer exists"
+msgstr "Bu biletin ait olduğu ürün artık mevcut değil."
+
+#: inc/functions/class--functions.php:410
+#: inc/functions/class--functions.php:716
+msgid "QR code image could not be read"
+msgstr "QR kod görüntüsü okunamadı."
+
+#: inc/functions/class--functions.php:429
+#: inc/functions/class--functions.php:940
+#: inc/functions/class--functions.php:3580 inc/privacy/class--privacy.php:138
+#: inc/scanner/class--scanner.php:255
+#: inc/ticket-dashboard/class--ticket-dashboard.php:33
+#: inc/ticket-wc-product/class--ticket-wc-product.php:461
+msgid "Ticket"
+msgstr "Bilet"
+
+#: inc/functions/class--functions.php:486
+msgid "The ticket PDF could not be generated"
+msgstr "Biletin PDF dosyası oluşturulamadı."
+
+#: inc/functions/class--functions.php:492
+#: inc/functions/class--functions.php:827
+msgid "PDF file successfully created and fetched"
+msgstr "PDF dosyası başarıyla oluşturuldu ve indirildi."
+
+#: inc/functions/class--functions.php:521
+#: inc/functions/class--functions.php:941 inc/scanner/class--scanner.php:256
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:33
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:351
+msgid "Timeslot Ticket"
+msgstr "Zaman Dilimi Bileti"
+
+#: inc/functions/class--functions.php:687
+#: inc/functions/class--functions.php:4401
+#: inc/functions/class--functions.php:4518
+msgid "Pass with given Nano ID does not seem to exist"
+msgstr "Verilen Nano ID ile geçiş işlemi mevcut görünmüyor."
+
+#: inc/functions/class--functions.php:706
+msgid "The product this pass belongs to no longer exists"
+msgstr "Bu geçiş kartının ait olduğu ürün artık mevcut değil."
+
+#: inc/functions/class--functions.php:722
+#: inc/functions/class--functions.php:942
+#: inc/functions/class--functions.php:3594
+#: inc/pass-dashboard/class--pass-dashboard.php:35
+#: inc/pass-dashboard/class--pass-dashboard.php:363
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:446
+#: inc/pass-wc-product/class--pass-wc-product.php:327
+#: inc/privacy/class--privacy.php:140 inc/scanner/class--scanner.php:257
+msgid "Pass"
+msgstr "Geçmek"
+
+#: inc/functions/class--functions.php:722
+#: inc/pass-dashboard/class--pass-dashboard.php:312
+#: inc/pass-dashboard/class--pass-dashboard.php:364
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:124
+#: inc/pass-wc-myaccount/template/page-content.php:142
+#: inc/pass-wc-myaccount/template/page-content.php:187
+#: inc/pass-wc-product/class--pass-wc-product.php:313
+#: inc/pass-wc-product/class--pass-wc-product.php:385
+#: inc/scanner/class--scanner.php:258
+msgid "Guest Pass"
+msgstr "Misafir Geçiş Kartı"
+
+#: inc/functions/class--functions.php:821
+msgid "The pass PDF could not be generated"
+msgstr "PDF geçiş belgesi oluşturulamadı."
+
+#. translators: 1: codes redrawn so far, 2: codes in total.
+#: inc/functions/class--functions.php:915
+#: inc/functions/class--functions.php:2187
+#, php-format
+msgid "Redrawing %1$s of %2$s"
+msgstr "%2$s %1$s yeniden çiziliyor"
+
+#. translators: %s: number of codes that could not be written.
+#: inc/functions/class--functions.php:917
+#: inc/functions/class--functions.php:2152
+#, php-format
+msgid "%s could not be written"
+msgid_plural "%s could not be written"
+msgstr[0] "%s kod yazılamadı"
+msgstr[1] "%s kod yazılamadı"
+
+#: inc/functions/class--functions.php:918
+msgid "Redrawn just now"
+msgstr "Az önce yeniden çizildi."
+
+#: inc/functions/class--functions.php:919
+msgid "Starting..."
+msgstr "Başlangıç..."
+
+#: inc/functions/class--functions.php:939
+msgid "General"
+msgstr "Genel"
+
+#: inc/functions/class--functions.php:943
+msgid "Scanner / API"
+msgstr "Tarayıcı / API"
+
+#: inc/functions/class--functions.php:948 inc/settings/class--settings.php:71
+#: inc/settings/class--settings.php:72
+msgid "Tickets & Passes"
+msgstr "Biletler ve Geçiş Kartları"
+
+#: inc/functions/class--functions.php:1053
+msgid "Ticket ID: "
+msgstr "Bilet numarası: "
+
+#: inc/functions/class--functions.php:1156
+#: inc/functions/class--functions.php:1163
+#: inc/functions/class--functions.php:1170
+#: inc/functions/class--functions.php:1179
+#: inc/functions/class--functions.php:1188
+#: inc/functions/class--functions.php:1198
+msgid "Hi {{customer_name}},"
+msgstr "Merhaba {{customer_name}},"
+
+#: inc/functions/class--functions.php:1157
+msgid ""
+"Thanks for your order at {{site_name}}. We will email your QR codes as soon "
+"as the order is completed - until then there is nothing you need to do."
+msgstr ""
+"{{site_name}} adresinden verdiğiniz sipariş için teşekkür ederiz. "
+"Siparişiniz tamamlanır tamamlanmaz QR kodlarınızı e-posta ile göndereceğiz -"
+" o zamana kadar yapmanız gereken hiçbir şey yok."
+
+#: inc/functions/class--functions.php:1159
+msgid ""
+"Your tickets and passes will also appear under <a "
+"href=\"{{myaccount_url}}\">My Account</a>."
+msgstr ""
+"Biletleriniz ve geçiş kartlarınız da <a "
+"href=\"{{myaccount_url}}\">Hesabım</a> bölümünde görünecektir."
+
+#: inc/functions/class--functions.php:1164
+msgid ""
+"Your order at {{site_name}} is complete. Your QR codes are below - have them"
+" ready at the door."
+msgstr ""
+"{{site_name}} adresindeki siparişiniz tamamlandı. QR kodlarınız aşağıda - "
+"lütfen kapıda hazır bulundurun."
+
+#: inc/functions/class--functions.php:1166
+msgid ""
+"You can find them again at any time under <a href=\"{{myaccount_url}}\">My "
+"Account</a>."
+msgstr ""
+"Onları dilediğiniz zaman <a href=\"{{myaccount_url}}\">Hesabım</a> "
+"bölümünden tekrar bulabilirsiniz."
+
+#: inc/functions/class--functions.php:1169
+msgid "Your ticket for {{site_name}} (order #{{order_id}})"
+msgstr "{{site_name}} için biletiniz (sipariş numarası: {{order_id}})"
+
+#: inc/functions/class--functions.php:1171
+msgid "Here is your ticket again - show the QR code below at the door."
+msgstr "İşte biletiniz tekrar - lütfen kapıda aşağıdaki QR kodunu gösterin."
+
+#: inc/functions/class--functions.php:1174
+msgid "Ticket ID: {{nano_id}}"
+msgstr "Bilet Kimliği: {{nano_id}}"
+
+#: inc/functions/class--functions.php:1175
+#: inc/functions/class--functions.php:1184
+msgid "You can also find it under <a href=\"{{myaccount_url}}\">My Account</a>."
+msgstr ""
+"Ayrıca <a href=\"{{myaccount_url}}\">\"Hesabım\"</a> bölümünden de "
+"bulabilirsiniz."
+
+#: inc/functions/class--functions.php:1178
+msgid "Your pass for {{site_name}} (order #{{order_id}})"
+msgstr "{{site_name}} için şifreniz (sipariş numarası: {{order_id}})"
+
+#: inc/functions/class--functions.php:1180
+msgid "Here is your pass again - show the QR code below at the door."
+msgstr ""
+"İşte geçiş kartınız tekrar - lütfen kapıda aşağıdaki QR kodunu gösterin."
+
+#: inc/functions/class--functions.php:1183
+msgid "Pass ID: {{nano_id}}"
+msgstr "Şifre Kimliği: {{nano_id}}"
+
+#: inc/functions/class--functions.php:1187
+#: inc/functions/class--functions.php:1197
+msgid "{{buyer_name}} has sent you a pass for {{site_name}}"
+msgstr "{{buyer_name}} size {{site_name}} için bir geçiş kartı gönderdi."
+
+#: inc/functions/class--functions.php:1189
+#: inc/functions/class--functions.php:1199
+msgid ""
+"{{buyer_name}} has bought you a pass for {{site_name}}. Show the QR code "
+"below at the door."
+msgstr ""
+"{{buyer_name}} size {{site_name}} için bir giriş kartı satın aldı. Lütfen "
+"kapıda aşağıdaki QR kodunu gösterin."
+
+#: inc/functions/class--functions.php:1192
+msgid ""
+"We have created an account for you so you can find your pass again at any "
+"time:"
+msgstr ""
+"Sizin için bir hesap oluşturduk, böylece biletinizi istediğiniz zaman tekrar"
+" bulabilirsiniz:"
+
+#: inc/functions/class--functions.php:1194
+msgid ""
+"Sign in at <a href=\"{{site_login}}\">{{site_login}}</a> and open <a "
+"href=\"{{myaccount_url}}\">My Account</a>."
+msgstr ""
+"<a href=\"{{site_login}}\">{{site_login}}</a> adresinden giriş yapın ve <a "
+"href=\"{{myaccount_url}}\">Hesabım bölümünü</a> açın."
+
+#: inc/functions/class--functions.php:1202
+msgid ""
+"It is also waiting for you under <a href=\"{{myaccount_url}}\">My "
+"Account</a>."
+msgstr ""
+"Ayrıca <a href=\"{{myaccount_url}}\">Hesabım</a> bölümünde de sizi bekliyor."
+
+#: inc/functions/class--functions.php:1245
+#: inc/functions/class--functions.php:1254
+#: inc/functions/class--functions.php:1263
+#: inc/functions/class--functions.php:1276
+#: inc/functions/class--functions.php:1289
+#: inc/functions/class--functions.php:1304
+msgid "Name of your site"
+msgstr "Sitenizin adı"
+
+#: inc/functions/class--functions.php:1246
+#: inc/functions/class--functions.php:1255
+#: inc/functions/class--functions.php:1264
+#: inc/functions/class--functions.php:1277
+#: inc/functions/class--functions.php:1290
+#: inc/functions/class--functions.php:1305
+msgid "Login URL, to your site"
+msgstr "Sitenize giriş yapmak için URL adresiniz."
+
+#: inc/functions/class--functions.php:1247
+#: inc/functions/class--functions.php:1256
+#: inc/functions/class--functions.php:1265
+#: inc/functions/class--functions.php:1278
+#: inc/functions/class--functions.php:1291
+#: inc/functions/class--functions.php:1306
+msgid "Site URL"
+msgstr "Site URL"
+
+#: inc/functions/class--functions.php:1248
+#: inc/functions/class--functions.php:1257
+#: inc/functions/class--functions.php:1266
+#: inc/functions/class--functions.php:1279
+#: inc/functions/class--functions.php:1292
+#: inc/functions/class--functions.php:1307
+msgid "Direct URL to 'My Account'"
+msgstr "'Hesabım' sayfasına doğrudan bağlantı"
+
+#: inc/functions/class--functions.php:1249
+#: inc/functions/class--functions.php:1258
+#: inc/functions/class--functions.php:1267
+#: inc/functions/class--functions.php:1280
+#: inc/functions/class--functions.php:1293
+#: inc/functions/class--functions.php:1294
+#: inc/functions/class--functions.php:1308
+#: inc/functions/class--functions.php:1309
+msgid "Name of the customer"
+msgstr "Müşterinin adı"
+
+#: inc/functions/class--functions.php:1250
+#: inc/functions/class--functions.php:1259
+#: inc/functions/class--functions.php:1272
+#: inc/functions/class--functions.php:1285
+#: inc/functions/class--functions.php:1300
+#: inc/functions/class--functions.php:1314
+msgid "The product note written on the product, if any"
+msgstr "Ürün üzerinde yazılı olan ürün notu (varsa)."
+
+#: inc/functions/class--functions.php:1268
+msgid "The Nano ID of the Ticket"
+msgstr "Biletin Nano Kimliği"
+
+#: inc/functions/class--functions.php:1269
+msgid "Ticket QR Image"
+msgstr "Bilet QR Görüntüsü"
+
+#: inc/functions/class--functions.php:1270
+#: inc/functions/class--functions.php:1283
+#: inc/functions/class--functions.php:1298
+#: inc/functions/class--functions.php:1312
+msgid "Direct URL link to the QR code"
+msgstr "QR koduna doğrudan URL bağlantısı"
+
+#: inc/functions/class--functions.php:1271
+#: inc/functions/class--functions.php:1284
+#: inc/functions/class--functions.php:1299
+#: inc/functions/class--functions.php:1313
+msgid "The ID of the connected Order"
+msgstr "Bağlantılı Siparişin Kimliği"
+
+#: inc/functions/class--functions.php:1281
+#: inc/functions/class--functions.php:1296
+#: inc/functions/class--functions.php:1310
+msgid "The Nano ID of the Pass"
+msgstr "Pass'ın Nano Kimliği"
+
+#: inc/functions/class--functions.php:1282
+#: inc/functions/class--functions.php:1297
+#: inc/functions/class--functions.php:1311
+msgid "Pass QR Image"
+msgstr "QR Görüntüsünü Geçirin"
+
+#: inc/functions/class--functions.php:1295
+msgid "Username of the new account and a link to choose its password"
+msgstr "Yeni hesabın kullanıcı adı ve şifre seçme bağlantısı."
+
+#: inc/functions/class--functions.php:1427
+msgid "Login Details"
+msgstr "Giriş Bilgileri"
+
+#: inc/functions/class--functions.php:1435
+msgid "Username"
+msgstr "Kullanıcı adı"
+
+#: inc/functions/class--functions.php:1443
+msgid "Password"
+msgstr "Şifre"
+
+#: inc/functions/class--functions.php:1446
+msgid "Choose your password"
+msgstr "Şifrenizi seçin"
+
+#: inc/functions/class--functions.php:1892
+msgid "Seconds"
+msgstr "Saniyeler"
+
+#: inc/functions/class--functions.php:1893
+msgid "Minutes"
+msgstr "Dakikalar"
+
+#: inc/functions/class--functions.php:1894
+msgid "Hours"
+msgstr "Saat"
+
+#: inc/functions/class--functions.php:1895
+msgid "Days"
+msgstr "Günler"
+
+#: inc/functions/class--functions.php:1896
+msgid "Weeks"
+msgstr "Haftalar"
+
+#: inc/functions/class--functions.php:1946
+msgid "Could not find the post id"
+msgstr "Gönderi kimliği bulunamadı."
+
+#: inc/functions/class--functions.php:1965
+msgid "QR code preview image created"
+msgstr "QR kod önizleme görüntüsü oluşturuldu"
+
+#: inc/functions/class--functions.php:2035
+msgid "QR Appearance"
+msgstr "QR Görünümü"
+
+#: inc/functions/class--functions.php:2039
+msgid "Label Text"
+msgstr "Etiket Metni"
+
+#: inc/functions/class--functions.php:2044
+msgid "Label Color"
+msgstr "Etiket Rengi"
+
+#: inc/functions/class--functions.php:2053
+#: inc/pass-settings/setting-pages/pass-page-content.php:56
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:58
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:55
+msgid "Background Color"
+msgstr "Arka Plan Rengi"
+
+#: inc/functions/class--functions.php:2062
+msgid "Foreground Color"
+msgstr "Ön Plan Rengi"
+
+#: inc/functions/class--functions.php:2075
+#: inc/settings/class--settings-tab.php:405
+msgid "Preview"
+msgstr "Önizleme"
+
+#: inc/functions/class--functions.php:2091
+msgid "Upload Logo"
+msgstr "Logo Yükle"
+
+#: inc/functions/class--functions.php:2092
+msgid "Remove Logo"
+msgstr "Logoyu Kaldır"
+
+#: inc/functions/class--functions.php:2093
+msgid "Preview QR"
+msgstr "QR kodunu önizleme"
+
+#: inc/functions/class--functions.php:2128
+msgid "No codes issued yet - new ones are drawn with the settings above."
+msgstr ""
+"Henüz hiçbir kod yayınlanmadı - yenileri yukarıdaki ayarlarla oluşturuluyor."
+
+#. translators: %s: number of QR codes already issued for this product.
+#: inc/functions/class--functions.php:2141
+#, php-format
+msgid "%s code issued"
+msgid_plural "%s codes issued"
+msgstr[0] "%s kod verildi"
+msgstr[1] "%s kod verildi"
+
+#. translators: %s: date and time the last redraw finished.
+#: inc/functions/class--functions.php:2160
+#, php-format
+msgid "Redrawn %s"
+msgstr "Yeniden çizildi %s"
+
+#: inc/functions/class--functions.php:2166
+msgid "Drawn with the settings they were sold under"
+msgstr "Satıldıkları ayarlarla çizilmişlerdir."
+
+#: inc/functions/class--functions.php:2171
+msgid "Redraw"
+msgstr "Yeniden Çiz"
+
+#: inc/functions/class--functions.php:2199
+msgid "Save the product to redraw with these settings."
+msgstr "Ürünü bu ayarlarla yeniden çizmek için kaydedin."
+
+#: inc/functions/class--functions.php:2566
+msgid "Unknown"
+msgstr "Bilinmiyor"
+
+#: inc/functions/class--functions.php:3491
+msgid ""
+"This code is already being checked in on another scanner. Try again in a "
+"moment."
+msgstr ""
+"Bu kod başka bir tarayıcıda zaten kontrol ediliyor. Lütfen biraz sonra "
+"tekrar deneyin."
+
+#: inc/functions/class--functions.php:3587 inc/privacy/class--privacy.php:139
+msgid "Timeslot ticket"
+msgstr "Zaman dilimi bileti"
+
+#: inc/functions/class--functions.php:3605 inc/privacy/class--privacy.php:146
+msgid "Guest pass"
+msgstr "Misafir geçişi"
+
+#: inc/functions/class--functions.php:3711
+#: inc/functions/class--functions.php:3791
+#: inc/functions/class--functions.php:3830
+msgid "The scanned code does not belong to a ticket or pass product"
+msgstr "Taranan kod herhangi bir bilet veya geçiş kartı ürününe ait değildir."
+
+#: inc/functions/class--functions.php:3729
+#: inc/functions/class--functions.php:3884
+msgid "The check-in could not be recorded - nobody was let through, try again"
+msgstr "Giriş işlemi kaydedilemedi - kimse içeri alınmadı, tekrar deneyin."
+
+#: inc/functions/class--functions.php:3737
+msgid "This code has been cancelled and cannot be checked in"
+msgstr "Bu kod iptal edildi ve iade edilemez."
+
+#: inc/functions/class--functions.php:3810
+msgid "The pass holder must check in before this guest pass can be used"
+msgstr ""
+"Bu misafir geçiş kartının kullanılabilmesi için geçiş kartı sahibinin "
+"önceden giriş yapması gerekmektedir."
+
+#. translators: 1: ticket, timeslot ticket, pass or guest pass. 2: start of
+#. the validity window. 3: end of it.
+#: inc/functions/class--functions.php:3820
+#, php-format
+msgid "%1$s is outside its validity window (%2$s - %3$s)"
+msgstr "%1$s geçerlilik aralığının dışındadır (%2$s - %3$s)"
+
+#. translators: 1: ticket, timeslot ticket, pass or guest pass. 2: the maximum
+#. number of uses.
+#: inc/functions/class--functions.php:3841
+#, php-format
+msgid "%1$s has already reached its maximum uses (%2$d)"
+msgstr "%1$s zaten maksimum kullanım sayısına ulaştı (%2$d)"
+
+#. translators: %s: ticket, timeslot ticket, pass or guest pass.
+#: inc/functions/class--functions.php:3860
+#, php-format
+msgid "%s is on cooldown after a previous check-in"
+msgstr "%s önceki bir giriş işleminden sonra bekleme modunda."
+
+#. translators: %s: ticket, timeslot ticket, pass or guest pass.
+#: inc/functions/class--functions.php:3898
+#, php-format
+msgid "%s is valid and checked in"
+msgstr "%s geçerlidir ve kontrol edilmiştir."
+
+#: inc/functions/class--functions.php:4110
+msgid "Ticket Nano ID seems to be empty"
+msgstr "Ticket Nano ID boş görünüyor."
+
+#: inc/functions/class--functions.php:4111
+msgid "Ticket with given Nano ID does not seem to exist"
+msgstr "Verilen Nano ID'ye sahip bilet mevcut görünmüyor."
+
+#. translators: %s: ticket nano id
+#: inc/functions/class--functions.php:4113
+#, php-format
+msgid "Ticket with ID, %s, has been reset"
+msgstr "Kimlik numarası %s olan bilet sıfırlandı."
+
+#. translators: %s: ticket nano id
+#: inc/functions/class--functions.php:4115
+#, php-format
+msgid "Cancelled Ticket with Nano ID: %s"
+msgstr "Nano ID'si %s olan bilet iptal edildi."
+
+#: inc/functions/class--functions.php:4122
+msgid "Timeslot Nano ID seems to be empty"
+msgstr "Timeslot Nano ID boş görünüyor."
+
+#: inc/functions/class--functions.php:4123
+msgid "Timeslot Ticket with given Nano ID does not seem to exist"
+msgstr ""
+"Verilen Nano ID ile eşleştirilmiş zaman dilimi bileti mevcut görünmüyor."
+
+#. translators: %s: timeslot ticket nano id
+#: inc/functions/class--functions.php:4125
+#, php-format
+msgid "Timeslot Ticket with ID, %s, has been reset"
+msgstr "Kimlik numarası %s olan zaman dilimi bileti sıfırlandı."
+
+#. translators: %s: timeslot ticket nano id
+#: inc/functions/class--functions.php:4127
+#, php-format
+msgid "Cancelled Timeslot Ticket with Nano ID: %s"
+msgstr "Nano ID'si %s olan iptal edilmiş zaman dilimi bileti."
+
+#: inc/functions/class--functions.php:4145
+msgid "Unknown ticket type"
+msgstr "Bilinmeyen bilet türü"
+
+#: inc/functions/class--functions.php:4212
+msgid "Ticket reset could not be saved. Refresh and retry."
+msgstr ""
+"Bilet sıfırlama işlemi kaydedilemedi. Lütfen sayfayı yenileyip tekrar "
+"deneyin."
+
+#: inc/functions/class--functions.php:4216
+msgid "Ticket check-in history could not be reset. Retry."
+msgstr "Bilet giriş geçmişi sıfırlanamadı. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4220
+msgid "Ticket QR could not be restored. Retry."
+msgstr "Bilet QR kodu geri yüklenemedi. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4237
+msgid "Ticket reset but order-line metadata could not be saved. Retry."
+msgstr ""
+"Bilet sıfırlandı ancak sipariş satırı meta verileri kaydedilemedi. Tekrar "
+"deneyin."
+
+#: inc/functions/class--functions.php:4276
+msgid "Ticket cancellation could not be saved. Refresh and retry."
+msgstr "Bilet iptali kaydedilemedi. Lütfen sayfayı yenileyip tekrar deneyin."
+
+#: inc/functions/class--functions.php:4284
+msgid "Ticket check-ins could not be cancelled. Retry."
+msgstr "Bilet giriş işlemleri iptal edilemedi. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4311
+#: inc/ticket-wc-product/class--ticket-wc-product.php:866
+msgid "Ticket cancelled but order-line metadata could not be saved. Retry."
+msgstr ""
+"Bilet iptal edildi ancak sipariş satırı meta verileri kaydedilemedi. Tekrar "
+"deneyin."
+
+#: inc/functions/class--functions.php:4326
+msgid "Ticket already cancelled."
+msgstr "Bilet zaten iptal edildi."
+
+#: inc/functions/class--functions.php:4386
+#: inc/functions/class--functions.php:4503
+msgid "Pass Nano ID seems to be empty"
+msgstr "Pass Nano ID boş görünüyor."
+
+#: inc/functions/class--functions.php:4420
+msgid "Pass reset could not be saved. Refresh and retry."
+msgstr "Şifre sıfırlama kaydedilemedi. Sayfayı yenileyip tekrar deneyin."
+
+#: inc/functions/class--functions.php:4428
+msgid "Pass check-in history could not be reset. Retry."
+msgstr "Geçiş kaydı geçmişi sıfırlanamadı. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4432
+msgid "Pass QR could not be restored. Retry."
+msgstr "Parola geri yüklenemedi. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4439
+msgid "Guest pass verification failed. Retry."
+msgstr "Misafir geçiş kartı doğrulama işlemi başarısız oldu. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4445
+msgid "Guest pass QR could not be restored. Retry."
+msgstr "Misafir geçiş kartı QR kodu geri yüklenemedi. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4461
+msgid "Pass reset but order-line metadata could not be saved. Retry."
+msgstr ""
+"Sıfırlama işlemi başarılı oldu ancak sipariş satırı meta verileri "
+"kaydedilemedi. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4468
+#: inc/pass-wc-product/class--pass-wc-product.php:1040
+msgid "Pass with ID"
+msgstr "Kimlik kartıyla geçiş yapın"
+
+#: inc/functions/class--functions.php:4468
+msgid "has been reset"
+msgstr "sıfırlandı"
+
+#: inc/functions/class--functions.php:4482
+msgid "Reset Pass with Nano ID"
+msgstr "Nano ID ile Parolayı Sıfırla"
+
+#: inc/functions/class--functions.php:4536
+msgid "Guest passes could not be loaded. Retry."
+msgstr "Misafir geçiş kartları yüklenemedi. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4548
+msgid "Pass cancellation could not be saved. Refresh and retry."
+msgstr "Bilet iptali kaydedilemedi. Sayfayı yenileyip tekrar deneyin."
+
+#: inc/functions/class--functions.php:4558
+msgid "Pass check-ins could not be cancelled. Retry."
+msgstr "Geçiş giriş işlemleri iptal edilemedi. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4567
+msgid "Guest pass check-ins could not be cancelled. Retry."
+msgstr ""
+"Misafir geçiş kartıyla yapılan girişler iptal edilemedi. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4581
+#: inc/pass-wc-product/class--pass-wc-product.php:1037
+msgid "Pass cancelled but order-line metadata could not be saved. Retry."
+msgstr ""
+"İşlem iptal edildi ancak sipariş satırı meta verileri kaydedilemedi. Tekrar "
+"deneyin."
+
+#: inc/functions/class--functions.php:4584
+msgid "Cancelled Pass with ID"
+msgstr "Kimlik ile İptal Edilmiş Geçiş Kartı"
+
+#: inc/functions/class--functions.php:4601
+msgid "Pass already cancelled."
+msgstr "Bilet zaten iptal edildi."
+
+#: inc/functions/class--functions.php:4602
+msgid "Cancelled Pass with Nano ID"
+msgstr "Nano ID ile İptal Edilen Geçiş Kartı"
+
+#: inc/functions/class--functions.php:4661
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:508
+msgid "Sunday"
+msgstr "Pazar"
+
+#: inc/functions/class--functions.php:4662
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:502
+msgid "Monday"
+msgstr "Pazartesi"
+
+#: inc/functions/class--functions.php:4663
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:503
+msgid "Tuesday"
+msgstr "Salı"
+
+#: inc/functions/class--functions.php:4664
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:504
+msgid "Wednesday"
+msgstr "Çarşamba"
+
+#: inc/functions/class--functions.php:4665
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:505
+msgid "Thursday"
+msgstr "Perşembe"
+
+#: inc/functions/class--functions.php:4666
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:506
+msgid "Friday"
+msgstr "Cuma"
+
+#: inc/functions/class--functions.php:4667
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:507
+msgid "Saturday"
+msgstr "Cumartesi"
+
+#: inc/functions/class--functions.php:4670
+msgid "Sun"
+msgstr "Güneş"
+
+#: inc/functions/class--functions.php:4671
+msgid "Mon"
+msgstr "Pazartesi"
+
+#: inc/functions/class--functions.php:4672
+msgid "Tue"
+msgstr "Salı"
+
+#: inc/functions/class--functions.php:4673
+msgid "Wed"
+msgstr "Çarşamba"
+
+#: inc/functions/class--functions.php:4674
+msgid "Thu"
+msgstr "Perşembe"
+
+#: inc/functions/class--functions.php:4675
+msgid "Fri"
+msgstr "Cuma"
+
+#: inc/functions/class--functions.php:4676
+msgid "Sat"
+msgstr "Doygunluk"
+
+#: inc/functions/class--functions.php:4679
+msgid "Su"
+msgstr "Su"
+
+#: inc/functions/class--functions.php:4680
+msgid "Mo"
+msgstr "Mo"
+
+#: inc/functions/class--functions.php:4681
+msgid "Tu"
+msgstr "Salı"
+
+#: inc/functions/class--functions.php:4682
+msgid "We"
+msgstr "Biz"
+
+#: inc/functions/class--functions.php:4683
+msgid "Th"
+msgstr "Bu"
+
+#: inc/functions/class--functions.php:4684
+msgid "Fr"
+msgstr "Fr"
+
+#: inc/functions/class--functions.php:4685
+msgid "Sa"
+msgstr "Sa"
+
+#: inc/functions/class--functions.php:4702
+msgid "Jan"
+msgstr "Ocak"
+
+#: inc/functions/class--functions.php:4703
+msgid "Feb"
+msgstr "Şubat"
+
+#: inc/functions/class--functions.php:4704
+msgid "Mar"
+msgstr "Mar"
+
+#: inc/functions/class--functions.php:4705
+msgid "Apr"
+msgstr "Nisan"
+
+#: inc/functions/class--functions.php:4707
+msgid "Jun"
+msgstr "Haziran"
+
+#: inc/functions/class--functions.php:4708
+msgid "Jul"
+msgstr "Temmuz"
+
+#: inc/functions/class--functions.php:4709
+msgid "Aug"
+msgstr "Ağustos"
+
+#: inc/functions/class--functions.php:4710
+msgid "Sep"
+msgstr "Eylül"
+
+#: inc/functions/class--functions.php:4711
+msgid "Oct"
+msgstr "Ekim"
+
+#: inc/functions/class--functions.php:4712
+msgid "Nov"
+msgstr "Kasım"
+
+#: inc/functions/class--functions.php:4713
+msgid "Dec"
+msgstr "Aralık"
+
+#: inc/functions/class--functions.php:4715 inc/scanner/class--scanner.php:266
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:179
+msgid "Today"
+msgstr "Bugün"
+
+#: inc/functions/class--functions.php:4716
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:180
+msgid "Clear"
+msgstr "Temizlemek"
+
+#: inc/functions/class--functions.php:4821
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:208
+msgid "No date yet"
+msgstr "Henüz tarih belirlenmedi."
+
+#: inc/functions/class--functions.php:4824
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1590
+msgid "Select a date"
+msgstr "Bir tarih seçin"
+
+#: inc/functions/class--functions.php:4826
+msgid "Pick a start date before adding this to the cart."
+msgstr "Lütfen ürünü sepete eklemeden önce bir başlangıç tarihi seçin."
+
+#: inc/functions/class--functions.php:4906
+msgid "Choose a valid sales window in ascending order."
+msgstr "Artan sırada geçerli bir satış dönemi seçin."
+
+#: inc/functions/class--functions.php:4913
+msgid "Sales window could not be saved. Retry."
+msgstr "Satış penceresi kaydedilemedi. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:4948
+msgid "Choose valid selectable dates in ascending order."
+msgstr "Seçilebilir geçerli tarihleri artan sırada seçin."
+
+#: inc/functions/class--functions.php:4957
+msgid "Selectable dates could not be saved. Retry."
+msgstr "Seçilebilir tarihler kaydedilemedi. Tekrar deneyin."
+
+#: inc/functions/class--functions.php:5056
+#: inc/settings/class--settings-tab.php:458
+msgid "Maximum uses"
+msgstr "Maksimum kullanımlar"
+
+#: inc/functions/class--functions.php:5067
+msgid "Date"
+msgstr "Tarih"
+
+#: inc/functions/class--functions.php:5100
+msgid "Purchasable between"
+msgstr "Satın alınabilir aralık"
+
+#. translators: 1: first date the product can be bought. 2: last date it can
+#. be bought.
+#: inc/functions/class--functions.php:5103
+#, php-format
+msgid "%1$s - %2$s"
+msgstr "%1$s - %2$s"
+
+#: inc/functions/class--functions.php:5161
+#: inc/pass-dashboard/class--pass-dashboard.php:37
+#: inc/pass-dashboard/class--pass-dashboard.php:211
+#: inc/pass-dashboard/class--pass-dashboard.php:232
+#: inc/pass-wc-myaccount/template/page-content.php:67
+#: inc/ticket-wc-myaccount/template/page-content.php:118
+msgid "Active"
+msgstr "Aktif"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:80
+msgid "No matching order item found for the provided Order Line ID"
+msgstr "Verilen Sipariş Satır Kimliği için eşleşen sipariş kalemi bulunamadı."
+
+#: inc/pass-dashboard/class--pass-dashboard.php:138
+msgid "Invalid request"
+msgstr "Geçersiz istek"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:145
+msgid "No profile image was found on that pass"
+msgstr "Bu geçişte profil resmi bulunamadı."
+
+#: inc/pass-dashboard/class--pass-dashboard.php:154
+msgid "Pass Profile image have successfully been removed"
+msgstr "Profil resmi başarıyla kaldırıldı."
+
+#: inc/pass-dashboard/class--pass-dashboard.php:189
+msgid "Buyer"
+msgstr "Alıcı"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:190
+msgid "Profile Image"
+msgstr "Profil Resmi"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:191
+msgid "Holder Name"
+msgstr "Sahibinin Adı"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:197
+#: inc/privacy/class--privacy.php:151
+#: inc/ticket-dashboard/class--ticket-dashboard.php:70
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:72
+msgid "Order"
+msgstr "Emir"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:199
+#: inc/ticket-dashboard/class--ticket-dashboard.php:72
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:74
+msgid "Actions"
+msgstr "Eylemler"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:299
+msgid "(deleted user)"
+msgstr "(silinmiş kullanıcı)"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:308
+msgid "Delete Image"
+msgstr "Resmi Sil"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:362
+#: inc/privacy/class--privacy.php:148
+msgid "Type"
+msgstr "Tip"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:365
+msgid "Parent pass ID"
+msgstr "Ebeveyn geçiş kimliği"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:366
+msgid "Buyer user ID"
+msgstr "Alıcı kullanıcı kimliği"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:367
+msgid "Buyer email"
+msgstr "Alıcı e-postası"
+
+#: inc/pass-dashboard/class--pass-dashboard.php:368
+#: inc/privacy/class--privacy.php:157
+msgid "Holder name"
+msgstr "Sahip adı"
+
+#: inc/pass-settings/class--pass-settings.php:38
+#: inc/pass-wc-product/class--pass-wc-product.php:268
+msgid "Pass Settings"
+msgstr "Şifre Ayarları"
+
+#: inc/pass-settings/class--pass-settings.php:39
+#: inc/pass-settings/setting-pages/pass-page-content.php:18
+#: inc/pass-wc-product/class--pass-wc-product.php:1438
+msgid ""
+"Add a name for each person this pass covers. You can optionally email "
+"someone their own copy of the pass."
+msgstr ""
+"Bu geçiş kartının kapsadığı her kişi için bir isim ekleyin. İsteğe bağlı "
+"olarak, her bir kişiye geçiş kartının kendi kopyasını e-posta ile "
+"gönderebilirsiniz."
+
+#: inc/pass-settings/class--pass-settings.php:40
+msgid "Pass settings have successfully been updated"
+msgstr "Şifre ayarları başarıyla güncellendi."
+
+#: inc/pass-settings/class--pass-settings.php:41
+msgid "One of the pass colors is not a valid HEX format color"
+msgstr "Geçiş renklerinden biri geçerli bir HEX formatında renk değil."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:29
+msgid ""
+"Passes are one long-validity product that covers several people, each with "
+"their own name and optional pass copy."
+msgstr ""
+"Geçiş kartları, her biri kendi adına ve isteğe bağlı geçiş kartı kopyasına "
+"sahip, birden fazla kişiyi kapsayan uzun süreli geçerliliğe sahip bir "
+"üründür."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:30
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:32
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:29
+msgid ""
+"Turn the product type on below, then customize how it looks and behaves for "
+"customers."
+msgstr ""
+"Aşağıdan ürün türünü etkinleştirin, ardından müşteriler için görünümünü ve "
+"davranışını özelleştirin."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:37
+msgid "Enable Pass Product"
+msgstr "Pass Ürününü Etkinleştir"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:37
+msgid ""
+"Lets shop admins create long-validity passes, optionally including guest "
+"passes for other people."
+msgstr ""
+"Mağaza yöneticilerinin uzun süreli geçerlilik süresine sahip geçiş kartları "
+"oluşturmasına olanak tanır; isteğe bağlı olarak diğer kişiler için misafir "
+"geçiş kartları da eklenebilir."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:46
+msgid "Persons Section Hint Text"
+msgstr "Kişiler Bölümü İpucu Metni"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:46
+msgid ""
+"Shown to customers just above the person fields on the pass product page, "
+"explaining what to fill in."
+msgstr ""
+"Müşterilere, ürün sayfasındaki kişi alanlarının hemen üstünde gösterilen bu "
+"bilgi, ne doldurmaları gerektiğini açıklar."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:53
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:55
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:52
+msgid "Accent Color"
+msgstr "Vurgu Rengi"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:53
+msgid ""
+"Used for the \"Person\" label, the card's left border, and focused input "
+"fields on the pass product page."
+msgstr ""
+"\"Kişi\" etiketi, kartın sol kenarı ve geçiş ürünü sayfasındaki odaklanmış "
+"giriş alanları için kullanılır."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:54
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:56
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:53
+msgid "Text Color"
+msgstr "Metin Rengi"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:54
+msgid ""
+"Main text color used for labels and hint text on the pass product page."
+msgstr ""
+"Ürün sayfasındaki etiketler ve ipucu metinleri için kullanılan ana metin "
+"rengi."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:55
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:57
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:54
+msgid "Border Color"
+msgstr "Kenar Rengi"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:55
+msgid ""
+"Used for the card border and the divider line above the email field on the "
+"pass product page."
+msgstr ""
+"Kart kenarlığı ve ürün sayfasındaki e-posta alanının üzerindeki ayırıcı "
+"çizgi için kullanılır."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:56
+msgid "Background color of each person's card on the pass product page."
+msgstr "Ürün sayfasındaki her kişinin kartının arka plan rengi."
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:57
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:59
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:56
+msgid "Hint Text Color"
+msgstr "İpucu Metin Rengi"
+
+#: inc/pass-settings/setting-pages/pass-page-content.php:57
+msgid ""
+"Color of the hint text shown above the person fields on the pass product "
+"page."
+msgstr ""
+"Ürün sayfasındaki kişi alanlarının üzerinde gösterilen ipucu metninin rengi."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:115
+msgid "Failed to fetch guest passes."
+msgstr "Misafir geçiş kartları alınamadı."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:116
+msgid ""
+"Are you sure the image complies with our guidelines? You can NOT change the "
+"image afterwards"
+msgstr ""
+"Görselin yönergelerimize uygun olduğundan emin misiniz? Görseli daha sonra "
+"değiştiremezsiniz."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:118
+msgid "Row ID not found"
+msgstr "Satır kimliği bulunamadı."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:119
+msgid "File input not found"
+msgstr "Dosya girişi bulunamadı."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:120
+msgid "Please select only one file"
+msgstr "Lütfen yalnızca bir dosya seçin."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:121
+msgid "Please select a file"
+msgstr "Lütfen bir dosya seçin."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:122
+msgid "File size is greater than 8MB"
+msgstr "Dosya boyutu 8 MB'tan büyük."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:123
+msgid "File type not allowed"
+msgstr "Dosya türüne izin verilmiyor"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:125
+msgid "Guest Pass ID"
+msgstr "Misafir Giriş Kimliği"
+
+#. translators: %d: pass number within the guest pass modal's tabs.
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:127
+#, php-format
+msgid "Pass %d"
+msgstr "Geçti %d"
+
+#. translators: %d: pass number, used as an image alt text.
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:129
+#, php-format
+msgid "Guest Pass QR %d"
+msgstr "Misafir Geçiş Kartı QR %d"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:132
+msgid "The upload could not be completed. Please try again."
+msgstr "Yükleme tamamlanamadı. Lütfen tekrar deneyin."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:133
+msgid "The pass could not be downloaded. Please try again."
+msgstr "Şifre indirilemedi. Lütfen tekrar deneyin."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:235
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:309
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:513
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:232
+msgid "Something went wrong"
+msgstr "Bir şeyler ters gitti."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:241
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:315
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:519
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:238
+msgid "You must be logged in to upload an image"
+msgstr "Resim yüklemek için giriş yapmanız gerekmektedir."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:247
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:321
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:327
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:541
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:244
+msgid "Nano ID seems to be missing"
+msgstr "Nano ID eksik görünüyor."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:253
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:535
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:250
+msgid "Row ID seems to be missing"
+msgstr "Satır kimliği eksik görünüyor."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:275
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:349
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:572
+msgid "Failed to find pass with the given ID"
+msgstr "Verilen kimlik numarasıyla şifre bulunamadı."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:445
+msgid "Guest"
+msgstr "Misafir"
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:470
+msgid ""
+"Your guest passes are being prepared in another window. Please try again in "
+"a moment."
+msgstr ""
+"Misafir geçiş kartlarınız başka bir pencerede hazırlanıyor. Lütfen birazdan "
+"tekrar deneyin."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:476
+msgid "Error occured when trying to get guest pass's"
+msgstr "Misafir geçiş kartını almaya çalışırken hata oluştu."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:493
+msgid "Sucessfully fetched all guest pass's."
+msgstr "Tüm misafir geçiş kartları başarıyla alındı."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:525
+msgid "Failed to upload iamge"
+msgstr "Görüntü yüklenemedi."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:547
+msgid "Compressions functions seems not to be available"
+msgstr "Sıkıştırma işlevleri kullanılamıyor gibi görünüyor."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:580
+msgid "Profile image upload is not enabled for this product"
+msgstr "Bu ürün için profil resmi yükleme özelliği etkinleştirilmemiştir."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:589
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:806
+msgid ""
+"A profile image has already been uploaded for this pass and cannot be "
+"changed."
+msgstr ""
+"Bu geçiş kartı için profil resmi zaten yüklenmiştir ve değiştirilemez."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:595
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:613
+msgid "No image or invalid image uploaded"
+msgstr "Resim yüklenmedi veya geçersiz resim yüklendi."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:606
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:680
+msgid "The uploaded file is too big"
+msgstr "Yüklenen dosya çok büyük."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:607
+msgid "The upload did not complete. Please try again."
+msgstr "Yükleme tamamlanmadı. Lütfen tekrar deneyin."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:620
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:636
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:644
+msgid "Not image or invalid image uploaded"
+msgstr "Yüklenen resim yok veya geçersiz."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:652
+msgid "File is not an image"
+msgstr "Dosya bir resim değil."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:664
+msgid "The image is too large in pixels. Please upload a smaller photo."
+msgstr ""
+"Görüntü çok büyük piksel boyutuna sahip. Lütfen daha küçük bir fotoğraf "
+"yükleyin."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:693
+msgid ""
+"The image compression method selected for this product is not available on "
+"this server"
+msgstr ""
+"Bu ürün için seçilen görüntü sıkıştırma yöntemi bu sunucuda mevcut değil."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:700
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:805
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:828
+msgid "The image could not be saved. Please try again."
+msgstr "Görüntü kaydedilemedi. Lütfen tekrar deneyin."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:716
+msgid "No valid Image compression for the given mime type"
+msgstr "Verilen MIME türü için geçerli bir görüntü sıkıştırma yöntemi yok."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:722
+msgid "The image could not be read"
+msgstr "Görüntü okunamadı."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:782
+msgid "No valid Image compression algo selected for this product"
+msgstr "Bu ürün için geçerli bir görüntü sıkıştırma algoritması seçilmedi."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:791
+msgid "The image could not be saved. Please try again or contact the shop."
+msgstr ""
+"Görüntü kaydedilemedi. Lütfen tekrar deneyin veya mağazayla iletişime geçin."
+
+#: inc/pass-wc-myaccount/class--pass-wc-myaccount.php:844
+msgid "You have successfully uploaded an image to your membership card."
+msgstr "Üyelik kartınıza başarıyla bir resim yüklediniz."
+
+#: inc/pass-wc-myaccount/template/page-content.php:20
+#: inc/ticket-wc-myaccount/template/page-content.php:54
+msgid "Show the QR code at the door, or download a printable copy."
+msgstr "QR kodunu kapıda gösterin veya yazdırılabilir bir kopyasını indirin."
+
+#: inc/pass-wc-myaccount/template/page-content.php:31
+msgid "You don't have any passes yet."
+msgstr "Henüz hiç geçiş kartınız yok."
+
+#: inc/pass-wc-myaccount/template/page-content.php:33
+msgid "Browse passes"
+msgstr "Geçiş kartlarına göz atın"
+
+#: inc/pass-wc-myaccount/template/page-content.php:46
+msgid "Product Not Found"
+msgstr "Ürün Bulunamadı"
+
+#. translators: %s: name of the product the QR code belongs to.
+#: inc/pass-wc-myaccount/template/page-content.php:78
+#: inc/ticket-wc-myaccount/template/page-content.php:139
+#, php-format
+msgid "QR code for %s"
+msgstr "%s için QR kodu"
+
+#: inc/pass-wc-myaccount/template/page-content.php:122
+msgid "Add Profile Photo"
+msgstr "Profil fotoğrafı ekle"
+
+#: inc/pass-wc-myaccount/template/page-content.php:125
+msgid "Save Photo"
+msgstr "Fotoğrafı Kaydet"
+
+#: inc/pass-wc-myaccount/template/page-content.php:168
+msgid "Pass pages"
+msgstr "Sayfaları geçin"
+
+#: inc/pass-wc-myaccount/template/page-content.php:169
+#: inc/ticket-wc-myaccount/template/page-content.php:204
+msgid "Previous"
+msgstr "Öncesi"
+
+#. translators: %d: page number.
+#: inc/pass-wc-myaccount/template/page-content.php:171
+#: inc/ticket-wc-myaccount/template/page-content.php:206
+#, php-format
+msgid "Page %d"
+msgstr "Sayfa %d"
+
+#: inc/pass-wc-myaccount/template/page-content.php:172
+#: inc/ticket-wc-myaccount/template/page-content.php:207
+msgid "Next"
+msgstr "Sonraki"
+
+#: inc/pass-wc-myaccount/template/page-content.php:188
+msgid "Scan one of these codes at check-in."
+msgstr "Giriş yaparken bu kodlardan birini taratın."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:124
+#: inc/ticket-wc-product/class--ticket-wc-product.php:102
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:184
+msgid "Upload/Insert Logo"
+msgstr "Logo Yükle/Ekle"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:125
+#: inc/ticket-wc-product/class--ticket-wc-product.php:103
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:185
+msgid "Use Selected"
+msgstr "Seçilenleri Kullan"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:128
+#: inc/ticket-wc-product/class--ticket-wc-product.php:106
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:192
+msgid "The preview could not be generated. Please try again."
+msgstr "Önizleme oluşturulamadı. Lütfen tekrar deneyin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:170
+msgid "Pass Product"
+msgstr "Ürünü Geçir"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:275
+msgid "Pass QR"
+msgstr "QR kodunu girin"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:282
+msgid "Guest Pass Settings"
+msgstr "Misafir Geçiş Ayarları"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:289
+msgid "Guest Pass QR"
+msgstr "Misafir Geçişi QR"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:379
+msgid "Guest Passes"
+msgstr "Misafir Kartları"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:387
+msgid "Enable guest pass options for customers who purchase this product."
+msgstr ""
+"Bu ürünü satın alan müşteriler için misafir geçiş seçeneklerini "
+"etkinleştirin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:393
+msgid "Number of Guest Pass's"
+msgstr "Misafir Kartı Sayısı"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:397
+msgid ""
+"How many guest passes a customer receives when purchasing this product."
+msgstr ""
+"Bu ürünü satın alan bir müşteriye kaç adet misafir geçiş kartı verilir?"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:408
+msgid "Guest Pass Checkin Cooldown"
+msgstr "Misafir Giriş Kartı Kontrolü Bekleme Süresi"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:409
+msgid ""
+"The minimum time required between check-ins on a guest pass that allows "
+"multiple uses."
+msgstr ""
+"Birden fazla kullanım imkanı sağlayan misafir geçiş kartlarında giriş-çıkış "
+"işlemleri arasında gereken minimum süre."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:416
+msgid "Valid After Parent Check-in"
+msgstr "Ebeveyn kontrolünden sonra geçerlidir."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:417
+msgid ""
+"How long after the primary pass is checked in that its guest passes remain "
+"valid for check-in."
+msgstr ""
+"Ana giriş kartı teslim edildikten sonra misafir giriş kartlarının ne kadar "
+"süreyle geçerli kalacağı."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:442
+msgid "Not available"
+msgstr "Müsait değil"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:446
+msgid "pass"
+msgstr "geçmek"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:451
+msgid "Profile Photos"
+msgstr "Profil Fotoğrafları"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:457
+msgid "Profile Image Upload"
+msgstr "Profil Resmi Yükleme"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:459
+msgid "Enable profile photo upload for customers who purchase this product."
+msgstr ""
+"Bu ürünü satın alan müşteriler için profil fotoğrafı yükleme özelliğini "
+"etkinleştirin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:463
+msgid "Image Compression Algorithm"
+msgstr "Görüntü Sıkıştırma Algoritması"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:467
+msgid ""
+"Controls which library compresses uploaded profile photos. If no options are"
+" available, your host has neither the GD nor ImageMagick extension "
+"installed, so users won't be able to upload a photo."
+msgstr ""
+"Yüklenen profil fotoğraflarını hangi kütüphanenin sıkıştıracağını kontrol "
+"eder. Hiçbir seçenek mevcut değilse, sunucunuzda ne GD ne de ImageMagick "
+"uzantısı yüklü değildir, bu nedenle kullanıcılar fotoğraf yükleyemez."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:471
+msgid "Max Image Size (MB)"
+msgstr "Maksimum Görüntü Boyutu (MB)"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:475
+msgid "The maximum file size, in MB, allowed for an uploaded profile photo."
+msgstr ""
+"Yüklenen profil fotoğrafı için izin verilen maksimum dosya boyutu (MB "
+"cinsinden)."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:619
+msgid "Pass max usage does not seem to be set"
+msgstr "Geçiş maksimum kullanım sayısı ayarlanmamış gibi görünüyor."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:628
+#: inc/ticket-wc-product/class--ticket-wc-product.php:642
+msgid "is missing a valid duration value"
+msgstr "Geçerli bir süre değeri eksik."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:652
+msgid ""
+"This pass was cancelled on the Passes screen. Press Reset there to issue it "
+"again."
+msgstr ""
+"Bu geçiş kartı Geçiş Kartları ekranında iptal edildi. Tekrar düzenlemek için"
+" oradaki Sıfırla düğmesine basın."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:677
+msgid "Pass restoration failed; press Create to retry this line."
+msgstr ""
+"Geçiş geri yükleme başarısız oldu; bu satırı yeniden denemek için Oluştur'a "
+"basın."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:690
+msgid ""
+"Pass usage reset failed after the pass was restored; it is no longer "
+"cancelled, so pressing Create again will not repeat this step. Clear its "
+"check-in history manually if needed."
+msgstr ""
+"Geçiş geri yüklendikten sonra geçiş kullanım sıfırlama işlemi başarısız "
+"oldu; artık iptal edilmedi, bu nedenle tekrar Oluştur'a basmak bu adımı "
+"tekrarlamayacaktır. Gerekirse giriş geçmişini manuel olarak temizleyin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:696
+msgid ""
+"Guest pass usage reset failed after the pass was restored; it is no longer "
+"cancelled, so pressing Create again will not repeat this step. Clear its "
+"check-in history manually if needed."
+msgstr ""
+"Misafir geçiş kartı kullanım sıfırlama işlemi, geçiş kartı geri yüklendikten"
+" sonra başarısız oldu; artık iptal edilmedi, bu nedenle tekrar Oluştur'a "
+"basmak bu adımı tekrarlamayacaktır. Gerekirse giriş geçmişini manuel olarak "
+"temizleyin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:707
+msgid "Pass restoration is incomplete; press Create to retry this line."
+msgstr ""
+"Şifre geri yükleme işlemi tamamlanmadı; bu satırı yeniden denemek için "
+"Oluştur'a basın."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:713
+msgid "Guest pass verification failed; press Create to retry this line."
+msgstr ""
+"Misafir geçiş kartı doğrulama başarısız oldu; bu satırı tekrar denemek için "
+"Oluştur'a basın."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:718
+msgid "Guest pass QR generation failed; press Create to retry this line."
+msgstr ""
+"Misafir geçiş kartı QR kodu oluşturma başarısız oldu; bu satırı tekrar "
+"denemek için Oluştur'a basın."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:723
+#: inc/pass-wc-product/class--pass-wc-product.php:805
+msgid "Pass metadata could not be saved; press Create to retry this line."
+msgstr ""
+"Geçiş meta verileri kaydedilemedi; bu satırı yeniden denemek için Oluştur'a "
+"basın."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:735
+msgid "Could not create a customer account for the gifted pass recipient"
+msgstr "Hediye edilen bilet alıcısı için müşteri hesabı oluşturulamadı."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:745
+msgid ""
+"Gift recipient account state could not be saved; press Create to retry."
+msgstr ""
+"Hediye alıcısının hesap durumu kaydedilemedi; tekrar denemek için Oluştur'a "
+"basın."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:790
+msgid ""
+"The pass could not be written to the database - nothing was issued for this "
+"line"
+msgstr ""
+"Geçiş kartı veritabanına yazılamadı - bu hat için hiçbir işlem yapılmadı."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:802
+msgid "Pass QR or row verification failed; press Create to retry this line."
+msgstr ""
+"QR kod veya satır doğrulama başarısız oldu; bu satırı tekrar denemek için "
+"Oluştur'a basın."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:815
+msgid "Pass('s) for order line created"
+msgstr "Sipariş satırı için oluşturulan geçiş(ler)"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:816
+msgid "Pass issued; gift notification is queued for retry"
+msgstr ""
+"Geçiş kartı verildi; hediye bildirimi yeniden denenmek üzere sıraya alındı."
+
+#. translators: 1: pass id, 2: recipient email address.
+#: inc/pass-wc-product/class--pass-wc-product.php:938
+#, php-format
+msgid ""
+"The gift email for pass %1$s could not be sent to %2$s after 5 retries. "
+"Resend it from the Passes screen."
+msgstr ""
+"%1$s numaralı geçiş için hediye e-postası 5 denemeden sonra %2$s numaralı "
+"kişiye gönderilemedi. Lütfen Geçişler ekranından tekrar gönderin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:984
+msgid "Passes could not be loaded for cancellation."
+msgstr "İptal işlemleri için biletler yüklenemedi."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:989
+msgid "Pass for this order line already seems to be cancelled"
+msgstr ""
+"Bu sipariş satırı için geçiş işlemi zaten iptal edilmiş gibi görünüyor."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1008
+msgid "Guest passes could not be loaded for cancellation."
+msgstr "Misafir geçiş kartları iptal için yüklenemedi."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1015
+msgid "Pass cancellation could not be saved. Retry this line."
+msgstr "Geçiş iptali kaydedilemedi. Lütfen bu satırı tekrar deneyin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1023
+msgid "Pass check-ins could not be cancelled. Retry this line."
+msgstr ""
+"Geçiş giriş işlemleri iptal edilemedi. Lütfen bu satırı tekrar deneyin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1030
+msgid "Guest pass check-ins could not be cancelled. Retry this line."
+msgstr ""
+"Misafir kartıyla yapılan giriş işlemleri iptal edilemedi. Lütfen bu satırı "
+"tekrar deneyin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1040
+msgid "cancelled from order"
+msgstr "sipariş iptal edildi"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1047
+msgid "All related passes have been cancelled"
+msgstr "İlgili tüm geçiş kartları iptal edildi."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1048
+msgid "Pass was already cancelled"
+msgstr "Bilet zaten iptal edilmişti."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1182
+#: inc/ticket-wc-product/class--ticket-wc-product.php:272
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2555
+msgid "This product is not available for purchase right now."
+msgstr "Bu ürün şu anda satın alınamaz."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1190
+msgid "Please enter a name for every person on this pass."
+msgstr "Lütfen bu geçiş kartındaki her kişi için bir isim girin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1197
+msgid "Please enter a first and last name for every person on this pass."
+msgstr "Lütfen bu geçiş kartında yer alan her kişi için ad ve soyadı girin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1202
+msgid ""
+"Please enter a valid email address for every person you chose to email."
+msgstr ""
+"Lütfen e-posta göndermek istediğiniz her kişi için geçerli bir e-posta "
+"adresi girin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1213
+#: inc/ticket-wc-product/class--ticket-wc-product.php:282
+msgid "Please pick a start date before adding this to the cart."
+msgstr "Lütfen ürünü sepete eklemeden önce bir başlangıç tarihi seçin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1219
+msgid "Please pick a date within the dates offered for this pass."
+msgstr ""
+"Lütfen bu geçiş kartı için sunulan tarihler arasından bir tarih seçin."
+
+#. translators: %s: product name
+#: inc/pass-wc-product/class--pass-wc-product.php:1281
+#: inc/ticket-wc-product/class--ticket-wc-product.php:350
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2444
+#, php-format
+msgid "%s is no longer on sale. Remove it from the cart to continue."
+msgstr "%s artık satışta değil. Devam etmek için sepetten çıkarın."
+
+#. translators: %s: product name
+#: inc/pass-wc-product/class--pass-wc-product.php:1289
+#: inc/ticket-wc-product/class--ticket-wc-product.php:358
+#, php-format
+msgid ""
+"The start date picked for %s is no longer available. Remove it from the cart"
+" and pick another date."
+msgstr ""
+"%s için seçilen başlangıç tarihi artık mevcut değil. Sepetten çıkarın ve "
+"başka bir tarih seçin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1374
+msgid "Name"
+msgstr "İsim"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1460
+msgid "Select a Start Date"
+msgstr "Başlangıç Tarihi Seçin"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1461
+msgid "Pick the date this pass should be valid from."
+msgstr "Bu geçiş kartının geçerli olacağı tarihi seçin."
+
+#. translators: %d: number of people on the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1467
+#, php-format
+msgid "%d person"
+msgstr "%d kişi"
+
+#. translators: %d: number of people on the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1467
+#, php-format
+msgid "%d people"
+msgstr "%d kişi"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1475
+msgid "One fewer person"
+msgstr "Bir kişi daha az"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1477
+msgid "One more person"
+msgstr "Bir kişi daha"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1490
+msgid "Email this person their own pass"
+msgstr "Bu kişiye kendi şifresini e-posta ile gönderin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1493
+msgid "Enter a first and last name."
+msgstr "Adınızı ve soyadınızı girin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1495
+msgid "Email address"
+msgstr "E-posta adresi"
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1496
+msgid "Enter a valid email address."
+msgstr "Geçerli bir e-posta adresi girin."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1497
+msgid "They get their own copy of the pass at this address."
+msgstr "Bu adresten kendilerine ait geçiş belgesinin bir kopyasını alacaklar."
+
+#: inc/pass-wc-product/class--pass-wc-product.php:1501
+msgid "+ Add another person"
+msgstr "+ Başka bir kişi ekle"
+
+#. translators: 1: number of people named so far, 2: total number of people on
+#. the pass.
+#: inc/pass-wc-product/class--pass-wc-product.php:1506
+#, php-format
+msgid "%1$s of %2$s named"
+msgstr "%1$s %2$s isimli"
+
+#: inc/privacy/class--privacy.php:55 inc/privacy/class--privacy.php:68
+#: inc/privacy/class--privacy.php:164
+msgid "Tickets and passes"
+msgstr "Biletler ve geçiş kartları"
+
+#: inc/privacy/class--privacy.php:86
+msgid ""
+"When you buy a ticket or pass we store it with your account or order: its "
+"validity dates, the order it came from and the times it was checked in at "
+"the entrance."
+msgstr ""
+"Bir bilet veya geçiş kartı satın aldığınızda, bunu hesabınız veya "
+"siparişinizle birlikte saklıyoruz: geçerlilik tarihleri, geldiği sipariş ve "
+"girişte kontrol edildiği saatler."
+
+#: inc/privacy/class--privacy.php:87
+msgid ""
+"A pass also stores the holder's first and last name, and a photo if the "
+"holder uploads one, so staff can confirm who is using it."
+msgstr ""
+"Kartta ayrıca sahibinin adı, soyadı ve eğer sahibi fotoğraf yüklemişse "
+"fotoğrafı da saklanır, böylece personel kartı kimin kullandığını "
+"doğrulayabilir."
+
+#: inc/privacy/class--privacy.php:88
+msgid ""
+"When a pass is bought as a gift, the recipient's email address is used to "
+"create a customer account for them, and the pass is sent to that address."
+msgstr ""
+"Hediye olarak satın alınan bir bilet için, alıcının e-posta adresi "
+"kullanılarak onun adına bir müşteri hesabı oluşturulur ve bilet bu adrese "
+"gönderilir."
+
+#: inc/privacy/class--privacy.php:89
+msgid ""
+"On an erasure request the holder name and photo are removed and the ticket "
+"or pass is detached from the account. Tickets and passes for events that "
+"have not happened yet are kept until they have."
+msgstr ""
+"Silme talebi üzerine, bilet sahibinin adı ve fotoğrafı kaldırılır ve bilet "
+"veya geçiş kartı hesaptan ayrılır. Henüz gerçekleşmemiş etkinliklere ait "
+"biletler ve geçiş kartları, etkinlik gerçekleşene kadar saklanır."
+
+#: inc/privacy/class--privacy.php:113
+msgid ""
+"Your tickets and passes could not be exported because of a database error. "
+"Try again."
+msgstr ""
+"Veritabanı hatası nedeniyle biletleriniz ve geçiş kartlarınız dışa "
+"aktarılamadı. Lütfen tekrar deneyin."
+
+#: inc/privacy/class--privacy.php:158
+msgid "Holder photo"
+msgstr "Holder fotoğrafı"
+
+#: inc/privacy/class--privacy.php:158
+msgid "Yes"
+msgstr "Evet"
+
+#: inc/privacy/class--privacy.php:158
+msgid "No"
+msgstr "HAYIR"
+
+#: inc/privacy/class--privacy.php:197 inc/privacy/class--privacy.php:242
+msgid ""
+"A ticket or pass could not be checked because of a database error. Run the "
+"erasure again."
+msgstr ""
+"Veritabanı hatası nedeniyle bilet veya geçiş belgesi kontrol edilemedi. "
+"Silme işlemini tekrar çalıştırın."
+
+#: inc/privacy/class--privacy.php:221
+msgid ""
+"A ticket or pass could not be anonymised because of a database error. Run "
+"the erasure again."
+msgstr ""
+"Veritabanı hatası nedeniyle bilet veya geçiş kartı anonimleştirilemedi. "
+"Silme işlemini tekrar çalıştırın."
+
+#. translators: %d: number of tickets and passes kept
+#: inc/privacy/class--privacy.php:251
+#, php-format
+msgid ""
+"%d ticket or pass for an upcoming event was kept so it can still be used. "
+"Erase again after the event."
+msgid_plural ""
+"%d tickets or passes for upcoming events were kept so they can still be "
+"used. Erase again after the events."
+msgstr[0] ""
+"Yaklaşan bir etkinlik için %d bilet veya geçiş kartı saklandı, böylece hala "
+"kullanılabilir. Etkinlikten sonra tekrar silin."
+msgstr[1] ""
+"Yaklaşan etkinlikler için %d bilet veya geçiş kartı saklandı, böylece hala "
+"kullanılabilirler. Etkinlikler bittikten sonra tekrar silin."
+
+#: inc/product-type/class--product-type.php:195
+msgid "Could not find the nano id"
+msgstr "Nano kimliği bulunamadı."
+
+#: inc/product-type/class--product-type.php:202
+msgid "Could not find the item with the given nano id"
+msgstr "Verilen nano kimliğine sahip öğe bulunamadı."
+
+#: inc/product-type/class--product-type.php:208
+msgid "You are not permitted to do this action"
+msgstr "Bu işlemi yapmanıza izin verilmiyor."
+
+#: inc/product-type/class--product-type.php:215
+msgid "Could not check in"
+msgstr "Giriş işlemi başarısız oldu."
+
+#: inc/product-type/class--product-type.php:222
+msgid "Successfully checked in"
+msgstr "Giriş işlemi başarıyla tamamlandı."
+
+#: inc/product-type/class--product-type.php:276
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:585
+msgid "Product Note"
+msgstr "Ürün Notu"
+
+#: inc/product-type/class--product-type.php:277
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:586
+msgid "Max 350 characters"
+msgstr "En fazla 350 karakter"
+
+#: inc/product-type/class--product-type.php:284
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:593
+msgid "Note"
+msgstr "Not"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:287
+#, php-format
+msgid ""
+"Shown on the %s PDF, in the customer emails, on the order view and in My "
+"Account."
+msgstr ""
+"%s dosyasında, müşteri e-postalarında, sipariş görünümünde ve Hesabım "
+"bölümünde gösterilmektedir."
+
+#: inc/product-type/class--product-type.php:298
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:619
+msgid "Access & Usage"
+msgstr "Erişim ve Kullanım"
+
+#: inc/product-type/class--product-type.php:304
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:626
+msgid "Max Uses"
+msgstr "Maksimum Kullanım"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:308
+#, php-format
+msgid ""
+"The maximum number of times a %s can be checked in before further check-ins "
+"are rejected."
+msgstr ""
+"Bir %s daha fazla giriş işleminin reddedilmesinden önce en fazla kaç kez "
+"giriş işlemi yapabileceği."
+
+#: inc/product-type/class--product-type.php:313
+#: inc/product-type/class--product-type.php:378
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:640
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:758
+msgid "Show On Product Page"
+msgstr "Ürün Sayfasında Göster"
+
+#: inc/product-type/class--product-type.php:314
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:641
+msgid ""
+"Enable this to list the maximum number of uses in the details table on the "
+"product page."
+msgstr ""
+"Bu özelliği etkinleştirerek ürün sayfasındaki detay tablosunda maksimum "
+"kullanım sayısını görüntüleyebilirsiniz."
+
+#: inc/product-type/class--product-type.php:324
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:672
+msgid "Check-in Rules"
+msgstr "Giriş Kuralları"
+
+#: inc/product-type/class--product-type.php:330
+msgid "Checkin Cooldown"
+msgstr "Giriş İşlemi Bekleme Süresi"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:332
+#, php-format
+msgid ""
+"The minimum time required between check-ins on a %s that allows multiple "
+"uses."
+msgstr ""
+"Birden fazla kullanıma izin veren bir %s üzerinde girişler arasında gereken "
+"minimum süre."
+
+#: inc/product-type/class--product-type.php:349
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:722
+msgid "Sales Window"
+msgstr "Satış Penceresi"
+
+#: inc/product-type/class--product-type.php:355
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:728
+msgid "Sales Timespan"
+msgstr "Satış Süresi"
+
+#: inc/product-type/class--product-type.php:356
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:729
+msgid ""
+"Enable this to restrict purchasing to a specific date range - the product "
+"can only be bought while today's date falls within it."
+msgstr ""
+"Bu özelliği etkinleştirerek satın alımları belirli bir tarih aralığıyla "
+"sınırlandırabilirsiniz; ürün yalnızca bugünün tarihi bu aralıkta yer "
+"alıyorsa satın alınabilir."
+
+#: inc/product-type/class--product-type.php:361
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:736
+msgid "Sales Timespan, Start Date"
+msgstr "Satış Süresi, Başlangıç Tarihi"
+
+#: inc/product-type/class--product-type.php:362
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:737
+msgid "The date from which this product can be purchased."
+msgstr "Bu ürünün satın alınabileceği tarih."
+
+#: inc/product-type/class--product-type.php:369
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:747
+msgid "Sales Timespan, End Date"
+msgstr "Satış Süresi, Bitiş Tarihi"
+
+#: inc/product-type/class--product-type.php:370
+msgid "The last date on which this product can be purchased."
+msgstr "Bu ürünün satın alınabileceği son tarih."
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:380
+#, php-format
+msgid ""
+"Enable this to list the dates between which the %s can be bought in the "
+"details table on the product page."
+msgstr ""
+"Bu özelliği etkinleştirerek, ürün sayfasındaki detay tablosunda %s ürününün "
+"hangi tarihler arasında satın alınabileceğini listeleyebilirsiniz."
+
+#: inc/product-type/class--product-type.php:404
+msgid "Validity Window"
+msgstr "Geçerlilik Penceresi"
+
+#: inc/product-type/class--product-type.php:410
+#: inc/product-type/class--product-type.php:417
+msgid "Predefined Start Date"
+msgstr "Önceden Belirlenmiş Başlangıç Tarihi"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:412
+#, php-format
+msgid ""
+"Enable this to make the %s valid from a fixed date, instead of the validity "
+"period starting the moment it is purchased."
+msgstr ""
+"Bu özelliği etkinleştirerek, %s geçerlilik süresinin satın alındığı andan "
+"itibaren başlaması yerine, belirli bir tarihten itibaren geçerli olmasını "
+"sağlayabilirsiniz."
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:419
+#, php-format
+msgid ""
+"The fixed date the %s becomes valid from, regardless of when it was "
+"purchased."
+msgstr ""
+"%s ın geçerlilik kazanmaya başladığı sabit tarih, satın alındığı tarihten "
+"bağımsızdır."
+
+#: inc/product-type/class--product-type.php:428
+msgid "Customer Selected Start Date"
+msgstr "Müşteri Tarafından Seçilen Başlangıç Tarihi"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:430
+#, php-format
+msgid ""
+"Enable this to let the customer pick the date the %s is valid from, on the "
+"product page. Cannot be combined with a predefined start date."
+msgstr ""
+"Bu özelliği etkinleştirerek, müşterinin ürün sayfasında %s ın geçerlilik "
+"tarihini seçmesine olanak tanıyın. Önceden tanımlanmış bir başlangıç "
+"tarihiyle birlikte kullanılamaz."
+
+#: inc/product-type/class--product-type.php:435
+msgid "Selectable From"
+msgstr "Seçilebilirler"
+
+#: inc/product-type/class--product-type.php:436
+msgid "The earliest date the customer can pick on the product page."
+msgstr "Müşterinin ürün sayfasında seçebileceği en erken tarih."
+
+#: inc/product-type/class--product-type.php:444
+msgid "Selectable To"
+msgstr "Seçilebilir"
+
+#: inc/product-type/class--product-type.php:445
+msgid "The latest date the customer can pick on the product page."
+msgstr "Müşterinin ürün sayfasında seçebileceği en geç tarih."
+
+#: inc/product-type/class--product-type.php:453
+msgid "Valid Duration"
+msgstr "Geçerlilik Süresi"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:455
+#, php-format
+msgid "How long a %s is valid, from the point of purchase."
+msgstr "Bir %s satın alındığı andan itibaren ne kadar süreyle geçerli olduğu."
+
+#: inc/product-type/class--product-type.php:460
+msgid "Show Date On Product Page"
+msgstr "Ürün sayfasında tarihi göster"
+
+#: inc/product-type/class--product-type.php:461
+msgid ""
+"Enable this to list the predefined date in the details table on the product "
+"page."
+msgstr ""
+"Bu özelliği etkinleştirerek, ürün sayfasındaki detay tablosunda önceden "
+"tanımlanmış tarihi görüntüleyebilirsiniz."
+
+#: inc/product-type/class--product-type.php:467
+msgid "Show Valid from On Product Page"
+msgstr "Ürün sayfasında geçerlilik tarihini göster."
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:469
+#, php-format
+msgid ""
+"Enable this to list the date the %s becomes valid in the details table on "
+"the product page."
+msgstr ""
+"Bu özelliği etkinleştirerek, ürün sayfasındaki detay tablosunda %s ın "
+"geçerlilik kazanmaya başladığı tarihi listeleyebilirsiniz."
+
+#: inc/product-type/class--product-type.php:475
+msgid "Show Valid to On Product Page"
+msgstr "Ürün sayfasında geçerlilik tarihini göster"
+
+#. translators: %s: "ticket" or "pass"
+#: inc/product-type/class--product-type.php:477
+#, php-format
+msgid ""
+"Enable this to list the date the %s expires in the details table on the "
+"product page."
+msgstr ""
+"Bu özelliği etkinleştirerek ürün sayfasındaki detay tablosunda %s ın "
+"geçerlilik süresinin bitiş tarihini görüntüleyebilirsiniz."
+
+#: inc/product-type/class--product-type.php:506
+msgid "Enter a positive validity duration."
+msgstr "Geçerlilik süresini doğru bir şekilde girin."
+
+#: inc/product-type/class--product-type.php:515
+msgid "Product note could not be saved. Retry."
+msgstr "Ürün notu kaydedilemedi. Tekrar deneyin."
+
+#: inc/product-type/class--product-type.php:528
+msgid "Product setting could not be saved. Retry."
+msgstr "Ürün ayarları kaydedilemedi. Tekrar deneyin."
+
+#: inc/product-type/class--product-type.php:551
+msgid "Choose a valid predefined start date."
+msgstr "Geçerli bir önceden tanımlanmış başlangıç tarihi seçin."
+
+#: inc/product-type/class--product-type.php:558
+msgid "Predefined start date could not be saved. Retry."
+msgstr "Önceden tanımlanmış başlangıç tarihi kaydedilemedi. Tekrar deneyin."
+
+#: inc/product-type/class--product-type.php:599
+#: inc/product-type/class--product-type.php:847
+msgid "Order could not be found."
+msgstr "Sipariş bulunamadı."
+
+#. translators: %d: order line id.
+#: inc/product-type/class--product-type.php:637
+#, php-format
+msgid ""
+"Nothing was issued for line #%d - it is being issued in another request. "
+"Press Create to retry."
+msgstr ""
+"%d numaralı satır için hiçbir işlem yapılmadı - başka bir istekte işlem "
+"yapılıyor. Yeniden denemek için Oluştur'a basın."
+
+#: inc/product-type/class--product-type.php:731
+msgid "Issued codes could not be loaded for this line."
+msgstr "Bu satır için verilen kodlar yüklenemedi."
+
+#. translators: %s: ticket or pass id.
+#: inc/product-type/class--product-type.php:740
+#, php-format
+msgid "Refund could not revoke code %s; retry this line."
+msgstr "Geri ödeme %s kodunu iptal edemedi; bu satırı tekrar deneyin."
+
+#. translators: %s: ticket or pass id.
+#: inc/product-type/class--product-type.php:743
+#, php-format
+msgid "Refund could not update check-ins for code %s; retry this line."
+msgstr ""
+"Geri ödeme işlemi, %s kodu için girişleri güncelleyemedi; lütfen bu satırı "
+"tekrar deneyin."
+
+#: inc/product-type/class--product-type.php:756
+msgid "Refund noted; issued codes already match the remaining quantity"
+msgstr "İade işlemi onaylandı; verilen kodlar kalan miktarla zaten eşleşiyor."
+
+#: inc/product-type/class--product-type.php:766
+msgid "Refund changed codes but line metadata could not be saved. Retry."
+msgstr ""
+"Geri ödeme işlemi kodları değiştirdi ancak satır meta verileri "
+"kaydedilemedi. Tekrar deneyin."
+
+#. translators: 1: number of codes revoked, 2: their ids.
+#: inc/product-type/class--product-type.php:770
+#, php-format
+msgid "Refund: %1$d code(s) revoked (%2$s); the rest stay valid"
+msgstr ""
+"Geri ödeme: %1$d kod iptal edildi (%2$s); geri kalanlar geçerliliğini "
+"koruyor"
+
+#. translators: %d: order line id.
+#: inc/product-type/class--product-type.php:810
+#, php-format
+msgid ""
+"Nothing was changed on line #%d - it is being issued or cancelled in another"
+" request. Try again in a moment."
+msgstr ""
+"%d numaralı satırda hiçbir değişiklik yapılmadı - başka bir istekte "
+"yayınlanıyor veya iptal ediliyor. Lütfen biraz sonra tekrar deneyin."
+
+#: inc/product-type/class--product-type.php:864
+msgid "This line is busy; retry cancellation."
+msgstr "Bu hat meşgul; iptal işlemini tekrar deneyin."
+
+#: inc/qr-redraw/class--qr-redraw.php:426
+msgid "Unknown product or QR type"
+msgstr "Bilinmeyen ürün veya QR türü"
+
+#: inc/qr-redraw/class--qr-redraw.php:446
+msgid "There are no issued codes to redraw for this product."
+msgstr ""
+"Bu ürün için yeniden çizim yapılması gereken herhangi bir kod "
+"bulunmamaktadır."
+
+#: inc/scanner/class--scanner.php:185
+msgid ""
+"Your account is not allowed to check people in. Ask an administrator for the"
+" Scanner role."
+msgstr ""
+"Hesabınızın kişileri giriş yapmasına izin verilmiyor. Tarayıcı rolü için bir"
+" yöneticiye başvurun."
+
+#: inc/scanner/class--scanner.php:186
+msgid "Log in as someone else"
+msgstr "Başka biri olarak giriş yapın"
+
+#: inc/scanner/class--scanner.php:237
+msgid "Ticket valid and checked in"
+msgstr "Bilet geçerli ve check-in yapıldı."
+
+#: inc/scanner/class--scanner.php:238
+msgid "Pass successfully checked in"
+msgstr "Geçiş başarıyla kontrol edildi."
+
+#: inc/scanner/class--scanner.php:239
+msgid "Already checked in"
+msgstr "Zaten giriş yaptım."
+
+#: inc/scanner/class--scanner.php:240
+msgid "Ticket not found"
+msgstr "Bilet bulunamadı."
+
+#: inc/scanner/class--scanner.php:241
+msgid "Not valid for today"
+msgstr "Bugün için geçerli değil."
+
+#: inc/scanner/class--scanner.php:244 inc/scanner/class--scanner.php:310
+msgid "Starting camera..."
+msgstr "Kamera başlatılıyor..."
+
+#: inc/scanner/class--scanner.php:245
+msgid "Point the camera at a QR code"
+msgstr "Kamerayı bir QR koduna doğrultun."
+
+#: inc/scanner/class--scanner.php:246
+msgid "Code ready - tap Check In"
+msgstr "Kod hazır - Giriş Yap'a dokunun"
+
+#: inc/scanner/class--scanner.php:247
+msgid "Checking in..."
+msgstr "Giriş işlemleri yapılıyor..."
+
+#: inc/scanner/class--scanner.php:248
+msgid "No camera found - tap Check In to see a sample result"
+msgstr "Kamera bulunamadı - örnek sonucu görmek için Giriş Yap'a dokunun."
+
+#: inc/scanner/class--scanner.php:249
+msgid "That QR code is not a ticket from this site."
+msgstr "Bu QR kodu bu siteye ait bir bilet değil."
+
+#: inc/scanner/class--scanner.php:250
+msgid "No connection to the site. Check the signal and try again."
+msgstr "Siteye bağlantı yok. Sinyali kontrol edin ve tekrar deneyin."
+
+#: inc/scanner/class--scanner.php:251
+msgid "No check-ins yet"
+msgstr "Henüz giriş yapılmadı."
+
+#: inc/scanner/class--scanner.php:252
+msgid "Could not load history. Tap to try again."
+msgstr "Geçmiş yüklenemedi. Tekrar denemek için dokunun."
+
+#: inc/scanner/class--scanner.php:253
+msgid "Session expired - reload this page"
+msgstr "Oturumunuzun süresi doldu - bu sayfayı yeniden yükleyin"
+
+#: inc/scanner/class--scanner.php:254
+msgid "That is not a ticket code or check-in link from this site."
+msgstr "Bu, bu siteden bir bilet kodu veya giriş bağlantısı değil."
+
+#: inc/scanner/class--scanner.php:259
+msgid "Just now"
+msgstr "Şu anda"
+
+#. translators: %d: number of minutes since the check-in, e.g. "5m ago".
+#: inc/scanner/class--scanner.php:261
+#, php-format
+msgid "%dm ago"
+msgstr "%d dakika önce"
+
+#. translators: %d: number of hours since the check-in, e.g. "3h ago".
+#: inc/scanner/class--scanner.php:263
+#, php-format
+msgid "%dh ago"
+msgstr "%d saat önce"
+
+#. translators: %d: number of days since the check-in, e.g. "2d ago".
+#: inc/scanner/class--scanner.php:265
+#, php-format
+msgid "%dd ago"
+msgstr "%d gün önce"
+
+#: inc/scanner/class--scanner.php:267
+msgid "Yesterday"
+msgstr "Dün"
+
+#: inc/scanner/class--scanner.php:295
+msgid "Check-in scanner"
+msgstr "Giriş tarayıcısı"
+
+#: inc/scanner/class--scanner.php:304 inc/scanner/class--scanner.php:328
+msgid "Menu"
+msgstr "Menü"
+
+#: inc/scanner/class--scanner.php:311 inc/scanner/class--scanner.php:352
+msgid "Check In"
+msgstr "Giriş"
+
+#: inc/scanner/class--scanner.php:316
+msgid "Toggle flashlight"
+msgstr "El fenerini açıp kapat"
+
+#: inc/scanner/class--scanner.php:343
+msgid "History"
+msgstr "Tarih"
+
+#: inc/scanner/class--scanner.php:349
+msgid "Enter a code by hand"
+msgstr "Kodu elle girin"
+
+#: inc/scanner/class--scanner.php:351
+msgid "Ticket code or link"
+msgstr "Bilet kodu veya bağlantısı"
+
+#: inc/scanner/class--scanner.php:362
+msgid "Log out"
+msgstr "Çıkış yap"
+
+#: inc/scanner/class--scanner.php:370
+msgid "Back"
+msgstr "Geri"
+
+#: inc/scanner/class--scanner.php:371
+msgid "Check-in history"
+msgstr "Giriş geçmişi"
+
+#: inc/scanner/class--scanner.php:372
+msgid "Refresh history"
+msgstr "Geçmişi yenile"
+
+#: inc/settings/class--settings-tab.php:162
+msgid "The settings could not be saved. Please try again."
+msgstr "Ayarlar kaydedilemedi. Lütfen tekrar deneyin."
+
+#: inc/settings/class--settings-tab.php:163
+msgid "Settings saved."
+msgstr "Ayarlar kaydedildi."
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:334
+#, php-format
+msgid "Pick %s"
+msgstr "%s seçin"
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:335
+#, php-format
+msgid "%s as a hex value"
+msgstr "%s onaltılık değer olarak"
+
+#. translators: %s: name of the colour setting, e.g. "Accent Color".
+#: inc/settings/class--settings-tab.php:336
+msgid "Use default color"
+msgstr "Varsayılan rengi kullanın"
+
+#: inc/settings/class--settings-tab.php:407
+msgid "Light theme"
+msgstr "Açık tema"
+
+#: inc/settings/class--settings-tab.php:408
+msgid "Dark theme"
+msgstr "Koyu tema"
+
+#: inc/settings/class--settings-tab.php:416
+msgid ""
+"Everything around the card - the page background, the price and the Add to "
+"cart button - belongs to your theme, not to these settings."
+msgstr ""
+"Kartın etrafındaki her şey - sayfa arka planı, fiyat ve Sepete Ekle düğmesi "
+"- bu ayarlara değil, temanıza aittir."
+
+#: inc/settings/class--settings-tab.php:429
+msgid "MO"
+msgstr "MO"
+
+#: inc/settings/class--settings-tab.php:429
+msgid "TU"
+msgstr "TU"
+
+#: inc/settings/class--settings-tab.php:430
+msgid "WE"
+msgstr "BİZ"
+
+#: inc/settings/class--settings-tab.php:430
+msgid "TH"
+msgstr "TH"
+
+#: inc/settings/class--settings-tab.php:431
+msgid "FR"
+msgstr "FR"
+
+#: inc/settings/class--settings-tab.php:431
+msgid "SA"
+msgstr "SA"
+
+#: inc/settings/class--settings-tab.php:432
+msgid "SU"
+msgstr "SU"
+
+#: inc/settings/class--settings-tab.php:440
+msgid "Add a name for each person this pass covers."
+msgstr "Bu geçiş kartının kapsadığı her kişi için bir isim ekleyin."
+
+#: inc/settings/class--settings-tab.php:442
+msgid "2 people"
+msgstr "2 kişi"
+
+#: inc/settings/class--settings-tab.php:446
+msgid "Alex Rivera"
+msgstr "Alex Rivera"
+
+#: inc/settings/class--settings-tab.php:452
+msgid "1 of 2 named"
+msgstr "2 kişiden 1'i adlandırıldı"
+
+#: inc/settings/class--settings-tab.php:457
+msgid "12-09-2026"
+msgstr "12-09-2026"
+
+#: inc/settings/class--settings-tab.php:464
+#: inc/ticket-wc-product/class--ticket-wc-product.php:244
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1572
+msgid "Select a Date"
+msgstr "Bir tarih seçin"
+
+#: inc/settings/class--settings-tab.php:467
+msgid "12 Sep"
+msgstr "12 Eylül"
+
+#: inc/settings/class--settings-tab.php:467
+msgid "2 tickets"
+msgstr "2 bilet"
+
+#: inc/settings/class--settings-tab.php:469
+msgid "September, 2026"
+msgstr "Eylül 2026"
+
+#: inc/settings/class--settings-tab.php:479
+msgid "8 left"
+msgstr "8 kişi kaldı"
+
+#: inc/settings/class--settings-tab.php:480
+msgid "2 left"
+msgstr "2 kişi kaldı"
+
+#: inc/settings/class--settings-tab.php:482
+msgid "Valid from 12 September 2026"
+msgstr "12 Eylül 2026 tarihinden itibaren geçerlidir."
+
+#: inc/settings/class--settings.php:30
+msgid "Settings"
+msgstr "Ayarlar"
+
+#: inc/settings/class--settings.php:113
+msgid "Choose one of the listed date formats."
+msgstr "Listelenen tarih biçimlerinden birini seçin."
+
+#: inc/settings/class--settings.php:120
+msgid "General settings have successfully been updated"
+msgstr "Genel ayarlar başarıyla güncellendi."
+
+#: inc/settings/setting-pages/page-content.php:25
+msgid "General settings for the Tickets & Passes plugin."
+msgstr "Biletler ve Geçiş Kartları eklentisi için genel ayarlar."
+
+#: inc/settings/setting-pages/page-content.php:26
+msgid "These apply across your whole store."
+msgstr "Bu kurallar mağazanızın tamamında geçerlidir."
+
+#: inc/settings/setting-pages/page-content.php:32
+msgid "Display Date Format"
+msgstr "Tarih Biçimini Görüntüle"
+
+#: inc/settings/setting-pages/page-content.php:32
+msgid ""
+"Controls how dates and times are displayed across the plugin's dashboards "
+"and customer-facing pages."
+msgstr ""
+"Eklentinin kontrol panellerinde ve müşteriyle etkileşim kuran sayfalarında "
+"tarih ve saatlerin nasıl görüntüleneceğini kontrol eder."
+
+#: inc/settings/setting-pages/page-content.php:57
+msgid "Enable Analytics Dashboard"
+msgstr "Analitik Kontrol Panelini Etkinleştir"
+
+#: inc/settings/setting-pages/page-content.php:57
+msgid ""
+"Adds a dashboard showing check-in and sales statistics for tickets, timeslot"
+" tickets and passes."
+msgstr ""
+"Biletler, zaman dilimli biletler ve geçiş kartları için giriş ve satış "
+"istatistiklerini gösteren bir kontrol paneli ekler."
+
+#: inc/settings/setting-pages/page-content.php:78
+msgid "Private file protection"
+msgstr "Özel dosya koruması"
+
+#: inc/settings/setting-pages/page-content.php:84
+msgid ""
+"Nothing to do. Your server reads .htaccess, and the plugin writes one into "
+"its upload folder that denies direct access."
+msgstr ""
+"Yapılacak bir şey yok. Sunucunuz .htaccess dosyasını okuyor ve eklenti de "
+"yükleme klasörüne doğrudan erişimi engelleyen bir dosya yazıyor."
+
+#: inc/settings/setting-pages/page-content.php:90
+msgid ""
+"Your ticket QR codes, PDFs and pass photos are already private: they are "
+"served through the plugin, which checks on every request that the caller is "
+"allowed to see them, and they live in a folder with a random name. "
+"Everything works as it is."
+msgstr ""
+"Bilet QR kodlarınız, PDF dosyalarınız ve geçiş fotoğraflarınız zaten "
+"gizlidir: Bunlar, her istekte arayanın bunları görmesine izin verilip "
+"verilmediğini kontrol eden eklenti aracılığıyla sunulur ve rastgele bir ada "
+"sahip bir klasörde saklanır. Her şey olduğu gibi çalışır."
+
+#: inc/settings/setting-pages/page-content.php:96
+msgid ""
+"This server did not identify itself, so one of the two rules below may "
+"apply. Apache and LiteSpeed need nothing - they read the .htaccess the "
+"plugin already writes."
+msgstr ""
+"Bu sunucu kendini tanıtmadı, bu nedenle aşağıdaki iki kuraldan biri geçerli "
+"olabilir. Apache ve LiteSpeed'in hiçbir şeye ihtiyacı yok - eklentinin zaten"
+" yazdığı .htaccess dosyasını okuyorlar."
+
+#. translators: 1: server name, e.g. nginx. 2: config file name, e.g.
+#. nginx.conf.
+#: inc/settings/setting-pages/page-content.php:102
+#, php-format
+msgid ""
+"%1$s ignores .htaccess files, so if you want a second lock on the door, add "
+"this to %2$s and reload the server. Click the box to select it."
+msgstr ""
+"%1$s .htaccess dosyalarını yok sayar, bu nedenle kapıya ikinci bir kilit "
+"eklemek istiyorsanız, bunu %2$s e ekleyin ve sunucuyu yeniden başlatın. "
+"Seçmek için kutuyu tıklayın."
+
+#: inc/settings/setting-pages/page-content.php:129
+msgid ""
+"It blocks direct links to the plugin's upload folder only - not the rest of "
+"your media library, and not the plugin's own file route, which is what the "
+"links in your customers' emails use."
+msgstr ""
+"Bu, yalnızca eklentinin yükleme klasörüne giden doğrudan bağlantıları "
+"engeller; medya kitaplığınızın geri kalanını veya müşterilerinizin "
+"e-postalarındaki bağlantıların kullandığı eklentinin kendi dosya yolunu "
+"engellemez."
+
+#: inc/ticket-dashboard/class--ticket-dashboard.php:64
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:65
+msgid "User ID"
+msgstr "Kullanıcı kimliği"
+
+#: inc/ticket-dashboard/class--ticket-dashboard.php:65
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:67
+msgid "Ticket ID"
+msgstr "Bilet Kimliği"
+
+#: inc/ticket-settings/class--ticket-settings.php:40
+#: inc/ticket-wc-product/class--ticket-wc-product.php:435
+msgid "Ticket Settings"
+msgstr "Bilet Ayarları"
+
+#: inc/ticket-settings/class--ticket-settings.php:41
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:20
+#: inc/ticket-wc-product/class--ticket-wc-product.php:236
+msgid "Pick the date this ticket should be valid from."
+msgstr "Bu biletin geçerlilik tarihini seçin."
+
+#: inc/ticket-settings/class--ticket-settings.php:42
+msgid "Ticket settings have successfully been updated"
+msgstr "Bilet ayarları başarıyla güncellendi."
+
+#: inc/ticket-settings/class--ticket-settings.php:43
+msgid "One of the ticket colors is not a valid HEX format color"
+msgstr "Bilet renklerinden biri geçerli bir HEX formatında renk değil."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:31
+msgid ""
+"Tickets are simple, non-timed entry products - one product, one QR code, no "
+"time slot attached."
+msgstr ""
+"Biletler basit, zaman sınırlaması olmayan giriş ürünleridir - tek ürün, tek "
+"QR kodu, zaman dilimi belirtilmemiştir."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:39
+msgid "Enable Ticket Product"
+msgstr "Bilet Ürününü Etkinleştir"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:39
+msgid ""
+"Lets shop admins create simple, non-timed entry tickets as a WooCommerce "
+"product type."
+msgstr ""
+"Mağaza yöneticilerinin WooCommerce ürün türü olarak basit, zaman sınırlaması"
+" olmayan giriş biletleri oluşturmasına olanak tanır."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:48
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:45
+msgid "Date Picker Hint Text"
+msgstr "Tarih Seçici İpucu Metni"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:48
+msgid ""
+"Shown to customers just above the calendar on the ticket product page, "
+"explaining what to do. Only visible when the ticket lets the customer choose"
+" a start date."
+msgstr ""
+"Müşterilere bilet ürün sayfasında takvimin hemen üstünde gösterilir ve ne "
+"yapmaları gerektiğini açıklar. Sadece biletin müşteriye başlangıç tarihi "
+"seçme olanağı tanıdığı durumlarda görünür."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:55
+msgid ""
+"Used for the selected date in the calendar and the chosen date pill on the "
+"ticket product page, and for the card border and buttons on My Account -> "
+"Tickets."
+msgstr ""
+"Takvimde seçilen tarih ve bilet ürün sayfasındaki seçilen tarih kutusu için,"
+" ayrıca Hesabım -> Biletler sayfasındaki kart kenarlığı ve düğmeler için "
+"kullanılır."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:56
+msgid ""
+"Main text color used for the ticket details list and the calendar dates on "
+"the ticket product page."
+msgstr ""
+"Bilet ürün sayfasındaki bilet detay listesi ve takvim tarihleri için "
+"kullanılan ana metin rengi."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:57
+msgid ""
+"Used for the card outlines and row separators on the ticket product page."
+msgstr ""
+"Bilet ürün sayfasında kart çerçeveleri ve satır ayırıcıları için kullanılır."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:58
+msgid ""
+"Background color of the ticket details card and the calendar on the ticket "
+"product page."
+msgstr ""
+"Bilet ürün sayfasındaki bilet detay kartının ve takvimin arka plan rengi."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:59
+msgid ""
+"Color of the hint text above the calendar, the detail labels and the "
+"validity summary on the ticket product page."
+msgstr ""
+"Takvim üzerindeki ipucu metninin, detay etiketlerinin ve bilet ürün "
+"sayfasındaki geçerlilik özetinin rengi."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:60
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:57
+msgid "Day Name Color"
+msgstr "Gün Adı Renk"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:60
+msgid ""
+"Color of the weekday header row (MO, TU, WE...) in the calendar on the "
+"ticket product page."
+msgstr ""
+"Bilet ürün sayfasındaki takvimde hafta içi günlerinin başlık satırının rengi"
+" (Pazartesi, Salı, Çarşamba...)."
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:61
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:58
+msgid "Month/Year Title Color"
+msgstr "Ay/Yıl Başlık Renk"
+
+#: inc/ticket-settings/setting-pages/ticket-page-content.php:61
+msgid ""
+"Color of the calendar's month/year heading (e.g. \"August, 2026\") on the "
+"ticket product page."
+msgstr ""
+"Bilet ürün sayfasındaki takvimin ay/yıl başlığının rengi (örneğin \"Ağustos,"
+" 2026\")."
+
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:107
+msgid "The ticket could not be downloaded. Please try again."
+msgstr "Bilet indirilemedi. Lütfen tekrar deneyin."
+
+#: inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php:285
+msgid "Failed to find ticket with the given ID"
+msgstr "Verilen kimlik numarasına sahip bilet bulunamadı."
+
+#: inc/ticket-wc-myaccount/template/page-content.php:65
+msgid "You don't have any tickets yet."
+msgstr "Henüz hiç biletiniz yok."
+
+#: inc/ticket-wc-myaccount/template/page-content.php:67
+msgid "Browse tickets"
+msgstr "Biletlere göz atın"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:79
+msgid "No Variation Found"
+msgstr "Varyasyon Bulunamadı"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:81
+msgid "No Price Found"
+msgstr "Fiyat bulunamadı."
+
+#: inc/ticket-wc-myaccount/template/page-content.php:166
+msgid "Uses left"
+msgstr "Sol taraftaki kullanımlar"
+
+#: inc/ticket-wc-myaccount/template/page-content.php:203
+msgid "Ticket pages"
+msgstr "Bilet sayfaları"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:128
+msgid "Ticket Product"
+msgstr "Bilet Ürünü"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:288
+msgid "Please pick a date within the dates offered for this ticket."
+msgstr "Lütfen bu bilet için sunulan tarihler arasından bir tarih seçin."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:440
+msgid "Ticket QR"
+msgstr "Bilet QR"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:491
+msgid "ticket"
+msgstr "bilet"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:632
+msgid "is missing a max usage value"
+msgstr "maksimum kullanım değeri eksik."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:700
+msgid "Ticket restoration failed; press Create to retry this line."
+msgstr ""
+"Bilet geri yükleme başarısız oldu; bu işlemi tekrar denemek için Oluştur'a "
+"basın."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:714
+msgid "Ticket quantity update failed; press Create to retry this line."
+msgstr ""
+"Bilet adedi güncellemesi başarısız oldu; bu satırı tekrar denemek için "
+"Oluştur'a basın."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:758
+msgid "Ticket creation was incomplete; press Create to retry this line."
+msgstr ""
+"Bilet oluşturma işlemi tamamlanmadı; bu işlemi tekrar denemek için Oluştur'a"
+" basın."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:772
+msgid "Ticket count is incomplete; press Create to retry this line."
+msgstr ""
+"Bilet sayısı tamamlanmadı; bu satırı tekrar denemek için Oluştur'a basın."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:778
+msgid "Ticket QR generation failed; press Create to retry this line."
+msgstr ""
+"Bilet QR kodu oluşturma başarısız oldu; bu işlemi tekrar denemek için "
+"Oluştur'a basın."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:791
+msgid "Ticket metadata could not be saved; press Create to retry this line."
+msgstr ""
+"Bilet meta verileri kaydedilemedi; bu işlemi tekrar denemek için Oluştur'a "
+"basın."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:795
+msgid "Ticket for order line created"
+msgstr "Sipariş satırı için bilet oluşturuldu."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:830
+msgid "Tickets could not be loaded for cancellation."
+msgstr "İptal işlemleri için biletler yüklenemedi."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:834
+msgid "Ticket for this order line already seems to be cancelled"
+msgstr "Bu sipariş satırına ait bilet zaten iptal edilmiş gibi görünüyor."
+
+#. translators: %s: ticket or pass id.
+#: inc/ticket-wc-product/class--ticket-wc-product.php:853
+#, php-format
+msgid "Ticket %s could not be cancelled. Retry this line."
+msgstr "%s bilet iptal edilemedi. Lütfen bu işlemi tekrar deneyin."
+
+#. translators: %s: ticket or pass id.
+#: inc/ticket-wc-product/class--ticket-wc-product.php:860
+#, php-format
+msgid "Ticket %s check-ins could not be cancelled. Retry this line."
+msgstr ""
+"%s biletin giriş işlemleri iptal edilemedi. Lütfen bu satırı tekrar deneyin."
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:869
+msgid "Ticket with ID"
+msgstr "Kimlikli bilet"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:869
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2200
+msgid "cancelled"
+msgstr "iptal edildi"
+
+#: inc/ticket-wc-product/class--ticket-wc-product.php:876
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2221
+msgid "All related tickets have been cancelled"
+msgstr "İlgili tüm biletler iptal edildi."
+
+#: inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php:66
+msgid "Timeslot ID"
+msgstr "Zaman dilimi kimliği"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:40
+msgid "Timeslot Ticket Settings"
+msgstr "Zaman Dilimi Bilet Ayarları"
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:41
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:17
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1541
+msgid "Pick an available date below, then choose a time."
+msgstr "Aşağıdan uygun bir tarih seçin, ardından bir saat belirleyin."
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:42
+msgid "Timeslot Ticket settings have successfully been updated"
+msgstr "Zaman Dilimi Bilet ayarları başarıyla güncellendi."
+
+#: inc/timeslot-ticket-settings/class--timeslot-ticket-settings.php:43
+msgid "One of the timeslot ticket colors is not a valid HEX format color"
+msgstr ""
+"Zaman dilimi biletindeki renklerden biri geçerli bir HEX formatında renk "
+"değil."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:28
+msgid ""
+"Timeslot tickets are tied to a specific date and time slot, with a set "
+"capacity per slot."
+msgstr ""
+"Zaman dilimi biletleri, belirli bir tarih ve saat dilimine bağlıdır ve her "
+"dilim için belirlenmiş bir kapasiteye sahiptir."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:36
+msgid "Enable Timeslot Ticket Product"
+msgstr "Zaman Dilimi Bilet Ürününü Etkinleştir"
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:36
+msgid ""
+"Lets shop admins create tickets tied to a specific date and time slot, with "
+"a set capacity per slot."
+msgstr ""
+"Mağaza yöneticilerinin belirli bir tarih ve saat aralığına bağlı, her aralık"
+" için belirlenmiş kapasiteye sahip biletler oluşturmasına olanak tanır."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:45
+msgid ""
+"Shown to customers just above the calendar on the timeslot ticket product "
+"page, explaining what to do."
+msgstr ""
+"Zaman dilimi bileti ürün sayfasında, takvimin hemen üstünde müşterilere "
+"gösterilen ve ne yapmaları gerektiğini açıklayan bir bilgilendirme metni."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:52
+msgid ""
+"Used for the date picker and the selected/available time slot pills on the "
+"timeslot ticket product page."
+msgstr ""
+"Zaman dilimi bileti ürün sayfasındaki tarih seçici ve seçilen/mevcut zaman "
+"dilimi kutucukları için kullanılır."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:53
+msgid ""
+"Main text color used for labels and time slot text on the timeslot ticket "
+"product page."
+msgstr ""
+"Zaman dilimi bileti ürün sayfasındaki etiketler ve zaman dilimi metni için "
+"kullanılan ana metin rengi."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:54
+msgid ""
+"Used for the calendar and time slot pill borders on the timeslot ticket "
+"product page."
+msgstr ""
+"Zaman dilimi bileti ürün sayfasındaki takvim ve zaman dilimi kutucuklarının "
+"kenarlıkları için kullanılır."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:55
+msgid ""
+"Background color of the calendar and the available time slot pills on the "
+"timeslot ticket product page."
+msgstr ""
+"Takvimdeki arka plan rengi ve zaman dilimi bileti ürün sayfasındaki müsait "
+"zaman dilimi işaretleyicilerinin rengi."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:56
+msgid ""
+"Color of the hint text shown above the calendar on the timeslot ticket "
+"product page."
+msgstr ""
+"Zaman dilimi bileti ürün sayfasında takvimin üstünde gösterilen ipucu "
+"metninin rengi."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:57
+msgid ""
+"Color of the weekday header row (MO, TU, WE...) in the calendar on the "
+"timeslot ticket product page."
+msgstr ""
+"Zaman dilimi bilet ürün sayfasındaki takvimde yer alan hafta içi günlerinin "
+"(Pzt, Sal, Çar...) başlık satırının rengi."
+
+#: inc/timeslot-ticket-settings/setting-pages/timeslot-ticket-page-content.php:58
+msgid ""
+"Color of the calendar's month/year heading (e.g. \"August, 2026\") on the "
+"timeslot ticket product page."
+msgstr ""
+"Zaman dilimi bilet ürün sayfasındaki takvimin ay/yıl başlığının rengi "
+"(örneğin \"Ağustos, 2026\")."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:186
+msgid ""
+"Accepting, will also cancel the recurring timeslot and all its timeslots + "
+"cancel all the connected timeslot tickets"
+msgstr ""
+"Kabul edilmesi durumunda, yinelenen zaman dilimi ve ona bağlı tüm zaman "
+"dilimleri iptal edilecek ve bağlantılı tüm zaman dilimi biletleri de iptal "
+"edilecektir."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:187
+msgid ""
+"Accepting, will cancel the timeslot and also cancel all its connected "
+"tickets"
+msgstr ""
+"Kabul edilmesi halinde, söz konusu zaman dilimi ve ona bağlı tüm biletler "
+"iptal edilecektir."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:195
+msgid "On sale"
+msgstr "İndirimde"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:196
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1711
+msgid "Sold out"
+msgstr "Hepsi satıldı"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:197
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:954
+msgid "Past"
+msgstr "Geçmiş"
+
+#. translators: %d: number of places still available.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:199
+#, php-format
+msgid "%d left"
+msgstr "%d kaldı"
+
+#. translators: %d: number of timeslots.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:201
+#, php-format
+msgid "%d timeslot"
+msgstr "%d zaman dilimi"
+
+#. translators: %d: number of timeslots.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:203
+#, php-format
+msgid "%d timeslots"
+msgstr "%d zaman dilimi"
+
+#. translators: %d: number of recurring rules.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:205
+#, php-format
+msgid "%d recurring timeslot"
+msgstr "%d tekrarlayan zaman dilimi"
+
+#. translators: %d: number of recurring rules.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:207
+#, php-format
+msgid "%d recurring timeslots"
+msgstr "%d tekrarlayan zaman dilimi"
+
+#. translators: %d: number of timeslots the current filter is hiding.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:210
+#, php-format
+msgid "%d hidden by filter"
+msgstr "%d filtre tarafından gizlendi"
+
+#. translators: 1: "3 timeslots". 2: tickets sold that day. 3: total places
+#. that day.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:212
+#, php-format
+msgid "%1$s · %2$d of %3$d sold"
+msgstr "%1$s · %3$d adetten %2$d adet satıldı"
+
+#. translators: 1: tickets sold. 2: total places.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:214
+#, php-format
+msgid "%1$d of %2$d places sold"
+msgstr "%2$d yerden %1$d satıldı."
+
+#. translators: 1: weekday. 2: start time. 3: end time.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:216
+#, php-format
+msgid "Every %1$s, %2$s–%3$s"
+msgstr "Her %1$s, %2$s – %3$s"
+
+#. translators: 1: first week number. 2: last week number. 3: places per
+#. timeslot.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:218
+#, php-format
+msgid "· weeks %1$s–%2$s · %3$s places each"
+msgstr "· haftalar %1$s – %2$s · her biri %3$s yer"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:323
+msgid "Timeslot Settings"
+msgstr "Zaman Dilimi Ayarları"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:329
+msgid "Timeslot QR"
+msgstr "Zaman dilimi QR"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:431
+msgid "Places"
+msgstr "Yer"
+
+#. translators: 1: number of places already sold. 2: input field holding the
+#. total number of places.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:449
+#, php-format
+msgid "%1$s of %2$s sold"
+msgstr "%2$s adetten %1$s satıldı"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:461
+msgid "See timeslot tickets"
+msgstr "Zaman dilimi biletlerine bakın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:462
+msgid "Cancel timeslot"
+msgstr "Zaman dilimini iptal et"
+
+#. translators: 1: how many timeslots the series has generated. 2: tickets
+#. sold across them. 3: total places across them.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:521
+#, php-format
+msgid "%1$d timeslot · %2$d of %3$d sold"
+msgid_plural "%1$d timeslots · %2$d of %3$d sold"
+msgstr[0] "%1$d zaman dilimi · %3$d yerden %2$d satıldı"
+msgstr[1] "%1$d zaman dilimi · %3$d yerden %2$d satıldı"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:526
+msgid "Force create timeslots"
+msgstr "Zaman dilimleri oluşturmaya zorla"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:527
+msgid "Cancel recurring timeslot"
+msgstr "Tekrarlayan zaman dilimini iptal et"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:527
+msgid "Cancel Series"
+msgstr "Diziyi İptal Et"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:533
+msgid "Weekday"
+msgstr "Hafta içi"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:541
+msgid "Week Start"
+msgstr "Hafta Başlangıcı"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:545
+msgid "Week End"
+msgstr "Hafta sonu"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:549
+msgid "Time Start"
+msgstr "Zaman Başlangıcı"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:553
+msgid "Time End"
+msgstr "Süre Sonu"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:557
+msgid "Quantity"
+msgstr "Miktar"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:595
+msgid ""
+"A short note shown on the ticket PDF, in the customer emails, on the order "
+"view and in My Account. Max 350 characters."
+msgstr ""
+"Bilet PDF'inde, müşteri e-postalarında, sipariş görünümünde ve Hesabım "
+"bölümünde gösterilen kısa bir not. Maksimum 350 karakter."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:629
+msgid ""
+"The maximum number of times a timeslot ticket can be checked in before "
+"further check-ins are rejected."
+msgstr ""
+"Bir zaman dilimi biletinin, daha fazla giriş talebi reddedilmeden önce en "
+"fazla kaç kez giriş yapılabileceği sayısı."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:678
+msgid "Before Checkin Duration"
+msgstr "Giriş yapmadan önceki süre"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:679
+msgid "How long before the timeslot's start time a ticket can be checked in."
+msgstr ""
+"Belirtilen zaman diliminin başlangıç saatinden ne kadar süre önce bilet "
+"teslim edilebilir?"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:685
+msgid "Timeslot Ticket Cooldown"
+msgstr "Zaman Dilimi Biletinin Soğuma Süresi"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:686
+msgid ""
+"The minimum time required between check-ins on a timeslot ticket that allows"
+" multiple uses."
+msgstr ""
+"Birden fazla kullanım imkanı sağlayan zaman dilimi biletlerinde, giriş-çıkış"
+" işlemleri arasında gereken minimum süre."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:748
+msgid "The date after which this product can no longer be purchased."
+msgstr "Bu ürünün artık satın alınamayacağı tarih."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:759
+msgid ""
+"Enable this to list the dates between which the ticket can be bought in the "
+"details table on the product page."
+msgstr ""
+"Bu özelliği etkinleştirerek, ürün sayfasındaki detay tablosunda biletin "
+"satın alınabileceği tarihleri listeleyebilirsiniz."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:801
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:818
+msgid "Pending"
+msgstr "Askıda olması"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:802
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:819
+msgid "On-Hold"
+msgstr "Beklemede"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:804
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:821
+msgid "Failed"
+msgstr "Arızalı"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:805
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:822
+msgid "Checkout-draft"
+msgstr "Çıkış taslağı"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:828
+msgid "Reservations"
+msgstr "Rezervasyonlar"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:834
+msgid "Enable Timeslot Ticket Reservations"
+msgstr "Zaman Dilimi Bilet Rezervasyonlarını Etkinleştir"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:835
+msgid ""
+"Enabling this will temporarily reserve a timeslot's available spot for a "
+"customer once added to their cart, so it can't be sold to someone else while"
+" they checkout."
+msgstr ""
+"Bu özelliği etkinleştirmek, bir zaman dilimini sepete ekledikten sonra "
+"geçici olarak müşteri için rezerve eder, böylece müşteri ödeme yaparken "
+"başka birine satılamaz."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:841
+msgid "Reservation Duration"
+msgstr "Rezervasyon Süresi"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:842
+msgid ""
+"How long a timeslot stays reserved for a customer after being added to their"
+" cart."
+msgstr ""
+"Bir zaman diliminin, müşterinin sepetine eklendikten sonra ne kadar süreyle "
+"rezerve edilmiş olarak kaldığı."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:849
+msgid "Order Created, Reservation Duration Added"
+msgstr "Sipariş Oluşturuldu, Rezervasyon Süresi Eklendi"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:850
+msgid ""
+"Extra time added to the reservation once an order is created at checkout but"
+" not yet paid, to allow time to complete payment."
+msgstr ""
+"Sipariş oluşturulduktan ancak henüz ödeme yapılmadıktan sonra, ödemenin "
+"tamamlanması için rezervasyona ek süre eklenir."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:859
+msgid "Delete Reservation, WC Statuses"
+msgstr "Rezervasyonu Sil, WC Durumları"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:860
+msgid ""
+"Which order statuses cause the reservation to be deleted once its "
+"reservation time has passed."
+msgstr ""
+"Rezervasyon süresi dolduktan sonra rezervasyonun silinmesine neden olan "
+"sipariş durumları nelerdir?"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:872
+msgid "Delete Orderline, WC Statuses"
+msgstr "Sipariş satırını ve WC durumlarını silin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:873
+msgid ""
+"Which order statuses cause the timeslot ticket to be removed from the order "
+"once its reservation time has passed."
+msgstr ""
+"Rezervasyon süresi geçtikten sonra hangi sipariş durumları zaman dilimi "
+"biletinin siparişten kaldırılmasına neden olur?"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:900
+msgid "Recurring"
+msgstr "Tekrarlayan"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:906
+msgid "Enable Recurring Timeslot Tickets"
+msgstr "Tekrarlayan Zaman Dilimi Biletlerini Etkinleştir"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:907
+msgid ""
+"Enabling this lets you define a weekly recurring pattern instead of adding "
+"individual timeslots one by one - future timeslots are then generated "
+"automatically from that pattern."
+msgstr ""
+"Bu özelliği etkinleştirerek, tek tek zaman dilimleri eklemek yerine haftalık"
+" olarak tekrarlanan bir düzen tanımlayabilirsiniz; gelecekteki zaman "
+"dilimleri daha sonra bu düzenden otomatik olarak oluşturulur."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:914
+msgid "Recurring Future"
+msgstr "Tekrarlayan Gelecek"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:916
+msgid ""
+"How many weeks ahead of today timeslots should automatically be generated "
+"for."
+msgstr ""
+"Bugünden itibaren kaç hafta sonrasına ait zaman dilimlerinin otomatik olarak"
+" oluşturulması gerekiyor?"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:940
+msgid "Timeslots"
+msgstr "Zaman dilimleri"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:942
+msgid "Add Timeslot"
+msgstr "Zaman dilimi ekle"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:943
+msgid "Add Recurring Timeslot"
+msgstr "Tekrarlayan Zaman Dilimi Ekle"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:955
+msgid "Upcoming"
+msgstr "Yakında"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1088
+msgid "No timeslots yet"
+msgstr "Henüz zaman dilimi yok."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1093
+msgid "Add a recurring timeslot to generate a weekly pattern of timeslots."
+msgstr ""
+"Haftalık bir zaman dilimi düzeni oluşturmak için tekrarlayan bir zaman "
+"dilimi ekleyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1097
+msgid ""
+"Add a timeslot, or turn on \"Enable Recurring Timeslot Tickets\" above to "
+"generate a weekly pattern instead."
+msgstr ""
+"Haftalık bir düzen oluşturmak için bir zaman dilimi ekleyin veya yukarıdaki "
+"\"Tekrarlayan Zaman Dilimi Biletlerini Etkinleştir\" seçeneğini açın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1133
+msgid "Choose a valid start and end week in ascending order."
+msgstr "Artan sırada geçerli bir başlangıç ve bitiş haftası seçin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1135
+msgid "Choose a weekday from Monday to Sunday."
+msgstr "Pazartesiden Pazara kadar olan günlerden birini seçin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1139
+msgid "The slot end time must be later than its start time."
+msgstr "Zaman diliminin bitiş saati, başlangıç saatinden daha geç olmalıdır."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1154
+msgid "Enter a positive slot quantity."
+msgstr "Pozitif bir yuva sayısı girin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1160
+msgid "The slot needs valid dates and an end later than its start."
+msgstr ""
+"Bu zaman diliminin geçerli tarihleri olmalı ve başlangıç saatinden daha geç "
+"bir saatte bitmelidir."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1182
+msgid "Timeslot setting could not be saved. Retry."
+msgstr "Zaman dilimi ayarı kaydedilemedi. Tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1205
+msgid "Timeslots must be submitted as rows."
+msgstr "Zaman dilimleri satır halinde gönderilmelidir."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1224
+msgid "A timeslot that does not belong to this product was not saved."
+msgstr "Bu ürüne ait olmayan bir zaman dilimi kaydedilmedi."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1308
+msgid "Recurring timeslot could not be saved. Retry."
+msgstr "Tekrarlanan zaman dilimi kaydedilemedi. Tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1315
+msgid "A new timeslot must start in the future."
+msgstr "Gelecekte yeni bir zaman diliminin başlaması gerekiyor."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1345
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1375
+msgid "Timeslot could not be saved. Retry."
+msgstr "Zaman dilimi kaydedilemedi. Tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1387
+msgid "Enter a positive before check-in duration."
+msgstr "Giriş yapmadan önce olumlu bir süre girin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1388
+msgid "Enter a positive cooldown duration."
+msgstr "Pozitif bir bekleme süresi girin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1389
+msgid "Enter a positive whole number of max uses."
+msgstr "Maksimum kullanım sayısını pozitif bir tam sayı olarak girin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1484
+msgid "Timeslot Ticket Product"
+msgstr "Zaman Dilimi Bilet Ürünü"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1521
+msgid ""
+"There are no upcoming timeslots for this product right now. Please check "
+"back later."
+msgstr ""
+"Şu anda bu ürün için uygun zaman dilimi bulunmamaktadır. Lütfen daha sonra "
+"tekrar kontrol edin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1583
+msgid "One fewer ticket"
+msgstr "Bir bilet daha az"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1584
+#, php-format
+msgid "%d ticket"
+msgstr "%d bilet"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1584
+#, php-format
+msgid "%d tickets"
+msgstr "%d bilet"
+
+#. translators: %d: number of tickets.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1585
+msgid "One more ticket"
+msgstr "Bir bilet daha"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1595
+msgid "Available Times"
+msgstr "Müsait Zamanlar"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1596
+msgid "No date selected"
+msgstr "Tarih seçilmedi."
+
+#. translators: 1: time the timeslot ends, e.g. 14:45. 2: how long it lasts,
+#. in minutes.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1684
+#, php-format
+msgid "until %1$s · %2$d min"
+msgstr "%1$s a kadar · %2$d dakika"
+
+#. translators: 1: date the timeslot ends. 2: time it ends, e.g. 14:45.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1689
+#, php-format
+msgid "until %1$s at %2$s"
+msgstr "%1$s a kadar %2$s de"
+
+#. translators: %d: number of places still available in this timeslot.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1716
+#, php-format
+msgid "%d spot left"
+msgid_plural "%d spots left"
+msgstr[0] "%d yer kaldı"
+msgstr[1] "%d yer kaldı"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1728
+msgid "Pick a date to see available times"
+msgstr "Müsait saatleri görmek için bir tarih seçin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1853
+msgid ""
+"The timeslot is being booked by another checkout right now, so no tickets "
+"were created for this line. Press Create on the order to try again."
+msgstr ""
+"Şu anda bu zaman dilimi başka bir kasa tarafından rezerve ediliyor, bu "
+"nedenle bu sıra için bilet oluşturulmadı. Tekrar denemek için siparişte "
+"\"Oluştur\" düğmesine basın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1886
+msgid "Timeslot product, seems to have no timeslots set"
+msgstr ""
+"Timeslot ürününde herhangi bir zaman dilimi belirlenmemiş gibi görünüyor."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1896
+msgid ""
+"This Timeslot product Requires a reservation ID to be created, but seems to "
+"have no reservation ID"
+msgstr ""
+"Bu Timeslot ürünü için bir rezervasyon kimliği oluşturulması gerekiyor, "
+"ancak rezervasyon kimliği mevcut görünmüyor."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1905
+msgid "Timeslot ID does not seem to be set"
+msgstr "Zaman dilimi kimliği ayarlanmamış gibi görünüyor."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1923
+msgid "Unable to find a matching timeslot"
+msgstr "Uygun bir zaman dilimi bulunamadı."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1945
+msgid ""
+"Seems like the maximum number of tickets already created for the following "
+"timeslot"
+msgstr ""
+"Görünüşe göre, aşağıdaki zaman dilimi için zaten maksimum sayıda bilet "
+"oluşturulmuş."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1956
+msgid "Timeslot Ticket max usage does not seem to be set"
+msgstr ""
+"Zaman dilimi biletinin maksimum kullanım sınırı belirlenmemiş gibi "
+"görünüyor."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1966
+msgid "is missing a valid before check-in duration value"
+msgstr "Geçerli bir giriş öncesi süre değeri eksik."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:1978
+msgid "is missing a valid cooldown duration value"
+msgstr "Geçerli bir bekleme süresi değeri eksik."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2036
+msgid "Timeslot ticket restoration failed; press Create to retry this line."
+msgstr ""
+"Zaman dilimi biletinin geri yüklenmesi başarısız oldu; bu satırı tekrar "
+"denemek için Oluştur'a basın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2050
+msgid ""
+"Timeslot ticket quantity update failed; press Create to retry this line."
+msgstr ""
+"Zaman dilimi bilet sayısı güncellemesi başarısız oldu; bu satırı yeniden "
+"denemek için Oluştur'a basın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2082
+msgid ""
+"Timeslot ticket creation was incomplete; press Create to retry this line."
+msgstr ""
+"Zaman dilimi bileti oluşturma işlemi tamamlanmadı; bu işlemi tekrar denemek "
+"için Oluştur'a basın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2096
+msgid "Timeslot ticket count is incomplete; press Create to retry this line."
+msgstr ""
+"Zaman dilimi bilet sayısı tamamlanmadı; bu satırı yeniden denemek için "
+"Oluştur'a basın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2102
+msgid "Timeslot ticket QR generation failed; press Create to retry this line."
+msgstr ""
+"Zaman dilimi bileti QR kodu oluşturma başarısız oldu; bu satırı yeniden "
+"denemek için Oluştur'a basın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2115
+msgid ""
+"Timeslot ticket metadata could not be saved; press Create to retry this "
+"line."
+msgstr ""
+"Zaman dilimi bileti meta verileri kaydedilemedi; bu satırı yeniden denemek "
+"için Oluştur'a basın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2129
+msgid ""
+"Timeslot reservation could not be closed; press Create to retry this line."
+msgstr ""
+"Zaman dilimi rezervasyonu kapatılamadı; bu satırı tekrar denemek için "
+"Oluştur'a basın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2134
+msgid "Timeslot Ticket for order line created"
+msgstr "Sipariş satırı için zaman dilimi bileti oluşturuldu."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2171
+msgid "Timeslot tickets could not be loaded for cancellation."
+msgstr "İptal için zaman dilimi biletleri yüklenemedi."
+
+#. translators: %s: ticket or pass id.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2185
+#, php-format
+msgid "Timeslot ticket %s could not be cancelled. Retry this line."
+msgstr ""
+"%s numaralı zaman dilimi bileti iptal edilemedi. Lütfen bu satırı tekrar "
+"deneyin."
+
+#. translators: %s: ticket or pass id.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2192
+#, php-format
+msgid "Timeslot ticket %s check-ins could not be cancelled. Retry."
+msgstr "Zaman dilimi bileti %s giriş işlemi iptal edilemedi. Tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2197
+msgid ""
+"Timeslot ticket cancelled but order-line metadata could not be saved. Retry."
+msgstr ""
+"Zaman dilimi bileti iptal edildi ancak sipariş satırı meta verileri "
+"kaydedilemedi. Tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2200
+msgid "Timeslot Ticket with ID"
+msgstr "Kimlikli Zaman Dilimi Bileti"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2217
+msgid "Timeslot reservation could not be released. Retry this line."
+msgstr ""
+"Rezervasyonunuz için zaman dilimi serbest bırakılamadı. Lütfen bu satırı "
+"tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2265
+msgid ""
+"The quantity of a timeslot booking cannot be changed in the cart. Remove it "
+"and book again instead."
+msgstr ""
+"Sepette zaman dilimi rezervasyonunun adedi değiştirilemez. Lütfen "
+"rezervasyonu iptal edip yeniden rezervasyon yapın."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2393
+msgid "the reserved timeslot"
+msgstr "ayrılan zaman dilimi"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2394
+msgid ""
+"The following product was removed because the reservation was no longer "
+"valid:"
+msgstr ""
+"Aşağıdaki ürün, rezervasyonun geçerliliğini yitirmesi nedeniyle listeden "
+"çıkarılmıştır:"
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2455
+#, php-format
+msgid ""
+"The timeslot booked for %s is no longer available. Remove it from the cart "
+"and pick another one."
+msgstr ""
+"%s için rezerve edilen zaman dilimi artık müsait değil. Sepetten çıkarın ve "
+"başka bir zaman dilimi seçin."
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2480
+#, php-format
+msgid ""
+"The timeslot booked for %s is being booked by someone else right now. Please"
+" try again in a moment."
+msgstr ""
+"%s için ayrılan zaman dilimi şu anda başka biri tarafından rezerve ediliyor."
+" Lütfen bir süre sonra tekrar deneyin."
+
+#. translators: %s: product name
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2486
+#, php-format
+msgid ""
+"The timeslot booked for %s no longer has enough free places. Remove it from "
+"the cart and pick another one."
+msgstr ""
+"%s için rezerve ettiğiniz zaman diliminde artık yeterli boş yer yok. "
+"Sepetten çıkarın ve başka bir zaman dilimi seçin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2547
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2614
+msgid "Please pick a timeslot before adding this to the cart."
+msgstr "Lütfen ürünü sepete eklemeden önce bir zaman dilimi seçin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2567
+msgid "That timeslot is no longer available. Please pick another one."
+msgstr ""
+"Bu zaman dilimi artık müsait değil. Lütfen başka bir zaman dilimi seçin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2587
+msgid "Unable to add because this timeslot has insufficient availability."
+msgstr ""
+"Bu zaman diliminde yeterli müsaitlik olmadığı için ekleme yapılamıyor."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2622
+msgid "That timeslot is no longer available."
+msgstr "O zaman dilimi artık müsait değil."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2651
+msgid "Unable to reserve this timeslot. Please try again."
+msgstr "Bu zaman dilimini rezerve edemedik. Lütfen tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2724
+msgid "Admin only - Timeslot ID"
+msgstr "Yalnızca yöneticiler için - Zaman Dilimi Kimliği"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2732
+msgid "Admin only - Reservation ID"
+msgstr "Yalnızca yöneticiler için - Rezervasyon Kimliği"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2757
+msgid "Reservation Time Left"
+msgstr "Kalan Rezervasyon Süresi"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2923
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2987
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3072
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3104
+msgid "Missing timeslot parameter"
+msgstr "Zaman dilimi parametresi eksik."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2936
+msgid "Timeslot is missing or already cancelled."
+msgstr "Zaman dilimi eksik veya zaten iptal edilmiş."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2942
+msgid "Timeslot tickets could not be loaded."
+msgstr "Zaman dilimi biletleri yüklenemedi."
+
+#. translators: %s: comma-separated ticket ids.
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2954
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3031
+#, php-format
+msgid ""
+"These connected tickets could not be cancelled: %s. Nothing else was "
+"changed; retry."
+msgstr ""
+"Bu bağlantılı biletler iptal edilemedi: %s . Başka hiçbir şey "
+"değiştirilmedi; tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2961
+msgid "Timeslot could not be cancelled. Refresh and retry."
+msgstr "Zaman dilimi iptal edilemedi. Sayfayı yenileyip tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:2963
+msgid "Timeslot and connected tickets cancelled"
+msgstr "Zaman dilimi ve bağlantılı biletler iptal edildi."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3000
+msgid "Recurring rule is missing or already cancelled."
+msgstr "Tekrarlayan kural eksik veya zaten iptal edilmiş."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3007
+msgid "Recurring slots could not be loaded."
+msgstr "Tekrarlayan zaman dilimleri yüklenemedi."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3018
+msgid "Connected tickets could not be loaded."
+msgstr "Bağlantılı biletler yüklenemedi."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3039
+msgid "Recurring slots could not be cancelled. Retry."
+msgstr "Tekrarlanan randevular iptal edilemedi. Tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3046
+msgid "Recurring rule could not be cancelled. Refresh and retry."
+msgstr "Tekrarlayan kural iptal edilemedi. Sayfayı yenileyip tekrar deneyin."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3048
+msgid "Recurring Timeslot and connected timeslot&tickets cancelled"
+msgstr ""
+"Tekrarlayan zaman dilimi ve bağlantılı zaman dilimi ve biletler iptal "
+"edildi."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3079
+msgid "Recurring timeslot children force created"
+msgstr "Tekrarlayan zaman dilimi çocukları zorla oluşturuldu"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3138
+msgid "Generated timeslots"
+msgstr "Oluşturulan zaman dilimleri"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3161
+msgid "No Timeslots Found"
+msgstr "Hiç zaman dilimi bulunamadı."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3162
+msgid "This recurring timeslot have no connected timeslots yet."
+msgstr ""
+"Bu tekrarlayan zaman diliminin henüz bağlantılı zaman dilimi "
+"bulunmamaktadır."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3163
+msgid ""
+"Timeslots are automaticly created/updated every hour, if the recurring "
+"timeslot have valid settings. You can wait for the next time timeslots are "
+"created/updated, or you can force timeslot creation by pressing the \"Force "
+"Create\" button next to the timeslot."
+msgstr ""
+"Zaman dilimleri, geçerli ayarlara sahip olmaları koşuluyla, her saat başı "
+"otomatik olarak oluşturulur/güncellenir. Zaman dilimlerinin bir sonraki "
+"oluşturulma/güncellenme zamanını bekleyebilir veya zaman diliminin yanındaki"
+" \"Zorla Oluştur\" düğmesine basarak zaman dilimi oluşturmayı "
+"zorlayabilirsiniz."
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3168
+msgid "+ Add Manual Timeslot"
+msgstr "+ Manuel Zaman Dilimi Ekle"
+
+#: inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php:3174
+msgid "timeslot children fetched"
+msgstr "zaman dilimindeki çocuklar alındı"
+
+#: tickets-passes-for-woocommerce.php:121
+msgid ""
+"Tickets & Passes for WooCommerce requires WooCommerce to be installed and "
+"active. It has been deactivated."
+msgstr ""
+"WooCommerce için Biletler ve Geçiş Kartları eklentisi, WooCommerce'in kurulu"
+" ve etkin olmasını gerektirir. Şu anda devre dışı bırakılmıştır."
+
+#: tickets-passes-for-woocommerce.php:148
+msgid ""
+"Tickets & Passes for WooCommerce requires WooCommerce to be installed and "
+"active."
+msgstr ""
+"Tickets & Passes for WooCommerce eklentisi, WooCommerce'in kurulu ve aktif "
+"olmasını gerektirir."
+
+#: tickets-passes-for-woocommerce.php:149
+#: tickets-passes-for-woocommerce.php:164
+msgid "Plugin activation error"
+msgstr "Eklenti etkinleştirme hatası"
+
+#: tickets-passes-for-woocommerce.php:163
+msgid ""
+"Tickets & Passes for WooCommerce could not create its database tables, so it"
+" has not been activated. Check the server error log and try again."
+msgstr ""
+"WooCommerce için Biletler ve Geçiş Kartları veritabanı tablolarını "
+"oluşturamadığı için etkinleştirilmedi. Sunucu hata günlüğünü kontrol edin ve"
+" tekrar deneyin."

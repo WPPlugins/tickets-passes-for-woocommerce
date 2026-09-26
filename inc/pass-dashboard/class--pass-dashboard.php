@@ -225,6 +225,8 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	private function derive_pass_status($oResult, $iNow)
 	{
 		if(!empty($oResult->deleted))               return array('cancelled', __('Cancelled', 'tickets-passes-for-woocommerce'));
+		// A guest pass has no window until its holder's first check-in opens one.
+		if(empty($oResult->valid_to))               return array('not_valid_yet', __('Not valid yet', 'tickets-passes-for-woocommerce'));
 		if(strtotime($oResult->valid_to) < $iNow)   return array('expired', __('Expired', 'tickets-passes-for-woocommerce'));
 		if(strtotime($oResult->valid_from) > $iNow) return array('not_valid_yet', __('Not valid yet', 'tickets-passes-for-woocommerce'));
 		return array('active', __('Active', 'tickets-passes-for-woocommerce'));

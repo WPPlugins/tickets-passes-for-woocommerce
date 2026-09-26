@@ -22,6 +22,7 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
 	protected $sStatsTable   = 'tpfw_tickets_stats';
 	protected $sMetaPrefix   = '_tpfw_ticket_';
 	protected $sProductClass = 'TPFW_Product_Ticket';
+	protected $sLineIDMetaPrefix = 'tpfw_ticket_id_';
 
 	/**
 	 * Registers every WordPress/WooCommerce hook this class owns.
@@ -37,13 +38,18 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
 
 		add_filter('woocommerce_get_item_data',                     array($this, 'tpfw_cart_display_ticket_meta_data'),                 10, 2);
 
-		add_action('woocommerce_order_status_completed',            array($this, 'order_completed'),   10, 1);
+		// Issued when the gateway confirms payment, and again (a no-op for lines already issued)
+		// when the order is marked completed - the latter is how an unpaid checkout is issued.
+		add_action('woocommerce_payment_complete',                  array($this, 'order_completed'),   10, 1);
+		add_action('woocommerce_order_status_completed',            array($this, 'order_completed'),   1, 1);
 
 		// Cancelled / refunded / failed must all revoke the ticket, otherwise a refunded
 		// customer keeps a scannable QR code. cancel_ticket() is idempotent.
 		add_action('woocommerce_order_status_cancelled',            array($this, 'order_cancelled'),   10, 1);
 		add_action('woocommerce_order_status_refunded',             array($this, 'order_cancelled'),   10, 1);
 		add_action('woocommerce_order_status_failed',               array($this, 'order_cancelled'),   10, 1);
+		// A partial refund of item quantity revokes that many tickets; an amount-only refund none.
+		add_action('woocommerce_order_refunded',                    array($this, 'order_refunded'),    10, 2);
 
 		// Product type registration and the admin product-data UI.
 		add_filter('product_type_selector',                         array($this, 'tpfw_add_ticket_tpfw_product_type'));
@@ -59,6 +65,8 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
 		add_filter('woocommerce_add_to_cart_validation',                 array($this, 'tpfw_ticket_add_to_cart_validation'),      10, 3);
 		add_filter('woocommerce_add_cart_item_data',                     array($this, 'tpfw_ticket_add_to_cart_action'),          10, 4);
 		add_action('woocommerce_checkout_create_order_line_item',        array($this, 'tpfw_add_ticket_meta_to_order_line'),      10, 4);
+		// Re-checked at checkout too, so a date or sales window that has passed since add-to-cart is not paid for.
+		add_action('woocommerce_check_cart_items',                       array($this, 'tpfw_revalidate_ticket_cart_items'));
 		add_action('woocommerce_product_data_panels',               array($this, 'tpfw_wc_ticket_settings_tab_content'));
 		add_action('woocommerce_product_data_panels',               array($this, 'tpfw_wc_ticket_qr_tab_content'));
 		add_action('woocommerce_process_product_meta_tpfw-ticket',       array($this, 'tpfw_wc_ticket_settings_tab_save'));
@@ -275,20 +283,81 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
             return false;
         }
 
-        // Both ends compared as date strings rather than timestamps, so the near end does not
-        // expire at midday and the far end stays inclusive of its own date.
-        $sMinDate = get_post_meta($product_id, '_tpfw_ticket_user_start_date_min', true);
-        $sMaxDate = get_post_meta($product_id, '_tpfw_ticket_user_start_date_max', true);
-        $sToday   = gmdate('Y-m-d', current_time('timestamp'));
-        if($sMinDate == '' || $sMinDate < $sToday) $sMinDate = $sToday;
-
-        if($sStartDate < $sMinDate || ($sMaxDate != '' && $sStartDate > $sMaxDate))
+        if(!$this->is_offered_start_date($product_id, $sStartDate))
         {
             wc_add_notice(__('Please pick a date within the dates offered for this ticket.', 'tickets-passes-for-woocommerce'), 'error');
             return false;
         }
 
         return $passed;
+    }
+
+
+    /**
+     * Whether a customer-picked start date is a real Y-m-d inside the range the product offers today.
+     *
+     * Untrusted: $sStartDate comes from the add-to-cart POST or the cart session built from it.
+     * is_valid_ymd() pins it to the exact Y-m-d form (and a string) before the lexical comparisons.
+     *
+     * @param int   $iProductID Product the date is for.
+     * @param mixed $sStartDate Candidate date.
+     * @return bool
+     */
+    private function is_offered_start_date($iProductID, $sStartDate)
+    {
+        if(!$this->oFunctions->is_valid_ymd($sStartDate)) return false;
+
+        // Both ends compared as date strings rather than timestamps, so the near end does not
+        // expire at midday and the far end stays inclusive of its own date.
+        $sMinDate = get_post_meta($iProductID, '_tpfw_ticket_user_start_date_min', true);
+        $sMaxDate = get_post_meta($iProductID, '_tpfw_ticket_user_start_date_max', true);
+        $sToday   = gmdate('Y-m-d', current_time('timestamp'));
+        if($sMinDate == '' || $sMinDate < $sToday) $sMinDate = $sToday;
+
+        return $sStartDate >= $sMinDate && ($sMaxDate == '' || $sStartDate <= $sMaxDate);
+    }
+
+
+    /**
+     * Blocks checkout for a ticket line whose sales window has closed, or whose customer-picked
+     * start date is no longer offered (typically: now in the past), since add-to-cart.
+     *
+     * Runs on woocommerce_check_cart_items, which both the classic and the Store API checkout fire
+     * before creating the order; an error notice stops the order.
+     *
+     * Untrusted: the cart session (product_id, tpfw_start_date) was built from customer input at
+     * add-to-cart. The product id only keys get_post_meta(); the date goes through
+     * is_offered_start_date(), which refuses anything but a real Y-m-d in range.
+     *
+     * @return void
+     */
+    public function tpfw_revalidate_ticket_cart_items()
+    {
+        if(is_null(WC()->cart)) return;
+        foreach(WC()->cart->get_cart() as $aCartItem)
+        {
+            $oProduct = $aCartItem['data'] ?? null;
+            if(!is_a($oProduct, 'TPFW_Product_Ticket')) continue;
+            $iProductID = (int)($aCartItem['product_id'] ?? 0);
+            // Shown the way WooCommerce's own cart notices show product names; both checkouts
+            // pass notices through their own HTML filter on output.
+            $sName      = $oProduct->get_name();
+
+            if(get_post_meta($iProductID, '_tpfw_ticket_sales_timespan_enable', true) == 'yes'
+                && !$this->oFunctions->is_within_sales_window(get_post_meta($iProductID, '_tpfw_ticket_sales_timespan_start', true), get_post_meta($iProductID, '_tpfw_ticket_sales_timespan_end', true)))
+            {
+                /* translators: %s: product name */
+                wc_add_notice(sprintf(__('%s is no longer on sale. Remove it from the cart to continue.', 'tickets-passes-for-woocommerce'), $sName), 'error');
+                continue;
+            }
+
+            // Same empty() test the order line uses, so every date that would reach create_ticket() is checked.
+            if(!empty($aCartItem['tpfw_start_date']) && !$this->is_offered_start_date($iProductID, $aCartItem['tpfw_start_date']))
+            {
+                /* translators: %s: product name */
+                wc_add_notice(sprintf(__('The start date picked for %s is no longer available. Remove it from the cart and pick another date.', 'tickets-passes-for-woocommerce'), $sName), 'error');
+            }
+        }
     }
 
 
@@ -307,11 +376,13 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
         if(!is_a($oProduct, 'TPFW_Product_Ticket')) return $cart_item_data;
 
         // A shop-set date is fixed at add-to-cart time so the order line keeps the date the
-        // customer was actually shown, even if the product is re-dated afterwards.
+        // customer was actually shown, even if the product is re-dated afterwards. Kept as Y-m-d:
+        // the order line parses it back for "Valid to", and strtotime() misreads d/m/Y and m/d/Y
+        // alike; it is formatted for display only (TPFW_Main::tpfw_order_item_display_meta_value()).
         if(get_post_meta($product_id, '_tpfw_ticket_predefined_start_date_enable', true) == 'yes')
         {
             $cart_item_data['tpfw_predefined_date'] = gmdate(
-                $this->oFunctions->get_datetime_format('date'),
+                'Y-m-d',
                 strtotime(get_post_meta($product_id, '_tpfw_ticket_predefined_start_date', true))
             );
         }
@@ -462,18 +533,22 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
         }
         if(!empty($oProduct) && $oProduct != null && is_a($oProduct, 'TPFW_Product_Ticket'))
         {               
-            $sDateTimeFormat    = $this->oFunctions->get_datetime_format('date');            
-            $sStartDate         = gmdate($sDateTimeFormat);            
+            $sDateTimeFormat    = $this->oFunctions->get_datetime_format('date');
+            // Site-local, like the current_time('mysql') the issued row is stamped with.
+            $iStart = current_time('timestamp');
             if(get_post_meta($cart_item_data['product_id'], '_tpfw_ticket_predefined_start_date_enable', true) == 'yes')
             {                
-                $sStartDate = gmdate($sDateTimeFormat, strtotime(get_post_meta($cart_item_data['product_id'], '_tpfw_ticket_predefined_start_date', true)));
+                $iParsed = strtotime(get_post_meta($cart_item_data['product_id'], '_tpfw_ticket_predefined_start_date', true));
+                if($iParsed !== false) $iStart = $iParsed;
             }
             // A date the customer picked wins over both defaults - it is the one they were shown.
             if(!empty($cart_item_data['tpfw_start_date']))
             {
-                $sStartDate = gmdate($sDateTimeFormat, strtotime($cart_item_data['tpfw_start_date']));
+                $iParsed = strtotime($cart_item_data['tpfw_start_date']);
+                if($iParsed !== false) $iStart = $iParsed;
             }
-            $sEndDate = gmdate($sDateTimeFormat, (strtotime($sStartDate)+(int)get_post_meta($cart_item_data['product_id'], '_tpfw_ticket_valid_duration', true)));
+            $sStartDate = gmdate($sDateTimeFormat, $iStart);
+            $sEndDate = gmdate($sDateTimeFormat, $iStart + (int)get_post_meta($cart_item_data['product_id'], '_tpfw_ticket_valid_duration', true));
 
             // Every case - shop-set date, customer-picked date or valid-from-purchase - is shown
             // as the same window, so the cart, checkout and order line all read alike.
@@ -592,6 +667,12 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
             $iTempQTY = 0;
             foreach($aExistsResult as $iExistingTicketKey => $oExistingTicketResult)
             {
+                // A row an admin cancelled from the dashboard is out of the pool entirely: not
+                // reinstated, and not re-deleted either (it is already deleted, and touching it
+                // would move its timestamps). Without this the most recently cancelled row is
+                // exactly the one -deleted sorts first, so pressing Create brought it back.
+                if(!empty($oExistingTicketResult->manual_cancelled_at)) continue;
+
                 // >= reinstated one row too many ($iTempQTY starts at 0), so a line that once had
                 // more tickets than it does now handed the customer quantity+1 working QR codes.
                 if($oOrderItem->get_quantity() > $iTempQTY)
@@ -612,11 +693,11 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
                 // straight into the SQL string with no prepare() at all.
                 $sNanoIDPlaceholders = implode(', ', array_fill(0, count($aTempTicketReset), '%s'));
                 // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholder list is generated to match the array length.
-                $wpdb->query($wpdb->prepare(
+                if($wpdb->query($wpdb->prepare(
                 	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments only; every value goes through prepare().
                 	'UPDATE %i SET deleted = NULL, updated = %s WHERE nano_id IN ('.$sNanoIDPlaceholders.')',
                 	array_merge(array($sTicketTableName, $sCurrentDatetime), $aTempTicketReset)
-                ));
+                )) === false) return array('sMessage' => __('Ticket restoration failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
             }
 
             if(!empty($aTempTicketDelete))
@@ -626,11 +707,11 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
                 // straight into the SQL string with no prepare() at all.
                 $sNanoIDPlaceholders = implode(', ', array_fill(0, count($aTempTicketDelete), '%s'));
                 // phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- placeholder list is generated to match the array length.
-                $wpdb->query($wpdb->prepare(
+                if($wpdb->query($wpdb->prepare(
                 	// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- query text is assembled from literal fragments only; every value goes through prepare().
                 	'UPDATE %i SET deleted = %s, updated = %s WHERE nano_id IN ('.$sNanoIDPlaceholders.')',
                 	array_merge(array($sTicketTableName, $sCurrentDatetime, $sCurrentDatetime), $aTempTicketDelete)
-                ));
+                )) === false) return array('sMessage' => __('Ticket quantity update failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
             }
         }
         if(((int)$oOrderItem->get_quantity()-(int)count($aTempTicketReset)) > 0)
@@ -671,37 +752,43 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
                     )            
                 );        
                 // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oCreateTicketPrepared is the return value of $wpdb->prepare() above.
-                $wpdb->query($oCreateTicketPrepared);
-                $aTempGeneratedIDs[] = $sGeneratedNanoID;                          
-            }
-        }
-        
-        if(!empty($oOrderItem->get_meta_data()))
-        {
-            foreach($oOrderItem->get_meta_data() as $iMetaKey => $aMetaData)
-            {
-                if(str_contains($aMetaData->key, 'tpfw_ticket_id_')) 
-                {								
-                    $oOrderItem->delete_meta_data($aMetaData->key);
+                if($wpdb->query($oCreateTicketPrepared) === false)
+                {
+                    // A row that was never written must not get a nano id on the line or a QR code.
+                    return array('sMessage' => __('Ticket creation was incomplete; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
                 }
+                $aTempGeneratedIDs[] = $sGeneratedNanoID;
             }
-            $oOrderItem->save();
         }
         
-        if(!empty($aTempGeneratedIDs))
+        $aExpectedIDs = array_values(array_unique(array_merge($aTempTicketReset, $aTempGeneratedIDs)));
+        $aLiveIDs = $wpdb->get_col($wpdb->prepare(
+            'SELECT nano_id FROM %i WHERE product_id = %d AND order_id = %d AND order_line_id = %d AND deleted IS NULL;',
+            $wpdb->prefix . 'tpfw_tickets', $oOrderItem->get_product_id(), $iOrderID, $oOrderItem->get_id()
+        ));
+        if(!is_array($aLiveIDs) || count($aLiveIDs) !== (int)$oOrderItem->get_quantity()
+            || count($aExpectedIDs) !== count($aLiveIDs) || array_diff($aExpectedIDs, $aLiveIDs))
         {
-            $aTempTicketReset = array_merge($aTempGeneratedIDs, $aTempTicketReset);
+            return array('sMessage' => __('Ticket count is incomplete; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
         }
-
-        if(!empty($aTempTicketReset))
-        {            
-            foreach(array_unique($aTempTicketReset) as $iTempTicketKey => $sTicketNanoID)
+        foreach($aExpectedIDs as $sTicketNanoID)
+        {
+            if(!$this->oFunctions->write_scanner_qr($oOrderItem->get_product_id(), 'ticket', $sTicketNanoID))
             {
-                $oOrderItem->add_meta_data('tpfw_ticket_id_'.((int)$iTempTicketKey+1), $sTicketNanoID);
-                $iProductID = $oOrderItem->get_product_id();
-                $this->oFunctions->write_scanner_qr($iProductID, 'ticket', $sTicketNanoID);
+                return array('sMessage' => __('Ticket QR generation failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
             }
-            $oOrderItem->save();
+        }
+        foreach($oOrderItem->get_meta_data() as $oMeta)
+        {
+            if(str_starts_with($oMeta->key, 'tpfw_ticket_id_')) $oOrderItem->delete_meta_data($oMeta->key);
+        }
+        foreach($aExpectedIDs as $iKey => $sTicketNanoID)
+        {
+            $oOrderItem->add_meta_data('tpfw_ticket_id_'.($iKey+1), $sTicketNanoID);
+        }
+        if($oOrderItem->save() === false)
+        {
+            return array('sMessage' => __('Ticket metadata could not be saved; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
         }
         
         return array(
@@ -723,24 +810,30 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
 	public function cancel_ticket($iOrderID, $iCustomerID, $oOrderItem)
     {
         global $wpdb;
+        // No user_id in the predicate. A row belongs to an order line; the holder is an
+        // attribute of it, and the dashboard transfer rewrites that column. Matching on the
+        // purchaser meant a transferred ticket matched nothing here, so cancelling or
+        // refunding the order left it live and reported "already cancelled".
         $oExistsPrepared = $wpdb->prepare(
-            'SELECT * FROM %i WHERE product_id = %d AND order_id = %d AND order_line_id = %d AND user_id = %d AND deleted IS NULL;',
+            'SELECT * FROM %i WHERE product_id = %d AND order_id = %d AND order_line_id = %d AND deleted IS NULL;',
             array(
-				$wpdb->prefix . 'tpfw_tickets',                 
-                $oOrderItem->get_product_id(), 
-                $iOrderID, 
-                $oOrderItem->get_id(),
-                $iCustomerID                
-            )            
+				$wpdb->prefix . 'tpfw_tickets',
+                $oOrderItem->get_product_id(),
+                $iOrderID,
+                $oOrderItem->get_id()
+            )
         );
 
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oExistsPrepared is the return value of $wpdb->prepare() above.
         $oExistsResult = $wpdb->get_results($oExistsPrepared);
+        if($oExistsResult === false)
+            return array('sMessage' => __('Tickets could not be loaded for cancellation.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
         if(empty($oExistsResult))
         {
             return array(
                 'sMessage' => __('Ticket for this order line already seems to be cancelled', 'tickets-passes-for-woocommerce'),
-                'bStatus' => false,
+                'bStatus' => true,
+                'bNoop' => true,
             );
         }
 
@@ -754,28 +847,34 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
             
             $sUpdateTicketSQL 			= $wpdb->prepare('	UPDATE %i
                                                         SET deleted = %s, updated = %s
-                                                        WHERE nano_id = %s', $sTicketTableName, $sCurrentDatetime, $sCurrentDatetime, $oExistResult->nano_id);
+                                                        WHERE nano_id = %s AND deleted IS NULL', $sTicketTableName, $sCurrentDatetime, $sCurrentDatetime, $oExistResult->nano_id);
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateTicketSQL is the return value of $wpdb->prepare() above.
-            $wpdb->get_results($sUpdateTicketSQL);
+            if($wpdb->query($sUpdateTicketSQL) !== 1)
+                return array('sMessage' => sprintf(/* translators: %s: ticket or pass id. */ __('Ticket %s could not be cancelled. Retry this line.', 'tickets-passes-for-woocommerce'), $oExistResult->nano_id), 'bStatus' => false);
 
             $sTicketStatisticUpdateSQL 		= $wpdb->prepare('	UPDATE %i
                                                                 SET deleted = %s, updated = %s
                                                                 WHERE nano_id_fk = %s', $sTicketStatisticTableName, $sCurrentDatetime, $sCurrentDatetime, $oExistResult->nano_id);
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sTicketStatisticUpdateSQL is the return value of $wpdb->prepare() above.
-            $wpdb->get_results($sTicketStatisticUpdateSQL);
+            if($wpdb->query($sTicketStatisticUpdateSQL) === false)
+                return array('sMessage' => sprintf(/* translators: %s: ticket or pass id. */ __('Ticket %s check-ins could not be cancelled. Retry this line.', 'tickets-passes-for-woocommerce'), $oExistResult->nano_id), 'bStatus' => false);
 
             
             $this->oFunctions->delete_qr_code($oExistResult->nano_id);
             $oOrderItem->delete_meta_data('tpfw_ticket_id_'.$iQuantity);
-			$oOrderItem->save();
-			$oOrder->add_order_note(__('Ticket with ID', 'tickets-passes-for-woocommerce') . ': ' .$oExistResult->nano_id . ' ' . __('cancelled', 'tickets-passes-for-woocommerce'));
-			$oOrder->save();	
+			if($oOrderItem->save() === false)
+				return array('sMessage' => __('Ticket cancelled but order-line metadata could not be saved. Retry.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+			if($oOrder)
+			{
+				$oOrder->add_order_note(__('Ticket with ID', 'tickets-passes-for-woocommerce') . ': ' .$oExistResult->nano_id . ' ' . __('cancelled', 'tickets-passes-for-woocommerce'));
+				$oOrder->save();
+			}
             $iQuantity++;		            			
         }
 
         return array(
             'sMessage' => __('All related tickets have been cancelled', 'tickets-passes-for-woocommerce'),
-            'bStatus' => false,
+            'bStatus' => true,
         );
     }
 

@@ -14,14 +14,13 @@ class TPFW_Analytics_Dashboard
 	/**
 	 * Where a check-in of each product type is recorded.
 	 *
-	 * @var array<string,array{sStatsTable:string,sRowTable:string,bHasGuestPasses:bool}> Product
-	 *      class name => table names without the site's prefix, and whether that table also holds
-	 *      guest passes that must be kept out of per-product counts.
+	 * @var array<string,array{sStatsTable:string,sRowTable:string}> Product class name => table
+	 *      names without the site's prefix.
 	 */
 	const CHECKIN_SOURCES = array(
-		'TPFW_Product_Ticket'          => array('sStatsTable' => 'tpfw_tickets_stats',          'sRowTable' => 'tpfw_tickets',          'bHasGuestPasses' => false),
-		'TPFW_Product_Timeslot_Ticket' => array('sStatsTable' => 'tpfw_timeslot_tickets_stats', 'sRowTable' => 'tpfw_timeslot_tickets', 'bHasGuestPasses' => false),
-		'TPFW_Product_Pass'            => array('sStatsTable' => 'tpfw_pass_stats',             'sRowTable' => 'tpfw_pass',             'bHasGuestPasses' => true),
+		'TPFW_Product_Ticket'          => array('sStatsTable' => 'tpfw_tickets_stats',          'sRowTable' => 'tpfw_tickets'),
+		'TPFW_Product_Timeslot_Ticket' => array('sStatsTable' => 'tpfw_timeslot_tickets_stats', 'sRowTable' => 'tpfw_timeslot_tickets'),
+		'TPFW_Product_Pass'            => array('sStatsTable' => 'tpfw_pass_stats',             'sRowTable' => 'tpfw_pass'),
 	);
 
 	protected $sPrefix;
@@ -56,6 +55,59 @@ class TPFW_Analytics_Dashboard
 		add_action('wp_ajax_tpfw_ajax_fetch_daily_checkin_stats', array($this, 'ajax_fetch_daily_checkin_stats_callback'));
 
 		add_action('wp_ajax_tpfw_ajax_fetch_yearly_checkin_stats_csv', array($this, 'ajax_fetch_yearly_checkin_stats_csv_callback'));
+	}
+
+	/**
+	 * A real calendar date between 1970 and 2100 in exact Y-m-d form. strtotime() would roll
+	 * 2025-02-29 into March and read junk as 1970, and both used to chart as plausible data.
+	 *
+	 * @param mixed $mDate Posted value.
+	 * @return string|false The date, or false.
+	 */
+	private function analytics_date($mDate)
+	{
+		if(!is_string($mDate) || !preg_match('/^(19[7-9][0-9]|20[0-9]{2}|2100)-(0[1-9]|1[0-2])-([0-2][0-9]|3[01])$/', $mDate, $aMatch)) return false;
+		return checkdate((int)$aMatch[2], (int)$aMatch[3], (int)$aMatch[1]) ? $mDate : false;
+	}
+
+	/**
+	 * Both ends valid per analytics_date(), and the start not after the end.
+	 *
+	 * @param mixed $sStartDate Posted start, Y-m-d.
+	 * @param mixed $sEndDate   Posted end, Y-m-d, inclusive.
+	 * @return bool
+	 */
+	private function analytics_date_range($sStartDate, $sEndDate)
+	{
+		return $this->analytics_date($sStartDate) !== false
+			&& $this->analytics_date($sEndDate) !== false
+			&& $sStartDate <= $sEndDate;
+	}
+
+	/**
+	 * The posted product filter as distinct positive ids of ticket, timeslot or pass products,
+	 * at most 100 - validated once so every chart and export queries the same set.
+	 *
+	 * @param mixed $mIDs Posted aProductID.
+	 * @return int[]|false False when any entry is malformed or not a check-in product.
+	 */
+	private function analytics_product_ids($mIDs)
+	{
+		if(!is_array($mIDs) || !$mIDs || count($mIDs) > 100) return false;
+		$aIDs = array();
+		foreach($mIDs as $mID)
+		{
+			if(!is_scalar($mID) || !preg_match('/^[1-9][0-9]*$/', (string)$mID)) return false;
+			$iID = (int)$mID;
+			if($iID < 1 || (string)$iID !== (string)$mID) return false;
+			$aIDs[$iID] = $iID;
+		}
+		foreach($aIDs as $iID)
+		{
+			$oProduct = wc_get_product($iID);
+			if(!$oProduct || !isset(self::CHECKIN_SOURCES[get_class($oProduct)])) return false;
+		}
+		return array_values($aIDs);
 	}
 		
 		
@@ -155,81 +207,79 @@ class TPFW_Analytics_Dashboard
 	 * One row per check-in, not per ticket: the point of the export is attendance, so a pass
 	 * used twelve times is twelve lines. Requires the admin nonce and manage_woocommerce.
 	 *
+	 * The browser submits a form straight to this and receives the file, so a refusal is a plain
+	 * wp_die() message in that tab rather than JSON nobody's script is there to read.
+	 *
 	 * @return void
 	 */
 	public function ajax_fetch_yearly_checkin_stats_csv_callback()
 	{
-		$response = array();
 		check_ajax_referer('tpfw_ajax_fetch_yearly_checkin_stats_csv', 'security');
 		if(!$this->oFunctions->user_can_manage())
 		{
-			$response['sMessage'] = __('Current user does not have admin privileges', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
+			wp_die(esc_html__('Current user does not have admin privileges', 'tickets-passes-for-woocommerce'), '', array('response' => 403));
 		}
 
 		if(!isset($_POST['sStartDate']) || empty($_POST['sStartDate']) || sanitize_text_field(wp_unslash($_POST['sStartDate'] ?? '')) == "")
 		{
-			$response['sMessage'] = __('The start date seems not to be set', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
+			wp_die(esc_html__('The start date seems not to be set', 'tickets-passes-for-woocommerce'), '', array('response' => 400));
 		}
 
 		if(!isset($_POST['sEndDate']) || empty($_POST['sEndDate']) || sanitize_text_field(wp_unslash($_POST['sEndDate'] ?? '')) == "")
 		{
-			$response['sMessage'] = __('The start date seems not to be set', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
+			wp_die(esc_html__('The end date seems not to be set', 'tickets-passes-for-woocommerce'), '', array('response' => 400));
 		}
 
 		if(!isset($_POST['aProductID']) ||empty($_POST['aProductID']) || map_deep(wp_unslash($_POST['aProductID'] ?? array()), 'sanitize_text_field') == "" || !is_array(map_deep(wp_unslash($_POST['aProductID'] ?? array()), 'sanitize_text_field')))
 		{
-			$response['sMessage'] = __('The product id seems not to be set, or not an array', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
+			wp_die(esc_html__('The product id seems not to be set, or not an array', 'tickets-passes-for-woocommerce'), '', array('response' => 400));
 		}
 		
 		$sStartDate = sanitize_text_field(wp_unslash($_POST['sStartDate'] ?? ''));
 		$sEndDate   = sanitize_text_field(wp_unslash($_POST['sEndDate'] ?? ''));
-		$aProductID = map_deep(wp_unslash($_POST['aProductID'] ?? array()), 'sanitize_text_field');				
-		$aData 		= array();
-				
-		foreach($aProductID as $iProductKey => $iProductID)
+		$aProductID = $this->analytics_product_ids(wp_unslash($_POST['aProductID'] ?? array()));
+		if(!$this->analytics_date_range($sStartDate, $sEndDate) || $aProductID === false)
+			wp_die(esc_html__('Choose a valid date range and ticket or pass products.', 'tickets-passes-for-woocommerce'), '', array('response' => 400));
+		$aSources = array();
+		foreach($aProductID as $iProductID)
 		{
-			$iProductID = sanitize_text_field($iProductID);
 			$oProduct   = wc_get_product($iProductID);
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
-			$sProductType     = get_class($oProduct);
-			$aCheckingResults = $this->get_checkin_rows($sProductType, $sStartDate, $sEndDate, array($iProductID), null);
-			if(!empty($aCheckingResults))
+			$aSources[] = array(get_class($oProduct), (int)$iProductID, $oProduct->get_name());
+		}
+		$bHasRows = false;
+		foreach($aSources as $aSource)
+		{
+			if($this->get_checkin_rows($aSource[0], $sStartDate, $sEndDate, array($aSource[1]), null, 1, 0)) { $bHasRows = true; break; }
+		}
+		if(!$bHasRows) wp_die(esc_html__('There are no check-ins in the selected range to export', 'tickets-passes-for-woocommerce'), '', array('response' => 400));
+		nocache_headers();
+		header('Content-Type: text/csv; charset=utf-8');
+		$sFilename = sanitize_file_name(wp_unslash($_POST['sFilename'] ?? 'checkins.csv'));
+		if(!preg_match('/\.csv$/i', $sFilename)) $sFilename = 'checkins.csv';
+		header('Content-Disposition: attachment; filename="' . $sFilename . '"');
+		while(ob_get_level() > 0) ob_end_clean();
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- direct output stream for a download.
+		$fh = fopen('php://output', 'w');
+		fputcsv($fh, array(__('Customer ID', 'tickets-passes-for-woocommerce'), __('Customer Email', 'tickets-passes-for-woocommerce'), __('Customer Name', 'tickets-passes-for-woocommerce'), __('Product ID', 'tickets-passes-for-woocommerce'), __('Product Name', 'tickets-passes-for-woocommerce'), __('Checkin Date', 'tickets-passes-for-woocommerce')), ',', '"', '');
+		foreach($aSources as $aSource)
+		{
+			for($iOffset = 0; ; $iOffset += 100)
 			{
-				// One query for every holder in the export rather than one per row.
-				cache_users(array_unique(array_column($aCheckingResults, 'user_id')));
-
-				foreach($aCheckingResults as $iResultKey => $oCheckinResult)
+				$aRows = $this->get_checkin_rows($aSource[0], $sStartDate, $sEndDate, array($aSource[1]), null, 100, $iOffset);
+				if(!$aRows) break;
+				cache_users(array_unique(array_column($aRows, 'user_id')));
+				foreach($aRows as $oRow)
 				{
-					// A deleted user still has check-ins in the stats table, and dereferencing
-					// the false get_user_by() returns took the whole export down with a fatal -
-					// the row is history and belongs in the file either way.
-					$oUser = get_user_by('ID', $oCheckinResult->user_id);
-					$aTemp = array(
-						__('Customer ID', 'tickets-passes-for-woocommerce') => $oCheckinResult->user_id,
-						__('Customer Email', 'tickets-passes-for-woocommerce') => $oUser ? $oUser->user_email : '',
-						__('Customer Name', 'tickets-passes-for-woocommerce') => $oUser ? $oUser->first_name . ' ' . $oUser->last_name : '',
-						__('Product ID', 'tickets-passes-for-woocommerce') => $oCheckinResult->product_id,
-						__('Product Name', 'tickets-passes-for-woocommerce') => $oProduct->get_name(),
-						__('Checkin Date', 'tickets-passes-for-woocommerce') => gmdate($this->oFunctions->get_datetime_format('date'), strtotime($oCheckinResult->created)),
-					);
-					$aData[] = $aTemp;					
+					$oUser = get_user_by('ID', $oRow->user_id);
+					$this->oFunctions->write_csv_row($fh, array($oRow->user_id, $oUser ? $oUser->user_email : '', $oUser ? $oUser->first_name . ' ' . $oUser->last_name : '', $oRow->product_id, $aSource[2], gmdate($this->oFunctions->get_datetime_format('date'), strtotime($oRow->created))));
 				}
+				if(count($aRows) < 100) break;
 			}
 		}
-
-		if(empty($aData))
-		{
-			$response['sMessage'] = __('There are no check-ins in the selected range to export', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}
-
-		$response['sMessage']              = __('Successfully fetched all available data, and transformed to a CSV file', 'tickets-passes-for-woocommerce');
-		$response['sCSV']                  = $this->oFunctions->str_putcsv($aData);
-		wp_send_json_success($response);
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the php://output download stream opened above; WP_Filesystem has no stream API.
+		fclose($fh);
+		exit;
 	}
 	/**
 	 * Returns one day's check-ins per product, bucketed into 24 hourly counts.
@@ -275,10 +325,13 @@ class TPFW_Analytics_Dashboard
 		}
 		
 		$sDateYear  = sanitize_text_field(wp_unslash($_POST['sDateYear'] ?? ''));
-		$sDateMonth = str_pad(sanitize_text_field(wp_unslash($_POST['sDateMonth'] ?? '')), 2, '0', STR_PAD_LEFT);
-		$sDateDay   = str_pad(sanitize_text_field(wp_unslash($_POST['sDateDay'] ?? '')), 2, '0', STR_PAD_LEFT);
-		$sStartDate = $sDateYear . '-' . $sDateMonth . '-' . $sDateDay.' 00:00:00';		
-		$aProductID = map_deep(wp_unslash($_POST['aProductID'] ?? array()), 'sanitize_text_field');
+		$sRawMonth = sanitize_text_field(wp_unslash($_POST['sDateMonth'] ?? ''));
+		$sRawDay = sanitize_text_field(wp_unslash($_POST['sDateDay'] ?? ''));
+		$sStartDate = preg_match('/^[0-9]{4}$/', $sDateYear) && preg_match('/^[0-9]{1,2}$/', $sRawMonth) && preg_match('/^[0-9]{1,2}$/', $sRawDay)
+			? $sDateYear . '-' . str_pad($sRawMonth, 2, '0', STR_PAD_LEFT) . '-' . str_pad($sRawDay, 2, '0', STR_PAD_LEFT) : '';
+		$aProductID = $this->analytics_product_ids(wp_unslash($_POST['aProductID'] ?? array()));
+		if(!$this->analytics_date($sStartDate) || $aProductID === false)
+			wp_send_json_error(array('sMessage' => __('Choose a valid day and ticket or pass products.', 'tickets-passes-for-woocommerce')));
 		// Same per-product QR "Foreground Color" already picked on the product's own edit
 		// screen (each product type keeps its own meta key), so a series matches the color
 		// the shop manager chose for that exact product rather than a page-wide default.
@@ -291,7 +344,6 @@ class TPFW_Analytics_Dashboard
 		$aSeries = [];
 		foreach($aProductID as $iProductkey => $iProductID)
 		{
-			$iProductID = sanitize_text_field($iProductID);
 			$oProduct   = wc_get_product($iProductID);
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
 			$sProductType     = get_class($oProduct);
@@ -357,7 +409,9 @@ class TPFW_Analytics_Dashboard
 		
 		$sStartDate = sanitize_text_field(wp_unslash($_POST['sStartDate'] ?? ''));
 		$sEndDate   = sanitize_text_field(wp_unslash($_POST['sEndDate'] ?? ''));
-		$aProductID = map_deep(wp_unslash($_POST['aProductID'] ?? array()), 'sanitize_text_field');		
+		$aProductID = $this->analytics_product_ids(wp_unslash($_POST['aProductID'] ?? array()));
+		if(!$this->analytics_date_range($sStartDate, $sEndDate) || $aProductID === false)
+			wp_send_json_error(array('sMessage' => __('Choose a valid date range and ticket or pass products.', 'tickets-passes-for-woocommerce')));
 		$aData      = array([], [], [], [], [], [], [], [], [], [], [], []);
 
 		foreach($aData as $iDataKey => $oData)
@@ -379,7 +433,6 @@ class TPFW_Analytics_Dashboard
 		
 		foreach($aProductID as $iProductKey => $iProductID)
 		{
-			$iProductID = sanitize_text_field($iProductID);
 			$oProduct   = wc_get_product($iProductID);
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
 			$sProductType     = get_class($oProduct);
@@ -410,9 +463,11 @@ class TPFW_Analytics_Dashboard
 	 * Joins the stats table back to the row table so each check-in carries the product and user
 	 * it belongs to. Cancelled check-ins (deleted set) are excluded. The end date is widened by a
 	 * day because the caller passes a date, not an instant, and the whole of that day counts.
+	 * Guest-pass admissions are included: a guest row carries its parent pass's product_id and
+	 * user_id, so it counts against the product that was sold, and this counts check-ins, not sales.
 	 *
-	 * This was three near-identical methods, one per product type - the only things that ever
-	 * differed are the two table names and whether guest passes have to be kept out.
+	 * This was three near-identical methods, one per product type - the only thing that ever
+	 * differed is the two table names.
 	 *
 	 * @param string $sProductType Product class name; anything not in CHECKIN_SOURCES reads nothing.
 	 * @param string $sStartDate   Range start, anything strtotime() accepts.
@@ -421,7 +476,7 @@ class TPFW_Analytics_Dashboard
 	 * @param int    $iUserID      Restrict to one user, or null for all.
 	 * @return array Rows of product_id, user_id, nano_id, created, nano_id_fk.
 	 */
-	public function get_checkin_rows($sProductType, $sStartDate, $sEndDate, $aProductID = array(), $iUserID = NULL)
+	public function get_checkin_rows($sProductType, $sStartDate, $sEndDate, $aProductID = array(), $iUserID = NULL, $iLimit = 0, $iOffset = 0)
 	{
 		if(!isset(self::CHECKIN_SOURCES[$sProductType])) { return array(); }
 
@@ -451,10 +506,6 @@ class TPFW_Analytics_Dashboard
 			// had already matched.
 			$sSQL     .= ' AND `'.$sRowTable.'`.product_id IN ('.implode(', ', array_fill(0, count($aProductID), '%d')).')';
 			$aSQLData  = array_merge($aSQLData, array_values($aProductID));
-
-			// A guest pass is issued off a parent pass rather than sold, so counting it against
-			// the product would double-count the sale.
-			if($aSource['bHasGuestPasses']) { $sSQL .= ' AND `'.$sRowTable.'`.parent_nano_id_fk IS NULL'; }
 		}
 
 		// This used to be appended to a $sSQL/$aSQLData that existed nowhere in the method, so
@@ -463,6 +514,12 @@ class TPFW_Analytics_Dashboard
 		{
 			$sSQL      .= ' AND `'.$sRowTable.'`.user_id = %d';
 			$aSQLData[] = $iUserID;
+		}
+		if($iLimit > 0)
+		{
+			$sSQL .= ' ORDER BY `'.$sStatsTable.'`.created ASC, `'.$sStatsTable.'`.id ASC LIMIT %d OFFSET %d';
+			$aSQLData[] = $iLimit;
+			$aSQLData[] = max(0, $iOffset);
 		}
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- query text is assembled from literal fragments and table names built off $wpdb->prefix; the placeholders live inside $sSQL where the sniff cannot count them, and every value goes through prepare().

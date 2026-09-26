@@ -49,7 +49,13 @@ jQuery(document).ready(function()
 				}
 				else
 				{
-					alert(oResult.data.sMessage || tpfwParamsAdminSingle.translations.sActionFailed);
+					var aLines = ((oResult.data && oResult.data.failures) || []).map(function(oFailure)
+					{
+						return '#' + oFailure.line_id + ': ' + oFailure.message;
+					});
+					alert([(oResult.data && oResult.data.sMessage) || tpfwParamsAdminSingle.translations.sActionFailed].concat(aLines).join('\n'));
+					// Per-line failures mean the other lines were processed and noted - show that.
+					if(aLines.length) location.reload();
 				}
 			})
 			.fail(function()

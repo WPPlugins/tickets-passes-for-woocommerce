@@ -31,13 +31,13 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
         ),
         'gifted_pass_email_new_user' => array(
             'id_suffix'   => 'gifted-pass-new-user',
-            'label'       => __('Guest Pass Invite - New User', 'tickets-passes-for-woocommerce'),
+            'label'       => __('Gifted Pass Invite - New User', 'tickets-passes-for-woocommerce'),
             'description' => __('Sent to a guest pass recipient who doesn\'t have an account on this site yet, inviting them to create one.', 'tickets-passes-for-woocommerce'),
             'has_subject' => true,
         ),
         'gifted_pass_email_existing_user' => array(
             'id_suffix'   => 'gifted-pass-existing-user',
-            'label'       => __('Guest Pass Invite - Existing User', 'tickets-passes-for-woocommerce'),
+            'label'       => __('Gifted Pass Invite - Existing User', 'tickets-passes-for-woocommerce'),
             'description' => __('Sent to a guest pass recipient who already has an account on this site.', 'tickets-passes-for-woocommerce'),
             'has_subject' => true,
         ),

@@ -10,6 +10,14 @@ jQuery(document).ready(function()
     var oParams = window.tpfwParamsSettingsTab;
     if(!oParams) return;
 
+    // Server-rule snippets: click selects the whole line, so copying is click then Ctrl+C.
+    // Deliberately not a Copy button - navigator.clipboard is undefined over plain HTTP, which
+    // wp-admin often is, and a button that silently does nothing is worse than no button.
+    jQuery(document).on('click focus', '.tpfw-server-rule-snippet', function()
+    {
+        this.select();
+    });
+
     // The rows below the enable toggle only mean anything once the type is switched on.
     if(oParams.sEnableSelector && oParams.sExtraRowSelector)
     {

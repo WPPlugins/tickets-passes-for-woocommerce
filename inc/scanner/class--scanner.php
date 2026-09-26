@@ -40,7 +40,7 @@ class TPFW_Scanner
 		// Priority 99, not the default 10: the parent 'tpfw' menu has no callback of its own, so
 		// WordPress sends a click on it to whichever submenu was registered first. This class is
 		// constructed before the settings pages, so at the default priority the scanner became
-		// that first entry and clicking "Ticket & Passes" opened the camera instead of Settings.
+		// that first entry and clicking "Tickets & Passes" opened the camera instead of Settings.
 		add_action('admin_menu', array($this, 'add_scanner_menu_link'), 99);
 		$this->register_rewrite_rule();
 	}
@@ -102,6 +102,8 @@ class TPFW_Scanner
 	private function register_rewrite_rule()
 	{
 		add_rewrite_rule('^check-in/?$', 'index.php?tpfw_scanner=1', 'top');
+		// Alias: a phone keyboard or a typed URL drops the hyphen more often than not.
+		add_rewrite_rule('^checkin/?$',  'index.php?tpfw_scanner=1', 'top');
 	}
 
 
@@ -216,16 +218,28 @@ class TPFW_Scanner
 
 		// The scanner page always calls the endpoint on the site's *current* scheme and host.
 		// QR codes carry whatever get_rest_url() returned when the ticket was issued, so a
-		// site that later moved to https (or changed domain) still has old codes pointing at
-		// the old URL. scanner.js therefore only reads the nano id out of the scanned text and
-		// rebuilds the request from this base - which also keeps an https page from being
-		// blocked for fetching an http URL.
+		// site that later moved to https still has old codes pointing at the old URL. A domain
+		// change is not covered the same way: parse-checkin-url.js requires the scanned host to
+		// match this base exactly, so an old code survives a scheme change but not a moved domain.
+		// scanner.js therefore only reads the nano id out of the scanned text and rebuilds the
+		// request from this base - which also keeps an https page from being blocked for
+		// fetching an http URL.
 		$aConfig = array(
 			'sCheckinBase'          => $sCheckinBase,
 			'sHistoryBase'          => get_rest_url(null, 'tpfw/v1/scanner/history'),
 			'sNonce'                => wp_create_nonce('wp_rest'),
 			'sErrorColor'           => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : '#c0392b',
 			'sPlaceholderPhotoURL'  => TPFW_PLUGIN_URL . 'images/avatar-placeholder.webp',
+			// Sample results the page cycles through when there is no camera. Same statuses the
+			// real API answers with, in the colours configured for them, so the demo looks like
+			// the real thing - and the messages are translatable, which they were not in JS.
+			'aDummyResults' => array(
+				array('iStatus' => 200, 'sMessage' => __('Ticket valid and checked in', 'tickets-passes-for-woocommerce'),  'sHexColor' => !empty($aSettingsOptions['status_200']) ? $aSettingsOptions['status_200'] : '#2e7d32'),
+				array('iStatus' => 200, 'sMessage' => __('Pass successfully checked in', 'tickets-passes-for-woocommerce'), 'sHexColor' => !empty($aSettingsOptions['status_200']) ? $aSettingsOptions['status_200'] : '#2e7d32', 'sPhotoURL' => TPFW_PLUGIN_URL . 'images/avatar-placeholder.webp'),
+				array('iStatus' => 202, 'sMessage' => __('Already checked in', 'tickets-passes-for-woocommerce'),           'sHexColor' => !empty($aSettingsOptions['status_202']) ? $aSettingsOptions['status_202'] : '#b8860b'),
+				array('iStatus' => 401, 'sMessage' => __('Ticket not found', 'tickets-passes-for-woocommerce'),             'sHexColor' => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : '#c0392b'),
+				array('iStatus' => 202, 'sMessage' => __('Not valid for today', 'tickets-passes-for-woocommerce'),          'sHexColor' => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : '#c0392b'),
+			),
 			'aStrings'     => array(
 				'sStarting'       => __('Starting camera...', 'tickets-passes-for-woocommerce'),
 				'sReady'          => __('Point the camera at a QR code', 'tickets-passes-for-woocommerce'),
