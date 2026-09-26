@@ -1,16 +1,16 @@
 /**
- * Reset button on every colour row: the settings screens (.tpfw-color-field) and the QR
- * tabs on the product edit screen (.tpfw-color-control).
+ * Reset button on every colour row: the product-type settings tabs (.tpfw-colorpicker), the
+ * API tab (.tpfw-color-field) and the QR tabs on the product edit screen (.tpfw-color-control).
  *
  * Delegated and colour-key agnostic: the shipped default travels in data-tpfw-default from
  * the same PHP array the field's own fallback comes from, so this file never learns what
  * any product type's colours are. Both inputs in the row are written, since each screen's
  * own script only syncs them on a user change event.
  */
-jQuery(document).on('click', '.tpfw-color-reset', function()
+jQuery(document).on('click', '.tpfw-color-reset, .tpfw-colorpicker-reset', function()
 {
     var sDefault = jQuery(this).attr('data-tpfw-default');
-    var oRow     = jQuery(this).closest('.tpfw-color-field, .tpfw-color-control');
+    var oRow     = jQuery(this).closest('.tpfw-colorpicker, .tpfw-color-field, .tpfw-color-control');
     oRow.find('input[type="color"]').val(sDefault);
     // change on the hex field is what each screen's own script listens to, so firing it here
     // repaints the live preview card as well as the input.

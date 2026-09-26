@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: woocommerce
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -214,6 +214,10 @@ repositories.
 
 The three most recent releases are below. The full history is in `changelog.txt` in the plugin folder.
 
+= 1.2.3 =
+* The colour settings on the Ticket, Timeslot Ticket and Pass tabs now sit beside a live preview of the card the customer actually sees, so a colour can be judged in place instead of by saving and opening a product page. Each tab previews its own product, and the preview can be shown against a light or a dark theme.
+* Each colour row is now a swatch, a hex field and a strip of preset swatches from your theme's editor palette, with a "Use default color" link that is only live while the row differs from the colour it shipped with.
+
 = 1.2.2 =
 * Every row on the Tickets, Timeslot Tickets and Passes dashboards has a "Download" action, which gives you the holder's printable ticket or pass PDF - the same one they get from My Account. A customer who has lost their email can be helped without leaving the screen. It appears only on rows whose QR code was issued, and guest passes get their own.
 
@@ -225,18 +229,12 @@ The three most recent releases are below. The full history is in `changelog.txt`
 * Faster admin dashboards and timeslot product pages, and faster My Account tabs, with new database indexes.
 * Many fixes across emails, QR colours, the date pickers, My Account and the settings screens. The full list is in `changelog.txt`.
 
-= 1.2.0 =
-* The plugin now runs on PHP 8.0 and WordPress 6.5, down from PHP 8.1 and WordPress 6.8. Nothing was given up to reach them: the bundled QR code and PDF libraries moved to versions that still support PHP 8.0, and the codes they draw are identical to the ones before.
-* Security: QR codes, pass profile photos and ticket PDFs are no longer reachable at a public URL. They are stored in a folder with a random name and delivered through the plugin, which checks on every request that the caller either holds a signed link from their own email or is signed in as the person the ticket belongs to. Nothing to configure - no .htaccess editing, and it works the same on Apache, nginx and IIS.
-* Responses are marked private and per-visitor, so a page cache or CDN can never hand one customer's ticket to the next visitor. Images are still cached by the customer's own browser, so nothing gets slower.
-* Upgrading brings your existing files with it. Every QR code, guest pass, ticket PDF, preview and profile photo already issued is moved into the new protected folder during the update, so the links customers are already holding keep working.
-* Removed the "Profile Photo Upload Path" box from Pass settings. Photos are kept in the plugin's own protected folder along with everything else, so there is no longer a path to choose. A folder someone deliberately set before this update is still used.
-* Fixed the QR code preview going blank on the ticket, timeslot ticket, pass and guest pass product tabs. The image was being drawn correctly and then asked for at an address the plugin turned down, so the panel showed nothing.
-* Fixed a new pass profile photo, and a freshly saved QR preview, still showing the picture they replaced. Both are written to the same address as the old one, and the browser had been told to keep that address for a year without ever checking back. It checks now, and is told "unchanged" without downloading anything when nothing has.
-
 Older releases: see `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 1.2.3 =
+The colour settings on the Ticket, Timeslot Ticket and Pass tabs gain a live preview of the customer's card, preset swatches from your theme's palette, and a reset that shows at a glance which rows you have changed.
 
 = 1.2.2 =
 Every row on the Tickets, Timeslot Tickets and Passes dashboards gains a "Download" action that hands you the holder's printable ticket or pass PDF.

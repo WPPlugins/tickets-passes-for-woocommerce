@@ -281,6 +281,212 @@ abstract class TPFW_Type_Settings_Tab extends TPFW_Settings_Tab
 	}
 
 	/**
+	 * Row key => the front-end custom property that row feeds.
+	 *
+	 * The counterpart of TPFW_Functions::get_front_color_style(), which writes these same
+	 * properties onto the product page. The preview reads them off the row's data attribute, so
+	 * it paints whatever the front end paints; tests/test-color-preview-vars.php fails if the
+	 * two ever disagree, because a preview showing the wrong colour is worse than no preview.
+	 *
+	 * @var array
+	 */
+	protected static $aColorVars = array(
+		'accent'     => '--tpfw-accent',
+		'text'       => '--tpfw-ink',
+		'border'     => '--tpfw-border',
+		'background' => '--tpfw-bg',
+		'hint'       => '--tpfw-hint',
+		'dayname'    => '--tpfw-dayname',
+		'navtitle'   => '--tpfw-navtitle',
+	);
+
+	/**
+	 * Prints one form-table row per colour setting.
+	 *
+	 * The option keys, their shipped defaults and the row class names all come from
+	 * $aColorDefaults, which is the same array the save handler validates against - so a
+	 * template only says what each row is called and what it changes, and a default can no
+	 * longer drift between the field, its reset button and the save.
+	 *
+	 * @param array $aRows     Row key ('accent', 'dayname', ...) => array(label, help tip).
+	 * @param array $aOptions  The stored options, as handed to the template.
+	 * @param bool  $bEnabled  Whether the product type is switched on.
+	 * @return void
+	 */
+	protected function print_color_rows($aRows, $aOptions, $bEnabled)
+	{
+		$aSwatches   = $this->get_palette_swatches();
+		$sRowClasses = ltrim($this->sExtraRowSelector, '.') . ($bEnabled ? '' : ' hide');
+
+		foreach($this->aColorDefaults as $sOptionKey => $sDefault)
+		{
+			// 'sPassColorDayName' -> 'dayname', the same derivation get_script_params() uses.
+			$sRow = strtolower(substr($sOptionKey, strpos($sOptionKey, 'Color') + 5));
+			if(!isset($aRows[$sRow])) continue;
+
+			$sValue = (isset($aOptions[$sOptionKey]) && $aOptions[$sOptionKey] !== '') ? $aOptions[$sOptionKey] : $sDefault;
+			$sBase  = 'tpfw-' . $this->sTypeKey . '-color-' . $sRow;
+			?>
+			<tr class="<?php echo esc_attr($sRowClasses); ?>">
+				<th scope="row"><?php echo esc_html($aRows[$sRow][0]); ?> <?php echo wp_kses_post(wc_help_tip($aRows[$sRow][1])); ?></th>
+				<td>
+					<div class="tpfw-colorpicker" data-tpfw-var="<?php echo esc_attr(isset(self::$aColorVars[$sRow]) ? self::$aColorVars[$sRow] : ''); ?>">
+						<input type="color" class="<?php echo esc_attr($sBase); ?>-colorpicker colorpick-eyedropper-input-trigger tpfw-colorpicker-swatch" value="<?php echo esc_attr($sValue); ?>" aria-label="<?php /* translators: %s: name of the colour setting, e.g. "Accent Color". */ echo esc_attr(sprintf(__('Pick %s', 'tickets-passes-for-woocommerce'), $aRows[$sRow][0])); ?>">
+						<input type="text" class="<?php echo esc_attr($sBase); ?>-hexcolor tpfw-colorpicker-hex" value="<?php echo esc_attr($sValue); ?>" maxlength="7" placeholder="<?php echo esc_attr($sDefault); ?>" aria-label="<?php /* translators: %s: name of the colour setting, e.g. "Accent Color". */ echo esc_attr(sprintf(__('%s as a hex value', 'tickets-passes-for-woocommerce'), $aRows[$sRow][0])); ?>">
+						<button type="button" class="tpfw-colorpicker-reset" data-tpfw-default="<?php echo esc_attr($sDefault); ?>"><?php echo esc_html__('Use default color', 'tickets-passes-for-woocommerce'); ?></button>
+					</div>
+					<?php if(!empty($aSwatches)) : ?>
+					<div class="tpfw-colorpicker-palette">
+						<?php foreach($aSwatches as $aSwatch) : ?>
+						<button type="button" data-tpfw-color="<?php echo esc_attr($aSwatch['color']); ?>" style="background:<?php echo esc_attr($aSwatch['color']); ?>" title="<?php echo esc_attr($aSwatch['name'] . ' ' . $aSwatch['color']); ?>"><span class="screen-reader-text"><?php echo esc_html($aSwatch['name']); ?></span></button>
+						<?php endforeach; ?>
+					</div>
+					<?php endif; ?>
+				</td>
+			</tr>
+			<?php
+		}
+	}
+
+	/**
+	 * The preset swatches offered under each colour row.
+	 *
+	 * Taken from the editor palette rather than a list of our own: on a block theme these really
+	 * are the shop's colours, and on a classic theme they are core's stock set, which is still
+	 * what the shop sees everywhere else in wp-admin.
+	 *
+	 * @return array List of array('color' => '#rrggbb', 'name' => string).
+	 */
+	protected function get_palette_swatches()
+	{
+		$aPalette = function_exists('wp_get_global_settings') ? wp_get_global_settings(array('color', 'palette')) : array();
+		$aSource  = !empty($aPalette['theme']) ? $aPalette['theme'] : (!empty($aPalette['default']) ? $aPalette['default'] : array());
+
+		$aSwatches = array();
+		foreach((array) $aSource as $aEntry)
+		{
+			// Both controls in the row only speak six-digit hex, so a palette entry that is a
+			// gradient, an rgba() or a var() is dropped rather than offered and then rejected.
+			$sColor = isset($aEntry['color']) ? trim($aEntry['color']) : '';
+			if(!preg_match('/^#([0-9a-f]{3}|[0-9a-f]{6})$/i', $sColor)) continue;
+			if(strlen($sColor) === 4) $sColor = '#' . $sColor[1] . $sColor[1] . $sColor[2] . $sColor[2] . $sColor[3] . $sColor[3];
+			$aSwatches[] = array('color' => strtolower($sColor), 'name' => isset($aEntry['name']) ? $aEntry['name'] : $sColor);
+		}
+		return $aSwatches;
+	}
+
+	/**
+	 * Prints the live preview beside the colour rows.
+	 *
+	 * A stand-in for the product page rather than the page itself: the same custom properties,
+	 * the same parts in the same order, at a size that fits a settings sidebar. It is deliberately
+	 * not the real component - pulling the front-end stylesheets into wp-admin would leave the
+	 * preview at the mercy of whatever the admin sheet does to a div, which is a worse lie than a
+	 * simplified drawing.
+	 *
+	 * The light/dark switch changes only what the card is sitting on, since that is the one thing
+	 * about the customer's view these settings cannot control.
+	 *
+	 * Carries the same extra-row class as the colour rows, so it goes with them when the product
+	 * type is switched off - a preview of a card no customer can reach is just clutter.
+	 *
+	 * @param bool $bEnabled Whether the product type is switched on.
+	 * @return void
+	 */
+	protected function print_color_preview($bEnabled)
+	{
+		// 'sTicketColorAccent' -> 'sTicketColor', the prefix the front end themes itself from, so
+		// the preview starts on the stored colours without waiting for the script.
+		$aKeys   = array_keys($this->aColorDefaults);
+		$sPrefix = substr($aKeys[0], 0, strpos($aKeys[0], 'Color') + 5);
+		?>
+		<aside class="tpfw-preview <?php echo esc_attr(ltrim($this->sExtraRowSelector, '.') . ($bEnabled ? '' : ' hide')); ?>">
+			<div class="tpfw-preview-head">
+				<h3><?php echo esc_html__('Preview', 'tickets-passes-for-woocommerce'); ?></h3>
+				<div class="tpfw-preview-theme">
+					<button type="button" data-tpfw-theme="light" class="is-on"><?php echo esc_html__('Light theme', 'tickets-passes-for-woocommerce'); ?></button>
+					<button type="button" data-tpfw-theme="dark"><?php echo esc_html__('Dark theme', 'tickets-passes-for-woocommerce'); ?></button>
+				</div>
+			</div>
+
+			<div class="tpfw-preview-stage" data-theme="light" style="<?php echo esc_attr($this->oFunctions->get_front_color_style($sPrefix)); ?>">
+				<?php $this->print_preview_card(); ?>
+			</div>
+
+			<p class="tpfw-preview-note"><?php echo esc_html__('Everything around the card - the page background, the price and the Add to cart button - belongs to your theme, not to these settings.', 'tickets-passes-for-woocommerce'); ?></p>
+		</aside>
+		<?php
+	}
+
+	/**
+	 * The product-type-specific part of the preview.
+	 *
+	 * @return void
+	 */
+	protected function print_preview_card()
+	{
+		$aDayNames = array(
+			__('MO', 'tickets-passes-for-woocommerce'), __('TU', 'tickets-passes-for-woocommerce'),
+			__('WE', 'tickets-passes-for-woocommerce'), __('TH', 'tickets-passes-for-woocommerce'),
+			__('FR', 'tickets-passes-for-woocommerce'), __('SA', 'tickets-passes-for-woocommerce'),
+			__('SU', 'tickets-passes-for-woocommerce'),
+		);
+		?>
+		<?php if($this->sTypeKey === 'pass') : ?>
+			<div class="tpfw-pv-card">
+				<div class="tpfw-pv-head">
+					<div>
+						<span class="tpfw-pv-title"><?php echo esc_html__('Passes', 'tickets-passes-for-woocommerce'); ?></span>
+						<p class="tpfw-pv-hint"><?php echo esc_html__('Add a name for each person this pass covers.', 'tickets-passes-for-woocommerce'); ?></p>
+					</div>
+					<span class="tpfw-pv-pill">&minus; <?php echo esc_html__('2 people', 'tickets-passes-for-woocommerce'); ?> +</span>
+				</div>
+				<div class="tpfw-pv-person">
+					<span class="tpfw-pv-avatar is-named">1</span>
+					<span class="tpfw-pv-field is-filled"><?php echo esc_html__('Alex Rivera', 'tickets-passes-for-woocommerce'); ?></span>
+				</div>
+				<div class="tpfw-pv-person">
+					<span class="tpfw-pv-avatar">2</span>
+					<span class="tpfw-pv-field"><?php echo esc_html__('Firstname', 'tickets-passes-for-woocommerce'); ?></span>
+				</div>
+				<div class="tpfw-pv-foot"><?php echo esc_html__('1 of 2 named', 'tickets-passes-for-woocommerce'); ?></div>
+			</div>
+		<?php else : ?>
+			<?php if($this->sTypeKey === 'ticket') : ?>
+			<div class="tpfw-pv-card tpfw-pv-info">
+				<div class="tpfw-pv-inforow"><span><?php echo esc_html__('Valid from', 'tickets-passes-for-woocommerce'); ?></span><b><?php echo esc_html__('12-09-2026', 'tickets-passes-for-woocommerce'); ?></b></div>
+				<div class="tpfw-pv-inforow"><span><?php echo esc_html__('Maximum uses', 'tickets-passes-for-woocommerce'); ?></span><b>3</b></div>
+			</div>
+			<?php endif; ?>
+			<div class="tpfw-pv-card">
+				<div class="tpfw-pv-head">
+					<div>
+						<span class="tpfw-pv-title"><?php echo esc_html__('Select a Date', 'tickets-passes-for-woocommerce'); ?></span>
+						<p class="tpfw-pv-hint"><?php echo esc_html($this->sHintDefault); ?></p>
+					</div>
+					<span class="tpfw-pv-pill"><?php echo esc_html($this->sTypeKey === 'ticket' ? __('12 Sep', 'tickets-passes-for-woocommerce') : __('2 tickets', 'tickets-passes-for-woocommerce')); ?></span>
+				</div>
+				<div class="tpfw-pv-navtitle"><?php echo esc_html__('September, 2026', 'tickets-passes-for-woocommerce'); ?></div>
+				<div class="tpfw-pv-week">
+					<?php foreach($aDayNames as $sDayName) : ?>
+					<span class="tpfw-pv-dayname"><?php echo esc_html($sDayName); ?></span>
+					<?php endforeach; ?>
+					<?php foreach(array(7, 8, 9, 10, 11, 12, 13) as $iDay) : ?>
+					<span class="tpfw-pv-day<?php echo esc_attr($iDay === 12 ? ' is-chosen' : ($iDay > 12 ? ' is-gone' : '')); ?>"><?php echo esc_html($iDay); ?></span>
+					<?php endforeach; ?>
+				</div>
+				<?php if($this->sTypeKey === 'timeslot') : ?>
+				<div class="tpfw-pv-slot is-chosen"><span>10:00 &ndash; 11:00</span><b><?php echo esc_html__('8 left', 'tickets-passes-for-woocommerce'); ?></b></div>
+				<div class="tpfw-pv-slot"><span>11:00 &ndash; 12:00</span><b><?php echo esc_html__('2 left', 'tickets-passes-for-woocommerce'); ?></b></div>
+				<?php else : ?>
+				<div class="tpfw-pv-foot"><?php echo esc_html__('Valid from 12 September 2026', 'tickets-passes-for-woocommerce'); ?></div>
+				<?php endif; ?>
+			</div>
+		<?php endif; ?>
+		<?php
+	}
+
+	/**
 	 * Saves the toggle, the hint text and the colours, each validated by shape.
 	 *
 	 * @return void

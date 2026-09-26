@@ -2,6 +2,11 @@
 
 Full release history for Tickets & Passes for WooCommerce. The three most recent releases are also listed in readme.txt.
 
+= 1.2.3 =
+* The colour settings on the Ticket, Timeslot Ticket and Pass tabs now sit beside a live preview of the card the customer actually sees, so a colour can be judged in place instead of by saving and opening a product page. Each tab previews its own product: the details list and start date calendar for tickets, the calendar and time slot list for timeslot tickets, the person cards for passes.
+* The preview can be shown against a light or a dark theme. That is deliberately the only thing about it you can change, because the page behind the card belongs to your theme and not to these settings.
+* Each colour row is now a swatch, a hex field you can paste a brand colour into, and a strip of preset swatches taken from your theme's editor palette. The "Use default color" link beside a row is only live while that row differs from the colour it shipped with, so you can see at a glance what you have changed.
+
 = 1.2.2 =
 * New: every row on the Tickets, Timeslot Tickets and Passes dashboards has a "Download" action, which hands you the same printable PDF the holder gets from My Account - their ticket or pass with its QR code on it. A customer who cannot find their email can now be helped from the screen you are already looking at, without resending anything. Guest passes get their own, on the row under the pass they belong to.
 * The action only appears on rows whose QR code was actually issued, rather than being offered on every row and failing on the click. The PDF is drawn the first time it is asked for and kept, so a second download of the same ticket is immediate.
