@@ -128,24 +128,24 @@
   color: var(--tpfw-ink-soft);
   margin-bottom: 12px;
 }
-.ticket-container.tpfw-ticket-card .valid-dates {
+.ticket-container.tpfw-ticket-card .tpfw-valid-dates {
   display: flex;
   gap: 28px;
   margin: 0 0 14px;
 }
-.ticket-container.tpfw-ticket-card .valid-dates .valid-from, .ticket-container.tpfw-ticket-card .valid-dates .valid-to, .ticket-container.tpfw-ticket-card .valid-dates .uses-left {
+.ticket-container.tpfw-ticket-card .tpfw-valid-dates .valid-from, .ticket-container.tpfw-ticket-card .tpfw-valid-dates .valid-to, .ticket-container.tpfw-ticket-card .tpfw-valid-dates .uses-left {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.ticket-container.tpfw-ticket-card .valid-dates .valid-from dt, .ticket-container.tpfw-ticket-card .valid-dates .valid-to dt, .ticket-container.tpfw-ticket-card .valid-dates .uses-left dt {
+.ticket-container.tpfw-ticket-card .tpfw-valid-dates .valid-from dt, .ticket-container.tpfw-ticket-card .tpfw-valid-dates .valid-to dt, .ticket-container.tpfw-ticket-card .tpfw-valid-dates .uses-left dt {
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--tpfw-ink-soft);
 }
-.ticket-container.tpfw-ticket-card .valid-dates .valid-from dd, .ticket-container.tpfw-ticket-card .valid-dates .valid-to dd, .ticket-container.tpfw-ticket-card .valid-dates .uses-left dd {
+.ticket-container.tpfw-ticket-card .tpfw-valid-dates .valid-from dd, .ticket-container.tpfw-ticket-card .tpfw-valid-dates .valid-to dd, .ticket-container.tpfw-ticket-card .tpfw-valid-dates .uses-left dd {
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   color: var(--tpfw-ink);
@@ -234,7 +234,7 @@
     border-left: 0;
     border-top: 1.5px dashed var(--tpfw-line);
   }
-  .valid-dates {
+  .tpfw-valid-dates {
     gap: 20px !important;
   }
 }
@@ -258,7 +258,7 @@
     border-left: 0;
     border-top: 1.5px dashed var(--tpfw-line);
   }
-  .valid-dates {
+  .tpfw-valid-dates {
     gap: 20px !important;
   }
 }

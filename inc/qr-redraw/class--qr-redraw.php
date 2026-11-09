@@ -83,7 +83,7 @@ class TPFW_QR_Redraw
 	 * @param int    $iProductID
 	 * @param string $sType
 	 * @param int    $iAfterID Bookmark; 0 counts everything issued.
-	 * @return int
+	 * @return int|null The count; null when the read failed, so it is not taken for "none left".
 	 */
 	public static function count_remaining($iProductID, $sType, $iAfterID = 0)
 	{
@@ -92,20 +92,26 @@ class TPFW_QR_Redraw
 		$aSource = self::source($sType);
 		if($aSource === null) { return 0; }
 
-		// The table goes through %i; $sWhere is one of the two fixed strings in source() and has
-		// no way to carry anything from a request.
-		$sWhere = $aSource['where'] !== '' ? ' AND '.$aSource['where'] : '';
+		// One literal query per filter in source(), so no SQL text is assembled at run time; the
+		// table goes through %i and the ids through %d. An unknown filter queries nothing.
+		$sTable = $wpdb->prefix.$aSource['table'];
+		if($aSource['where'] === 'parent_nano_id_fk IS NULL')
+			$sSQL = $wpdb->prepare('SELECT COUNT(*) FROM %i WHERE product_id = %d AND id > %d AND deleted IS NULL AND parent_nano_id_fk IS NULL', $sTable, (int) $iProductID, (int) $iAfterID);
+		elseif($aSource['where'] === 'parent_nano_id_fk IS NOT NULL')
+			$sSQL = $wpdb->prepare('SELECT COUNT(*) FROM %i WHERE product_id = %d AND id > %d AND deleted IS NULL AND parent_nano_id_fk IS NOT NULL', $sTable, (int) $iProductID, (int) $iAfterID);
+		elseif($aSource['where'] === '')
+			$sSQL = $wpdb->prepare('SELECT COUNT(*) FROM %i WHERE product_id = %d AND id > %d AND deleted IS NULL', $sTable, (int) $iProductID, (int) $iAfterID);
+		else
+			return null;
 
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery -- $sWhere is one of two literals in source() and reaches this from nowhere else; every value is prepared and the table goes through %i. Read once per product screen, so there is nothing to cache.
-		$iRows = (int) $wpdb->get_var($wpdb->prepare(
-			'SELECT COUNT(*) FROM %i WHERE product_id = %d AND id > %d AND deleted IS NULL'.$sWhere,
-			$wpdb->prefix.$aSource['table'],
-			(int) $iProductID,
-			(int) $iAfterID
-		));
-		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery -- $sSQL is a prepare() result above. Read once per product screen, so there is nothing to cache.
+		$mRows = $wpdb->get_var($sSQL);
 
-		return $iRows;
+		// Untrusted: our own database. A failed COUNT comes back null and used to read as 0, so
+		// Start said there was nothing to redraw; it is reported as a failure instead.
+		if($mRows === null || $wpdb->last_error !== '') { return null; }
+
+		return (int) $mRows;
 	}
 
 	/**
@@ -115,7 +121,7 @@ class TPFW_QR_Redraw
 	 * @param string $sType
 	 * @param int    $iAfterID Bookmark.
 	 * @param int    $iLimit   Batch size.
-	 * @return array<int,object> Rows with id and nano_id.
+	 * @return array<int,object>|null Rows with id and nano_id; null when the read failed.
 	 */
 	public static function next_batch($iProductID, $sType, $iAfterID, $iLimit)
 	{
@@ -124,19 +130,25 @@ class TPFW_QR_Redraw
 		$aSource = self::source($sType);
 		if($aSource === null) { return array(); }
 
-		$sWhere = $aSource['where'] !== '' ? ' AND '.$aSource['where'] : '';
+		// As count_remaining(): one literal query per filter. Ordered by id, which is what makes
+		// the bookmark mean anything.
+		$sTable = $wpdb->prefix.$aSource['table'];
+		if($aSource['where'] === 'parent_nano_id_fk IS NULL')
+			$sSQL = $wpdb->prepare('SELECT id, nano_id FROM %i WHERE product_id = %d AND id > %d AND deleted IS NULL AND parent_nano_id_fk IS NULL ORDER BY id ASC LIMIT %d', $sTable, (int) $iProductID, (int) $iAfterID, (int) $iLimit);
+		elseif($aSource['where'] === 'parent_nano_id_fk IS NOT NULL')
+			$sSQL = $wpdb->prepare('SELECT id, nano_id FROM %i WHERE product_id = %d AND id > %d AND deleted IS NULL AND parent_nano_id_fk IS NOT NULL ORDER BY id ASC LIMIT %d', $sTable, (int) $iProductID, (int) $iAfterID, (int) $iLimit);
+		elseif($aSource['where'] === '')
+			$sSQL = $wpdb->prepare('SELECT id, nano_id FROM %i WHERE product_id = %d AND id > %d AND deleted IS NULL ORDER BY id ASC LIMIT %d', $sTable, (int) $iProductID, (int) $iAfterID, (int) $iLimit);
+		else
+			return null;
 
-		// phpcs:disable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery -- as count_remaining() above. Ordered by id, which is what makes the bookmark mean anything.
-		$aRows = $wpdb->get_results($wpdb->prepare(
-			'SELECT id, nano_id FROM %i WHERE product_id = %d AND id > %d AND deleted IS NULL'.$sWhere.' ORDER BY id ASC LIMIT %d',
-			$wpdb->prefix.$aSource['table'],
-			(int) $iProductID,
-			(int) $iAfterID,
-			(int) $iLimit
-		));
-		// phpcs:enable WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.DirectQuery -- $sSQL is a prepare() result above.
+		$aRows = $wpdb->get_results($sSQL);
 
-		return is_array($aRows) ? $aRows : array();
+		// A failed read is not the end of the rows; told apart, or run_batch() would finish the run.
+		if(!is_array($aRows) || $wpdb->last_error !== '') { return null; }
+
+		return $aRows;
 	}
 
 	/**
@@ -162,16 +174,28 @@ class TPFW_QR_Redraw
 		);
 
 		global $wpdb;
-		list($bRan, ) = self::$oFunctions->with_named_lock($wpdb, self::OPTION_JOBS, function() use ($iProductID, $sType, $aJob)
+		list($bRan, $bStarted) = self::$oFunctions->with_named_lock($wpdb, self::OPTION_JOBS, function() use ($iProductID, $sType, $aJob)
 		{
+			// Two Start clicks can both pass ajax_start()'s get_job() check; the second must not
+			// reset the first run's bookmark or queue a second chain of batches beside it.
+			if(self::get_job($iProductID, $sType) !== null) { return false; }
+
 			self::put_job($iProductID, $sType, $aJob);
+
+			// Queued under the lock, so a Cancel cannot run between the write and the queueing
+			// and leave this batch behind it. A job no scheduler accepted would show as running
+			// with nothing to advance it, and Start would only report that run, so it goes again.
+			if(!self::schedule($iProductID, $sType))
+			{
+				self::forget_job($iProductID, $sType);
+				return false;
+			}
+
+			return true;
 		}, false);
 
-		// A contended lock means the job was never written; scheduling a batch for it would
-		// have nothing to advance.
-		if(!$bRan) { return null; }
-
-		self::schedule($iProductID, $sType);
+		// A contended lock means the job was never written, and nothing was queued for it.
+		if(!$bRan || !$bStarted) { return null; }
 
 		return $aJob;
 	}
@@ -198,7 +222,7 @@ class TPFW_QR_Redraw
 		// batch putting the job straight back - which is what used to bring a cancelled run back
 		// or restart a finished one from an old bookmark.
 		global $wpdb;
-		list(, $aJob) = self::$oFunctions->with_named_lock($wpdb, self::OPTION_JOBS, function() use ($iProductID, $sType, $iLastID, $iWritten, $iFailed, $bComplete)
+		list($bRan, $aJob) = self::$oFunctions->with_named_lock($wpdb, self::OPTION_JOBS, function() use ($iProductID, $sType, $iLastID, $iWritten, $iFailed, $bComplete)
 		{
 			$aJob = self::get_job($iProductID, $sType);
 			if($aJob === null) { return null; }   // cancelled while the batch was running
@@ -230,14 +254,25 @@ class TPFW_QR_Redraw
 
 			self::put_job($iProductID, $sType, $aJob);
 
+			// Queued under the lock, as in start(): queued after it, a Cancel and a new Start in
+			// between left this batch running beside the new run's own. Unqueued, the run stops
+			// here, as start() does, so Start can begin it again.
+			if(!self::schedule($iProductID, $sType))
+			{
+				self::forget_job($iProductID, $sType);
+				return null;
+			}
+
 			return $aJob;
 		}, false);
 
-		// Only the branch above that puts the job back (still running) needs a next batch; a
-		// cancelled or completed run returns null here either way.
-		if($aJob !== null)
+		// A contended lock recorded nothing: the bookmark did not move, so queue the same batch again.
+		// Redrawing a code twice is harmless. Its result is not acted on: the job cannot be cleared
+		// without the lock, and a busy lock and a refusing scheduler at once leave a run Cancel clears.
+		if(!$bRan)
 		{
 			self::schedule($iProductID, $sType);
+			return null;
 		}
 
 		return $aJob;
@@ -259,13 +294,15 @@ class TPFW_QR_Redraw
 
 			self::forget_job($iProductID, $sType);
 
+			// Unqueued under the lock: done after it, a Start landing in between had its first
+			// batch removed here and showed a run that nothing would ever advance.
+			if(function_exists('as_unschedule_all_actions'))
+			{
+				as_unschedule_all_actions(self::HOOK_BATCH, array((int) $iProductID, (string) $sType), self::GROUP);
+			}
+
 			return true;
 		}, false);
-
-		if($bCancelled && function_exists('as_unschedule_all_actions'))
-		{
-			as_unschedule_all_actions(self::HOOK_BATCH, array((int) $iProductID, (string) $sType), self::GROUP);
-		}
 
 		return (bool) $bCancelled;
 	}
@@ -295,7 +332,7 @@ class TPFW_QR_Redraw
 		return array(
 			'running'  => false,
 			'done'     => 0,
-			'total'    => self::count_remaining($iProductID, $sType, 0),
+			'total'    => (int) self::count_remaining($iProductID, $sType, 0),
 			'failed'   => (int) get_post_meta((int) $iProductID, '_tpfw_'.$sType.'_qr_redraw_failed', true),
 			'finished' => (int) get_post_meta((int) $iProductID, '_tpfw_'.$sType.'_qr_redrawn', true),
 		);
@@ -304,23 +341,24 @@ class TPFW_QR_Redraw
 	/**
 	 * Queues the next batch. Action Scheduler ships with WooCommerce, which this plugin
 	 * requires, so it is always there; wp_schedule_single_event is the belt and braces for a
-	 * site where it has been unhooked.
+	 * site where it has been unhooked or cannot store the action.
 	 *
 	 * @param int    $iProductID
 	 * @param string $sType
-	 * @return void
+	 * @return bool Whether either scheduler holds the batch.
 	 */
 	public static function schedule($iProductID, $sType)
 	{
 		$aArgs = array((int) $iProductID, (string) $sType);
 
-		if(function_exists('as_schedule_single_action'))
+		// Action Scheduler answers 0 when it could not store the action.
+		if(function_exists('as_schedule_single_action') && (int) as_schedule_single_action(time(), self::HOOK_BATCH, $aArgs, self::GROUP) > 0)
 		{
-			as_schedule_single_action(time(), self::HOOK_BATCH, $aArgs, self::GROUP);
-			return;
+			return true;
 		}
 
-		wp_schedule_single_event(time(), self::HOOK_BATCH, $aArgs);
+		// WP-Cron also refuses an identical event already queued; that one is the batch.
+		return wp_schedule_single_event(time(), self::HOOK_BATCH, $aArgs) === true || wp_next_scheduled(self::HOOK_BATCH, $aArgs) !== false;
 	}
 
 	/**
@@ -337,6 +375,16 @@ class TPFW_QR_Redraw
 		if($aJob === null) { return; }   // cancelled before this batch ran
 
 		$aRows = self::next_batch($iProductID, $sType, (int) $aJob['bookmark'], self::BATCH_SIZE);
+
+		// The read failed: an advance of nothing keeps the bookmark where it is and queues the same
+		// batch again under the lock, so the run resumes where it was once the database answers.
+		// ponytail: retried at once and without limit; Cancel stops it. Back off if a lasting outage makes that loop costly.
+		if($aRows === null)
+		{
+			self::advance($iProductID, $sType, (int) $aJob['bookmark'], 0, 0, false);
+			return;
+		}
+
 		if(empty($aRows))
 		{
 			self::advance($iProductID, $sType, (int) $aJob['bookmark'], 0, 0, true);
@@ -416,9 +464,7 @@ class TPFW_QR_Redraw
 			wp_send_json_error(array('sMessage' => __('This action is only allowed for site admins', 'tickets-passes-for-woocommerce')));
 		}
 
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- check_ajax_referer() above.
 		$iProductID = absint($_POST['product_id'] ?? 0);
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- as above.
 		$sType = sanitize_key($_POST['qr_type'] ?? '');
 
 		if($iProductID < 1 || self::source($sType) === null)
@@ -441,8 +487,17 @@ class TPFW_QR_Redraw
 			wp_send_json_success(self::status($iProductID, $sType));   // already running; say so rather than starting a second
 		}
 
-		if(self::start($iProductID, $sType) === null)
+		// A second click that lost the race to a Start already running is shown that run, too.
+		if(self::start($iProductID, $sType) === null && self::get_job($iProductID, $sType) === null)
 		{
+			// Codes there but no run: the lock was busy or no scheduler took the first batch. A count
+			// that failed (null) is an error too, not "no codes".
+			$iRemaining = self::count_remaining($iProductID, $sType, 0);
+			if($iRemaining === null || $iRemaining > 0)
+			{
+				wp_send_json_error(array('sMessage' => __('The redraw could not be started. Please try again.', 'tickets-passes-for-woocommerce')));
+			}
+
 			wp_send_json_error(array('sMessage' => __('There are no issued codes to redraw for this product.', 'tickets-passes-for-woocommerce')));
 		}
 

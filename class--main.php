@@ -83,66 +83,65 @@ class TPFW_Main
 			TPFW_QR_Redraw::register($this->oFunctions);
 		}
 
-		// Either toggle needs the routes: the built-in scanner page is itself a client of the
-		// check-in endpoint. The API toggle is not about whether the routes exist but about who
-		// may authenticate against them - get_scanner_user() turns outside callers away when
-		// it is off.
-		$bScannerEnabled = $this->oFunctions->is_scanner_enabled();
-		if($this->oFunctions->is_api_enabled() || $bScannerEnabled)
-		{
-			require_once dirname( __FILE__ ) . '/inc/api/class--api.php';
-			new TPFW_API($this->oFunctions);
+		// Unconditional: the .ics route behind every emailed Add to Calendar link has nothing to
+		// do with scanning. register_routes() leaves the scanner routes out unless one of the
+		// two toggles is on.
+		require_once dirname( __FILE__ ) . '/inc/api/class--api.php';
+		new TPFW_API($this->oFunctions);
 
-			// Not loading the scanner class at all is what removes both the /check-in/ route and
-			// its menu link.
-			if($bScannerEnabled)
-			{
-				require_once dirname( __FILE__ ) . '/inc/scanner/class--scanner.php';
-				new TPFW_Scanner($this->sPrefix, $this->oFunctions);
-			}
+		// Not loading the scanner class at all is what removes both the /check-in/ route and
+		// its menu link.
+		if($this->oFunctions->is_scanner_enabled())
+		{
+			require_once dirname( __FILE__ ) . '/inc/scanner/class--scanner.php';
+			new TPFW_Scanner($this->sPrefix, $this->oFunctions);
 		}
 
 		require_once dirname( __FILE__ ) . '/inc/emails/class--emails.php';
 		new TPFW_Emails($this->sPrefix, $this->oFunctions);
 		
 		
-		// TPFW_Admin is the one thing that reaches across to the product classes, and it only
-		// gets them when their type is switched on - so these stay nulls it has to check.
-		$oPassWCProduct = $oTicketWCProduct = $oTimeslotTicketWCProduct = null;
+		// Unconditional on purpose, like TPFW_File_Access. A type's switch stops new sales and new
+		// products (see TPFW_Product_Type::refuse_sale_while_disabled()), but rows already sold
+		// still need their product class to check in, pending orders to issue when paid, and
+		// refunds and cancels to revoke.
+		require_once dirname( __FILE__ ) . '/inc/pass-wc-product/class--pass-wc-product.php';
+		$oPassWCProduct				= new TPFW_Pass_WC_Product($this->sPrefix, $this->oFunctions);
 
-		$aGeneralSettings = get_option('tpfw_general_settings_options');				
-		if(isset($aGeneralSettings['bEnablePassProduct']) && $aGeneralSettings['bEnablePassProduct'] == 1)
+		require_once dirname( __FILE__ ) . '/inc/ticket-wc-product/class--ticket-wc-product.php';
+		$oTicketWCProduct			= new TPFW_Ticket_WC_Product($this->sPrefix, $this->oFunctions);
+
+		require_once dirname( __FILE__ ) . '/inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php';
+		$oTimeslotTicketWCProduct	= new TPFW_Timeslot_Ticket_WC_Product($this->sPrefix, $this->oFunctions);
+
+		$aGeneralSettings = get_option('tpfw_general_settings_options');
+		// A type's switch stops new sales; holders of admissions already sold keep their account page.
+		$fnHasRows = function(...$aTables)
 		{
-			require_once dirname( __FILE__ ) . '/inc/pass-wc-product/class--pass-wc-product.php';
-			$oPassWCProduct		= new TPFW_Pass_WC_Product($this->sPrefix, $this->oFunctions);
-								
+			global $wpdb;
+			foreach($aTables as $sTable)
+			{
+				if($wpdb->get_var($wpdb->prepare('SELECT 1 FROM %i WHERE deleted IS NULL LIMIT 1', $wpdb->prefix . $sTable))) return true;
+			}
+			return false;
+		};
+		if((isset($aGeneralSettings['bEnablePassProduct']) && $aGeneralSettings['bEnablePassProduct'] == 1) || $fnHasRows('tpfw_pass'))
+		{
 			require_once dirname( __FILE__ ) . '/inc/pass-wc-myaccount/class--pass-wc-myaccount.php';
-			new TPFW_Pass_WC_MyAccount($this->sPrefix, $this->oFunctions);			
+			new TPFW_Pass_WC_MyAccount($this->sPrefix, $this->oFunctions);
 		}
-		
-		
-		if(isset($aGeneralSettings['bEnableTicketProduct']) && $aGeneralSettings['bEnableTicketProduct'] == 1)
-		{		
-			require_once dirname( __FILE__ ) . '/inc/ticket-wc-product/class--ticket-wc-product.php';
-			$oTicketWCProduct			= new TPFW_Ticket_WC_Product($this->sPrefix, $this->oFunctions);		
-		}
-		
 
-		if(isset($aGeneralSettings['bEnableTimeslotProduct']) && $aGeneralSettings['bEnableTimeslotProduct'] == 1)
-		{
-			require_once dirname( __FILE__ ) . '/inc/timeslot-ticket-wc-product/class--timeslot-ticket-wc-product.php';
-			$oTimeslotTicketWCProduct	= new TPFW_Timeslot_Ticket_WC_Product($this->sPrefix, $this->oFunctions);
-		}
-		
 
-		if((isset($aGeneralSettings['bEnableTimeslotProduct']) && $aGeneralSettings['bEnableTimeslotProduct'] == 1) || (isset($aGeneralSettings['bEnableTicketProduct']) && $aGeneralSettings['bEnableTicketProduct'] == 1))
+		if((isset($aGeneralSettings['bEnableTimeslotProduct']) && $aGeneralSettings['bEnableTimeslotProduct'] == 1) || (isset($aGeneralSettings['bEnableTicketProduct']) && $aGeneralSettings['bEnableTicketProduct'] == 1) || $fnHasRows('tpfw_tickets', 'tpfw_timeslot_tickets'))
 		{						
 			require_once dirname( __FILE__ ) . '/inc/ticket-wc-myaccount/class--ticket-wc-myaccount.php';
-			new TPFW_Ticket_WC_MyAccount($this->sPrefix, $this->oFunctions);					
-			
-			require_once dirname( __FILE__ ) . '/inc/cronjobs/class--cronjobs.php';
-			new TPFW_Cronjobs($this->oFunctions);
-		}		
+			new TPFW_Ticket_WC_MyAccount($this->sPrefix, $this->oFunctions);
+		}
+
+		// Unconditional, like the product classes above: switching the types off must not leave
+		// expired timeslot holds unreleased. With no timeslot products both jobs find no rows.
+		require_once dirname( __FILE__ ) . '/inc/cronjobs/class--cronjobs.php';
+		new TPFW_Cronjobs($this->oFunctions);
 
 		if(is_admin())
 		{
@@ -171,18 +170,18 @@ class TPFW_Main
 			new TPFW_Timeslot_Ticket_Settings($this->sPrefix, $this->oFunctions);
 
 
-			if(isset($aGeneralSettings['bEnableTicketProduct']) && $aGeneralSettings['bEnableTicketProduct'] == 1)
+			if((isset($aGeneralSettings['bEnableTicketProduct']) && $aGeneralSettings['bEnableTicketProduct'] == 1) || $fnHasRows('tpfw_tickets'))
 			{
 				require_once dirname( __FILE__ ) . '/inc/ticket-dashboard/class--ticket-dashboard.php';
 				new TPFW_Ticket_Dashboard($this->sPrefix, $this->oFunctions);
 			}
-			if(isset($aGeneralSettings['bEnableTimeslotProduct']) && $aGeneralSettings['bEnableTimeslotProduct'] == 1)
+			if((isset($aGeneralSettings['bEnableTimeslotProduct']) && $aGeneralSettings['bEnableTimeslotProduct'] == 1) || $fnHasRows('tpfw_timeslot_tickets'))
 			{
 				require_once dirname( __FILE__ ) . '/inc/timeslot-ticket-dashboard/class--timeslot-ticket-dashboard.php';
 				new TPFW_Timeslot_Ticket_Dashboard($this->sPrefix, $this->oFunctions);
 			}
 
-			if(isset($aGeneralSettings['bEnablePassProduct']) && $aGeneralSettings['bEnablePassProduct'] == 1)
+			if((isset($aGeneralSettings['bEnablePassProduct']) && $aGeneralSettings['bEnablePassProduct'] == 1) || $fnHasRows('tpfw_pass'))
 			{
 				require_once dirname( __FILE__ ) . '/inc/pass-dashboard/class--pass-dashboard.php';
 				new TPFW_Pass_Dashboard($this->sPrefix, $this->oFunctions);
@@ -209,7 +208,7 @@ class TPFW_Main
 	 */
 	public function tpfw_cart_checkout_item_meta_styles()
 	{
-		$sCSS = '.wc-block-components-product-details>span{display:block}.wc-block-components-product-details>span [aria-hidden="true"]{display:none}';
+		$sCSS = '.wc-block-components-product-details > span.tpfw-item-meta{display:block;}.wc-block-components-product-details > span.tpfw-item-meta > span:not([class]){display:none;}';
 		wp_add_inline_style('wc-blocks-style-cart', $sCSS);
 		wp_add_inline_style('wc-blocks-style-checkout', $sCSS);
 	}
@@ -289,19 +288,22 @@ class TPFW_Main
 	 *
 	 * Labels are not touched here: WC_Order_Item::get_formatted_meta_data() has already run
 	 * display_key through woocommerce_order_item_display_meta_key by the time this filter
-	 * fires. Admin screens are left untouched so the raw keys stay searchable there.
+	 * fires. Admin screens are left untouched so the raw keys stay searchable there, but an email
+	 * sent from wp-admin or admin-ajax (WooCommerce's order-details actions on the stack) is the
+	 * customer's and is filtered like one sent from the front end.
 	 *
 	 * @param array $aFormattedMeta Meta objects keyed by meta id.
 	 * @return array The filtered set.
 	 */
 	public function tpfw_thank_you_page_formatted_meta($aFormattedMeta)
 	{
-		if(is_admin()) return $aFormattedMeta;
+		$bInEmail = doing_action('woocommerce_email_order_details') || doing_action('woocommerce_email_fulfillment_details');
+		if(is_admin() && !$bInEmail) return $aFormattedMeta;
 
 		// isset() && in_array(), not ||: a meta object without a key belongs to some other
 		// plugin's filter and is none of this one's business - dropping it hid rows this
 		// plugin never wrote.
-		$aHidden = array('tpfw_reservation_id', 'tpfw_reservation_time', 'tpfw_timeslot_id');
+		$aHidden = array('tpfw_reservation_id', 'tpfw_reservation_required', 'tpfw_reservation_duration', 'tpfw_reservation_time', 'tpfw_reservation_started', 'tpfw_timeslot_id');
 		foreach($aFormattedMeta as $sKey => $oMeta)
 		{
 			if(isset($oMeta->key) && in_array($oMeta->key, $aHidden, true))

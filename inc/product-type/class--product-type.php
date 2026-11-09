@@ -33,6 +33,9 @@ abstract class TPFW_Product_Type
 	/** @var string Order-line meta key prefix create_entry() records nano ids under, e.g. 'tpfw_pass_id_'. */
 	protected $sLineIDMetaPrefix;
 
+	/** @var string Key of the type's on/off switch in tpfw_general_settings_options, e.g. 'bEnablePassProduct'. */
+	protected $sEnableKey;
+
 	/** @var array<int,true> Orders whose save in progress takes them from guest to a customer. */
 	private $aOrdersGainingCustomer = array();
 
@@ -51,8 +54,72 @@ abstract class TPFW_Product_Type
 		// is registered here, once per type, rather than in each subclass.
 		add_action('woocommerce_before_order_object_save', array($this, 'note_order_gaining_customer'));
 		add_action('woocommerce_after_order_object_save', array($this, 'move_guest_rows_to_customer'));
+		// A revoke that found its line or code locked is queued here - see with_line_lock().
+		add_action('tpfw_retry_revoke_' . $this->sType, array($this, 'retry_revoke'));
+		// A row sweep that found a code mid check-in is queued here - see revoke_order_rows().
+		add_action('tpfw_retry_revoke_rows_' . $this->sType, array($this, 'revoke_order_rows'), 10, 3);
+		// The type's switch in the general settings stops new sales and new products only. The
+		// class itself is always loaded, so rows already sold keep checking in, a pending order
+		// still issues when it is paid, and a refund or cancel still revokes.
+		add_filter('woocommerce_is_purchasable', array($this, 'refuse_sale_while_disabled'), 10, 2);
 
 		$this->load_settings_dependencies();
+	}
+
+	/**
+	 * Whether the type's switch in the general settings is on.
+	 *
+	 * Untrusted: the stored option, which may be missing or not an array. Only a stored 1 counts
+	 * as on, the same test TPFW_Main has always applied to these keys.
+	 *
+	 * @return bool
+	 */
+	public function is_type_enabled()
+	{
+		$aGeneralSettings = get_option('tpfw_general_settings_options');
+		return is_array($aGeneralSettings) && isset($aGeneralSettings[$this->sEnableKey]) && $aGeneralSettings[$this->sEnableKey] == 1;
+	}
+
+	/**
+	 * woocommerce_is_purchasable: a product of a switched-off type cannot be bought.
+	 *
+	 * WooCommerce asks this on add to cart (classic and Store API) and drops such a line from a
+	 * cart restored from the session. The order-pay page does not ask, so an order placed before
+	 * the switch went off can still be paid and is issued.
+	 *
+	 * Untrusted: nothing from the request. Only an object of this type's product class is
+	 * refused; every other product's answer is passed through unchanged.
+	 *
+	 * @param bool   $bPurchasable What WooCommerce or an earlier filter decided.
+	 * @param object $oProduct     Product being asked about.
+	 * @return bool
+	 */
+	public function refuse_sale_while_disabled($bPurchasable, $oProduct)
+	{
+		if($bPurchasable && is_a($oProduct, $this->sProductClass) && !$this->is_type_enabled())
+		{
+			return false;
+		}
+		return $bPurchasable;
+	}
+
+	/**
+	 * Whether the product type dropdown offers this type.
+	 *
+	 * While the type is off only the edit screen of a product that already has it does: the
+	 * dropdown would otherwise fall back to Simple, and the next save would retype a product
+	 * that has sold rows.
+	 *
+	 * Untrusted: the post being edited. Only its id reaches wc_get_product(), and only an
+	 * object of this type's product class counts.
+	 *
+	 * @return bool
+	 */
+	protected function offers_product_type()
+	{
+		if($this->is_type_enabled()) return true;
+		$oPost = get_post();
+		return $oPost && $oPost->post_type === 'product' && is_a(wc_get_product($oPost->ID), $this->sProductClass);
 	}
 
 	/**
@@ -341,7 +408,7 @@ abstract class TPFW_Product_Type
 			$sSalesStart = (string) $this->meta($iPostID, 'sales_timespan_start', $sToday);
 			$sSalesEnd   = (string) $this->meta($iPostID, 'sales_timespan_end', $sToday);
 			if($sSalesEnd < $sSalesStart) $sSalesEnd = $sSalesStart;
-			$sSalesHide  = $bSales ? '' : 'hide';
+			$sSalesHide  = $bSales ? '' : 'tpfw-hide';
 		?>
 		<div class="<?php echo esc_attr($sCard); ?>">
 			<div class="tpfw-card-header">
@@ -396,7 +463,7 @@ abstract class TPFW_Product_Type
 			if($sMax === '' || $sMax < $sMin)   $sMax = gmdate('Y-m-d', strtotime('+1 year', current_time('timestamp')));
 			// Only offered when the shop owns the dates and they are a window: a customer-picked
 			// start is not known until purchase, and a predefined one publishes itself.
-			$sHideWindow = ($bUserDate || $bPredefined) ? 'hide' : '';
+			$sHideWindow = ($bUserDate || $bPredefined) ? 'tpfw-hide' : '';
 		?>
 		<div class="<?php echo esc_attr($sCard); ?>">
 			<div class="tpfw-card-header">
@@ -418,7 +485,7 @@ abstract class TPFW_Product_Type
 						/* translators: %s: "ticket" or "pass" */
 						'description'   => sprintf(__('The fixed date the %s becomes valid from, regardless of when it was purchased.', 'tickets-passes-for-woocommerce'), $sNoun),
 						'value'         => $this->meta($iPostID, 'predefined_start_date', $sToday),
-						'wrapper_class' => $bPredefined ? '' : 'hide',
+						'wrapper_class' => $bPredefined ? '' : 'tpfw-hide',
 						'type'          => 'date',
 					));
 					// Mutually exclusive with the fixed date: the panel's script unticks whichever
@@ -435,7 +502,7 @@ abstract class TPFW_Product_Type
 						'label'             => __('Selectable From', 'tickets-passes-for-woocommerce'),
 						'description'       => __('The earliest date the customer can pick on the product page.', 'tickets-passes-for-woocommerce'),
 						'value'             => $sMin,
-						'wrapper_class'     => $bUserDate ? '' : 'hide',
+						'wrapper_class'     => $bUserDate ? '' : 'tpfw-hide',
 						'type'              => 'date',
 						'custom_attributes' => array('min' => $sToday),
 					));
@@ -444,7 +511,7 @@ abstract class TPFW_Product_Type
 						'label'             => __('Selectable To', 'tickets-passes-for-woocommerce'),
 						'description'       => __('The latest date the customer can pick on the product page.', 'tickets-passes-for-woocommerce'),
 						'value'             => $sMax,
-						'wrapper_class'     => $bUserDate ? '' : 'hide',
+						'wrapper_class'     => $bUserDate ? '' : 'tpfw-hide',
 						'type'              => 'date',
 						'custom_attributes' => array('min' => $sMin),
 					));
@@ -460,7 +527,7 @@ abstract class TPFW_Product_Type
 						'label'         => __('Show Date On Product Page', 'tickets-passes-for-woocommerce'),
 						'description'   => __('Enable this to list the predefined date in the details table on the product page.', 'tickets-passes-for-woocommerce'),
 						'value'         => $this->meta($iPostID, 'show_predefined_date'),
-						'wrapper_class' => $bPredefined ? '' : 'hide',
+						'wrapper_class' => $bPredefined ? '' : 'tpfw-hide',
 					));
 					woocommerce_wp_checkbox(array(
 						'id'            => $p . 'show_valid_from',
@@ -500,12 +567,26 @@ abstract class TPFW_Product_Type
 	{
 		$p = $this->sMetaPrefix;
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
-		$mDuration = wp_unslash($_POST[$p . 'valid_duration'] ?? '');
-		if(!is_scalar($mDuration) || !preg_match('/^[1-9][0-9]*$/', (string)$mDuration))
+		// Not absint(): it would turn "-3" into 3 and let it past the check. An array becomes ''.
+		$sDuration = sanitize_text_field(wp_unslash($_POST[$p . 'valid_duration'] ?? ''));
+		if(!preg_match('/^[1-9][0-9]*$/', $sDuration))
 		{
 			WC_Admin_Meta_Boxes::add_error(__('Enter a positive validity duration.', 'tickets-passes-for-woocommerce'));
 			return;
 		}
+
+		// Every check that refuses the save runs here, before anything is written: a refusal
+		// further down used to return with the fields above it saved and the rest not.
+		$bUserStartDate  = sanitize_text_field(wp_unslash($_POST[$p . 'user_start_date_enable'] ?? '')) == 'yes';
+		$bPredefined     = sanitize_text_field(wp_unslash($_POST[$p . 'predefined_start_date_enable'] ?? '')) == 'yes' && !$bUserStartDate;
+		$sPredefinedDate = sanitize_text_field(wp_unslash($_POST[$p . 'predefined_start_date'] ?? ''));
+		if($bPredefined && !$this->oFunctions->is_valid_ymd($sPredefinedDate))
+		{
+			WC_Admin_Meta_Boxes::add_error(__('Choose a valid predefined start date.', 'tickets-passes-for-woocommerce'));
+			return;
+		}
+		// Validates before it writes the pair, so a refusal leaves the product untouched.
+		if(!$this->oFunctions->save_customer_date_range($post_id, $bUserStartDate, $p . 'user_start_date_min', $p . 'user_start_date_max')) return;
 
 		$sNote = mb_substr(sanitize_textarea_field(wp_unslash($_POST[$p . 'note'] ?? '')), 0, 350);
 		if($sNote !== '')
@@ -534,10 +615,7 @@ abstract class TPFW_Product_Type
 
 		$this->oFunctions->save_checkbox_meta($post_id, $p . 'show_max_uses');
 
-		$bUserStartDate = $this->oFunctions->save_checkbox_meta($post_id, $p . 'user_start_date_enable');
-		$bPredefined    = sanitize_text_field(wp_unslash($_POST[$p . 'predefined_start_date_enable'] ?? '')) == 'yes' && !$bUserStartDate;
-
-		if(!$this->oFunctions->save_customer_date_range($post_id, $bUserStartDate, $p . 'user_start_date_min', $p . 'user_start_date_max')) return;
+		$this->oFunctions->save_checkbox_meta($post_id, $p . 'user_start_date_enable');
 
 		// Nothing to publish up front when the date is the customer's to pick, and a predefined
 		// date publishes itself through its own row rather than as a window.
@@ -545,12 +623,6 @@ abstract class TPFW_Product_Type
 		$this->oFunctions->save_checkbox_meta($post_id, $p . 'show_valid_to', !$bUserStartDate && !$bPredefined);
 		$this->oFunctions->save_checkbox_meta($post_id, $p . 'show_predefined_date', $bPredefined);
 
-		$sPredefinedDate = sanitize_text_field(wp_unslash($_POST[$p . 'predefined_start_date'] ?? ''));
-		if($bPredefined && !$this->oFunctions->is_valid_ymd($sPredefinedDate))
-		{
-			WC_Admin_Meta_Boxes::add_error(__('Choose a valid predefined start date.', 'tickets-passes-for-woocommerce'));
-			return;
-		}
 		if($bPredefined)
 		{
 			if(!$this->oFunctions->save_admin_meta($post_id, $p . 'predefined_start_date', $sPredefinedDate)
@@ -579,9 +651,9 @@ abstract class TPFW_Product_Type
 	 * TPFW_Admin's force-create metabox action.
 	 *
 	 * The two hooks both fire for a card order, minutes apart, so a line whose nano ids are all
-	 * already on it is skipped - no second write, no second "created" note. A line short of its
-	 * quantity (an edited order, a cancelled-then-reinstated one) still goes through
-	 * create_entry(), which reconciles rows against the quantity.
+	 * already on it is skipped - no second write, no second "created" note. A line short of or
+	 * over its unrefunded quantity (an edited order, a cancelled-then-reinstated one) still goes
+	 * through create_entry(), which reconciles rows against that quantity.
 	 *
 	 * @param int  $order_id WooCommerce order id supplied by the hook.
 	 * @param bool $bForce   True from the admin "Create" button: re-run create_entry() even on
@@ -592,6 +664,8 @@ abstract class TPFW_Product_Type
 	{
 		$iOrderID     = $order_id;
 		$oOrder       = wc_get_order($iOrderID);
+		// A reinstated order must not be cancelled by a retry queued before it.
+		if(!empty($oOrder)) delete_transient($this->cancel_retry_key($oOrder));
 		// The empty() guard has to come before get_user_id(): wc_get_order() returns false for
 		// an order that no longer exists, and calling a method on that is a fatal.
 		if(empty($oOrder))
@@ -601,7 +675,7 @@ abstract class TPFW_Product_Type
 		$iOrderUserID = $oOrder->get_user_id();
 		$aFailures = array();
 
-		foreach($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
+		foreach($oOrder->get_items() as $oOrderItem)
 		{
 			$oOrderItemProduct = wc_get_product($oOrderItem->get_product_id());
 			if(empty($oOrderItemProduct)) continue;
@@ -616,15 +690,26 @@ abstract class TPFW_Product_Type
 				// has to press Create on.
 				//
 				// The timeslot type takes a second lock (on the seat) inside this one, always in
-				// that order, and add-to-cart takes only the seat lock - so no path takes the two
-				// the other way round and the pair cannot deadlock. On MySQL before 5.7 a session
+				// that order. Add-to-cart takes only the seat lock, and the admin slot and series
+				// cancels take this one only after releasing the seat lock (the order-line pass in
+				// finish_ticket_cancels()), so no path holds the seat lock while waiting for this one
+				// and the pair cannot deadlock. On MySQL before 5.7 a session
 				// could hold only one named lock, and taking the seat lock would quietly drop this
 				// one; that is older than anything WooCommerce supports, and the seat lock - the
 				// one guarding the scarce resource - would still be the one held.
 				global $wpdb;
 				list($bRan, $aResult) = $this->oFunctions->with_named_lock($wpdb, 'tpfw_issue_' . (int)$oOrderItem->get_id(), function() use ($bForce, $oOrderItem, $iOrderID, $iOrderUserID)
 				{
-					if(!$bForce && count($this->issued_nano_ids_on_line($oOrderItem)) >= (int)$oOrderItem->get_quantity())
+					// Skip only an exact match against the unrefunded quantity. More codes than that
+					// (the quantity was lowered on the order screen) goes through create_entry(),
+					// which revokes the surplus; a partly refunded line is not re-issued to its full
+					// quantity, because create_entry() targets the same unrefunded count. Codes cancelled
+					// from the dashboard, or by a slot/series cancel, are left out of that count the same way, or
+					// the line never matched and both hooks re-ran it and noted it as failed twice;
+					// they are counted only when the line does not already match.
+					$iIssued = count($this->issued_nano_ids_on_line($oOrderItem));
+					$iTarget = $this->unrefunded_quantity($iOrderID, $oOrderItem);
+					if(!$bForce && ($iIssued === $iTarget || $iIssued === max(0, $iTarget - $this->manually_cancelled_on_line($iOrderID, $oOrderItem))))
 					{
 						return null;
 					}
@@ -656,6 +741,24 @@ abstract class TPFW_Product_Type
 	}
 
 	/**
+	 * Restores entries when a refund is deleted from a paid order.
+	 *
+	 * Deleting a refund makes WooCommerce count its units as unrefunded again, while their rows
+	 * stay revoked. order_completed() reconciles each line to the unrefunded quantity under the
+	 * issue lock, restoring them. Orders that are not paid are left alone.
+	 *
+	 * @param int $refund_id Deleted refund's id (unused).
+	 * @param int $order_id  Order the refund belonged to.
+	 * @return void
+	 */
+	public function refund_deleted($refund_id, $order_id)
+	{
+		$oOrder = wc_get_order((int)$order_id);
+		if(empty($oOrder) || !$oOrder->has_status(array('processing', 'completed'))) return;
+		$this->order_completed((int)$order_id);
+	}
+
+	/**
 	 * Drops issued entries to match a refund of ITEM quantity.
 	 *
 	 * Hooked on woocommerce_order_refunded by each subclass. WooCommerce fires it for every
@@ -681,10 +784,9 @@ abstract class TPFW_Product_Type
 		}
 		$iOrderUserID = $oOrder->get_user_id();
 
-		foreach($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
+		foreach($oOrder->get_items() as $oOrderItem)
 		{
-			$oOrderItemProduct = wc_get_product($oOrderItem->get_product_id());
-			if(empty($oOrderItemProduct) || !is_a($oOrderItemProduct, $this->sProductClass)) continue;
+			if(!$this->is_own_line($iOrderID, $oOrderItem)) continue;
 
 			$iRefunded = abs((int)$oOrder->get_qty_refunded_for_item($oOrderItem->get_id()));
 			if($iRefunded <= 0) continue;
@@ -726,22 +828,26 @@ abstract class TPFW_Product_Type
 			'SELECT id, nano_id FROM %i WHERE order_id = %d AND order_line_id = %d AND deleted IS NULL ORDER BY created DESC, id DESC;',
 			$wpdb->prefix . $this->sTable, $iOrderID, $oOrderItem->get_id()
 		));
-		if(!is_array($aLive))
+		// A failed read is an empty array with last_error set; taken as "nothing live" it
+		// reported the refund as already matching and revoked nothing.
+		if(!is_array($aLive) || !empty($wpdb->last_error))
 		{
 			return array('sMessage' => __('Issued codes could not be loaded for this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
 		}
-		$iExcess = count($aLive) - max(0, (int)$iTarget);
+		if(!$this->finish_half_revoked($iOrderID, $oOrderItem))
+			return array('sMessage' => __('Codes revoked by an earlier attempt on this line could not be finished. Retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+		// Floored at 0: a line already below its target (4 bought, 2 cancelled, 1 refunded) has
+		// nothing to revoke, and a negative length made array_slice() revoke all but one paid code.
+		$iExcess = max(0, count($aLive) - max(0, (int)$iTarget));
 
 		$aRevoked = array();
 		foreach(array_slice($aLive, 0, $iExcess) as $oRow)
 		{
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- soft delete on the plugin's own table.
-			if($wpdb->query($wpdb->prepare('UPDATE %i SET deleted = %s, updated = %s WHERE nano_id = %s AND deleted IS NULL', $wpdb->prefix . $this->sTable, $sNow, $sNow, $oRow->nano_id)) !== 1)
-				return array('sMessage' => sprintf(/* translators: %s: ticket or pass id. */ __('Refund could not revoke code %s; retry this line.', 'tickets-passes-for-woocommerce'), $oRow->nano_id), 'bStatus' => false);
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- soft delete on the plugin's own table.
-			if($wpdb->query($wpdb->prepare('UPDATE %i SET deleted = %s, updated = %s WHERE nano_id_fk = %s', $wpdb->prefix . $this->sStatsTable, $sNow, $sNow, $oRow->nano_id)) === false)
+			$sFailed = $this->revoke_row($oRow, $sNow);
+			if($sFailed === 'stats')
 				return array('sMessage' => sprintf(/* translators: %s: ticket or pass id. */ __('Refund could not update check-ins for code %s; retry this line.', 'tickets-passes-for-woocommerce'), $oRow->nano_id), 'bStatus' => false);
-			$this->oFunctions->delete_qr_code($oRow->nano_id);
+			if($sFailed !== '')
+				return array('sMessage' => sprintf(/* translators: %s: ticket or pass id. */ __('Refund could not revoke code %s; retry this line.', 'tickets-passes-for-woocommerce'), $oRow->nano_id), 'bStatus' => false, 'bRetry' => $sFailed === 'busy');
 			$aRevoked[] = $oRow->nano_id;
 		}
 
@@ -754,10 +860,7 @@ abstract class TPFW_Product_Type
 		}
 		if(!$aRevoked && $aSurvivors === $this->issued_nano_ids_on_line($oOrderItem))
 			return array('sMessage' => __('Refund noted; issued codes already match the remaining quantity', 'tickets-passes-for-woocommerce'), 'bStatus' => true, 'bNoop' => true);
-		foreach($oOrderItem->get_meta_data() as $oMeta)
-		{
-			if(strpos($oMeta->key, $this->sLineIDMetaPrefix) === 0) $oOrderItem->delete_meta_data($oMeta->key);
-		}
+		$this->clear_line_ids($oOrderItem);
 		foreach($aSurvivors as $i => $sNanoID)
 		{
 			$oOrderItem->add_meta_data($this->sLineIDMetaPrefix . ($i + 1), $sNanoID);
@@ -770,6 +873,243 @@ abstract class TPFW_Product_Type
 			'sMessage' => sprintf(__('Refund: %1$d code(s) revoked (%2$s); the rest stay valid', 'tickets-passes-for-woocommerce'), count($aRevoked), implode(', ', $aRevoked)),
 			'bStatus'  => true,
 		);
+	}
+
+	/**
+	 * Soft deletes one issued row and its check-ins and removes its QR file.
+	 *
+	 * Shared by shrink_entry(), revoke_order_rows(), finish_half_revoked() and the ticket and
+	 * timeslot cancels. A pass guest row (parent_nano_id_fk set) keeps its QR in the guest
+	 * folder, so it is removed from there. A row already soft deleted (deleted set) skips that
+	 * step and gets the rest, so finishing a half-done revoke runs the same code as a fresh one;
+	 * the check-in UPDATE only touches live check-ins, so a rerun moves no timestamps.
+	 *
+	 * Untrusted: nothing from the request - the row was read from this type's own table; its
+	 * nano id reaches SQL only through prepare(), and the table names are class properties.
+	 *
+	 * @param object $oRow Row with at least nano_id; deleted, when set, means already soft deleted.
+	 * @param string $sNow Timestamp to stamp deleted/updated with.
+	 * @return string '' when revoked, 'row' when the row was not soft deleted, 'busy' when its
+	 *                code was mid check-in (nothing changed; with_line_lock() queues a retry),
+	 *                'stats' when its check-ins were not soft deleted.
+	 */
+	protected function revoke_row($oRow, $sNow)
+	{
+		global $wpdb;
+		if(empty($oRow->deleted))
+		{
+			// Under the code's check-in lock, so a scan in progress either lands first or sees
+			// the row gone - see TPFW_Functions::with_checkin_locks().
+			list($bRan, $mChanged) = $this->oFunctions->with_checkin_locks($wpdb, array($oRow->nano_id), function() use ($wpdb, $sNow, $oRow)
+			{
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- soft delete on the plugin's own table.
+				return $wpdb->query($wpdb->prepare('UPDATE %i SET deleted = %s, updated = %s WHERE nano_id = %s AND deleted IS NULL', $wpdb->prefix . $this->sTable, $sNow, $sNow, $oRow->nano_id));
+			});
+			if(!$bRan) return 'busy';
+			if($mChanged !== 1) return 'row';
+		}
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- soft delete on the plugin's own table.
+		if($wpdb->query($wpdb->prepare('UPDATE %i SET deleted = %s, updated = %s WHERE nano_id_fk = %s AND deleted IS NULL', $wpdb->prefix . $this->sStatsTable, $sNow, $sNow, $oRow->nano_id)) === false)
+			return 'stats';
+		if(!empty($oRow->parent_nano_id_fk))
+			$this->oFunctions->delete_guest_qr_code($oRow->nano_id);
+		else
+			$this->oFunctions->delete_qr_code($oRow->nano_id);
+		return '';
+	}
+
+	/**
+	 * Finishes revokes an earlier attempt left half done on one line.
+	 *
+	 * A revoke soft deletes the row first, then its check-ins, then removes the QR file and
+	 * rewrites the line meta. When a later step failed, the retry read only live rows, found
+	 * none and reported the line already cancelled, so the check-ins stayed live, the QR file
+	 * stayed on disk and the id stayed on the line. Such a row is deleted but still named in
+	 * the line meta - the meta is rewritten last, and every finished revoke takes the id off -
+	 * so exactly those rows get the remaining steps again, through revoke_row().
+	 *
+	 * Untrusted: nothing from the request - the ids come from the order line and this type's own
+	 * rows, are cast to int, and reach SQL only through prepare(); the table name is a class
+	 * property.
+	 *
+	 * @param int           $iOrderID   Order id.
+	 * @param WC_Order_Item $oOrderItem Line item being revoked.
+	 * @return bool False when a read or a step failed; the caller fails the line so it is retried.
+	 */
+	protected function finish_half_revoked($iOrderID, $oOrderItem)
+	{
+		$aOnLine = array_map('strval', $this->issued_nano_ids_on_line($oOrderItem));
+		if(!$aOnLine) return true;
+
+		global $wpdb;
+		$aRows = $wpdb->get_results($wpdb->prepare(
+			'SELECT nano_id FROM %i WHERE order_id = %d AND order_line_id = %d AND deleted IS NOT NULL;',
+			$wpdb->prefix . $this->sTable, (int)$iOrderID, (int)$oOrderItem->get_id()
+		));
+		if(!is_array($aRows) || !empty($wpdb->last_error)) return false;
+
+		$sNow = current_time('mysql');
+		foreach($aRows as $oRow)
+		{
+			if(!in_array((string)$oRow->nano_id, $aOnLine, true)) continue;
+			if($this->revoke_row((object)array('nano_id' => (string)$oRow->nano_id, 'deleted' => $sNow), $sNow) !== '') return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Removes every "<prefix>N" id from a line's meta (in memory; the caller saves).
+	 *
+	 * @param WC_Order_Item $oOrderItem Line item.
+	 * @return bool Whether there was anything to remove.
+	 */
+	protected function clear_line_ids($oOrderItem)
+	{
+		$bAny = false;
+		foreach($oOrderItem->get_meta_data() as $oMeta)
+		{
+			if(strpos($oMeta->key, $this->sLineIDMetaPrefix) !== 0) continue;
+			$oOrderItem->delete_meta_data($oMeta->key);
+			$bAny = true;
+		}
+		return $bAny;
+	}
+
+	/**
+	 * Revokes every live row of this type on an order, or on one line of it, from the rows alone.
+	 *
+	 * order_cancelled() and order_refunded() walk the order's items. A line whose item is gone -
+	 * removed on the order screen, or the whole order trashed or deleted - has nothing to walk,
+	 * and its codes stayed scannable. This reads only the plugin's own rows by order_id (and
+	 * order_line_id), so it needs neither the item nor the product. Pass guest rows carry their
+	 * parent's order and line, so they go in the same sweep. Hooked directly on
+	 * woocommerce_before_trash_order and woocommerce_before_delete_order (first argument only).
+	 *
+	 * Each line is revoked under its issue lock, the one with_line_lock() takes. A line still
+	 * busy after the wait is revoked anyway: the item or order is about to go, and a code left
+	 * live is the worse failure. A code mid check-in (revoke_row() says 'busy') is left live
+	 * with nothing changed, and these hooks never fire again for it, so the same sweep is queued
+	 * once more a minute out on tpfw_retry_revoke_rows_<type>, keyed on its own arguments.
+	 * Idempotent: only rows with deleted IS NULL are touched, so a second hook or a retry on the
+	 * same order changes nothing already revoked.
+	 *
+	 * Untrusted: nothing from the request - the ids come from WooCommerce hooks, the plugin's
+	 * own rows or the retry event's own arguments, are cast to int, and reach SQL only through
+	 * prepare(); the table name is a class property.
+	 *
+	 * @param int   $order_id     Order id.
+	 * @param int   $iLineID      Only this order line; 0 for every line on the order.
+	 * @param int[] $aSkipLineIDs Lines to leave alone (order_cancelled() has handled them).
+	 * @return bool False when a row could not be revoked; the failure is logged.
+	 */
+	public function revoke_order_rows($order_id, $iLineID = 0, $aSkipLineIDs = array())
+	{
+		global $wpdb;
+		$iOrderID = (int)$order_id;
+		$iLineID  = (int)$iLineID;
+		if($iOrderID <= 0) return true;
+
+		$sTable   = $wpdb->prefix . $this->sTable;
+		$aLineIDs = ($iLineID > 0)
+			? array($iLineID)
+			: $wpdb->get_col($wpdb->prepare('SELECT DISTINCT order_line_id FROM %i WHERE order_id = %d AND deleted IS NULL;', $sTable, $iOrderID));
+		$bOK = is_array($aLineIDs) && empty($wpdb->last_error);
+		$aSkipLineIDs = array_values(array_map('intval', (array)$aSkipLineIDs));
+		$aLineIDs = $bOK ? array_diff(array_map('intval', $aLineIDs), $aSkipLineIDs) : array();
+		$bBusy    = false;
+
+		foreach($aLineIDs as $iLine)
+		{
+			$fnRevoke = function() use ($wpdb, $sTable, $iOrderID, $iLine, &$bBusy)
+			{
+				$aRows = $wpdb->get_results($wpdb->prepare('SELECT * FROM %i WHERE order_id = %d AND order_line_id = %d AND deleted IS NULL;', $sTable, $iOrderID, $iLine));
+				if(!is_array($aRows) || !empty($wpdb->last_error)) return false;
+				$sNow = current_time('mysql');
+				$bAll = true;
+				foreach($aRows as $oRow)
+				{
+					$sFailed = $this->revoke_row($oRow, $sNow);
+					if($sFailed === 'busy') $bBusy = true;
+					if($sFailed !== '') $bAll = false;
+				}
+				return $bAll;
+			};
+			list($bRan, $bLineOK) = $this->oFunctions->with_named_lock($wpdb, 'tpfw_issue_' . $iLine, $fnRevoke, false);
+			if(!$bRan)
+			{
+				// Lock held elsewhere, probably an issue in flight: revoke what exists now, and
+				// come back for a row that lands after this read.
+				$bLineOK = $fnRevoke();
+				$bBusy   = true;
+			}
+			if(!$bLineOK) $bOK = false;
+		}
+
+		$aRetryArgs = array($iOrderID, $iLineID, $aSkipLineIDs);
+		if(($bBusy || !$bOK) && !wp_next_scheduled('tpfw_retry_revoke_rows_' . $this->sType, $aRetryArgs))
+		{
+			wp_schedule_single_event(time() + 60, 'tpfw_retry_revoke_rows_' . $this->sType, $aRetryArgs);
+		}
+
+		if(!$bOK && function_exists('wc_get_logger')) wc_get_logger()->error(
+			wp_json_encode(array('event' => 'order_rows_revoke_failed', 'order_id' => $iOrderID, 'line_id' => $iLineID, 'product_type' => $this->sType)),
+			array('source' => 'tickets-passes-for-woocommerce')
+		);
+		return $bOK;
+	}
+
+	/**
+	 * woocommerce_before_delete_order_item: revokes the line's rows before the line is deleted.
+	 *
+	 * Untrusted: nothing from the request - the item id comes from WooCommerce and is cast to int.
+	 *
+	 * @param int $item_id Order item id about to be deleted.
+	 * @return void
+	 */
+	public function order_item_removed($item_id)
+	{
+		$iLineID = (int)$item_id;
+		if($iLineID <= 0 || !function_exists('wc_get_order_id_by_order_item_id')) return;
+		$this->revoke_order_rows((int)wc_get_order_id_by_order_item_id($iLineID), $iLineID);
+	}
+
+	/**
+	 * wp_trash_post / before_delete_post: revokes an order's rows when the posts-table order list
+	 * trashes or deletes it, which calls the core functions and never WC_Order::delete().
+	 *
+	 * Untrusted: nothing from the request - the post id comes from core, is cast to int, and only
+	 * a shop_order post goes on; anything else (products, pages) is ignored.
+	 *
+	 * @param int $post_id Post about to be trashed or deleted.
+	 * @return void
+	 */
+	public function order_post_removed($post_id)
+	{
+		$iPostID = (int)$post_id;
+		if($iPostID <= 0 || get_post_type($iPostID) !== 'shop_order') return;
+		$this->revoke_order_rows($iPostID);
+	}
+
+	/**
+	 * Whether an order line belongs to this type.
+	 *
+	 * Normally the product says so. A deleted product returns nothing, and one changed to another
+	 * type is no longer this class; the refund and cancel paths used to skip such a line, so its
+	 * codes stayed live. Then this type's own rows decide.
+	 *
+	 * Untrusted: nothing from the request - ids come from the order and reach SQL only through
+	 * prepare().
+	 *
+	 * @param int           $iOrderID   Order id.
+	 * @param WC_Order_Item $oOrderItem Line item.
+	 * @return bool
+	 */
+	protected function is_own_line($iOrderID, $oOrderItem)
+	{
+		$oProduct = wc_get_product($oOrderItem->get_product_id());
+		if(!empty($oProduct) && is_a($oProduct, $this->sProductClass)) return true;
+		global $wpdb;
+		return (bool)$wpdb->get_var($wpdb->prepare('SELECT 1 FROM %i WHERE order_id = %d AND order_line_id = %d LIMIT 1;', $wpdb->prefix . $this->sTable, (int)$iOrderID, (int)$oOrderItem->get_id()));
 	}
 
 	/**
@@ -791,25 +1131,96 @@ abstract class TPFW_Product_Type
 	 *
 	 * A lock held by another request ('0') never runs the body either way; that case returns
 	 * null so the caller can note it on the order rather than report a cancel that did nothing.
+	 * Nothing else would ever come back for it - the refund or status change has already fired
+	 * its hook - so a retry is queued too, as it is when the body reports a code busy at a door
+	 * (bRetry). See retry_revoke().
 	 *
 	 * @param WC_Order      $oOrder     Order being changed, for the "try again" note.
 	 * @param WC_Order_Item $oOrderItem Line whose rows are about to be revoked.
 	 * @param callable      $fnBody     Revoke to run while the line lock is held.
 	 * @return array|null The body's result, or null when another request holds the line.
 	 */
-	protected function with_line_lock($oOrder, $oOrderItem, $fnBody)
+	protected function with_line_lock($oOrder, $oOrderItem, $fnBody, $bCancel = false)
 	{
 		global $wpdb;
 		list($bRan, $aResult) = $this->oFunctions->with_named_lock($wpdb, 'tpfw_issue_' . (int)$oOrderItem->get_id(), $fnBody, false);
 		if($bRan)
 		{
+			// Any failed result, not only a busy code: a read or write that failed once may not fail again, and the refund hook will not fire twice.
+			if(!empty($aResult['bRetry']) || (is_array($aResult) && array_key_exists('bStatus', $aResult) && empty($aResult['bStatus']))) $this->queue_revoke_retry($oOrder, $bCancel);
 			return $aResult;
 		}
 
+		$this->queue_revoke_retry($oOrder, $bCancel);
 		/* translators: %d: order line id. */
-		$oOrder->add_order_note(sprintf(__('Nothing was changed on line #%d - it is being issued or cancelled in another request. Try again in a moment.', 'tickets-passes-for-woocommerce'), (int)$oOrderItem->get_id()));
+		$oOrder->add_order_note(sprintf(__('Nothing was changed on line #%d - it is being issued or cancelled in another request. It will be retried automatically in a minute.', 'tickets-passes-for-woocommerce'), (int)$oOrderItem->get_id()));
 		$oOrder->save();
 		return null;
+	}
+
+	/**
+	 * Queues one retry_revoke() for an order, a minute out, unless one is already queued.
+	 *
+	 * The same single-event cron the gift-pass mail retry uses. Keyed on the order alone, so any
+	 * number of busy lines or repeated failures on one order queue a single event.
+	 *
+	 * Untrusted: nothing from the request - the order id comes from the order object and is cast
+	 * to int.
+	 *
+	 * @param WC_Order $oOrder Order with a line left unrevoked.
+	 * @return void
+	 */
+	protected function queue_revoke_retry($oOrder, $bCancel = false)
+	{
+		// An order-screen Cancel leaves the order status unchanged, so the retry cannot tell it from a refund; remember it.
+		if($bCancel) set_transient($this->cancel_retry_key($oOrder), 1, DAY_IN_SECONDS);
+		$sHook = 'tpfw_retry_revoke_' . $this->sType;
+		$aArgs = array((int)$oOrder->get_id());
+		if($aArgs[0] > 0 && !wp_next_scheduled($sHook, $aArgs))
+		{
+			wp_schedule_single_event(time() + 60, $sHook, $aArgs);
+		}
+	}
+
+	/**
+	 * Transient key marking an order whose order-screen Cancel left a line unrevoked.
+	 *
+	 * @param WC_Order $oOrder Order.
+	 * @return string
+	 */
+	protected function cancel_retry_key($oOrder)
+	{
+		return 'tpfw_cancel_retry_' . $this->sType . '_' . (int)$oOrder->get_id();
+	}
+
+	/**
+	 * Cron: re-runs the revoke for an order whose line was locked when its refund or cancel came.
+	 *
+	 * Decides afresh from the order as it is now, under the same locks: a cancelled, refunded or
+	 * failed order is cancelled again, anything else is reconciled against its refunded
+	 * quantities. Both are idempotent - a line already revoked, or already at its unrefunded
+	 * quantity, changes nothing - so a retry that arrives after an admin pressed Cancel, or after
+	 * the order was reinstated and completed, does no harm. A line still locked queues the next
+	 * retry through with_line_lock().
+	 *
+	 * Untrusted: the order id is the event's own argument; it is cast to int and only names an
+	 * order through wc_get_order(). A missing order returns; the trash/delete hooks revoke those.
+	 *
+	 * @param int $order_id Order id.
+	 * @return void
+	 */
+	public function retry_revoke($order_id)
+	{
+		$iOrderID = (int)$order_id;
+		$oOrder   = $iOrderID > 0 ? wc_get_order($iOrderID) : false;
+		if(empty($oOrder)) return;
+		$sKey = $this->cancel_retry_key($oOrder);
+		$bAsked = (bool)get_transient($sKey);
+		delete_transient($sKey);
+		if($bAsked || $oOrder->has_status(array('cancelled', 'refunded', 'failed')))
+			$this->order_cancelled($iOrderID);
+		else
+			$this->order_refunded($iOrderID);
 	}
 
 	/**
@@ -826,6 +1237,51 @@ abstract class TPFW_Product_Type
 			if(strpos($oMeta->key, $this->sLineIDMetaPrefix) === 0 && !empty($oMeta->value)) $aIDs[] = $oMeta->value;
 		}
 		return $aIDs;
+	}
+
+	/**
+	 * How many entries a line should carry: its quantity less what WooCommerce has refunded.
+	 *
+	 * Untrusted: the quantity is admin-editable on the order screen and the refunded count comes
+	 * off refund records. Both are cast to int, the refund (reported negative) is taken as abs(),
+	 * and the result is floored at 0, so no input yields a negative target. A missing order
+	 * leaves the quantity as is - nothing is issued for it anyway.
+	 *
+	 * @param int           $iOrderID   Order id.
+	 * @param WC_Order_Item $oOrderItem Line item.
+	 * @return int
+	 */
+	protected function unrefunded_quantity($iOrderID, $oOrderItem)
+	{
+		$oOrder    = wc_get_order($iOrderID);
+		$iRefunded = empty($oOrder) ? 0 : abs((int)$oOrder->get_qty_refunded_for_item($oOrderItem->get_id()));
+		return max(0, (int)$oOrderItem->get_quantity() - $iRefunded);
+	}
+
+	/**
+	 * How many of a line's codes were cancelled from the dashboard, or by a slot/series cancel
+	 * (manual_cancelled_at set).
+	 *
+	 * create_entry() keeps those seats taken and never issues them again, so a fully issued line
+	 * carries that many fewer codes than its unrefunded quantity. Passes count 0: create_pass()
+	 * handles a cancelled pass on its own, and guest rows share the parent's order line.
+	 *
+	 * Untrusted: nothing from the request - the ids come from the order, are cast to int and reach
+	 * SQL only through prepare(); the table name is a class property. A failed read counts 0, so
+	 * the line goes through create_entry() again, as it did before this count existed.
+	 *
+	 * @param int           $iOrderID   Order id.
+	 * @param WC_Order_Item $oOrderItem Line item.
+	 * @return int
+	 */
+	protected function manually_cancelled_on_line($iOrderID, $oOrderItem)
+	{
+		if($this->sTable === 'tpfw_pass') return 0;
+		global $wpdb;
+		return (int)$wpdb->get_var($wpdb->prepare(
+			'SELECT COUNT(*) FROM %i WHERE order_id = %d AND order_line_id = %d AND manual_cancelled_at IS NOT NULL;',
+			$wpdb->prefix . $this->sTable, (int)$iOrderID, (int)$oOrderItem->get_id()
+		));
 	}
 
 	/**
@@ -848,17 +1304,17 @@ abstract class TPFW_Product_Type
 		}
 		$iOrderUserID = $oOrder->get_user_id();
 		$aFailures = array();
+		$aHandledLineIDs = array();
 
-		foreach($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
+		foreach($oOrder->get_items() as $oOrderItem)
 		{
-			$oOrderItemProduct = wc_get_product($oOrderItem->get_product_id());
-			if(empty($oOrderItemProduct)) continue;
-			if(is_a($oOrderItemProduct, $this->sProductClass))
+			if($this->is_own_line($iOrderID, $oOrderItem))
 			{
+				$aHandledLineIDs[] = (int)$oOrderItem->get_id();
 				$aResult = $this->with_line_lock($oOrder, $oOrderItem, function() use ($iOrderID, $iOrderUserID, $oOrderItem)
 				{
 					return $this->cancel_entry($iOrderID, $iOrderUserID, $oOrderItem);
-				});
+				}, true);
 				if($aResult === null)
 				{
 					$aFailures[] = array('line_id' => (int)$oOrderItem->get_id(), 'message' => __('This line is busy; retry cancellation.', 'tickets-passes-for-woocommerce'));
@@ -876,6 +1332,13 @@ abstract class TPFW_Product_Type
 					);
 				}
 			}
+		}
+
+		// Rows on a line the loop never reached - removed from the order by a path that fired no
+		// item hook - have no item left to walk, so they are revoked from the rows themselves.
+		if(!$this->revoke_order_rows($iOrderID, 0, $aHandledLineIDs))
+		{
+			$aFailures[] = array('line_id' => 0, 'message' => __('Codes on lines removed from this order could not all be revoked. Retry cancellation.', 'tickets-passes-for-woocommerce'));
 		}
 		return $aFailures;
 	}

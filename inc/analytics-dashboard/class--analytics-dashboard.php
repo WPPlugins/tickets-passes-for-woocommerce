@@ -23,11 +23,19 @@ class TPFW_Analytics_Dashboard
 		'TPFW_Product_Pass'            => array('sStatsTable' => 'tpfw_pass_stats',             'sRowTable' => 'tpfw_pass'),
 	);
 
+	/**
+	 * Most products one chart or export request may cover: each product is its own query that
+	 * loads all its check-in rows, so the page also pre-selects no more than this.
+	 */
+	const MAX_PRODUCTS = 100;
+
 	protected $sPrefix;
 	protected $oFunctions;
+	/** @var string Hook suffix add_submenu_page() returned for this screen; admin_enqueue_scripts passes it back. */
+	protected $sPageHook = '';
 
 	/**
-	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
+	 * @param string        $sPrefix       Option/handle prefix for the plugin ('tpfw').
 	 * @param TPFW_Functions $oFunctions     Shared helper instance.
 	 */
 	public function __construct($sPrefix, $oFunctions) 
@@ -85,6 +93,20 @@ class TPFW_Analytics_Dashboard
 	}
 
 	/**
+	 * A valid range per analytics_date_range() that stays inside one calendar year: the yearly
+	 * grid has one slot per month and day, so a longer range merged several years into it.
+	 *
+	 * @param mixed $sStartDate Posted start, Y-m-d.
+	 * @param mixed $sEndDate   Posted end, Y-m-d, inclusive.
+	 * @return bool
+	 */
+	private function analytics_year_range($sStartDate, $sEndDate)
+	{
+		return $this->analytics_date_range($sStartDate, $sEndDate)
+			&& substr($sStartDate, 0, 4) === substr($sEndDate, 0, 4);
+	}
+
+	/**
 	 * The posted product filter as distinct positive ids of ticket, timeslot or pass products,
 	 * at most 100 - validated once so every chart and export queries the same set.
 	 *
@@ -93,7 +115,7 @@ class TPFW_Analytics_Dashboard
 	 */
 	private function analytics_product_ids($mIDs)
 	{
-		if(!is_array($mIDs) || !$mIDs || count($mIDs) > 100) return false;
+		if(!is_array($mIDs) || !$mIDs || count($mIDs) > self::MAX_PRODUCTS) return false;
 		$aIDs = array();
 		foreach($mIDs as $mID)
 		{
@@ -109,6 +131,38 @@ class TPFW_Analytics_Dashboard
 		}
 		return array_values($aIDs);
 	}
+
+	/**
+	 * Email and name for one check-in row of the CSV export: the account's, or for a guest
+	 * checkout (user_id 0) or a deleted account the billing details of the order it came from.
+	 *
+	 * @param object $oRow Row from get_checkin_rows().
+	 * @return string[] array(email, name), blank when neither is known.
+	 */
+	private function csv_customer($oRow)
+	{
+		$oUser = get_user_by('ID', $oRow->user_id);
+		if($oUser) return array($oUser->user_email, $oUser->first_name . ' ' . $oUser->last_name);
+		$oOrder = wc_get_order($oRow->order_id);
+		return $oOrder ? array($oOrder->get_billing_email(), $oOrder->get_billing_first_name() . ' ' . $oOrder->get_billing_last_name()) : array('', '');
+	}
+
+	/**
+	 * Loads the orders of one export page's guest rows (user_id 0) in one read, so csv_customer()
+	 * finds them cached instead of reading each order on its own (about 3 queries a row).
+	 *
+	 * @param object[] $aRows Rows from get_checkin_rows().
+	 * @return void
+	 */
+	private function prime_guest_orders($aRows)
+	{
+		$aOrderIDs = array();
+		foreach($aRows as $oRow)
+		{
+			if((int)$oRow->user_id === 0 && (int)$oRow->order_id > 0) $aOrderIDs[(int)$oRow->order_id] = true;
+		}
+		if($aOrderIDs) wc_get_orders(array('limit' => -1, 'post__in' => array_keys($aOrderIDs)));
+	}
 		
 		
 
@@ -121,7 +175,7 @@ class TPFW_Analytics_Dashboard
 	 */
 	public function add_settings_page()
 	{
-		add_submenu_page(
+		$this->sPageHook = (string) add_submenu_page(
 			'tpfw',
 			__('Analytics', 'tickets-passes-for-woocommerce'),
 			__('Analytics', 'tickets-passes-for-woocommerce'),
@@ -160,11 +214,14 @@ class TPFW_Analytics_Dashboard
 	 * and read back out of the DOM, so only the handful of strings the script has to build at
 	 * runtime - month names, the export filename, the failure message - are passed through here.
 	 *
+	 * @param string $sHook Hook suffix of the admin page being loaded.
+	 *
 	 * @return void
 	 */
-	public function enqueue_script_admin()
+	public function enqueue_script_admin($sHook = '')
     {
-		global $pagenow;
+		if($sHook === '' || $sHook !== $this->sPageHook) return;
+
         $aParams = array
         (
 			'aNonces'       => $this->oFunctions->get_ajax_nonces(array('ajax_fetch_daily_checkin_stats', 'ajax_fetch_yearly_checkin_stats', 'ajax_fetch_yearly_checkin_stats_csv')),
@@ -172,6 +229,10 @@ class TPFW_Analytics_Dashboard
 			// reads as "no check-ins this year" rather than "the request did not come back".
 			'sLoadFailed'    => __('The statistics could not be loaded. Please try again.', 'tickets-passes-for-woocommerce'),
 			'Checkin'        => __('Checkin', 'tickets-passes-for-woocommerce'),
+			// The All button stops at the most products the endpoints accept and says so.
+			'iMaxProducts'   => self::MAX_PRODUCTS,
+			/* translators: %s: the most products the charts and export can cover at once. */
+			'sAllCapped'     => sprintf(__('Only the first %s products are selected: the charts and export cover at most that many at a time.', 'tickets-passes-for-woocommerce'), number_format_i18n(self::MAX_PRODUCTS)),
 
 			'January'   => __('January', 'tickets-passes-for-woocommerce'),
 			'February'  => __('February', 'tickets-passes-for-woocommerce'),
@@ -186,19 +247,15 @@ class TPFW_Analytics_Dashboard
 			'November'  => __('November', 'tickets-passes-for-woocommerce'),
 			'December'  => __('December', 'tickets-passes-for-woocommerce'),
         );
-		
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		if(isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'] ?? '')) == 'tpfw-analytics')
-    	{
-	        wp_register_script($this->sPrefix.'apexcharts', plugins_url('', __FILE__).'/lib/apexcharts.min.js', array(), '6.9.0', true);
-	        wp_enqueue_script($this->sPrefix.'apexcharts');
 
-	        wp_register_script($this->sPrefix.'analytics-single', plugins_url('', __FILE__).'/js/analytics-single.js', array('jquery', $this->sPrefix.'apexcharts'), filemtime(dirname(__FILE__).'/js/analytics-single.js'), true);
-	        wp_enqueue_script($this->sPrefix.'analytics-single');
-	        wp_localize_script($this->sPrefix.'analytics-single', 'tpfwParamsAnalyticsSingle', $aParams);
+		wp_register_script($this->sPrefix.'apexcharts', plugins_url('', __FILE__).'/lib/apexcharts.min.js', array(), '6.9.0', true);
+		wp_enqueue_script($this->sPrefix.'apexcharts');
 
-            wp_enqueue_style($this->sPrefix.'analytics.module', plugins_url('', __FILE__).'/css/analytics.module.css', array(), filemtime(dirname(__FILE__).'/css/analytics.module.css'));
-    	}
+		wp_register_script($this->sPrefix.'analytics-single', plugins_url('', __FILE__).'/js/analytics-single.js', array('jquery', $this->sPrefix.'apexcharts'), TPFW_VERSION, true);
+		wp_enqueue_script($this->sPrefix.'analytics-single');
+		wp_localize_script($this->sPrefix.'analytics-single', 'tpfwParamsAnalyticsSingle', $aParams);
+
+		wp_enqueue_style($this->sPrefix.'analytics.module', plugins_url('', __FILE__).'/css/analytics.module.css', array(), TPFW_VERSION);
     }
 
 	/**
@@ -250,7 +307,7 @@ class TPFW_Analytics_Dashboard
 		$bHasRows = false;
 		foreach($aSources as $aSource)
 		{
-			if($this->get_checkin_rows($aSource[0], $sStartDate, $sEndDate, array($aSource[1]), null, 1, 0)) { $bHasRows = true; break; }
+			if($this->get_checkin_rows($aSource[0], $sStartDate, $sEndDate, $aSource[1], null, 1, 0)) { $bHasRows = true; break; }
 		}
 		if(!$bHasRows) wp_die(esc_html__('There are no check-ins in the selected range to export', 'tickets-passes-for-woocommerce'), '', array('response' => 400));
 		nocache_headers();
@@ -259,20 +316,20 @@ class TPFW_Analytics_Dashboard
 		if(!preg_match('/\.csv$/i', $sFilename)) $sFilename = 'checkins.csv';
 		header('Content-Disposition: attachment; filename="' . $sFilename . '"');
 		while(ob_get_level() > 0) ob_end_clean();
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- direct output stream for a download.
 		$fh = fopen('php://output', 'w');
 		fputcsv($fh, array(__('Customer ID', 'tickets-passes-for-woocommerce'), __('Customer Email', 'tickets-passes-for-woocommerce'), __('Customer Name', 'tickets-passes-for-woocommerce'), __('Product ID', 'tickets-passes-for-woocommerce'), __('Product Name', 'tickets-passes-for-woocommerce'), __('Checkin Date', 'tickets-passes-for-woocommerce')), ',', '"', '');
 		foreach($aSources as $aSource)
 		{
 			for($iOffset = 0; ; $iOffset += 100)
 			{
-				$aRows = $this->get_checkin_rows($aSource[0], $sStartDate, $sEndDate, array($aSource[1]), null, 100, $iOffset);
+				$aRows = $this->get_checkin_rows($aSource[0], $sStartDate, $sEndDate, $aSource[1], null, 100, $iOffset);
 				if(!$aRows) break;
 				cache_users(array_unique(array_column($aRows, 'user_id')));
+				$this->prime_guest_orders($aRows);
 				foreach($aRows as $oRow)
 				{
-					$oUser = get_user_by('ID', $oRow->user_id);
-					$this->oFunctions->write_csv_row($fh, array($oRow->user_id, $oUser ? $oUser->user_email : '', $oUser ? $oUser->first_name . ' ' . $oUser->last_name : '', $oRow->product_id, $aSource[2], gmdate($this->oFunctions->get_datetime_format('date'), strtotime($oRow->created))));
+					list($sEmail, $sName) = $this->csv_customer($oRow);
+					$this->oFunctions->write_csv_row($fh, array($oRow->user_id, $sEmail, $sName, $oRow->product_id, $aSource[2], gmdate($this->oFunctions->get_datetime_format('date'), strtotime($oRow->created))));
 				}
 				if(count($aRows) < 100) break;
 			}
@@ -347,7 +404,7 @@ class TPFW_Analytics_Dashboard
 			$oProduct   = wc_get_product($iProductID);
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
 			$sProductType     = get_class($oProduct);
-			$aCheckingResults = $this->get_checkin_rows($sProductType, $sStartDate, $sStartDate, array($iProductID), null);
+			$aCheckingResults = $this->get_checkin_rows($sProductType, $sStartDate, $sStartDate, (int)$iProductID, null);
 			$aData            = array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,);
 			if(!empty($aCheckingResults))
 			{
@@ -357,7 +414,9 @@ class TPFW_Analytics_Dashboard
 					$aData[($iHour)] = $aData[($iHour)]+1;
 				}
 				$sMetaKey      = $aForegroundMetaKeys[$sProductType] ?? '';
-				$sProductColor = $sMetaKey ? get_post_meta($oProduct->get_id(), $sMetaKey, true) : '';
+				// Untrusted: post meta reaches the chart's SVG fill. sanitize_hex_color() keeps a
+				// #rgb / #rrggbb value and turns anything else into the fallback below.
+				$sProductColor = $sMetaKey ? sanitize_hex_color((string)get_post_meta($oProduct->get_id(), $sMetaKey, true)) : '';
 				$aSeries[] = array(
 						'name'  => '(#'.$oProduct->get_id().')'.' '.$oProduct->get_name(),
 						'data'  => $aData,
@@ -366,7 +425,7 @@ class TPFW_Analytics_Dashboard
 			}
 		}
 
-		$response['sMessage']              = __('Succesful fetched all available data', 'tickets-passes-for-woocommerce');
+		$response['sMessage']              = __('Successfully fetched all available data', 'tickets-passes-for-woocommerce');
 		$response['sFulleDate']            = gmdate($this->oFunctions->get_datetime_format('date'), strtotime($sStartDate));
 		$response['aData']                 = $aSeries;
 		wp_send_json_success($response);
@@ -410,7 +469,7 @@ class TPFW_Analytics_Dashboard
 		$sStartDate = sanitize_text_field(wp_unslash($_POST['sStartDate'] ?? ''));
 		$sEndDate   = sanitize_text_field(wp_unslash($_POST['sEndDate'] ?? ''));
 		$aProductID = $this->analytics_product_ids(wp_unslash($_POST['aProductID'] ?? array()));
-		if(!$this->analytics_date_range($sStartDate, $sEndDate) || $aProductID === false)
+		if(!$this->analytics_year_range($sStartDate, $sEndDate) || $aProductID === false)
 			wp_send_json_error(array('sMessage' => __('Choose a valid date range and ticket or pass products.', 'tickets-passes-for-woocommerce')));
 		$aData      = array([], [], [], [], [], [], [], [], [], [], [], []);
 
@@ -436,7 +495,7 @@ class TPFW_Analytics_Dashboard
 			$oProduct   = wc_get_product($iProductID);
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
 			$sProductType     = get_class($oProduct);
-			$aCheckingResults = $this->get_checkin_rows($sProductType, $sStartDate, $sEndDate, array($iProductID), null);
+			$aCheckingResults = $this->get_checkin_rows($sProductType, $sStartDate, $sEndDate, (int)$iProductID, null);
 			if(!empty($aCheckingResults))
 			{
 				foreach($aCheckingResults as $iResultKey => $oCheckinResult)
@@ -452,7 +511,7 @@ class TPFW_Analytics_Dashboard
 			}
 		}
 
-		$response['sMessage']              = __('Succesful fetched all available data', 'tickets-passes-for-woocommerce');
+		$response['sMessage']              = __('Successfully fetched all available data', 'tickets-passes-for-woocommerce');
 		$response['aData']                 = $aData;
 		wp_send_json_success($response);
 	}
@@ -472,11 +531,13 @@ class TPFW_Analytics_Dashboard
 	 * @param string $sProductType Product class name; anything not in CHECKIN_SOURCES reads nothing.
 	 * @param string $sStartDate   Range start, anything strtotime() accepts.
 	 * @param string $sEndDate     Range end, inclusive.
-	 * @param array  $aProductID   Restrict to these product ids; empty means all.
+	 * @param int    $iProductID   Restrict to this product id; 0 means all.
 	 * @param int    $iUserID      Restrict to one user, or null for all.
+	 * @param int    $iLimit       Maximum rows to return; 0 means no limit (and $iOffset is ignored).
+	 * @param int    $iOffset      Rows to skip before $iLimit applies; negative values count as 0.
 	 * @return array Rows of product_id, user_id, nano_id, created, nano_id_fk.
 	 */
-	public function get_checkin_rows($sProductType, $sStartDate, $sEndDate, $aProductID = array(), $iUserID = NULL, $iLimit = 0, $iOffset = 0)
+	public function get_checkin_rows($sProductType, $sStartDate, $sEndDate, $iProductID = 0, $iUserID = NULL, $iLimit = 0, $iOffset = 0)
 	{
 		if(!isset(self::CHECKIN_SOURCES[$sProductType])) { return array(); }
 
@@ -489,42 +550,31 @@ class TPFW_Analytics_Dashboard
 		// [start 00:00:00, end + 1 day 00:00:00): the end is a date whose whole day counts, and
 		// the exclusive upper bound keeps the first second of the following day out.
 		$aSQLData = array(
+			$sStatsTable,
+			$sRowTable,
 			gmdate('Y-m-d H:i:s', strtotime($sStartDate)),
 			gmdate('Y-m-d H:i:s', strtotime($sEndDate) + 86400),
 		);
 
-		$sSQL  = 'SELECT `'.$sRowTable.'`.product_id, `'.$sRowTable.'`.user_id, `'.$sRowTable.'`.nano_id, `'.$sStatsTable.'`.created, `'.$sStatsTable.'`.nano_id_fk';
-		$sSQL .= ' FROM `'.$sStatsTable.'`';
-		$sSQL .= ' INNER JOIN `'.$sRowTable.'` ON `'.$sRowTable.'`.nano_id = `'.$sStatsTable.'`.nano_id_fk';
-		$sSQL .= ' WHERE `'.$sStatsTable.'`.deleted IS NULL';
-		$sSQL .= ' AND `'.$sStatsTable.'`.created >= %s AND `'.$sStatsTable.'`.created < %s';
-
-		if(!empty($aProductID))
-		{
-			// The join already has the row table in hand, so this filters it directly - the old
-			// subquery re-read that same table just to collect the nano ids of the rows the join
-			// had already matched.
-			$sSQL     .= ' AND `'.$sRowTable.'`.product_id IN ('.implode(', ', array_fill(0, count($aProductID), '%d')).')';
-			$aSQLData  = array_merge($aSQLData, array_values($aProductID));
-		}
+		// Optional filters are SQL no-ops when unset, so every call runs one literal query: a
+		// leading 0 switches the clause off. The product filter sits on the joined row table -
+		// the old subquery re-read that same table just to collect the nano ids the join had
+		// already matched. One product id, bound as %d: every caller reads one product at a
+		// time, and a paged read cannot be split across several.
+		$aSQLData[] = (int)$iProductID;
+		$aSQLData[] = (int)$iProductID;
 
 		// This used to be appended to a $sSQL/$aSQLData that existed nowhere in the method, so
 		// passing a user id built no filter at all and quietly returned every user's check-ins.
-		if($iUserID != null && is_int($iUserID))
-		{
-			$sSQL      .= ' AND `'.$sRowTable.'`.user_id = %d';
-			$aSQLData[] = $iUserID;
-		}
+		$aSQLData[] = ($iUserID != null && is_int($iUserID)) ? $iUserID : 0;
+		$aSQLData[] = end($aSQLData);
+
 		if($iLimit > 0)
 		{
-			$sSQL .= ' ORDER BY `'.$sStatsTable.'`.created ASC, `'.$sStatsTable.'`.id ASC LIMIT %d OFFSET %d';
 			$aSQLData[] = $iLimit;
 			$aSQLData[] = max(0, $iOffset);
+			return $wpdb->get_results($wpdb->prepare('SELECT r.product_id, r.user_id, r.order_id, r.nano_id, s.created, s.nano_id_fk FROM %i s INNER JOIN %i r ON r.nano_id = s.nano_id_fk WHERE s.deleted IS NULL AND s.created >= %s AND s.created < %s AND ( %d = 0 OR r.product_id = %d ) AND ( %d = 0 OR r.user_id = %d ) ORDER BY s.created ASC, s.id ASC LIMIT %d OFFSET %d;', $aSQLData));
 		}
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber -- query text is assembled from literal fragments and table names built off $wpdb->prefix; the placeholders live inside $sSQL where the sniff cannot count them, and every value goes through prepare().
-		$oPrepared = $wpdb->prepare($sSQL . ';', $aSQLData);
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
-		return $wpdb->get_results($oPrepared);
+		return $wpdb->get_results($wpdb->prepare('SELECT r.product_id, r.user_id, r.order_id, r.nano_id, s.created, s.nano_id_fk FROM %i s INNER JOIN %i r ON r.nano_id = s.nano_id_fk WHERE s.deleted IS NULL AND s.created >= %s AND s.created < %s AND ( %d = 0 OR r.product_id = %d ) AND ( %d = 0 OR r.user_id = %d );', $aSQLData));
 	}
 }

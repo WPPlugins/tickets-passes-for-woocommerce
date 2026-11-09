@@ -33,18 +33,18 @@ if(isset($settingsOptions['sTimeslotHintText']) && $settingsOptions['sTimeslotHi
     <div class="tpfw-appearance">
     <table class="form-table" role="presentation">
         <tr>
-            <th scope="row"><?php echo esc_html__('Enable Timeslot Ticket Product', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Lets shop admins create tickets tied to a specific date and time slot, with a set capacity per slot.', 'tickets-passes-for-woocommerce'))); ?></th>
+            <th scope="row"><label for="tpfw-timeslot-enable"><?php echo esc_html__('Enable Timeslot Ticket Product', 'tickets-passes-for-woocommerce'); ?></label> <?php echo wp_kses_post(wc_help_tip(__('Lets shop admins create tickets tied to a specific date and time slot, with a set capacity per slot.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <label class="tpfw-toggle">
-                    <input type="checkbox" class="tpfw-timeslot-enable" <?php checked($bEnableTimeslotProduct); ?>>
+                    <input type="checkbox" id="tpfw-timeslot-enable" class="tpfw-timeslot-enable" <?php checked($bEnableTimeslotProduct); ?>>
                     <span class="tpfw-toggle-slider" aria-hidden="true"></span>
                 </label>
             </td>
         </tr>
-        <tr class="tpfw-timeslot-ticket-extra-row<?php echo esc_attr($bEnableTimeslotProduct ? '' : ' hide'); ?>">
-            <th scope="row"><?php echo esc_html__('Date Picker Hint Text', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Shown to customers just above the calendar on the timeslot ticket product page, explaining what to do.', 'tickets-passes-for-woocommerce'))); ?></th>
+        <tr class="tpfw-timeslot-ticket-extra-row<?php echo esc_attr($bEnableTimeslotProduct ? '' : ' tpfw-hide'); ?>">
+            <th scope="row"><label for="tpfw-timeslot-hint-text"><?php echo esc_html__('Date Picker Hint Text', 'tickets-passes-for-woocommerce'); ?></label> <?php echo wp_kses_post(wc_help_tip(__('Shown to customers just above the calendar on the timeslot ticket product page, explaining what to do.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
-                <textarea class="tpfw-timeslot-hint-text" rows="2"><?php echo esc_textarea($sTimeslotHintText); ?></textarea>
+                <textarea id="tpfw-timeslot-hint-text" class="tpfw-timeslot-hint-text" rows="2"><?php echo esc_textarea($sTimeslotHintText); ?></textarea>
             </td>
         </tr>
         <?php

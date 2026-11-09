@@ -1,5 +1,5 @@
-		* { box-sizing: border-box; }
-		html, body { margin:0; padding:0; height:100%; background:#101418; overflow:hidden;
+		body.tpfw-scanner, body.tpfw-scanner * { box-sizing: border-box; }
+		body.tpfw-scanner { margin:0; padding:0; height:100%; background:#101418; overflow:hidden;
 		             font:16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 		             color:#fff; -webkit-text-size-adjust:100%; }
 		#tpfw-scanner { position:fixed; inset:0; display:flex; flex-direction:column; }
@@ -26,6 +26,7 @@
 		              gap:14px; padding:18px 18px calc(env(safe-area-inset-bottom) + 22px);
 		              background:linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.7)); }
 		#tpfw-status { text-align:center; font-size:15px; }
+		#tpfw-status.tpfw-status--blocked { color:#ff8a80; }
 		#tpfw-checkin-btn { height:56px; border:0; border-radius:14px; font-size:17px; font-weight:700;
 		                   background:#2f7dfb; color:#fff; cursor:pointer; }
 		#tpfw-checkin-btn:disabled { background:#2a2f36; color:#6b7280; cursor:default; }
@@ -70,9 +71,10 @@
 		            border-left:1px solid rgba(255,255,255,.07);
 		            border-top-left-radius:22px; border-bottom-left-radius:22px;
 		            box-shadow:-10px 0 40px rgba(0,0,0,.45);
-		            transform:translateX(100%); transition:transform .28s cubic-bezier(.32,.72,0,1);
+		            transform:translateX(100%); transition:transform .28s cubic-bezier(.32,.72,0,1), visibility .28s;
+		            visibility:hidden; /* closed drawer is off screen: keep it out of the tab order too */
 		            padding:calc(env(safe-area-inset-top) + 18px) 0 calc(env(safe-area-inset-bottom) + 14px); }
-		#tpfw-menu.is-open { transform:translateX(0); }
+		#tpfw-menu.is-open { transform:translateX(0); visibility:visible; }
 
 		/* Both subviews are full-height flex columns: it lets Log out sit at the bottom of the
 		   drawer, and lets the history list scroll on its own instead of the whole drawer. */

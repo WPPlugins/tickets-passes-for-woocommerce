@@ -9,7 +9,7 @@ defined('ABSPATH') or die('No script kiddies please!');
  * therefore decided in PHP, which is the only way to get the same answer on Apache, nginx and
  * IIS without asking a shop owner to edit a server config file.
  *
- * Loaded unconditionally, unlike TPFW_API - the scanner and REST toggles govern who may check
+ * Loaded unconditionally - the scanner and REST toggles govern who may check
  * people in, and must never be able to switch off the delivery of a customer's own ticket.
  *
  * @package Tickets_Passes_For_WooCommerce
@@ -58,18 +58,19 @@ class TPFW_File_Access
 	/**
 	 * File types whose stored file is rewritten behind an unchanged URL.
 	 *
-	 * A qr, guest or pdf file is named after the nano id it belongs to, written once when that
-	 * row is created and never touched again, so a year of immutable caching is exactly right
-	 * for it. The other two are not: a preview is rewritten every time the shop owner saves new
-	 * QR colours, and a profile photo every time the pass holder uploads a new one - both under
-	 * the same URL as before. Advertising those as immutable means the browser never asks again,
-	 * and the owner keeps seeing last week's preview while the customer keeps seeing their old
-	 * photo, with no reload that can clear it. They still get an ETag, so a revalidation that
-	 * finds nothing changed is a 304 and costs no bandwidth.
+	 * A pdf file is named after the nano id it belongs to, written once when that row is created
+	 * and never touched again, so a year of immutable caching is exactly right for it. The others
+	 * are not: a preview is rewritten every time the shop owner saves new QR colours, a profile
+	 * photo every time the pass holder uploads a new one, and a qr or guest image every time the
+	 * owner redraws a product's issued codes - all under the same signed URL as before.
+	 * Advertising those as immutable means the browser never asks again, and the owner keeps
+	 * seeing last week's preview while the customer keeps seeing their old photo or code, with no
+	 * reload that can clear it. They still get an ETag, so a revalidation that finds nothing
+	 * changed is a 304 and costs no bandwidth.
 	 *
 	 * @var array<int,string> Keys of TPFW_Functions::FILE_TYPE_FOLDERS.
 	 */
-	const REWRITABLE_TYPES = array('preview', 'profile');
+	const REWRITABLE_TYPES = array('preview', 'profile', 'qr', 'guest');
 
 	/**
 	 * Serves one stored file, if the caller is allowed it.
@@ -208,8 +209,8 @@ class TPFW_File_Access
 	/**
 	 * Writes the file to the client with caching that never crosses users.
 	 *
-	 * A file named after a nano id never changes, so the browser is told to keep it for a year
-	 * and the request cost is paid once; the two types that do get rewritten revalidate instead
+	 * A ticket PDF named after a nano id never changes, so the browser is told to keep it for a
+	 * year and the request cost is paid once; the types that do get rewritten revalidate instead
 	 * (see REWRITABLE_TYPES). "private" bars shared caches by
 	 * spec, Vary: Cookie keys anything that ignores that, and DONOTCACHEPAGE is what the host
 	 * and plugin page caches (LiteSpeed, WP Rocket, W3TC, WP Super Cache) actually read. All
@@ -223,9 +224,10 @@ class TPFW_File_Access
 	 */
 	private function stream_file($sPath, $sFilename, $sMime, $sType)
 	{
-		// ponytail: every file hit boots WordPress. The immutable/ETag pair means a browser pays
-		// that once per file, so it only matters for a cold cache with hundreds of QR codes on
-		// one page. Move to a tiny front-controller that short-circuits before wp-load if it does.
+		// ponytail: every file hit boots WordPress. A PDF is paid for once (immutable); QR images
+		// revalidate on each page view, a 304 with no body but still one boot per code shown, so
+		// it matters for My Account pages listing many codes. Move to a tiny front-controller that
+		// short-circuits before wp-load, or put a redraw revision in the URL, if it does.
 		if(!defined('DONOTCACHEPAGE'))
 		{
 			// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedConstantFound -- the name is the page caches' own contract; a tpfw_ prefix would define a constant none of them read.
@@ -250,8 +252,8 @@ class TPFW_File_Access
 
 		// wp_unslash() is not optional here: WordPress runs add_magic_quotes() over $_SERVER, so the
 		// quotes an ETag is wrapped in arrive as \" and no browser revalidation would ever match.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- compared, not used; only ever matched against an ETag this method generated.
-		$sNoneMatch = isset($_SERVER['HTTP_IF_NONE_MATCH']) ? trim(wp_unslash($_SERVER['HTTP_IF_NONE_MATCH'])) : '';
+		// sanitize_text_field() also trims and keeps the quotes, so a '"<md5>"' ETag survives intact.
+		$sNoneMatch = isset($_SERVER['HTTP_IF_NONE_MATCH']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_IF_NONE_MATCH'])) : '';
 		if($sNoneMatch !== '' && $sNoneMatch === $sETag)
 		{
 			status_header(304);

@@ -12,26 +12,70 @@ jQuery(document).ready(function()
 {
     let translations    = tpfwParamsPassWcMyaccount.translations;
     let ajaxurl         = tpfwParamsPassWcMyaccount.ajaxurl;
+    // The guest pass modal is built as an HTML string from the AJAX reply (QR URLs, guest nano
+    // ids) and translated labels: each value is escaped here so a quote or angle bracket in it
+    // stays text inside the attribute or element it lands in.
+    let fnEscape        = (sValue) => String(sValue).replace(/[&<>"']/g, (sChar) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[sChar]));
+
+    // The Guest pass button that opened the modal, so focus can go back to it on close.
+    let oGuestOpener = null;
 
     // Closing the modal also empties it, so the next pass's guest tabs are not briefly showing
     // the previous pass's while the new ones are fetched.
-    jQuery('.modal-guest-wrapper .modal-guest-close').on('click', function()
+    function closeGuestModal()
     {
-        jQuery('.modal-guest-wrapper').fadeOut('fast');
-        jQuery('.modal-tabs-header').html('');
-        jQuery('.modal-tabs-content').html('');
+        jQuery('.tpfw-modal-guest-wrapper').fadeOut('fast');
+        jQuery('.tpfw-modal-tabs-header').html('');
+        jQuery('.tpfw-modal-tabs-content').html('');
+        if(oGuestOpener)
+        {
+            jQuery(oGuestOpener).trigger('focus');
+            oGuestOpener = null;
+        }
+    }
+
+    jQuery('.tpfw-modal-guest-wrapper .tpfw-modal-guest-close').on('click', closeGuestModal);
+
+    // Esc closes the modal, and Tab is kept inside it while it is open.
+    jQuery(document).on('keydown', function(e)
+    {
+        if(!jQuery('.tpfw-modal-guest-wrapper').is(':visible'))
+        {
+            return;
+        }
+        if(e.key === 'Escape')
+        {
+            closeGuestModal();
+            return;
+        }
+        if(e.key === 'Tab')
+        {
+            const aButtons = jQuery('.tpfw-modal-guest button');
+            const oFirst   = aButtons.first()[0];
+            const oLast    = aButtons.last()[0];
+            if(e.shiftKey && (document.activeElement === oFirst || !jQuery(document.activeElement).closest('.tpfw-modal-guest').length))
+            {
+                e.preventDefault();
+                oLast.focus();
+            }
+            else if(!e.shiftKey && (document.activeElement === oLast || !jQuery(document.activeElement).closest('.tpfw-modal-guest').length))
+            {
+                e.preventDefault();
+                oFirst.focus();
+            }
+        }
     });
 
     // One tab per guest pass. Delegated, because the tabs are built after this runs.
-    jQuery(document).on('click', '.modal-tab', function()
+    jQuery(document).on('click', '.tpfw-modal-tab', function()
     {
         const tab = jQuery(this).attr('data-tab');
 
-        jQuery('.modal-tab').removeClass('active');
-        jQuery(this).addClass('active');
+        jQuery('.tpfw-modal-tab').removeClass('active').attr('aria-selected', 'false');
+        jQuery(this).addClass('active').attr('aria-selected', 'true');
 
-        jQuery('.modal-tab-content').hide();
-        jQuery(`.modal-tab-content[data-tab="${tab}"]`).fadeIn('fast');
+        jQuery('.tpfw-modal-tab-content').hide();
+        jQuery(`.tpfw-modal-tab-content[data-tab="${tab}"]`).fadeIn('fast');
     });
 
     // Opens the guest pass modal for one pass. The guest QR codes are fetched on demand rather
@@ -72,8 +116,12 @@ jQuery(document).ready(function()
                 {
                     if(oResult.success == true) 
                     {
-                        jQuery('.modal-guest-wrapper').fadeIn('fast');
-                        if(oResult.data.aGuestPassURL) 
+                        oGuestOpener = oThis;
+                        jQuery('.tpfw-modal-guest-wrapper').fadeIn('fast', function()
+                        {
+                            jQuery('.tpfw-modal-guest-close').trigger('focus');
+                        });
+                        if(oResult.data.aGuestPassURL)
                         {
                             let tabsHtml = '';
                             let contentHtml = '';
@@ -81,30 +129,30 @@ jQuery(document).ready(function()
                             oResult.data.aGuestPassURL.forEach((url, index) =>
                             {
                                 let isActive = index === 0 ? 'active' : '';
-                                let sPassLabel = translations.sPassLabel.replace('%d', index + 1);
+                                let sPassLabel = fnEscape(translations.sPassLabel.replace('%d', index + 1));
                                 tabsHtml += `
-                                    <div class="modal-tab ${isActive}" data-tab="${index}">
+                                    <button type="button" class="tpfw-modal-tab ${isActive}" data-tab="${index}" role="tab" id="tpfw-modal-tab-${index}" aria-controls="tpfw-modal-tab-panel-${index}" aria-selected="${index === 0 ? 'true' : 'false'}">
                                         ${sPassLabel}
-                                    </div>
+                                    </button>
                                 `;
                                 contentHtml += `
-                                    <div class="modal-tab-content ${isActive}" data-tab="${index}" style="display: ${index === 0 ? 'block' : 'none'};">
-                                        <div class="modal-pass-card">
-                                            <div class="modal-pass-card-header">
-                                                <span class="modal-pass-card-kicker">${translations.sGuestPass}</span>
-                                                <span class="modal-pass-card-name">${sPassLabel}</span>
+                                    <div class="tpfw-modal-tab-content ${isActive}" data-tab="${index}" role="tabpanel" id="tpfw-modal-tab-panel-${index}" aria-labelledby="tpfw-modal-tab-${index}" style="display: ${index === 0 ? 'block' : 'none'};">
+                                        <div class="tpfw-modal-pass-card">
+                                            <div class="tpfw-modal-pass-card-header">
+                                                <span class="tpfw-modal-pass-card-kicker">${fnEscape(translations.sGuestPass)}</span>
+                                                <span class="tpfw-modal-pass-card-name">${sPassLabel}</span>
                                             </div>
-                                            <div class="modal-pass-card-qr">
-                                                <img class="modal-guest-qrcode" src="${url}" alt="${translations.sGuestPassQRAlt.replace('%d', index + 1)}">
+                                            <div class="tpfw-modal-pass-card-qr">
+                                                <img class="tpfw-modal-guest-qrcode" src="${fnEscape(url)}" alt="${fnEscape(translations.sGuestPassQRAlt.replace('%d', index + 1))}">
                                             </div>
-                                            <div class="modal-pass-card-id">${translations.sGuestPassID}: ${oResult.data.aGuestPassID[index]}</div>
+                                            <div class="tpfw-modal-pass-card-id">${fnEscape(translations.sGuestPassID)}: ${fnEscape(oResult.data.aGuestPassID[index])}</div>
                                         </div>
                                     </div>
                                 `;
                             });
 
-                            jQuery('.modal-tabs-header').html(tabsHtml);
-                            jQuery('.modal-tabs-content').html(contentHtml);
+                            jQuery('.tpfw-modal-tabs-header').html(tabsHtml);
+                            jQuery('.tpfw-modal-tabs-content').html(contentHtml);
                         }
                     }
                     else
@@ -227,14 +275,14 @@ jQuery(document).ready(function()
         let iFileSize     = oFile.size;
         let sFileType     = oFile.type;
         let aAllowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-        // Matches the server's default cap (8 MB); the product can set its own, which the server
-        // enforces. Convenience only - the server re-checks the size and the real mime type,
-        // since both of these come from the browser and a crafted request never runs this code.
-        let iAllowedSize  = 8 * 1024 * 1024;
+        // The product's own cap, printed on the input by the server from the same setting it
+        // enforces (8 MB if the attribute is missing). Convenience only - the server re-checks the
+        // size and the real mime type, since both come from the browser and a crafted request never runs this code.
+        let iAllowedSize  = parseInt(oFileInput.attr('data-max-bytes'), 10) || 8 * 1024 * 1024;
 
         if(iFileSize > iAllowedSize)
         {
-            alert(translations.sFilesizeError);
+            alert(translations.sFilesizeError.replace('%d', Math.round(iAllowedSize / 1024 / 1024)));
             return;
         }
 

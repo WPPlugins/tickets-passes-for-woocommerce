@@ -168,7 +168,7 @@ class TPFW_Scanner
 	 */
 	private function render_denied()
 	{
-		wp_register_style($this->sPrefix.'scanner-access-denied', plugins_url('', __FILE__).'/css/access-denied.css', array(), filemtime(__DIR__.'/css/access-denied.css'));
+		wp_register_style($this->sPrefix.'scanner-access-denied', plugins_url('', __FILE__).'/css/access-denied.css', array(), TPFW_VERSION);
 		wp_enqueue_style($this->sPrefix.'scanner-access-denied');
 		?>
 <!DOCTYPE html>
@@ -179,7 +179,7 @@ class TPFW_Scanner
 	<title><?php echo esc_html__('Access denied', 'tickets-passes-for-woocommerce'); ?></title>
 	<?php wp_print_styles($this->sPrefix.'scanner-access-denied'); ?>
 </head>
-<body>
+<body class="tpfw-scanner">
 	<div>
 		<h1><?php echo esc_html__('Access denied', 'tickets-passes-for-woocommerce'); ?></h1>
 		<p><?php echo esc_html__('Your account is not allowed to check people in. Ask an administrator for the Scanner role.', 'tickets-passes-for-woocommerce'); ?></p>
@@ -206,7 +206,7 @@ class TPFW_Scanner
 		$sCheckinBase     = get_rest_url(null, 'tpfw/v1/scanner/checkin/');
 		$aSettingsOptions = $this->oFunctions->get_api_settings_options();
 		$oUser            = wp_get_current_user();
-		$sInitial         = mb_strtoupper(mb_substr($oUser->display_name, 0, 1));
+		$sInitial         = function_exists('mb_strtoupper') ? mb_strtoupper(mb_substr($oUser->display_name, 0, 1)) : strtoupper(substr($oUser->display_name, 0, 1));
 
 		// Shown under the name in the menu header, so staff can see at a glance which account
 		// the phone is signed in as. translate_user_role() is what wp-admin uses for this.
@@ -246,6 +246,7 @@ class TPFW_Scanner
 				'sLocked'         => __('Code ready - tap Check In', 'tickets-passes-for-woocommerce'),
 				'sChecking'       => __('Checking in...', 'tickets-passes-for-woocommerce'),
 				'sDummyReady'     => __('No camera found - tap Check In to see a sample result', 'tickets-passes-for-woocommerce'),
+				'sCameraBlocked'  => __('Camera blocked - allow camera access or close the app using it, then reload this page', 'tickets-passes-for-woocommerce'),
 				'sForeignCode'    => __('That QR code is not a ticket from this site.', 'tickets-passes-for-woocommerce'),
 				'sNetworkError'   => __('No connection to the site. Check the signal and try again.', 'tickets-passes-for-woocommerce'),
 				'sHistoryEmpty'   => __('No check-ins yet', 'tickets-passes-for-woocommerce'),
@@ -268,12 +269,12 @@ class TPFW_Scanner
 			),
 		);
 
-		wp_register_style($this->sPrefix.'scanner', plugins_url('', __FILE__).'/css/scanner.css', array(), filemtime(__DIR__.'/css/scanner.css'));
+		wp_register_style($this->sPrefix.'scanner', plugins_url('', __FILE__).'/css/scanner.css', array(), TPFW_VERSION);
 		wp_enqueue_style($this->sPrefix.'scanner');
 
-		wp_register_script($this->sPrefix.'jsqr', $sAssetsURL.'jsqr.js', array(), filemtime(__DIR__.'/js/jsqr.js'), true);
-		wp_register_script($this->sPrefix.'scanner-parse-checkin-url', $sAssetsURL.'parse-checkin-url.js', array(), filemtime(__DIR__.'/js/parse-checkin-url.js'), true);
-		wp_register_script($this->sPrefix.'scanner', $sAssetsURL.'scanner.js', array($this->sPrefix.'jsqr', $this->sPrefix.'scanner-parse-checkin-url'), filemtime(__DIR__.'/js/scanner.js'), true);
+		wp_register_script($this->sPrefix.'jsqr', $sAssetsURL.'jsqr.js', array(), TPFW_VERSION, true);
+		wp_register_script($this->sPrefix.'scanner-parse-checkin-url', $sAssetsURL.'parse-checkin-url.js', array(), TPFW_VERSION, true);
+		wp_register_script($this->sPrefix.'scanner', $sAssetsURL.'scanner.js', array($this->sPrefix.'jsqr', $this->sPrefix.'scanner-parse-checkin-url'), TPFW_VERSION, true);
 		wp_add_inline_script($this->sPrefix.'scanner', 'window.TPFW_SCANNER = ' . wp_json_encode($aConfig) . ';', 'before');
 		wp_enqueue_script($this->sPrefix.'jsqr');
 		wp_enqueue_script($this->sPrefix.'scanner-parse-checkin-url');
@@ -287,7 +288,7 @@ class TPFW_Scanner
 	      // so wp_enqueue_emoji_styles() never unhooks its back-compat callback) triggers core's
 	      // deprecated print_emoji_styles, plus every other plugin's frontend assets. ?>
 	<meta charset="<?php bloginfo('charset'); ?>">
-	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 	<meta name="robots" content="noindex, nofollow">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="mobile-web-app-capable" content="yes">
@@ -295,7 +296,7 @@ class TPFW_Scanner
 	<title><?php echo esc_html__('Check-in scanner', 'tickets-passes-for-woocommerce'); ?></title>
 	<?php wp_print_styles($this->sPrefix.'scanner'); ?>
 </head>
-<body>
+<body class="tpfw-scanner">
 	<div id="tpfw-scanner">
 		<video id="tpfw-video" playsinline muted autoplay></video>
 		<div id="tpfw-reticle"></div>
@@ -307,7 +308,7 @@ class TPFW_Scanner
 		</div>
 
 		<div id="tpfw-bottom">
-			<div id="tpfw-status"><?php echo esc_html__('Starting camera...', 'tickets-passes-for-woocommerce'); ?></div>
+			<div id="tpfw-status" role="status"><?php echo esc_html__('Starting camera...', 'tickets-passes-for-woocommerce'); ?></div>
 			<button type="button" id="tpfw-checkin-btn" disabled><?php echo esc_html__('Check In', 'tickets-passes-for-woocommerce'); ?></button>
 			<button type="button" id="tpfw-cancel-btn" hidden><?php echo esc_html__('Cancel', 'tickets-passes-for-woocommerce'); ?></button>
 		</div>

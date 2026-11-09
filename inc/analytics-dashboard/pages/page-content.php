@@ -72,6 +72,9 @@ $sSelectedProduct = isset($_GET['productid']) ? sanitize_text_field(wp_unslash($
 
                 <div id="analytics-product" class="tpfw-products__list">
                     <?php
+                        // With no product chosen the first MAX_PRODUCTS are pre-checked, not all of
+                        // them: the chart and export requests refuse more than that.
+                        $iProductsSeen = 0;
                         foreach($aProductTypes as $iProductTypeKey => $sProductType)
                         {
                             // limit -1: the default is posts_per_page (10), which silently hid
@@ -90,7 +93,8 @@ $sSelectedProduct = isset($_GET['productid']) ? sanitize_text_field(wp_unslash($
                             <?php
                                 foreach($aProducts as $iProductKey => $oProduct)
                                 {
-                                    $bChecked = ($sSelectedProduct === '' || $sSelectedProduct == $oProduct->get_id());
+                                    $iProductsSeen++;
+                                    $bChecked = $sSelectedProduct === '' ? $iProductsSeen <= self::MAX_PRODUCTS : $sSelectedProduct == $oProduct->get_id();
                                     ?>
                                         <label class="tpfw-products__row">
                                             <input type="checkbox" class="tpfw-product-checkbox" <?php checked($bChecked); ?> value="<?php echo esc_attr($oProduct->get_id()); ?>">
@@ -105,6 +109,10 @@ $sSelectedProduct = isset($_GET['productid']) ? sanitize_text_field(wp_unslash($
                         }
                     ?>
                 </div>
+                <?php if($sSelectedProduct === '' && $iProductsSeen > self::MAX_PRODUCTS) { ?>
+                    <?php /* translators: %s: the most products the charts and export can cover at once. */ ?>
+                    <p class="tpfw-products__note"><?php echo esc_html(sprintf(__('Only the first %s products are selected: the charts and export cover at most that many at a time.', 'tickets-passes-for-woocommerce'), number_format_i18n(self::MAX_PRODUCTS))); ?></p>
+                <?php } ?>
             </fieldset>
 
             <button type="submit" class="button button-primary analytics-search"><?php esc_html_e('Show check-ins', 'tickets-passes-for-woocommerce'); ?></button>
@@ -120,7 +128,7 @@ $sSelectedProduct = isset($_GET['productid']) ? sanitize_text_field(wp_unslash($
                     <button type="button" class="button tpfw-export" data-tpfw-export="year"><?php esc_html_e('Export year', 'tickets-passes-for-woocommerce'); ?></button>
                 </div>
 
-                <dl class="tpfw-readout" aria-live="polite">
+                <dl class="tpfw-readout" id="tpfw-year-readout" aria-live="polite">
                     <div class="tpfw-readout__item">
                         <dt><?php esc_html_e('Check-ins', 'tickets-passes-for-woocommerce'); ?></dt>
                         <dd data-readout="total">&mdash;</dd>
@@ -137,7 +145,7 @@ $sSelectedProduct = isset($_GET['productid']) ? sanitize_text_field(wp_unslash($
 
                 <div class="tpfw-panel__body">
                     <div class="tpfw-skeleton tpfw-skeleton--year" hidden></div>
-                    <div id="apex-yearly-chart"></div>
+                    <div id="apex-yearly-chart" role="img" aria-label="<?php esc_attr_e('Check-ins per day of the year, as a heatmap', 'tickets-passes-for-woocommerce'); ?>" aria-describedby="tpfw-year-readout"></div>
                     <p class="tpfw-empty" data-empty="year" hidden><?php esc_html_e('No check-ins were recorded for this year and selection.', 'tickets-passes-for-woocommerce'); ?></p>
                 </div>
 
@@ -165,7 +173,12 @@ $sSelectedProduct = isset($_GET['productid']) ? sanitize_text_field(wp_unslash($
 
                 <div class="tpfw-panel__body">
                     <div class="tpfw-skeleton tpfw-skeleton--day" hidden></div>
-                    <div id="apex-daily-chart"></div>
+                    <div id="apex-daily-chart" role="img" aria-label="<?php esc_attr_e('Check-ins by hour, as a bar chart. The same figures follow as a table.', 'tickets-passes-for-woocommerce'); ?>"></div>
+                    <table class="screen-reader-text" data-hour-table hidden>
+                        <caption><?php esc_html_e('Check-ins by hour', 'tickets-passes-for-woocommerce'); ?></caption>
+                        <thead><tr><th scope="col"><?php esc_html_e('Hour', 'tickets-passes-for-woocommerce'); ?></th></tr></thead>
+                        <tbody></tbody>
+                    </table>
                     <p class="tpfw-empty" data-empty="day"><?php esc_html_e('Select a day above, or pick a date, to see when people arrived.', 'tickets-passes-for-woocommerce'); ?></p>
                     <p class="tpfw-empty" data-empty="day-none" hidden><?php esc_html_e('Nobody checked in on this day.', 'tickets-passes-for-woocommerce'); ?></p>
                 </div>

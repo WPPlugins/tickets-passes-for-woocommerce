@@ -1,4 +1,4 @@
-.timeslot-toolbar {
+.tpfw-timeslot-toolbar {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -7,7 +7,7 @@
   border-bottom: 1px solid var(--tpfw-border, #dcdcde);
 }
 
-.timeslot-filter {
+.tpfw-timeslot-filter {
   display: flex;
   gap: 2px;
   padding: 2px;
@@ -16,7 +16,7 @@
   background: var(--tpfw-surface-muted, #f6f7f7);
 }
 
-.woocommerce_options_panel .timeslot-filter button.timeslot-filter-btn {
+.woocommerce_options_panel .tpfw-timeslot-filter button.tpfw-timeslot-filter-btn {
   height: 24px;
   padding: 0 12px;
   border: none;
@@ -29,24 +29,24 @@
   cursor: pointer;
   box-shadow: none;
 }
-.woocommerce_options_panel .timeslot-filter button.timeslot-filter-btn[aria-pressed=true] {
+.woocommerce_options_panel .tpfw-timeslot-filter button.tpfw-timeslot-filter-btn[aria-pressed=true] {
   background: var(--tpfw-surface, #fff);
   color: var(--tpfw-ink, #1d2327);
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
 
-.timeslot-toolbar-count {
+.tpfw-timeslot-toolbar-count {
   margin-left: auto;
   font-size: 12px;
   color: #646970;
 }
 
-.timeslot-row-wrapper {
+.tpfw-timeslot-row-wrapper {
   padding: 0;
 }
 
-.timeslot-day-head {
+.tpfw-timeslot-day-head {
   display: flex;
   align-items: baseline;
   gap: 8px;
@@ -56,21 +56,21 @@
   border-bottom: 1px solid var(--tpfw-border, #dcdcde);
 }
 
-.timeslot-day-label {
+.tpfw-timeslot-day-label {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--tpfw-ink, #1d2327);
 }
 
-.timeslot-day-count {
+.tpfw-timeslot-day-count {
   margin-left: auto;
   font-size: 11.5px;
   color: #646970;
   font-variant-numeric: tabular-nums;
 }
 
-.timeslot-row {
+.tpfw-timeslot-row {
   display: grid;
   grid-template-columns: 9px minmax(0, 1fr) 132px 128px auto;
   gap: 14px;
@@ -78,35 +78,35 @@
   padding: 9px 18px 9px 0;
   border-bottom: 1px solid var(--tpfw-border, #dcdcde);
 }
-.timeslot-row:last-child {
+.tpfw-timeslot-row:last-child {
   border-bottom: none;
 }
-.timeslot-row:hover {
+.tpfw-timeslot-row:hover {
   background: var(--tpfw-surface-muted, #f6f7f7);
 }
 
-.timeslot-flag {
+.tpfw-timeslot-flag {
   align-self: stretch;
   background: var(--tpfw-timeslot-accent, #3f7d4a);
 }
 
-.timeslot-row.is-full .timeslot-flag {
+.tpfw-timeslot-row.is-full .tpfw-timeslot-flag {
   background: #b45309;
 }
 
-.timeslot-row.is-past .timeslot-flag {
+.tpfw-timeslot-row.is-past .tpfw-timeslot-flag {
   background: var(--tpfw-border, #dcdcde);
 }
 
-.timeslot-when {
+.tpfw-timeslot-when {
   display: flex;
   align-items: center;
   gap: 8px;
   min-width: 0;
 }
 
-.woocommerce_options_panel .timeslot-when input.timeslot-start-picker,
-.woocommerce_options_panel .timeslot-when input.timeslot-end-picker {
+.woocommerce_options_panel .tpfw-timeslot-when input.tpfw-timeslot-start-picker,
+.woocommerce_options_panel .tpfw-timeslot-when input.tpfw-timeslot-end-picker {
   flex: 0 1 78px;
   width: 78px;
   min-width: 0;
@@ -122,45 +122,45 @@
   text-align: center;
   cursor: pointer;
 }
-.woocommerce_options_panel .timeslot-when input.timeslot-start-picker:hover,
-.woocommerce_options_panel .timeslot-when input.timeslot-end-picker:hover {
+.woocommerce_options_panel .tpfw-timeslot-when input.tpfw-timeslot-start-picker:hover,
+.woocommerce_options_panel .tpfw-timeslot-when input.tpfw-timeslot-end-picker:hover {
   border-color: var(--tpfw-border, #dcdcde);
   background: #fff;
 }
-.woocommerce_options_panel .timeslot-when input.timeslot-start-picker:focus,
-.woocommerce_options_panel .timeslot-when input.timeslot-end-picker:focus {
+.woocommerce_options_panel .tpfw-timeslot-when input.tpfw-timeslot-start-picker:focus,
+.woocommerce_options_panel .tpfw-timeslot-when input.tpfw-timeslot-end-picker:focus {
   border-color: var(--tpfw-timeslot-accent, #3f7d4a);
   background: #fff;
   outline: none;
   box-shadow: 0 0 0 1px var(--tpfw-timeslot-accent, #3f7d4a);
 }
 
-.woocommerce_options_panel .timeslot-row.is-past input.timeslot-start-picker, .woocommerce_options_panel .timeslot-row.is-past input.timeslot-end-picker {
+.woocommerce_options_panel .tpfw-timeslot-row.is-past input.tpfw-timeslot-start-picker, .woocommerce_options_panel .tpfw-timeslot-row.is-past input.tpfw-timeslot-end-picker {
   color: #646970;
 }
 
-.woocommerce_options_panel .recurring-timeslot-row-child input.timeslot-start-picker, .woocommerce_options_panel .recurring-timeslot-row-child input.timeslot-end-picker {
+.woocommerce_options_panel .tpfw-recurring-timeslot-row-child input.tpfw-timeslot-start-picker, .woocommerce_options_panel .tpfw-recurring-timeslot-row-child input.tpfw-timeslot-end-picker {
   flex: 0 1 128px;
   width: 128px;
 }
 
-.timeslot-when-dash {
+.tpfw-timeslot-when-dash {
   color: #646970;
 }
 
-.timeslot-duration {
+.tpfw-timeslot-duration {
   font-size: 11.5px;
   color: #646970;
   white-space: nowrap;
 }
 
-.timeslot-cap {
+.tpfw-timeslot-cap {
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
-.timeslot-cap-line {
+.tpfw-timeslot-cap-line {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -169,7 +169,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.woocommerce_options_panel .timeslot-cap-line input.timeslot-qty.timeslot-qty {
+.woocommerce_options_panel .tpfw-timeslot-cap-line input.tpfw-timeslot-qty.tpfw-timeslot-qty {
   display: inline-block;
   float: none;
   width: 52px;
@@ -185,13 +185,13 @@
   text-align: center;
 }
 
-.timeslot-meter {
+.tpfw-timeslot-meter {
   height: 4px;
   border-radius: 999px;
   background: var(--tpfw-border, #dcdcde);
   overflow: hidden;
 }
-.timeslot-meter i {
+.tpfw-timeslot-meter i {
   display: block;
   height: 100%;
   width: 0;
@@ -199,23 +199,23 @@
   transition: width 0.2s ease;
 }
 
-.timeslot-row.is-full .timeslot-meter i {
+.tpfw-timeslot-row.is-full .tpfw-timeslot-meter i {
   background: #b45309;
 }
 
-.timeslot-state {
+.tpfw-timeslot-state {
   font-size: 12px;
   color: #646970;
   font-variant-numeric: tabular-nums;
 }
-.timeslot-state b {
+.tpfw-timeslot-state b {
   display: block;
   font-size: 12px;
   font-weight: 600;
   color: var(--tpfw-ink, #1d2327);
 }
 
-.timeslot-row.is-past .timeslot-state b {
+.tpfw-timeslot-row.is-past .tpfw-timeslot-state b {
   color: #646970;
   font-weight: 500;
 }
@@ -223,7 +223,7 @@
 /* A row that has never been saved has no "see tickets" button yet, so a column sized to its
    own contents comes out one button narrower than every saved row's and drags the whole row's
    columns out of line. The pair of buttons is reserved whether or not both are there. */
-.timeslot-row-actions {
+.tpfw-timeslot-row-actions {
   display: flex;
   justify-content: flex-end;
   min-width: 64px;
@@ -232,18 +232,18 @@
   transition: opacity 0.12s ease;
 }
 
-.timeslot-row:hover .timeslot-row-actions,
-.timeslot-row:focus-within .timeslot-row-actions,
-.timeslot-series-head:hover .timeslot-row-actions,
-.timeslot-series-head:focus-within .timeslot-row-actions {
+.tpfw-timeslot-row:hover .tpfw-timeslot-row-actions,
+.tpfw-timeslot-row:focus-within .tpfw-timeslot-row-actions,
+.tpfw-timeslot-series-head:hover .tpfw-timeslot-row-actions,
+.tpfw-timeslot-series-head:focus-within .tpfw-timeslot-row-actions {
   opacity: 1;
 }
 
-.timeslot-series-actions {
+.tpfw-timeslot-series-actions {
   opacity: 1;
 }
 
-.woocommerce_options_panel .timeslot-row-actions button {
+.woocommerce_options_panel .tpfw-timeslot-row-actions button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -262,7 +262,7 @@
   cursor: pointer;
   box-shadow: none;
 }
-.woocommerce_options_panel .timeslot-row-actions button svg {
+.woocommerce_options_panel .tpfw-timeslot-row-actions button svg {
   width: 15px;
   height: 15px;
   fill: none;
@@ -271,30 +271,30 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.woocommerce_options_panel .timeslot-row-actions button.timeslot-action-trash {
+.woocommerce_options_panel .tpfw-timeslot-row-actions button.tpfw-timeslot-action-trash {
   border-color: #b32d2e;
   color: #b32d2e;
 }
-.woocommerce_options_panel .timeslot-row-actions button.timeslot-action-trash--text {
+.woocommerce_options_panel .tpfw-timeslot-row-actions button.tpfw-timeslot-action-trash--text {
   width: auto;
   padding: 0 12px;
 }
-.woocommerce_options_panel .timeslot-row-actions button:hover {
+.woocommerce_options_panel .tpfw-timeslot-row-actions button:hover {
   background: #fff;
 }
-.woocommerce_options_panel .timeslot-row-actions button.hide {
+.woocommerce_options_panel .tpfw-timeslot-row-actions button.tpfw-hide {
   display: none;
 }
 
-.timeslot-row-recurring {
+.tpfw-timeslot-row-recurring {
   border-bottom: 1px solid var(--tpfw-border, #dcdcde);
 }
-.timeslot-row-recurring.is-loading {
+.tpfw-timeslot-row-recurring.is-loading {
   opacity: 0.5;
   pointer-events: none;
 }
 
-.timeslot-series-head {
+.tpfw-timeslot-series-head {
   display: grid;
   grid-template-columns: 9px 20px minmax(0, 1fr) auto auto;
   gap: 14px;
@@ -303,19 +303,19 @@
   cursor: pointer;
   list-style: none;
 }
-.timeslot-series-head::-webkit-details-marker {
+.tpfw-timeslot-series-head::-webkit-details-marker {
   display: none;
 }
-.timeslot-series-head:hover {
+.tpfw-timeslot-series-head:hover {
   background: var(--tpfw-surface-muted, #f6f7f7);
 }
 
-.timeslot-row-recurring .timeslot-flag {
+.tpfw-timeslot-row-recurring .tpfw-timeslot-flag {
   align-self: stretch;
   background: var(--tpfw-timeslot-accent, #3f7d4a);
 }
 
-.timeslot-series-toggle {
+.tpfw-timeslot-series-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -323,7 +323,7 @@
   height: 20px;
   color: #646970;
 }
-.timeslot-series-toggle svg {
+.tpfw-timeslot-series-toggle svg {
   width: 14px;
   height: 14px;
   fill: none;
@@ -334,28 +334,28 @@
   transition: transform 0.15s ease;
 }
 
-.timeslot-row-recurring[open] .timeslot-series-toggle svg {
+.tpfw-timeslot-row-recurring[open] .tpfw-timeslot-series-toggle svg {
   transform: rotate(90deg);
 }
 
-.timeslot-series-rule {
+.tpfw-timeslot-series-rule {
   font-size: 13.5px;
   font-weight: 600;
   color: var(--tpfw-ink, #1d2327);
 }
-.timeslot-series-rule .timeslot-series-rule-muted {
+.tpfw-timeslot-series-rule .tpfw-timeslot-series-rule-muted {
   font-weight: 400;
   color: #646970;
 }
 
-.timeslot-series-count {
+.tpfw-timeslot-series-count {
   font-size: 11.5px;
   color: #646970;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.timeslot-row-fields {
+.tpfw-timeslot-row-fields {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
@@ -364,10 +364,10 @@
   border-top: 1px dashed var(--tpfw-border, #dcdcde);
 }
 
-.timeslot-field {
+.tpfw-timeslot-field {
   min-width: 0;
 }
-.timeslot-field.timeslot-field label {
+.tpfw-timeslot-field.tpfw-timeslot-field label {
   display: block;
   float: none;
   width: auto;
@@ -377,7 +377,7 @@
   font-weight: 600;
   color: #646970;
 }
-.woocommerce_options_panel .timeslot-field input, .woocommerce_options_panel .timeslot-field select {
+.woocommerce_options_panel .tpfw-timeslot-field input, .woocommerce_options_panel .tpfw-timeslot-field select {
   width: 100%;
   min-height: 0;
   height: 30px;
@@ -390,11 +390,11 @@
   text-align: left;
 }
 
-.recurring-timeslot-children-wrapper {
+.tpfw-recurring-timeslot-children-wrapper {
   background: var(--tpfw-surface, #fff);
 }
 
-.recurring-timeslot-children-head {
+.tpfw-recurring-timeslot-children-head {
   padding: 8px 18px 8px 41px;
   border-top: 1px solid var(--tpfw-border, #dcdcde);
   font-size: 11px;
@@ -404,31 +404,31 @@
   color: #646970;
 }
 
-.timeslot-row.recurring-timeslot-row-child {
+.tpfw-timeslot-row.tpfw-recurring-timeslot-row-child {
   grid-template-columns: minmax(0, 1fr) 132px 128px auto;
   padding: 7px 18px 7px 41px;
   border-bottom: none;
   border-top: 1px solid var(--tpfw-border, #dcdcde);
 }
-.timeslot-row.recurring-timeslot-row-child .timeslot-flag {
+.tpfw-timeslot-row.tpfw-recurring-timeslot-row-child .tpfw-timeslot-flag {
   display: none;
 }
 
-.recurring-timeslot-children-text {
+.tpfw-recurring-timeslot-children-text {
   padding: 10px 18px 4px 41px;
   font-size: 12px;
   color: #646970;
 }
-.recurring-timeslot-children-text h2 {
+.tpfw-recurring-timeslot-children-text h2 {
   margin: 0 0 4px;
   font-size: 13px;
   color: var(--tpfw-ink, #1d2327);
 }
-.recurring-timeslot-children-text p {
+.tpfw-recurring-timeslot-children-text p {
   margin: 2px 0;
 }
 
-.woocommerce_options_panel input.timeslot-action-manual-add-timeslot-tickets {
+.woocommerce_options_panel input.tpfw-timeslot-action-manual-add-timeslot-tickets {
   height: 30px;
   margin: 8px 18px 12px 41px;
   padding: 0 12px;
@@ -441,28 +441,28 @@
   cursor: pointer;
   box-shadow: none;
 }
-.woocommerce_options_panel input.timeslot-action-manual-add-timeslot-tickets:hover {
+.woocommerce_options_panel input.tpfw-timeslot-action-manual-add-timeslot-tickets:hover {
   background: #fff;
 }
 
-.timeslot-empty {
+.tpfw-timeslot-empty {
   padding: 34px 18px;
   text-align: center;
   font-size: 13px;
   color: #646970;
 }
 
-.timeslot-empty-title {
+.tpfw-timeslot-empty-title {
   margin: 0 0 12px;
   font-weight: 600;
   color: var(--tpfw-ink, #1d2327);
 }
 
-.timeslot-empty-text {
+.tpfw-timeslot-empty-text {
   margin: 0;
 }
 
-.timeslot-foot {
+.tpfw-timeslot-foot {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -473,30 +473,30 @@
   color: #646970;
   font-variant-numeric: tabular-nums;
 }
-.timeslot-foot strong {
+.tpfw-timeslot-foot strong {
   color: var(--tpfw-ink, #1d2327);
 }
 
-.timeslot-foot-note {
+.tpfw-timeslot-foot-note {
   margin-left: auto;
 }
 
-.timeslot-row-divider {
+.tpfw-timeslot-row-divider {
   display: none;
 }
 
-.tpfw-card-header input.timeslot-action-add.button,
-.tpfw-card-header input.timeslot-recurring-action-add.button {
+.tpfw-card-header input.tpfw-timeslot-action-add.button,
+.tpfw-card-header input.tpfw-timeslot-recurring-action-add.button {
   align-self: center;
 }
 
-.tpfw-card-header .timeslot-card-tag + input.timeslot-action-add.button,
-.tpfw-card-header .tpfw-card-title + input.timeslot-action-add.button,
-.tpfw-card-header .timeslot-card-tag + input.timeslot-recurring-action-add.button {
+.tpfw-card-header .tpfw-timeslot-card-tag + input.tpfw-timeslot-action-add.button,
+.tpfw-card-header .tpfw-card-title + input.tpfw-timeslot-action-add.button,
+.tpfw-card-header .tpfw-timeslot-card-tag + input.tpfw-timeslot-recurring-action-add.button {
   margin-left: auto;
 }
 
-.air-datepicker {
+.air-datepicker.tpfw-timeslot-datepicker {
   --adp-border-color: var(--wp-admin-theme-color, #2271b1);
   --adp-accent-color: var(--tpfw-timeslot-accent, #3f7d4a);
   --adp-color-current-date: var(--tpfw-timeslot-accent, #3f7d4a);
@@ -508,19 +508,19 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
-.air-datepicker-time {
+.tpfw-timeslot-datepicker .air-datepicker-time {
   background: var(--tpfw-timeslot-accent-soft, #e7f0e9);
   border-top: 1px solid var(--tpfw-timeslot-accent-soft, #e7f0e9) !important;
   padding-top: 10px;
   padding-bottom: 10px;
 }
 
-.air-datepicker-time--current-hours,
-.air-datepicker-time--current-minutes {
+.tpfw-timeslot-datepicker .air-datepicker-time--current-hours,
+.tpfw-timeslot-datepicker .air-datepicker-time--current-minutes {
   color: var(--tpfw-timeslot-accent, #3f7d4a);
 }
 
-.air-datepicker-time--row {
+.tpfw-timeslot-datepicker .air-datepicker-time--row {
   --adp-time-track-color: var(--tpfw-timeslot-accent, #3f7d4a);
   --adp-time-track-color-hover: var(--tpfw-timeslot-accent-hover, #356b3f);
 }

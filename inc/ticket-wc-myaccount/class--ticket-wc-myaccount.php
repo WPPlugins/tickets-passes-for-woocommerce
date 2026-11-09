@@ -81,7 +81,7 @@ class TPFW_Ticket_WC_MyAccount
 
 		if($this->is_tickets_tab())
     	{
-	        wp_enqueue_style($this->sPrefix.'ticket-myaccount', plugins_url('', __FILE__).'/css/ticket-myaccount.css', array(), filemtime(dirname(__FILE__).'/css/ticket-myaccount.css'));
+	        wp_enqueue_style($this->sPrefix.'ticket-myaccount', plugins_url('', __FILE__).'/css/ticket-myaccount.css', array(), TPFW_VERSION);
 		}
 	}
 	/**
@@ -107,7 +107,7 @@ class TPFW_Ticket_WC_MyAccount
 				'sDownloadFailed' => __('The ticket could not be downloaded. Please try again.', 'tickets-passes-for-woocommerce'),
 			),
         );
-        wp_register_script($this->sPrefix.'ticket-wc-myaccount', plugins_url('', __FILE__).'/js/ticket-wc-myaccount.js', array('jquery'), filemtime(dirname(__FILE__).'/js/ticket-wc-myaccount.js'), true);
+        wp_register_script($this->sPrefix.'ticket-wc-myaccount', plugins_url('', __FILE__).'/js/ticket-wc-myaccount.js', array('jquery'), TPFW_VERSION, true);
         wp_enqueue_script($this->sPrefix.'ticket-wc-myaccount');
         wp_localize_script($this->sPrefix.'ticket-wc-myaccount', 'tpfwParamsTicketWcMyaccount', $aParams);
     }
@@ -162,12 +162,7 @@ class TPFW_Ticket_WC_MyAccount
 	{
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only page selector.
 		$iTicketPage = max(1, min(100000, absint(wp_unslash($_GET['tpfw_ticket_page'] ?? 1))));
-		$iOffset = ($iTicketPage - 1) * 20;
-		$aUserTickets = $this->get_user_ticket_orders(get_current_user_id(), 21, $iOffset);
-		$aUserTimeslotTickets = $this->get_user_timeslot_ticket_orders(get_current_user_id(), 21, $iOffset);
-		$bMoreTickets = count($aUserTickets) > 20 || count($aUserTimeslotTickets) > 20;
-		$aUserTickets = array_slice($aUserTickets, 0, 20);
-		$aUserTimeslotTickets = array_slice($aUserTimeslotTickets, 0, 20);
+		list($aTicketsMerged, $bMoreTickets) = $this->get_user_ticket_page(get_current_user_id(), $iTicketPage);
 
 		$aGeneralSettings          = get_option('tpfw_general_settings_options');
 		$sTimeslotColorAccent      = !empty($aGeneralSettings['sTimeslotColorAccent']) ? $aGeneralSettings['sTimeslotColorAccent'] : '#000000';
@@ -177,6 +172,34 @@ class TPFW_Ticket_WC_MyAccount
 		$sTicketColorAccentSoft    = $this->oFunctions->mix_hex_colors($sTicketColorAccent, '#ffffff', 0.85);
 
 		include('template/page-content.php');
+	}
+	/**
+	 * One page of a user's tickets and timeslot tickets together, newest first.
+	 *
+	 * Merged before paging: paging each table on its own put an older ticket of one type on
+	 * page 1 and a newer one of the other on page 2, and up to 40 rows on a page. The merged rows
+	 * up to offset+21 are always among each table's own first offset+21.
+	 * ponytail: page N reads 20N+1 rows per table; a UNION query if customers hold thousands.
+	 *
+	 * @param int $iUserID Owner to read for.
+	 * @param int $iPage   1-based page of 20.
+	 * @return array array(rows of the page, whether a later page exists).
+	 */
+	public function get_user_ticket_page($iUserID, $iPage)
+	{
+		$iOffset = ($iPage - 1) * 20;
+		$aTicketsMerged = array_merge(
+			$this->get_user_ticket_orders($iUserID, $iOffset + 21, 0),
+			$this->get_user_timeslot_ticket_orders($iUserID, $iOffset + 21, 0)
+		);
+		usort($aTicketsMerged, function($a, $b)
+		{
+			$iByTime = strcmp((string)$b->created, (string)$a->created);
+			if($iByTime !== 0) return $iByTime;
+			$iByType = (int)isset($b->timeslot_id) <=> (int)isset($a->timeslot_id);
+			return $iByType !== 0 ? $iByType : ((int)$b->id <=> (int)$a->id);
+		});
+		return array(array_slice($aTicketsMerged, $iOffset, 20), count($aTicketsMerged) > $iOffset + 20);
 	}
 	/**
 	 * Reads a user's tickets, newest first.

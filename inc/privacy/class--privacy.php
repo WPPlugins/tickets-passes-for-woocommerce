@@ -6,7 +6,8 @@ defined('ABSPATH') or die('No script kiddies please!');
  * A person's rows are the ones issued to their account (user_id), plus the user-0 rows of guest
  * orders placed with their billing email - the same order lookup WooCommerce's own exporter
  * uses. Rows moved to someone else by Transfer, and passes gifted to another account, belong to
- * that other person and are not touched.
+ * that other person: only the buyer link a pass keeps (user_payer_id) is the buyer's, so that
+ * link alone is exported and, on erasure, cleared.
  *
  * Erasure anonymises instead of deleting, so the shop's check-in history and analytics keep
  * their counts: the row's user link and a pass's holder name are cleared and the holder photo
@@ -120,15 +121,23 @@ class TPFW_Privacy
 			$aNanoIDs = array();
 			foreach($aRows as $oRow)
 			{
-				if($oRow->row_table === $sTable) { $aNanoIDs[] = (string)$oRow->nano_id; }
+				if($oRow->row_table === $sTable && empty($oRow->is_payer_only)) { $aNanoIDs[] = (string)$oRow->nano_id; }
 			}
 			if(empty($aNanoIDs)) continue;
 
-			$aStats = $wpdb->get_results($wpdb->prepare(
-				'SELECT nano_id_fk, created FROM %i WHERE deleted IS NULL AND nano_id_fk IN (' . implode(',', array_fill(0, count($aNanoIDs), '%s')) . ') ORDER BY created',
+			// One %s per id: $sNanoIn holds placeholders only, the ids go in as values.
+			$sNanoIn = implode(', ', array_fill(0, count($aNanoIDs), '%s'));
+			$aStats  = $wpdb->get_results($wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sNanoIn is %s placeholders only.
+				"SELECT nano_id_fk, created FROM %i WHERE deleted IS NULL AND nano_id_fk IN ({$sNanoIn}) ORDER BY created",
 				array_merge(array($wpdb->prefix . $sTable . '_stats'), $aNanoIDs)
 			));
-			foreach((array)$aStats as $oStat)
+			// A failed read is an empty list, which would export the person's rows with no check-in times.
+			if(!is_array($aStats) || !empty($wpdb->last_error))
+			{
+				return new WP_Error('tpfw_privacy_db_error', __('Your tickets and passes could not be exported because of a database error. Try again.', 'tickets-passes-for-woocommerce'));
+			}
+			foreach($aStats as $oStat)
 			{
 				$aCheckins[$sTable][(string)$oStat->nano_id_fk][] = (string)$oStat->created;
 			}
@@ -152,12 +161,20 @@ class TPFW_Privacy
 				array('name' => __('Valid from', 'tickets-passes-for-woocommerce'), 'value' => (string)$oRow->valid_from),
 				array('name' => __('Valid to', 'tickets-passes-for-woocommerce'),   'value' => (string)$oRow->valid_to),
 			);
-			if($oRow->row_table === 'tpfw_pass' && empty($oRow->parent_nano_id_fk))
+			if(!empty($oRow->is_payer_only))
 			{
-				$aData[] = array('name' => __('Holder name', 'tickets-passes-for-woocommerce'), 'value' => trim($oRow->firstname . ' ' . $oRow->lastname));
-				$aData[] = array('name' => __('Holder photo', 'tickets-passes-for-woocommerce'), 'value' => !empty($oRow->profile_image_type) ? __('Yes', 'tickets-passes-for-woocommerce') : __('No', 'tickets-passes-for-woocommerce'));
+				// Bought for someone else: the holder's name, photo and check-ins are theirs.
+				$aData[] = array('name' => __('Your role', 'tickets-passes-for-woocommerce'), 'value' => __('Buyer; the pass is held by another account', 'tickets-passes-for-woocommerce'));
 			}
-			$aData[] = array('name' => __('Check-ins', 'tickets-passes-for-woocommerce'), 'value' => implode(', ', $aCheckins[$oRow->row_table][(string)$oRow->nano_id] ?? array()));
+			else
+			{
+				if($oRow->row_table === 'tpfw_pass' && empty($oRow->parent_nano_id_fk))
+				{
+					$aData[] = array('name' => __('Holder name', 'tickets-passes-for-woocommerce'), 'value' => trim($oRow->firstname . ' ' . $oRow->lastname));
+					$aData[] = array('name' => __('Holder photo', 'tickets-passes-for-woocommerce'), 'value' => !empty($oRow->profile_image_type) ? __('Yes', 'tickets-passes-for-woocommerce') : __('No', 'tickets-passes-for-woocommerce'));
+				}
+				$aData[] = array('name' => __('Check-ins', 'tickets-passes-for-woocommerce'), 'value' => implode(', ', $aCheckins[$oRow->row_table][(string)$oRow->nano_id] ?? array()));
+			}
 
 			$aItems[] = array(
 				'group_id'    => 'tpfw-tickets-passes',
@@ -197,17 +214,29 @@ class TPFW_Privacy
 			$aResponse['messages'][]     = __('A ticket or pass could not be checked because of a database error. Run the erasure again.', 'tickets-passes-for-woocommerce');
 			return $aResponse;
 		}
-		$sNow = current_time('mysql');
+		$sNow    = current_time('mysql');
+		$oUser   = is_email($sEmail) ? get_user_by('email', $sEmail) : false;
+		$iUserID = $oUser ? (int)$oUser->ID : 0;
 
 		foreach($aRows as $oRow)
 		{
-			if(self::TABLES[$oRow->row_table])
+			if(!empty($oRow->is_payer_only))
+			{
+				// A pass this person bought for someone else: only the buyer link is theirs. The
+				// user_payer_id guard leaves a row whose buyer changed since the SELECT alone.
+				$mResult = $wpdb->query($wpdb->prepare(
+					'UPDATE %i SET user_payer_id = 0, updated = %s WHERE id = %d AND user_payer_id = %d',
+					$wpdb->prefix . $oRow->row_table, $sNow, (int)$oRow->id, $iUserID
+				));
+			}
+			elseif(self::TABLES[$oRow->row_table])
 			{
 				// SET runs left to right, so the payer is compared with the holder before the holder
-				// is cleared: a pass bought for oneself loses both links, a gift keeps its buyer.
+				// is cleared: a pass bought for oneself, or by this person, loses both links, a gift
+				// from someone else keeps its buyer. A user id of 0 (no account) matches no buyer.
 				$mResult = $wpdb->query($wpdb->prepare(
-					'UPDATE %i SET user_payer_id = IF(user_payer_id = user_id, 0, user_payer_id), user_id = 0, firstname = %s, lastname = %s, profile_image_type = NULL, updated = %s WHERE id = %d',
-					$wpdb->prefix . $oRow->row_table, '', '', $sNow, (int)$oRow->id
+					'UPDATE %i SET user_payer_id = IF(user_payer_id IN (user_id, %d), 0, user_payer_id), user_id = 0, firstname = %s, lastname = %s, profile_image_type = NULL, updated = %s WHERE id = %d',
+					$wpdb->prefix . $oRow->row_table, $iUserID, '', '', $sNow, (int)$oRow->id
 				));
 			}
 			else
@@ -311,10 +340,12 @@ class TPFW_Privacy
 	 * The person's rows across the three tables, as one derived table the caller filters.
 	 *
 	 * Columns: row_table, id, nano_id, parent_nano_id_fk, product_id, order_id, valid_from,
-	 * valid_to, firstname, lastname, profile_image_type, is_ahead, needs_erase. is_ahead is a
-	 * live (not deleted, not cancelled) row whose validity ends after now; a guest pass that is
-	 * not yet activated has no dates and goes by its parent's. needs_erase is a row that still
-	 * carries a user link, a name or a photo.
+	 * valid_to, firstname, lastname, profile_image_type, is_ahead, needs_erase, is_payer_only.
+	 * is_ahead is a live (not deleted, not cancelled) row whose validity ends after now; a guest
+	 * pass that is not yet activated has no dates and goes by its parent's. needs_erase is a row
+	 * that still carries a user link, a name or a photo, or this person as its buyer.
+	 * is_payer_only is a pass this person's account bought but someone else holds: it carries no
+	 * name or photo, and is never ahead, as dropping the buyer does not stop the holder getting in.
 	 *
 	 * Untrusted: $sEmail, used only as a wc_get_orders()/get_user_by() argument. Table names
 	 * come from self::TABLES and go in as %i; ids and the timestamp as %d/%s. $sTail and
@@ -351,7 +382,7 @@ class TPFW_Privacy
 		}
 		if(!empty($aOrderIDs))
 		{
-			$aMatch[] = '(r.user_id = 0 AND r.order_id IN (' . implode(',', array_fill(0, count($aOrderIDs), '%d')) . '))';
+			$aMatch[] = '(r.user_id = 0 AND r.order_id IN (' . implode(', ', array_fill(0, count($aOrderIDs), '%d')) . '))';
 			$aArgs    = array_merge($aArgs, $aOrderIDs);
 		}
 		if(empty($aMatch))
@@ -367,24 +398,42 @@ class TPFW_Privacy
 		{
 			if($bIsPass)
 			{
+				// The buyer test needs the user_payer_id <> 0 half: without an account $iUserID is 0.
 				$aParts[] = "SELECT %s AS row_table, r.id, r.nano_id, r.parent_nano_id_fk, r.product_id, r.order_id, r.valid_from, r.valid_to, r.firstname, r.lastname, r.profile_image_type,
 					(r.deleted IS NULL AND r.manual_cancelled_at IS NULL AND COALESCE(r.valid_to, pr.valid_to, '9999-12-31') > %s) AS is_ahead,
-					(r.user_id <> 0 OR COALESCE(r.firstname, '') <> '' OR COALESCE(r.lastname, '') <> '' OR r.profile_image_type IS NOT NULL) AS needs_erase
+					(r.user_id <> 0 OR COALESCE(r.firstname, '') <> '' OR COALESCE(r.lastname, '') <> '' OR r.profile_image_type IS NOT NULL OR (r.user_payer_id <> 0 AND r.user_payer_id = %d)) AS needs_erase,
+					0 AS is_payer_only
 					FROM %i r LEFT JOIN %i pr ON pr.nano_id = r.parent_nano_id_fk WHERE $sMatch";
-				$aAll = array_merge($aAll, array($sTable, $sNow, $wpdb->prefix . $sTable, $wpdb->prefix . $sTable), $aArgs);
+				$aAll = array_merge($aAll, array($sTable, $sNow, $iUserID, $wpdb->prefix . $sTable, $wpdb->prefix . $sTable), $aArgs);
+
+				// Passes the account bought that someone else holds (a gift, or moved on by Transfer),
+				// or that nobody holds any more (the holder was erased, user_id 0) on an order WC no
+				// longer returns for this person. NOT $sMatch keeps the two parts disjoint; COALESCE
+				// counts a NULL match as no match.
+				if($iUserID > 0)
+				{
+					$aParts[] = "SELECT %s AS row_table, r.id, r.nano_id, r.parent_nano_id_fk, r.product_id, r.order_id, r.valid_from, r.valid_to, NULL AS firstname, NULL AS lastname, NULL AS profile_image_type,
+						0 AS is_ahead, 1 AS needs_erase, 1 AS is_payer_only
+						FROM %i r WHERE r.user_payer_id = %d AND NOT COALESCE($sMatch, 0)";
+					$aAll = array_merge($aAll, array($sTable, $wpdb->prefix . $sTable, $iUserID), $aArgs);
+				}
 			}
 			else
 			{
 				$aParts[] = "SELECT %s AS row_table, r.id, r.nano_id, NULL AS parent_nano_id_fk, r.product_id, r.order_id, r.valid_from, r.valid_to, NULL AS firstname, NULL AS lastname, NULL AS profile_image_type,
 					(r.deleted IS NULL AND r.manual_cancelled_at IS NULL AND COALESCE(r.valid_to, '9999-12-31') > %s) AS is_ahead,
-					(r.user_id <> 0) AS needs_erase
+					(r.user_id <> 0) AS needs_erase,
+					0 AS is_payer_only
 					FROM %i r WHERE $sMatch";
 				$aAll = array_merge($aAll, array($sTable, $sNow, $wpdb->prefix . $sTable), $aArgs);
 			}
 		}
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- every value is a placeholder; the SQL text is built from literals above.
-		$sSQL = $wpdb->prepare("SELECT $sSelect FROM (" . implode(' UNION ALL ', $aParts) . ") AS rowset $sTail", array_merge($aAll, $aTail));
+		// $sUnion is the literal parts above, $sSelect and $sTail literals from this class's callers:
+		// placeholders and SQL keywords only, every value goes in through prepare().
+		$sUnion = implode(' UNION ALL ', $aParts);
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- see above.
+		$sSQL = $wpdb->prepare("SELECT {$sSelect} FROM ({$sUnion}) AS rowset {$sTail}", array_merge($aAll, $aTail));
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.DirectDatabaseQuery.NoCaching -- prepared just above; privacy requests are rare and must read live rows.
 		$mResult = $sSelect === '*' ? (array)$wpdb->get_results($sSQL) : (string)$wpdb->get_var($sSQL);

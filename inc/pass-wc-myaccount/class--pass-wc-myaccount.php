@@ -18,6 +18,10 @@ class TPFW_Pass_WC_MyAccount
 	const MAX_IMAGE_SIDE   = 8000;
 	const MAX_IMAGE_PIXELS = 20000000;
 
+	/** EXIF Orientation => counter-clockwise turn (imagerotate's direction), then the mirror to apply after it. */
+	const EXIF_TURN   = array(3 => 180, 5 => 270, 6 => 270, 7 => 270, 8 => 90);
+	const EXIF_MIRROR = array(2 => 'h', 4 => 'v', 5 => 'h', 7 => 'v');
+
 	/**
 	 * @param string        $sPrefix        Option/handle prefix for the plugin ('tpfw').
 	 * @param TPFW_Functions $oFunctions     Shared helper instance.
@@ -90,7 +94,7 @@ class TPFW_Pass_WC_MyAccount
 
 		if($this->is_pass_tab())
     	{
-        	wp_enqueue_style($this->sPrefix.'pass-myaccount', plugins_url('', __FILE__).'/css/pass-myaccount.css', array(), filemtime(dirname(__FILE__).'/css/pass-myaccount.css'));
+        wp_enqueue_style($this->sPrefix.'pass-myaccount', plugins_url('', __FILE__).'/css/pass-myaccount.css', array(), TPFW_VERSION);
 		}
 	}
 	/**
@@ -119,7 +123,8 @@ class TPFW_Pass_WC_MyAccount
 				'sMissingFileInput'  => __('File input not found', 'tickets-passes-for-woocommerce'),
 				'sOneFileMax'        => __('Please select only one file', 'tickets-passes-for-woocommerce'),
 				'sMissingFile'       => __('Please select a file', 'tickets-passes-for-woocommerce'),
-				'sFilesizeError'     => __('File size is greater than 8MB', 'tickets-passes-for-woocommerce'),
+				/* translators: %d: the pass product's profile photo size limit in MB. */
+				'sFilesizeError'     => __('File size is greater than %dMB', 'tickets-passes-for-woocommerce'),
 				'sFileTypeError'     => __('File type not allowed', 'tickets-passes-for-woocommerce'),
 				'sGuestPass'         => __('Guest Pass', 'tickets-passes-for-woocommerce'),
 				'sGuestPassID'       => __('Guest Pass ID', 'tickets-passes-for-woocommerce'),
@@ -133,7 +138,7 @@ class TPFW_Pass_WC_MyAccount
 				'sDownloadFailed'    => __('The pass could not be downloaded. Please try again.', 'tickets-passes-for-woocommerce'),
 			)
         );
-        wp_register_script($this->sPrefix.'pass-wc-myaccount', plugins_url('', __FILE__).'/js/pass-wc-myaccount.js', array('jquery'), filemtime(dirname(__FILE__).'/js/pass-wc-myaccount.js'), true);
+        wp_register_script($this->sPrefix.'pass-wc-myaccount', plugins_url('', __FILE__).'/js/pass-wc-myaccount.js', array('jquery'), TPFW_VERSION, true);
         wp_enqueue_script($this->sPrefix.'pass-wc-myaccount');
         wp_localize_script($this->sPrefix.'pass-wc-myaccount', 'tpfwParamsPassWcMyaccount', $aParams);
     }
@@ -201,6 +206,18 @@ class TPFW_Pass_WC_MyAccount
 		include('template/page-content.php');
 	}
 	/**
+	 * Profile photo size cap in MB for a pass product: the upload handler enforces it and the
+	 * card hands it to the browser check, so both read it here.
+	 *
+	 * @param int $iProductID Pass product id.
+	 * @return int
+	 */
+	public function get_profile_image_max_mb($iProductID)
+	{
+		$iMaxMB = (int)get_post_meta($iProductID, '_tpfw_pass_profile_image_upload_max_size', true);
+		return empty($iMaxMB) ? 8 : $iMaxMB;
+	}
+	/**
 	 * Reads a user's passes.
 	 *
 	 * Parent passes only (parent_nano_id_fk IS NULL) - guest passes are fetched on demand by
@@ -229,7 +246,7 @@ class TPFW_Pass_WC_MyAccount
      *
      * @return void
      */
-    function ajax_fetch_pass_pdf_callback()
+    public function ajax_fetch_pass_pdf_callback()
     {
         $response = array();
         $response['sMessage'] = __('Something went wrong', 'tickets-passes-for-woocommerce');
@@ -303,7 +320,7 @@ class TPFW_Pass_WC_MyAccount
      *
      * @return void
      */
-    function ajax_tpfw_get_myaccount_guestpass_callback()
+    public function ajax_tpfw_get_myaccount_guestpass_callback()
     {
         $response = array();
         $response['sMessage'] = __('Something went wrong', 'tickets-passes-for-woocommerce');
@@ -324,7 +341,7 @@ class TPFW_Pass_WC_MyAccount
 
 		if(!isset($_POST['row_id']))
         {
-			$response['sMessage'] = __('Nano ID seems to be missing', 'tickets-passes-for-woocommerce');
+			$response['sMessage'] = __('Row ID seems to be missing', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
         }		
 
@@ -332,24 +349,41 @@ class TPFW_Pass_WC_MyAccount
 		$_PARENT_NANO_ID = sanitize_text_field(wp_unslash($_POST['parent_nano_id'] ?? ''));
 
 		global $wpdb;
+		// Untrusted: row id and nano id are posted by the customer. Only a top-level pass the
+		// current user holds matches (parent_nano_id_fk IS NULL): a guest pass carries the
+		// holder's user_id too, and without that filter it could mint guests of its own.
 		$oPassPrepared = $wpdb->prepare(
-			'SELECT * FROM %i WHERE id = %d AND user_id = %d AND nano_id = %s and deleted IS NULL;',
+			'SELECT * FROM %i WHERE id = %d AND user_id = %d AND nano_id = %s AND parent_nano_id_fk IS NULL and deleted IS NULL;',
 			array(
-				$wpdb->prefix . 'tpfw_pass',                 
-				$_ROW_ID, 
+				$wpdb->prefix . 'tpfw_pass',
+				$_ROW_ID,
 				get_current_user_id(),
-				$_PARENT_NANO_ID, 
-				)            
+				$_PARENT_NANO_ID,
+				)
 			);
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPassPrepared is the return value of $wpdb->prepare() above.
-		$aPassResult   = $wpdb->get_results($oPassPrepared);		   
+		$aPassResult   = $wpdb->get_results($oPassPrepared);
 		if(empty($aPassResult))
-		{			
+		{
 			$response['sMessage'] = __('Failed to find pass with the given ID', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
 		}
 		$oPassResult = $aPassResult[0];
+
+		// The button is only rendered when the product grants guests and the pass is live, but a
+		// hand-built POST skips the template. Re-check both here; an empty valid_to counts as
+		// expired, as it does at the scanner.
+		if(get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_enable', true) !== 'yes')
+		{
+			$response['sMessage'] = __('Guest passes are not available for this pass', 'tickets-passes-for-woocommerce');
+			wp_send_json_error($response);
+		}
+		if(empty($oPassResult->valid_to) || strtotime($oPassResult->valid_to) < current_time('timestamp'))
+		{
+			$response['sMessage'] = __('This pass has expired, so no guest passes can be issued', 'tickets-passes-for-woocommerce');
+			wp_send_json_error($response);
+		}
 
 		$_pass_guest_pass_quantity       = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_quantity', true);
 		$_pass_guest_pass_valid_duration = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_guest_pass_valid_duration', true);
@@ -366,16 +400,19 @@ class TPFW_Pass_WC_MyAccount
 		// closed: a "try again" is cheaper than guest passes that should not exist.
 		list($bRan, $aTempNanoID) = $this->oFunctions->with_named_lock($wpdb, 'tpfw_guestpass_' . $_PARENT_NANO_ID, function() use ($wpdb, $oPassResult, $_PARENT_NANO_ID, $_pass_guest_pass_quantity, $_pass_guest_pass_valid_duration, $_pass_guest_pass_max_uses)
 		{
+			// The quota belongs to the parent, not to whoever holds it now: counting only the
+			// current user's rows let a pass that changed hands mint a second full set.
 			$oAnnualGuestPassPrepared = $wpdb->prepare(
-				'SELECT * FROM %i WHERE user_id = %d AND parent_nano_id_fk = %s AND deleted IS NULL;',
+				'SELECT * FROM %i WHERE parent_nano_id_fk = %s AND deleted IS NULL;',
 				array(
 					$wpdb->prefix . 'tpfw_pass',
-					get_current_user_id(),
 					$_PARENT_NANO_ID,
 					)
 				);
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oAnnualGuestPassPrepared is the return value of $wpdb->prepare() above.
 			$aAnnualGuestPassResult = $wpdb->get_results($oAnnualGuestPassPrepared);
+			// A failed read is an empty list, which would mint a whole new quota; mint nothing.
+			if(!is_array($aAnnualGuestPassResult) || !empty($wpdb->last_error)) return array();
 			$aTempNanoID            = wp_list_pluck($aAnnualGuestPassResult, 'nano_id');
 
 			// Every slot number any row of this parent has ever claimed, cancelled rows included:
@@ -393,7 +430,9 @@ class TPFW_Pass_WC_MyAccount
 					)
 				);
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oUsedSlotsPrepared is the return value of $wpdb->prepare() above.
-			$aUsedSlots = array_flip(array_map('intval', wp_list_pluck($wpdb->get_results($oUsedSlotsPrepared), 'guest_slot')));
+			$aUsedSlotRows = $wpdb->get_results($oUsedSlotsPrepared);
+			if(!is_array($aUsedSlotRows) || !empty($wpdb->last_error)) return array();
+			$aUsedSlots = array_flip(array_map('intval', wp_list_pluck($aUsedSlotRows, 'guest_slot')));
 			// Guests minted after the holder's first check-in start their own window now.
 			// Earlier guests stay dormant until activate_guest_passes() opens it.
 			$bParentCheckedIn = (bool)$wpdb->get_var($wpdb->prepare(
@@ -473,7 +512,7 @@ class TPFW_Pass_WC_MyAccount
 
 		if(empty($aTempNanoID))
 		{
-			$response['sMessage'] = __('Error occured when trying to get guest pass\'s', 'tickets-passes-for-woocommerce');
+			$response['sMessage'] = __('Error occurred when trying to get guest passes', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
 		}
 
@@ -481,16 +520,20 @@ class TPFW_Pass_WC_MyAccount
 		$aGuestPassURL = array();
 		foreach($aTempNanoID as $sGuestPassNanoID)
 		{
-			if(!file_exists($this->oFunctions->get_guest_upload_dir().''.$sGuestPassNanoID.'.webp'))
-			{			
-				$this->oFunctions->write_scanner_qr($iProductID, 'guestpass', $sGuestPassNanoID);
+			// A signed URL for an image that was never written serves a 404, so a failed write
+			// is an error here rather than a "success" with a broken QR code in it.
+			$sGuestPassFile = $this->oFunctions->get_guest_upload_dir().''.$sGuestPassNanoID.'.webp';
+			if(!file_exists($sGuestPassFile) && (!$this->oFunctions->write_scanner_qr($iProductID, 'guestpass', $sGuestPassNanoID) || !file_exists($sGuestPassFile)))
+			{
+				$response['sMessage'] = __('The QR code for a guest pass could not be created. Please try again.', 'tickets-passes-for-woocommerce');
+				wp_send_json_error($response);
 			}
-			$aGuestPassURL[] = $this->oFunctions->get_file_url('guest', $sGuestPassNanoID, 'webp', true);
+			$aGuestPassURL[] =$this->oFunctions->get_file_url('guest', $sGuestPassNanoID, 'webp', true);
 		}
 
 		$response['aGuestPassURL'] = $aGuestPassURL;
 		$response['aGuestPassID']  = $aTempNanoID;
-		$response['sMessage']      = __('Sucessfully fetched all guest pass\'s.', 'tickets-passes-for-woocommerce');
+		$response['sMessage']      = __('Successfully fetched all guest passes.', 'tickets-passes-for-woocommerce');
         wp_send_json_success($response);
     }
     /**
@@ -507,7 +550,7 @@ class TPFW_Pass_WC_MyAccount
      *
      * @return void
      */
-    function ajax_tpfw_profile_image_upload_callback()
+    public function ajax_tpfw_profile_image_upload_callback()
     {
         $response = array();
         $response['sMessage'] = __('Something went wrong', 'tickets-passes-for-woocommerce');
@@ -522,7 +565,7 @@ class TPFW_Pass_WC_MyAccount
 
 		if(sanitize_text_field(wp_unslash($_SERVER['REQUEST_METHOD'] ?? '')) != 'POST') 
 		{
-			$response['sMessage'] = __('Failed to upload iamge', 'tickets-passes-for-woocommerce');
+			$response['sMessage'] = __('Failed to upload image', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
 		}
         
@@ -607,7 +650,7 @@ class TPFW_Pass_WC_MyAccount
 				: __('The upload did not complete. Please try again.', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
 		}
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data.
 		if(empty($_FILES['profile_image']['tmp_name']) || !is_uploaded_file($_FILES['profile_image']['tmp_name']))
 		{
 			$response['sMessage'] = __('No image or invalid image uploaded', 'tickets-passes-for-woocommerce');
@@ -627,7 +670,7 @@ class TPFW_Pass_WC_MyAccount
 		// non-empty: finfo answers "text/html" just as happily as "image/png", and the only
 		// thing that used to reject it was getimagesize() further down. Both now have to agree.
 		$oFinfo = finfo_open(FILEINFO_MIME_TYPE);
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
 		$sSniffedMime = $oFinfo ? finfo_file($oFinfo, $_FILES['profile_image']['tmp_name']) : false;
 		// The handle holds an open magic database for the rest of the request otherwise.
 		if($oFinfo) { finfo_close($oFinfo); }
@@ -637,7 +680,7 @@ class TPFW_Pass_WC_MyAccount
             wp_send_json_error($response);
 		}
 
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.PHP.NoSilencedErrors.Discouraged -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use, and the @ only mutes getimagesize()'s warning on a non-image, which the false check below handles.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.PHP.NoSilencedErrors.Discouraged -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use, and the @ only mutes getimagesize()'s warning on a non-image, which the false check below handles.
 		$aImageSize = @getimagesize($_FILES['profile_image']['tmp_name']);
 		if(!$aImageSize)
 		{
@@ -665,15 +708,11 @@ class TPFW_Pass_WC_MyAccount
             wp_send_json_error($response);
         }
 
-		$_pass_profile_image_upload_max_size = (int)get_post_meta($oPassResult->product_id, '_tpfw_pass_profile_image_upload_max_size', true);                
-		if(empty($_pass_profile_image_upload_max_size)) 
-		{
-			$_pass_profile_image_upload_max_size = 8;
-		} 
-		
+		$_pass_profile_image_upload_max_size = $this->get_profile_image_max_mb($oPassResult->product_id);
+
 		// "5000 < $iFileSize &&" made the max size check unreachable for small files and never
 		// enforced the intended 5kb minimum on its own - the two limits are separate rules.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
 		$iFileSize = filesize($_FILES['profile_image']['tmp_name']);
 		if($iFileSize > ($_pass_profile_image_upload_max_size * 1024 * 1024))
         {
@@ -705,7 +744,7 @@ class TPFW_Pass_WC_MyAccount
 
 		if($_pass_profile_image_upload_compression_algo == 'gd')
 		{
-			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
+			// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
 			$sTmpName = $_FILES['profile_image']['tmp_name'];
 
 			if($aImageSize['mime'] == 'image/jpeg')     { $oGDimage = imagecreatefromjpeg($sTmpName); $sUploadedFileType = 'jpeg'; }
@@ -723,16 +762,38 @@ class TPFW_Pass_WC_MyAccount
 				wp_send_json_error($response);
 			}
 
+			// Phones store photos sideways and record the turn in EXIF, which the re-encode below
+			// drops, so the turn goes into the pixels instead. Only JPEG carries it here.
+			$iOrientation = 1;
+			if($sUploadedFileType == 'jpeg' && function_exists('exif_read_data'))
+			{
+				// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- the @ only mutes exif_read_data()'s warning on a malformed EXIF block; the photo is then kept as stored.
+				$aExif        = @exif_read_data($sTmpName);
+				$iOrientation = (int)($aExif['Orientation'] ?? 1);
+			}
+
 			// The GD branch re-encoded at full resolution while the Imagick branch downscaled to
 			// 300x300, so the same upload produced either a 20kb thumbnail or an 8mb original
 			// purely on which extension the product happened to be set to. Both paths now cap at
-			// the same box; -1 keeps the aspect ratio.
-			$iScaleWidth = min(300, imagesx($oGDimage));
-			$oGDscaled   = imagescale($oGDimage, $iScaleWidth, -1);
+			// the same box; -1 keeps the aspect ratio. Scaled before the turn so the turn works on
+			// the small copy.
+			// The box is square, so the larger side sets the scale whichever way the photo is turned.
+			$fScale      = min(1, 300 / max(imagesx($oGDimage), imagesy($oGDimage)));
+			$oGDscaled   = imagescale($oGDimage, max(1, (int)round(imagesx($oGDimage) * $fScale)), max(1, (int)round(imagesy($oGDimage) * $fScale)));
 			if($oGDscaled)
 			{
 				imagedestroy($oGDimage);
 				$oGDimage = $oGDscaled;
+			}
+
+			if(isset(self::EXIF_TURN[$iOrientation]) && ($oGDturned = imagerotate($oGDimage, self::EXIF_TURN[$iOrientation], 0)))
+			{
+				imagedestroy($oGDimage);
+				$oGDimage = $oGDturned;
+			}
+			if(isset(self::EXIF_MIRROR[$iOrientation]))
+			{
+				imageflip($oGDimage, self::EXIF_MIRROR[$iOrientation] == 'h' ? IMG_FLIP_HORIZONTAL : IMG_FLIP_VERTICAL);
 			}
 
 			// Keep PNG transparency through the re-encode; without these two calls transparent
@@ -763,11 +824,20 @@ class TPFW_Pass_WC_MyAccount
 				$im->setResourceLimit(Imagick::RESOURCETYPE_WIDTH,  self::MAX_IMAGE_SIDE);
 				$im->setResourceLimit(Imagick::RESOURCETYPE_HEIGHT, self::MAX_IMAGE_SIDE);
 				$im->setResourceLimit(Imagick::RESOURCETYPE_AREA,   self::MAX_IMAGE_PIXELS);
-				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotValidated,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
 				$im->readImage($_FILES['profile_image']['tmp_name']);
+				// The same EXIF turn as the GD branch, with the tag reset so it is not applied twice.
+				$iOrientation = $im->getImageOrientation();
+				if(isset(self::EXIF_TURN[$iOrientation]))   { $im->rotateImage('#000', 360 - self::EXIF_TURN[$iOrientation]); }
+				if(isset(self::EXIF_MIRROR[$iOrientation])) { self::EXIF_MIRROR[$iOrientation] == 'h' ? $im->flopImage() : $im->flipImage(); }
+				$im->setImageOrientation(Imagick::ORIENTATION_TOPLEFT);
 				$im->resizeImage(300,300,Imagick::FILTER_CATROM , 1, TRUE);
 				$im->setImageFormat("webp");
 				$im->setOption('webp:method', '6');
+				// GD re-encodes pixels only; without this EXIF (GPS included), XMP and IPTC from a
+				// phone photo were copied into the webp that door staff see. After the turn, which
+				// still needs the Orientation tag.
+				$im->stripImage();
 				$bWritten = $im->writeImage($sTempPath);
 				$sUploadedFileType = 'webp';
 				$im->clear();
@@ -821,9 +891,12 @@ class TPFW_Pass_WC_MyAccount
 		{
 			if($bPublished) wp_delete_file($sTargetPath);
 			if(file_exists($sTempPath)) wp_delete_file($sTempPath);
+			// No user_id predicate: an admin transfer mid-upload changes user_id and fails the
+			// finalize above, and matching on it here left the claim stuck for the new holder.
+			// The random claim token alone proves this request set the value.
 			$wpdb->query($wpdb->prepare(
-				'UPDATE %i SET profile_image_type = NULL WHERE id = %d AND nano_id = %s AND user_id = %d AND profile_image_type = %s',
-				$wpdb->prefix . 'tpfw_pass', $_ROW_ID, $_NANO_ID, get_current_user_id(), $sClaim
+				'UPDATE %i SET profile_image_type = NULL WHERE id = %d AND nano_id = %s AND profile_image_type = %s',
+				$wpdb->prefix . 'tpfw_pass', $_ROW_ID, $_NANO_ID, $sClaim
 			));
 			$response['sMessage'] = __('The image could not be saved. Please try again.', 'tickets-passes-for-woocommerce');
 			wp_send_json_error($response);

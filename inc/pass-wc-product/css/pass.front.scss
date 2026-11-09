@@ -8,10 +8,10 @@
  *
  * Radius scale, shared with front-product.css: card 14px, control 10px, pill 999px.
  *
- * .season-passes is kept on the same element as .tpfw-roster: it is what the server side
+ * .tpfw-season-passes is kept on the same element as .tpfw-roster: it is what the server side
  * markup, the person-label data attribute and pass.front.js have always keyed off.
  */
-.season-passes {
+.tpfw-season-passes {
     --tpfw-accent: #a8752c;
     --tpfw-accent-fg: #ffffff;
     --tpfw-ink: #1d2327;
@@ -287,7 +287,7 @@
 
 /* Both messages sit in the row's second column so they line up with the field that
    failed, and each only appears for its own kind of failure. */
-.season-passes .field-error {
+.tpfw-season-passes .field-error {
     display: none;
     grid-column: 2 / -1;
     margin: 0;

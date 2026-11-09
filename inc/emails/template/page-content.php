@@ -94,7 +94,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                     <div class="handle-actions hide-if-no-js">
                         <button type="button" class="handlediv" aria-expanded="<?php echo esc_attr($bClosed ? 'false' : 'true'); ?>">
                             <?php /* translators: %s: name of the email settings panel being toggled open or closed. */ ?>
-                            <span class="screen-reader-text"><?php echo esc_attr(sprintf(__('Toggle panel: %s', 'tickets-passes-for-woocommerce'), $aMeta['label'])); ?></span>
+                            <span class="screen-reader-text"><?php echo esc_html(sprintf(__('Toggle panel: %s', 'tickets-passes-for-woocommerce'), $aMeta['label'])); ?></span>
                             <span class="toggle-indicator" aria-hidden="true"></span>
                         </button>
                     </div>
@@ -103,12 +103,12 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                     <div class="tpfw-email-panel-body">
                         <div class="tpfw-email-panel-fields">
                             <?php if($aMeta['has_subject']): ?>
-                            <label><?php echo esc_html__('Subject', 'tickets-passes-for-woocommerce'); ?></label>
-                            <input class="email-input email-text regular-text email-setting-<?php echo esc_attr($aMeta['id_suffix']); ?>-subject" type="text" value="<?php echo esc_attr($sSubjectValue); ?>">
+                            <label for="email-setting-<?php echo esc_attr($aMeta['id_suffix']); ?>-subject"><?php echo esc_html__('Subject', 'tickets-passes-for-woocommerce'); ?></label>
+                            <input id="email-setting-<?php echo esc_attr($aMeta['id_suffix']); ?>-subject" class="email-input email-text regular-text email-setting-<?php echo esc_attr($aMeta['id_suffix']); ?>-subject" type="text" value="<?php echo esc_attr($sSubjectValue); ?>">
                             <?php endif; ?>
 
                             <div class="tpfw-email-message-row">
-                                <label><?php echo esc_html__('Message', 'tickets-passes-for-woocommerce'); ?></label>
+                                <label for="email-setting-<?php echo esc_attr($aMeta['id_suffix']); ?>-message"><?php echo esc_html__('Message', 'tickets-passes-for-woocommerce'); ?></label>
                                 <?php wp_editor($sMessageValue, 'email-setting-'.$aMeta['id_suffix'].'-message', $aEditorTinyMCEArgs); ?>
                             </div>
                         </div>

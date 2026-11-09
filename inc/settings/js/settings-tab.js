@@ -23,7 +23,7 @@ jQuery(document).ready(function()
     {
         jQuery(oParams.sEnableSelector).on('change', function()
         {
-            jQuery(oParams.sExtraRowSelector).toggleClass('hide', !jQuery(this).is(':checked'));
+            jQuery(oParams.sExtraRowSelector).toggleClass('tpfw-hide', !jQuery(this).is(':checked'));
         });
     }
 

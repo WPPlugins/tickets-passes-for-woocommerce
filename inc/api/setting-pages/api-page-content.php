@@ -43,7 +43,7 @@ if(isset($settingsOptions['status_406']) && $settingsOptions['status_406'] != ""
 // Endpoint reference. A <details> element rather than a modal or a separate admin page: it
 // sits next to the toggle that turns these routes on, costs no JavaScript, and a developer
 // can expand it, select it and paste it into a chat with whoever is writing the app.
-$sAPIBase = esc_url(rest_url('tpfw/v1'));
+$sAPIBase = rest_url('tpfw/v1');
 
 $aEndpoints = array(
     array(
@@ -128,7 +128,7 @@ $aEndpoints = array(
                 </label>
             </td>
         </tr>
-        <tr class="tpfw-api-docs-row<?php echo esc_attr($bEnableAPI ? '' : ' hide'); ?>">
+        <tr class="tpfw-api-docs-row<?php echo esc_attr($bEnableAPI ? '' : ' tpfw-hide'); ?>">
             <td colspan="2">
                 <details class="tpfw-api-docs">
                     <summary><?php echo esc_html__('API endpoint reference', 'tickets-passes-for-woocommerce'); ?></summary>
@@ -173,12 +173,12 @@ $aEndpoints = array(
                     <input type="checkbox" class="tpfw-api-enable-scanner" <?php checked($bEnableScanner); ?>>
                     <span class="tpfw-toggle-slider" aria-hidden="true"></span>
                 </label>
-                <p class="description tpfw-scanner-url<?php echo esc_attr($bEnableScanner ? '' : ' hide'); ?>">
+                <p class="description tpfw-scanner-url<?php echo esc_attr($bEnableScanner ? '' : ' tpfw-hide'); ?>">
                     <a href="<?php echo esc_url(home_url('/check-in/')); ?>"><?php echo esc_html(home_url('/check-in/')); ?></a>
                 </p>
             </td>
         </tr>
-        <tr class="tpfw-status-row<?php echo esc_attr($bEnableAPI || $bEnableScanner ? '' : ' hide'); ?>">
+        <tr class="tpfw-status-row<?php echo esc_attr($bEnableAPI || $bEnableScanner ? '' : ' tpfw-hide'); ?>">
             <th scope="row"><?php echo esc_html__('Successful Check-in (200)', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Color the scanner app should show when a ticket, timeslot ticket or pass is successfully checked in.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <div class="tpfw-color-field">
@@ -188,7 +188,7 @@ $aEndpoints = array(
                 </div>
             </td>
         </tr>
-        <tr class="tpfw-status-row<?php echo esc_attr($bEnableAPI || $bEnableScanner ? '' : ' hide'); ?>">
+        <tr class="tpfw-status-row<?php echo esc_attr($bEnableAPI || $bEnableScanner ? '' : ' tpfw-hide'); ?>">
             <th scope="row"><?php echo esc_html__('Not Valid or Already Used (202)', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Color shown when a scan happens outside its valid time window, on cooldown after a previous scan, or after it has already reached its maximum uses.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <div class="tpfw-color-field">
@@ -198,7 +198,7 @@ $aEndpoints = array(
                 </div>
             </td>
         </tr>
-        <tr class="tpfw-status-row<?php echo esc_attr($bEnableAPI || $bEnableScanner ? '' : ' hide'); ?>">
+        <tr class="tpfw-status-row<?php echo esc_attr($bEnableAPI || $bEnableScanner ? '' : ' tpfw-hide'); ?>">
             <th scope="row"><?php echo esc_html__('Invalid Request (406)', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Color shown when the request itself is invalid, e.g. the scanned code doesn\'t match any known ticket, timeslot ticket or pass.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <div class="tpfw-color-field">

@@ -36,18 +36,18 @@ if(isset($settingsOptions['sTicketHintText']) && $settingsOptions['sTicketHintTe
     <div class="tpfw-appearance">
     <table class="form-table" role="presentation">
         <tr>
-            <th scope="row"><?php echo esc_html__('Enable Ticket Product', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Lets shop admins create simple, non-timed entry tickets as a WooCommerce product type.', 'tickets-passes-for-woocommerce'))); ?></th>
+            <th scope="row"><label for="tpfw-ticket-enable"><?php echo esc_html__('Enable Ticket Product', 'tickets-passes-for-woocommerce'); ?></label> <?php echo wp_kses_post(wc_help_tip(__('Lets shop admins create simple, non-timed entry tickets as a WooCommerce product type.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <label class="tpfw-toggle">
-                    <input type="checkbox" class="tpfw-ticket-enable" <?php checked($bEnableTicketProduct); ?>>
+                    <input type="checkbox" id="tpfw-ticket-enable" class="tpfw-ticket-enable" <?php checked($bEnableTicketProduct); ?>>
                     <span class="tpfw-toggle-slider" aria-hidden="true"></span>
                 </label>
             </td>
         </tr>
-        <tr class="tpfw-ticket-extra-row<?php echo esc_attr($bEnableTicketProduct ? '' : ' hide'); ?>">
-            <th scope="row"><?php echo esc_html__('Date Picker Hint Text', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Shown to customers just above the calendar on the ticket product page, explaining what to do. Only visible when the ticket lets the customer choose a start date.', 'tickets-passes-for-woocommerce'))); ?></th>
+        <tr class="tpfw-ticket-extra-row<?php echo esc_attr($bEnableTicketProduct ? '' : ' tpfw-hide'); ?>">
+            <th scope="row"><label for="tpfw-ticket-hint-text"><?php echo esc_html__('Date Picker Hint Text', 'tickets-passes-for-woocommerce'); ?></label> <?php echo wp_kses_post(wc_help_tip(__('Shown to customers just above the calendar on the ticket product page, explaining what to do. Only visible when the ticket lets the customer choose a start date.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
-                <textarea class="tpfw-ticket-hint-text" rows="2"><?php echo esc_textarea($sTicketHintText); ?></textarea>
+                <textarea id="tpfw-ticket-hint-text" class="tpfw-ticket-hint-text" rows="2"><?php echo esc_textarea($sTicketHintText); ?></textarea>
             </td>
         </tr>
         <?php

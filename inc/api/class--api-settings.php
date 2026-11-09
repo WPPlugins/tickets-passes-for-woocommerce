@@ -59,8 +59,8 @@ class TPFW_API_Settings extends TPFW_Settings_Tab
 	 * Saves the API settings tab.
 	 *
 	 * Requires the admin nonce and manage_woocommerce. The two toggles are stored as 0/1 and the
-	 * three status colours as validated #rrggbb values (a blank field stores the shipped
-	 * default). The option is written whole: this tab owns every key in
+	 * three status colours as validated #rgb or #rrggbb values, stored as #rrggbb (a blank
+	 * field stores the shipped default). The option is written whole: this tab owns every key in
 	 * tpfw_api_settings_options, so there is nothing from other tabs to merge.
 	 *
 	 * @return void

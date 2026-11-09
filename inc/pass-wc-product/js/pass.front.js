@@ -7,7 +7,7 @@
  */
 jQuery(document).ready(function()
 {
-	let elRoster = jQuery('.season-passes').first();
+	let elRoster = jQuery('.tpfw-season-passes').first();
 	if(elRoster.length === 0) return;
 
 	let elList     = elRoster.find('.tpfw-roster-list');

@@ -1,7 +1,7 @@
 /* Shared design system for the QR tabs across all product types (Ticket, Timeslot Ticket,
    Pass, Guest Pass) - loaded on every product-edit admin page. */
 
-.hide {
+.tpfw-hide {
 	display: none !important;
 }
 
@@ -9,7 +9,8 @@
 /*  CARD-BASED SETTINGS LAYOUT (all 4 product types: Pass, Guest Pass, Ticket, Timeslot Ticket)                        */
 /****************************************************************************************************************************/
 
-.woocommerce_options_panel {
+.tpfw-cards,
+.tpfw-qr-layout {
 	--tpfw-ink: #1d2327;
 	/* Pass, Ticket and Timeslot Ticket cards follow the admin's own colour scheme
 	   (--wp-admin-theme-color, set by WP core per user) instead of a fixed hue.
@@ -125,10 +126,10 @@
    .woocommerce_options_panel p.form-field to make room for its classic
    absolutely-positioned label - our flex layout doesn't use that label
    style, so the inherited padding left a dead gap that pushed every field
-   off the left edge and read as "centered". The extra ".woocommerce_options_panel"
+   off the left edge and read as "centered". The extra ":is(.tpfw-cards, .tpfw-qr-layout)"
    qualifier below matches that rule's specificity (2 classes + a tag) so
    this override actually wins instead of just tying and losing on source order. */
-.woocommerce_options_panel .tpfw-card-body .form-field,
+:is(.tpfw-cards, .tpfw-qr-layout) .tpfw-card-body .form-field,
 .tpfw-card-body .form-field {
 	display: flex;
 	flex-direction: column;
@@ -141,7 +142,7 @@
 }
 
 /* Checkbox/toggle fields are the one exception - label and switch stay on one line. */
-.woocommerce_options_panel .tpfw-card-body .form-field:has(> input[type="checkbox"]),
+:is(.tpfw-cards, .tpfw-qr-layout) .tpfw-card-body .form-field:has(> input[type="checkbox"]),
 .tpfw-card-body .form-field:has(> input[type="checkbox"]) {
 	flex-direction: row;
 	align-items: center;
@@ -562,10 +563,10 @@
 
 
 /* Colour reset button on the QR tabs - the same control as on the settings screens, so the same
-   rules apply. Scoped under .wp-core-ui to beat core's own .wp-core-ui .button, which is what
+   rules apply. Written as .tpfw-color-reset.button to tie core's own button rules, which is what
    otherwise sets the theme-blue border, the text-label padding and the 30px line-height that
    pushes the icon off centre. */
-.wp-core-ui .tpfw-color-reset {
+.tpfw-color-reset.button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -578,8 +579,8 @@
 	color: #50575e;
 }
 
-.wp-core-ui .tpfw-color-reset:hover,
-.wp-core-ui .tpfw-color-reset:active {
+.tpfw-color-reset.button:hover,
+.tpfw-color-reset.button:active {
 	border-color: #787c82;
 	color: #1d2327;
 	background: #f6f7f7;
@@ -587,7 +588,7 @@
 
 /* Focus ring is left to core on purpose - it is the only visible focus indicator here. */
 
-.wp-core-ui .tpfw-color-reset .dashicons {
+.tpfw-color-reset.button .dashicons {
 	font-size: 17px;
 	width: 17px;
 	height: 17px;

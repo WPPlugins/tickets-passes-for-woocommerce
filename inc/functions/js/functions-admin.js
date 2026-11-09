@@ -253,10 +253,11 @@ jQuery(function()
         var iProductID = oBlock.data('tpfw-redraw-product');
         var sType      = oBlock.data('tpfw-redraw-type');
         var oTimer     = null;
+        var bUnsaved   = false;
 
         function post(sAction, fnDone)
         {
-            jQuery.post(tpfwQrRedraw.sAjaxUrl, {
+            return jQuery.post(tpfwQrRedraw.sAjaxUrl, {
                 action:     'tpfw_' + sAction,
                 security:   tpfwQrRedraw.aNonces[sAction],
                 product_id: iProductID,
@@ -319,10 +320,11 @@ jQuery(function()
             oButton.prop('disabled', true);
             oBlock.find('.tpfw-qr-redraw-count').text(tpfwQrRedraw.sStarting);
 
-            post('ajax_qr_redraw_start', function(oStatus)
+            // Re-enabled whatever came back - an error answer or a failed request as well - unless
+            // the settings were changed meanwhile, which keeps it disabled until they are saved.
+            post('ajax_qr_redraw_start', paint).always(function()
             {
-                oButton.prop('disabled', false);
-                paint(oStatus);
+                oButton.prop('disabled', bUnsaved);
             });
         });
 
@@ -337,6 +339,7 @@ jQuery(function()
         oBlock.closest('.panel').on('change input', 'input, select, textarea', function()
         {
             if (jQuery(this).closest('.tpfw-qr-redraw').length) { return; }
+            bUnsaved = true;
             oBlock.find('.tpfw-qr-redraw-start').prop('disabled', true);
             oBlock.find('.tpfw-qr-redraw-unsaved').show();
         });

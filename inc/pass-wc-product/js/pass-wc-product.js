@@ -82,24 +82,24 @@ jQuery(document).ready(function()
     {
         if(jQuery('#_tpfw_pass_predefined_start_date_enable').is(':checked'))
         {
-            jQuery('#_tpfw_pass_predefined_start_date').closest('p').removeClass('hide')
+            jQuery('#_tpfw_pass_predefined_start_date').closest('p').removeClass('tpfw-hide')
             // A fixed date and a customer-picked one are two answers to the same question,
             // so switching one on switches the other off rather than refusing the click.
             jQuery('#_tpfw_pass_user_start_date_enable').prop('checked', false).trigger('change')
             // A fixed date publishes itself, so it replaces the validity window rows rather
             // than being listed alongside them.
-            jQuery('#_tpfw_pass_show_predefined_date').closest('p').removeClass('hide')
-            jQuery('#_tpfw_pass_show_valid_from').prop('checked', false).closest('p').addClass('hide')
-            jQuery('#_tpfw_pass_show_valid_to').prop('checked', false).closest('p').addClass('hide')
+            jQuery('#_tpfw_pass_show_predefined_date').closest('p').removeClass('tpfw-hide')
+            jQuery('#_tpfw_pass_show_valid_from').prop('checked', false).closest('p').addClass('tpfw-hide')
+            jQuery('#_tpfw_pass_show_valid_to').prop('checked', false).closest('p').addClass('tpfw-hide')
         }
         else
         {
-            jQuery('#_tpfw_pass_predefined_start_date').closest('p').addClass('hide')
-            jQuery('#_tpfw_pass_show_predefined_date').prop('checked', false).closest('p').addClass('hide')
+            jQuery('#_tpfw_pass_predefined_start_date').closest('p').addClass('tpfw-hide')
+            jQuery('#_tpfw_pass_show_predefined_date').prop('checked', false).closest('p').addClass('tpfw-hide')
             if(!jQuery('#_tpfw_pass_user_start_date_enable').is(':checked'))
             {
-                jQuery('#_tpfw_pass_show_valid_from').closest('p').removeClass('hide')
-                jQuery('#_tpfw_pass_show_valid_to').closest('p').removeClass('hide')
+                jQuery('#_tpfw_pass_show_valid_from').closest('p').removeClass('tpfw-hide')
+                jQuery('#_tpfw_pass_show_valid_to').closest('p').removeClass('tpfw-hide')
             }
         }
     })
@@ -111,21 +111,21 @@ jQuery(document).ready(function()
         if(jQuery('#_tpfw_pass_user_start_date_enable').is(':checked'))
         {
             jQuery('#_tpfw_pass_predefined_start_date_enable').prop('checked', false).trigger('change')
-            jQuery('#_tpfw_pass_show_valid_from').prop('checked', false).closest('p').addClass('hide')
-            jQuery('#_tpfw_pass_show_valid_to').prop('checked', false).closest('p').addClass('hide')
+            jQuery('#_tpfw_pass_show_valid_from').prop('checked', false).closest('p').addClass('tpfw-hide')
+            jQuery('#_tpfw_pass_show_valid_to').prop('checked', false).closest('p').addClass('tpfw-hide')
             // The window the calendar on the product page offers is only a question worth
             // asking while the customer is the one answering it.
-            jQuery('#_tpfw_pass_user_start_date_min').closest('p').removeClass('hide')
-            jQuery('#_tpfw_pass_user_start_date_max').closest('p').removeClass('hide')
+            jQuery('#_tpfw_pass_user_start_date_min').closest('p').removeClass('tpfw-hide')
+            jQuery('#_tpfw_pass_user_start_date_max').closest('p').removeClass('tpfw-hide')
         }
         else
         {
-            jQuery('#_tpfw_pass_user_start_date_min').closest('p').addClass('hide')
-            jQuery('#_tpfw_pass_user_start_date_max').closest('p').addClass('hide')
+            jQuery('#_tpfw_pass_user_start_date_min').closest('p').addClass('tpfw-hide')
+            jQuery('#_tpfw_pass_user_start_date_max').closest('p').addClass('tpfw-hide')
             if(!jQuery('#_tpfw_pass_predefined_start_date_enable').is(':checked'))
             {
-                jQuery('#_tpfw_pass_show_valid_from').closest('p').removeClass('hide')
-                jQuery('#_tpfw_pass_show_valid_to').closest('p').removeClass('hide')
+                jQuery('#_tpfw_pass_show_valid_from').closest('p').removeClass('tpfw-hide')
+                jQuery('#_tpfw_pass_show_valid_to').closest('p').removeClass('tpfw-hide')
             }
         }
     })
@@ -146,13 +146,13 @@ jQuery(document).ready(function()
     {                                               
         if(jQuery('#_tpfw_pass_profile_image_upload_enable').is(':checked'))
         {                                                                     
-            jQuery('#_tpfw_pass_profile_image_upload_compression_algo').closest('p').removeClass('hide')                                    
-            jQuery('#_tpfw_pass_profile_image_upload_max_size').closest('p').removeClass('hide')                                    
+            jQuery('#_tpfw_pass_profile_image_upload_compression_algo').closest('p').removeClass('tpfw-hide')
+            jQuery('#_tpfw_pass_profile_image_upload_max_size').closest('p').removeClass('tpfw-hide')
         }
         else
         {                                                                    
-            jQuery('#_tpfw_pass_profile_image_upload_compression_algo').closest('p').addClass('hide')                                                                                
-            jQuery('#_tpfw_pass_profile_image_upload_max_size').closest('p').addClass('hide')                                                                                
+            jQuery('#_tpfw_pass_profile_image_upload_compression_algo').closest('p').addClass('tpfw-hide')
+            jQuery('#_tpfw_pass_profile_image_upload_max_size').closest('p').addClass('tpfw-hide')
         }
     })
 
@@ -171,15 +171,15 @@ jQuery(document).ready(function()
     {
         if(jQuery('#_tpfw_pass_sales_timespan_enable').is(':checked'))
         {
-            jQuery('#_tpfw_pass_sales_timespan_start').closest('p').removeClass('hide')
-            jQuery('#_tpfw_pass_sales_timespan_end').closest('p').removeClass('hide')
-            jQuery('#_tpfw_pass_show_sales_window').closest('p').removeClass('hide')
+            jQuery('#_tpfw_pass_sales_timespan_start').closest('p').removeClass('tpfw-hide')
+            jQuery('#_tpfw_pass_sales_timespan_end').closest('p').removeClass('tpfw-hide')
+            jQuery('#_tpfw_pass_show_sales_window').closest('p').removeClass('tpfw-hide')
         }
         else
         {
-            jQuery('#_tpfw_pass_sales_timespan_start').closest('p').addClass('hide')
-            jQuery('#_tpfw_pass_sales_timespan_end').closest('p').addClass('hide')
-            jQuery('#_tpfw_pass_show_sales_window').prop('checked', false).closest('p').addClass('hide')
+            jQuery('#_tpfw_pass_sales_timespan_start').closest('p').addClass('tpfw-hide')
+            jQuery('#_tpfw_pass_sales_timespan_end').closest('p').addClass('tpfw-hide')
+            jQuery('#_tpfw_pass_show_sales_window').prop('checked', false).closest('p').addClass('tpfw-hide')
         }
     })
 
@@ -214,16 +214,16 @@ jQuery(document).ready(function()
         if(jQuery('#_tpfw_pass_guest_pass_enable').is(':checked'))
         {                
             jQuery('.guestpass-settings-qr_tab').show()
-            jQuery('#_tpfw_pass_guest_pass_quantity').closest('p').removeClass('hide')
-            jQuery('#_tpfw_pass_guest_pass_valid_duration').closest('p').removeClass('hide')                    
-            jQuery('#_tpfw_guestpass_cooldown_sec').closest('p').removeClass('hide')
+            jQuery('#_tpfw_pass_guest_pass_quantity').closest('p').removeClass('tpfw-hide')
+            jQuery('#_tpfw_pass_guest_pass_valid_duration').closest('p').removeClass('tpfw-hide')
+            jQuery('#_tpfw_guestpass_cooldown_sec').closest('p').removeClass('tpfw-hide')
         }
         else
         {                
             jQuery('.guestpass-settings-qr_tab').hide();
-            jQuery('#_tpfw_pass_guest_pass_quantity').closest('p').addClass('hide')
-            jQuery('#_tpfw_pass_guest_pass_valid_duration').closest('p').addClass('hide')
-            jQuery('#_tpfw_guestpass_cooldown_sec').closest('p').addClass('hide')
+            jQuery('#_tpfw_pass_guest_pass_quantity').closest('p').addClass('tpfw-hide')
+            jQuery('#_tpfw_pass_guest_pass_valid_duration').closest('p').addClass('tpfw-hide')
+            jQuery('#_tpfw_guestpass_cooldown_sec').closest('p').addClass('tpfw-hide')
         }
     })
 

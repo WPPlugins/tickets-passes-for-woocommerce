@@ -7,7 +7,7 @@
  * headers and ask the server for the file rather than serialising the rendered series client side,
  * so an export covers the full range and not just what fitted on the chart.
  *
- * Every user-facing string is printed by page-content.php and read back out of the DOM here, so
+ * Every user-facing string arrives from PHP through wp_localize_script() (aTranslations), so
  * translators meet the screen's copy in one file only.
  */
 
@@ -35,11 +35,13 @@ let oDailyChart  = null;
 /** Y-m-d of the day the hourly panel is showing, or an empty string when no day is selected. */
 let sSelectedDay = '';
 
+/** The year the heatmap was last drawn for via Show, or an empty string before the first load. */
+let sAppliedYear = '';
+
 /**
  * The product IDs currently ticked in the filter rail.
  *
- * An empty array means "no filter" to the server, not "no products", so the charts still fill in
- * before anything has been ticked.
+ * The server rejects an empty array, so callers check for one and show an empty result instead.
  *
  * @returns {string[]} Product IDs as strings, in DOM order.
  */
@@ -95,6 +97,7 @@ function setPanelBusy(sPanel, bBusy)
 function requestAnalyticsCSV(sStartDate, sEndDate, sFilename)
 {
 	clearAnalyticsError();
+	if(getSelectedAnalyticsProductIds().length === 0) { return; }
 	var oForm = document.createElement('form');
 	oForm.method = 'POST';
 	oForm.action = ajaxurl;
@@ -121,7 +124,7 @@ function requestAnalyticsCSV(sStartDate, sEndDate, sFilename)
 jQuery(document).ready(function()
 {
 	/**
-	 * Keeps the "n of m selected" line and the year bounds on the date picker true.
+	 * Keeps the "n of m selected" line true.
 	 *
 	 * @returns {void}
 	 */
@@ -132,9 +135,6 @@ jQuery(document).ready(function()
 		let iTotal     = jQuery('.tpfw-product-checkbox').length;
 
 		oCount.text(oCount.attr('data-count-template').replace('%1$s', iSelected).replace('%2$s', iTotal));
-
-		let sYear = jQuery('#analytics-year').val();
-		jQuery('#analytics-day').attr('min', sYear+'-01-01').attr('max', sYear+'-12-31');
 	}
 
 	/**
@@ -148,6 +148,7 @@ jQuery(document).ready(function()
 		if(oDailyChart) { oDailyChart.destroy(); oDailyChart = null; }
 		sSelectedDay = '';
 		jQuery('#apex-daily-chart').empty();
+		jQuery('[data-hour-table]').prop('hidden', true);
 		jQuery('[data-day-label]').prop('hidden', true).text('');
 		jQuery('[data-empty="day"]').prop('hidden', false);
 		jQuery('[data-empty="day-none"]').prop('hidden', true);
@@ -170,7 +171,7 @@ jQuery(document).ready(function()
 		let iActiveDays = 0;
 		let iPeakValue  = 0;
 		let sPeakDate   = '';
-		let sYear       = jQuery('#analytics-year').val();
+		let sYear       = sAppliedYear;
 
 		aData.forEach(function(aMonth, iMonthIndex)
 		{
@@ -282,7 +283,7 @@ jQuery(document).ready(function()
 						// Series are reversed for display, so December sits at index 0.
 						let iMonth = aMonthNames.length - config.seriesIndex;
 
-						loadDailyStats(jQuery('#analytics-year').val(), iMonth, oPoint.x);
+						loadDailyStats(sAppliedYear, iMonth, oPoint.x);
 					}
 				}
 			},
@@ -326,8 +327,9 @@ jQuery(document).ready(function()
 	 * Renders the hourly bar chart for one day, one series per product.
 	 *
 	 * @param {Array<{name: string, data: number[], color: string}>} aData One series per product,
-	 *        each with 24 hourly counts. `color` is the product type's own QR foreground colour, so
-	 *        a bar matches the colour that product is shown in everywhere else.
+	 *        each with 24 hourly counts. `color` is the product's QR foreground colour, so a bar
+	 *        matches the colour that product is shown in elsewhere; the server falls back to a
+	 *        fixed green when the product has none.
 	 * @returns {void}
 	 */
 	function insert_daily_data(aData)
@@ -337,9 +339,14 @@ jQuery(document).ready(function()
 		let iMax = 1;
 		aData.forEach(function(oSeries) { oSeries.data.forEach(function(iCount) { if(iCount > iMax) { iMax = iCount; } }); });
 
+		// ApexCharts writes a series name into the legend and the shared tooltip with innerHTML, and
+		// a product name is shop-manager text, so the chart gets an HTML-escaped copy. The hidden
+		// table below keeps the raw name: jQuery .text() escapes it there.
+		let aChartSeries = aData.map(function(oSeries) { return { name: jQuery('<div></div>').text(oSeries.name).html(), data: oSeries.data }; });
+
 		var options =
 		{
-			series: aData,
+			series: aChartSeries,
 			// Falls back to the heatmap green for a product with no configured colour, rather
 			// than letting ApexCharts pick from its own palette and clash with the rest.
 			colors: aData.map(function(oSeries) { return oSeries.color || '#2e7d32'; }),
@@ -393,6 +400,19 @@ jQuery(document).ready(function()
 
 		oDailyChart = new ApexCharts(document.querySelector('#apex-daily-chart'), options);
 		oDailyChart.render();
+
+		// The same figures as a visually hidden table, since a screen reader cannot read the bars.
+		let oTable = jQuery('[data-hour-table]');
+		oTable.find('thead th').slice(1).remove();
+		aData.forEach(function(oSeries) { oTable.find('thead tr').append(jQuery('<th scope="col"></th>').text(oSeries.name)); });
+		let oBody = oTable.find('tbody').empty();
+		for(let iHour = 0; iHour < 24; iHour++)
+		{
+			let oRow = jQuery('<tr></tr>').append(jQuery('<th scope="row"></th>').text(String(iHour).padStart(2, '0') + ':00'));
+			aData.forEach(function(oSeries) { oRow.append(jQuery('<td></td>').text(oSeries.data[iHour])); });
+			oBody.append(oRow);
+		}
+		oTable.prop('hidden', false);
 	}
 
 	/**
@@ -408,6 +428,16 @@ jQuery(document).ready(function()
 		let sISODate = sYear + '-' + String(iMonth).padStart(2, '0') + '-' + String(iDay).padStart(2, '0');
 
 		clearAnalyticsError();
+
+		// No products ticked: nobody to count, so show the empty day rather than a server error.
+		if(getSelectedAnalyticsProductIds().length === 0)
+		{
+			resetDailyPanel();
+			jQuery('[data-empty="day"]').prop('hidden', true);
+			jQuery('[data-empty="day-none"]').prop('hidden', false);
+			return;
+		}
+
 		setPanelBusy('.tpfw-panel--day', true);
 		jQuery('.tpfw-panel--day .tpfw-empty').prop('hidden', true);
 
@@ -439,6 +469,7 @@ jQuery(document).ready(function()
 
 			if(oDailyChart) { oDailyChart.destroy(); oDailyChart = null; }
 			jQuery('#apex-daily-chart').empty();
+			jQuery('[data-hour-table]').prop('hidden', true);
 
 			sSelectedDay = sISODate;
 			jQuery('#analytics-day').val(sISODate);
@@ -472,20 +503,46 @@ jQuery(document).ready(function()
 	 */
 	function loadYearlyStats()
 	{
+		let sYear = jQuery('#analytics-year').val();
+
+		/**
+		 * Makes sYear the one the heatmap, the hourly panel and the year export all read, so
+		 * changing the select without pressing Show changes none of them.
+		 *
+		 * @returns {void}
+		 */
+		function applyYear()
+		{
+			sAppliedYear = sYear;
+			jQuery('#analytics-day').attr('min', sYear+'-01-01').attr('max', sYear+'-12-31');
+			if(oYearlyChart) { oYearlyChart.destroy(); oYearlyChart = null; }
+			jQuery('#apex-yearly-chart').empty();
+		}
+
 		clearAnalyticsError();
-		setPanelBusy('.tpfw-panel--year', true);
 		jQuery('[data-empty="year"]').prop('hidden', true);
 		resetDailyPanel();
+
+		// No products ticked: an empty year, not a request the server would only reject.
+		if(getSelectedAnalyticsProductIds().length === 0)
+		{
+			applyYear();
+			updateReadout([]);
+			jQuery('[data-empty="year"]').prop('hidden', false);
+			return;
+		}
+
+		setPanelBusy('.tpfw-panel--year', true);
 
 		jQuery.ajax({
 			url     : ajaxurl,
 			data    : {
 				action    : 'tpfw_ajax_fetch_yearly_checkin_stats',
 				security  : tpfwParamsAnalyticsSingle.aNonces.ajax_fetch_yearly_checkin_stats,
-				sStartDate: jQuery('#analytics-year').val()+'-01-01',
+				sStartDate: sYear+'-01-01',
 				// Inclusive end: the server widens it by a day itself, so next year's 1 January
 				// used to be counted into this year's 1 January bucket.
-				sEndDate  : jQuery('#analytics-year').val()+'-12-31',
+				sEndDate  : sYear+'-12-31',
 				aProductID: getSelectedAnalyticsProductIds(),
 			},
 			dataType: 'JSON',
@@ -503,8 +560,7 @@ jQuery(document).ready(function()
 				return;
 			}
 
-			if(oYearlyChart) { oYearlyChart.destroy(); oYearlyChart = null; }
-			jQuery('#apex-yearly-chart').empty();
+			applyYear();
 
 			if(updateReadout(oResult.data.aData) === 0)
 			{
@@ -534,12 +590,22 @@ jQuery(document).ready(function()
 		loadYearlyStats();
 	});
 
-	jQuery('#analytics-year').on('change', refreshFilterState);
 	jQuery('#analytics-product').on('change', '.tpfw-product-checkbox', refreshFilterState);
 
 	jQuery('[data-tpfw-select]').on('click', function()
 	{
-		jQuery('.tpfw-product-checkbox').prop('checked', jQuery(this).attr('data-tpfw-select') === 'all');
+		let bAll       = jQuery(this).attr('data-tpfw-select') === 'all';
+		let oBoxes     = jQuery('.tpfw-product-checkbox');
+		let iMax       = parseInt(aTranslations.iMaxProducts, 10);
+		let bCapped    = bAll && oBoxes.length > iMax;
+
+		// The endpoints refuse more than iMax products, so All stops there rather than ticking
+		// every product and leaving the next request to fail.
+		oBoxes.prop('checked', bAll);
+		if(bCapped) { oBoxes.slice(iMax).prop('checked', false); }
+
+		jQuery('.tpfw-products__note').remove();
+		if(bCapped) { jQuery('#analytics-product').after(jQuery('<p class="tpfw-products__note"></p>').text(aTranslations.sAllCapped)); }
 		refreshFilterState();
 	});
 
@@ -555,7 +621,8 @@ jQuery(document).ready(function()
 
 	jQuery('[data-tpfw-export="year"]').on('click', function()
 	{
-		let sYear = jQuery('#analytics-year').val();
+		let sYear = sAppliedYear;
+		if(sYear === '') { return; }
 
 		requestAnalyticsCSV(sYear+'-01-01', sYear+'-12-31', sYear+'-'+aTranslations.Checkin+'.csv');
 	});

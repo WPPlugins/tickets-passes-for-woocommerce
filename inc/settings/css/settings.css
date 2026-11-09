@@ -1,6 +1,6 @@
 /* Shared look for every TPFW settings tab; the API and Email tabs add their own sheets on top. */
 
-.hide {
+.tpfw-hide {
 	display: none !important;
 }
 
@@ -15,7 +15,7 @@
    load). Taking it out of absolute positioning and letting it sit in normal flow is what
    actually makes it follow content. Scoped to this page only, since the stylesheet is only
    enqueued here. */
-#wpfooter {
+body:has(.tpfw-settings-wrap) #wpfooter {
 	position: static;
 	margin-top: 20px;
 }
@@ -523,9 +523,9 @@
 
 /* Icon-only reset button next to the picker. WP's .button is sized for a text label, so it
    is squared off here to match the colour swatch it sits beside. */
-/* Scoped under .wp-core-ui so these beat core's own .wp-core-ui .button rules, which are the
+/* Written as .tpfw-color-reset.button so these tie core's own button rules on specificity and win on source order; those are the
    ones setting the theme-blue border, the text-label padding and the 30px line-height. */
-.wp-core-ui .tpfw-color-reset {
+.tpfw-color-reset.button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -538,8 +538,8 @@
 	color: #50575e;
 }
 
-.wp-core-ui .tpfw-color-reset:hover,
-.wp-core-ui .tpfw-color-reset:active {
+.tpfw-color-reset.button:hover,
+.tpfw-color-reset.button:active {
 	border-color: #787c82;
 	color: #1d2327;
 	background: #f6f7f7;
@@ -547,7 +547,7 @@
 
 /* Focus ring is left to core on purpose - it is the only visible focus indicator here. */
 
-.wp-core-ui .tpfw-color-reset .dashicons {
+.tpfw-color-reset.button .dashicons {
 	font-size: 17px;
 	width: 17px;
 	height: 17px;

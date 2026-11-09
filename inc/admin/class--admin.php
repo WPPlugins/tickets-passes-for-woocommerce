@@ -19,9 +19,9 @@ class TPFW_Admin
 	/**
 	 * @param string                     $sPrefix                  Option/handle prefix for the plugin ('tpfw').
 	 * @param TPFW_Functions              $oFunctions               Shared helper instance.
-	 * @param TPFW_Pass_WC_Product|null   $oPassWCProduct           Null when passes are disabled in settings.
-	 * @param TPFW_Ticket_WC_Product|null $oTicketWCProduct         Null when tickets are disabled in settings.
-	 * @param TPFW_Timeslot_Ticket_WC_Product|null $oTimeslotTicketWCProduct Null when timeslot tickets are disabled.
+	 * @param TPFW_Pass_WC_Product        $oPassWCProduct           Pass type; loaded even while passes are switched off.
+	 * @param TPFW_Ticket_WC_Product      $oTicketWCProduct         Ticket type; loaded even while tickets are switched off.
+	 * @param TPFW_Timeslot_Ticket_WC_Product $oTimeslotTicketWCProduct Timeslot type; loaded even while switched off.
 	 */
 	public function __construct($sPrefix, $oFunctions, $oPassWCProduct, $oTicketWCProduct, $oTimeslotTicketWCProduct) 
 	{
@@ -56,7 +56,6 @@ class TPFW_Admin
      */
     public function enqueue_script_admin()
     {
-		global $pagenow;
         $aParams = array
         (
             'aNonces'     => $this->oFunctions->get_ajax_nonces(array('ajax_admin_cancel_tpfw_order', 'ajax_admin_create_tpfw_order')),
@@ -71,7 +70,7 @@ class TPFW_Admin
 		$oScreen = function_exists('get_current_screen') ? get_current_screen() : null;
 		if($oScreen && in_array($oScreen->id, array('woocommerce_page_wc-orders', 'shop_order'), true))
     	{
-	        wp_register_script($this->sPrefix.'admin-single', plugins_url('', __FILE__).'/js/admin-single.js', array('jquery'), filemtime(dirname(__FILE__).'/js/admin-single.js'), true);
+	        wp_register_script($this->sPrefix.'admin-single', plugins_url('', __FILE__).'/js/admin-single.js', array('jquery'), TPFW_VERSION, true);
 	        wp_enqueue_script($this->sPrefix.'admin-single');
 	        wp_localize_script($this->sPrefix.'admin-single', 'tpfwParamsAdminSingle', $aParams);
     	}
@@ -108,7 +107,7 @@ class TPFW_Admin
 		if(empty($oOrder->get_items())) 	{ return; }	
 		
 		$bTPFWOrder 	= false;				
-		foreach($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
+		foreach($oOrder->get_items() as $oOrderItem)
 		{		
 			$oProduct = wc_get_product($oOrderItem->get_product_id());
 			if(!$oProduct) continue;

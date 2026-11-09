@@ -4,7 +4,7 @@ defined('ABSPATH') or die('No script kiddies please!');
 require_once dirname(__FILE__) . '/../settings/class--settings-tab.php';
 
 /**
- * Email Settings tab, and the plugin's two hooks into WooCommerce's own emails.
+ * Email Settings tab, and the plugin's three hooks into WooCommerce's own emails.
  *
  * Customers never get a separate ticket email: the codes ride along on the order emails
  * WooCommerce already sends, so there is one message to configure and one to receive. The
@@ -39,7 +39,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	protected function get_dir() { return dirname(__FILE__); }
 
 	/**
-	 * The two WooCommerce email filters this class exists for.
+	 * The three WooCommerce email hooks (one action, two filters) this class exists for.
 	 *
 	 * @return void
 	 */
@@ -65,6 +65,10 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	public function completed_email_allowed($bEnabled, $oOrder)
 	{
 		if(!$bEnabled || !is_a($oOrder, 'WC_Order')) return $bEnabled;
+		// The order handed in may have loaded its items before issuance wrote the line meta
+		// (legacy order storage, mail sent in the same request), so validate a fresh read.
+		$oFresh = wc_get_order($oOrder->get_id());
+		if(is_a($oFresh, 'WC_Order')) $oOrder = $oFresh;
 		$aTypes = array(
 			'TPFW_Product_Ticket' => array('tpfw_tickets', 'tpfw_ticket_id_'),
 			'TPFW_Product_Timeslot_Ticket' => array('tpfw_timeslot_tickets', 'tpfw_timeslot_ticket_id_'),
@@ -72,10 +76,10 @@ class TPFW_Emails extends TPFW_Settings_Tab
 		);
 		foreach($oOrder->get_items() as $oItem)
 		{
-			$oProduct = wc_get_product($oItem->get_product_id());
+			$sItemClass = $this->line_class($oItem);
 			foreach($aTypes as $sClass => $aType)
 			{
-				if(!is_a($oProduct, $sClass)) continue;
+				if($sItemClass !== $sClass) continue;
 				if(!$this->line_fully_issued($oOrder, $oItem, $aType[0], $aType[1], $sClass === 'TPFW_Product_Pass'))
 				{
 					/* translators: %d: order line id. */
@@ -86,6 +90,27 @@ class TPFW_Emails extends TPFW_Settings_Tab
 			}
 		}
 		return $bEnabled;
+	}
+
+	/**
+	 * Which admission class an order line belongs to: its product's class, or, when the product
+	 * is deleted or retyped, the id meta issuance saved on the line.
+	 *
+	 * @param WC_Order_Item $oItem The line.
+	 * @return string One of the three product class names, or '' for any other line.
+	 */
+	private function line_class($oItem)
+	{
+		$oProduct = wc_get_product($oItem->get_product_id());
+		foreach(array('TPFW_Product_Ticket', 'TPFW_Product_Timeslot_Ticket', 'TPFW_Product_Pass') as $sClass)
+		{
+			if(is_a($oProduct, $sClass)) return $sClass;
+		}
+		foreach(array('TPFW_Product_Ticket' => 'tpfw_ticket_id_1', 'TPFW_Product_Timeslot_Ticket' => 'tpfw_timeslot_ticket_id_1', 'TPFW_Product_Pass' => 'tpfw_pass_id_1') as $sClass => $sKey)
+		{
+			if((string)$oItem->get_meta($sKey) !== '') return $sClass;
+		}
+		return '';
 	}
 
 	/**
@@ -109,14 +134,32 @@ class TPFW_Emails extends TPFW_Settings_Tab
 		}
 		$iExpected = max(0, (int)$oItem->get_quantity() - abs((int)$oOrder->get_qty_refunded_for_item($oItem->get_id())));
 		if($bPass) $iExpected = min(1, $iExpected);
+		// An admin-cancelled code is never reissued, so the line may carry that many fewer. The
+		// refund path does not subtract it (4 bought, 1 cancelled, 1 refunded keeps 3), so both
+		// counts are a fully issued line.
+		$iCancelled = $bPass ? 0 : (int)$wpdb->get_var($wpdb->prepare(
+			'SELECT COUNT(*) FROM %i WHERE order_id = %d AND order_line_id = %d AND manual_cancelled_at IS NOT NULL;',
+			$wpdb->prefix . $sTable, $oOrder->get_id(), $oItem->get_id()
+		));
+		if(count($aIDs) === max(0, $iExpected - $iCancelled)) $iExpected = count($aIDs);
 		if(count($aIDs) !== $iExpected || count(array_unique($aIDs)) !== $iExpected) return false;
 		if($iExpected === 0) return true;
 
-		$aLive = $wpdb->get_col($wpdb->prepare(
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- the ternary only picks between two literal SQL fragments; every value is a placeholder.
-			'SELECT nano_id FROM %i WHERE product_id = %d AND order_id = %d AND order_line_id = %d AND deleted IS NULL' . ($bPass ? ' AND parent_nano_id_fk IS NULL' : '') . ';',
-			$wpdb->prefix . $sTable, $oItem->get_product_id(), $oOrder->get_id(), $oItem->get_id()
-		));
+		// Two whole literal queries: pass lines skip guest passes (parent_nano_id_fk set).
+		if($bPass)
+		{
+			$aLive = $wpdb->get_col($wpdb->prepare(
+				'SELECT nano_id FROM %i WHERE product_id = %d AND order_id = %d AND order_line_id = %d AND deleted IS NULL AND parent_nano_id_fk IS NULL;',
+				$wpdb->prefix . $sTable, $oItem->get_product_id(), $oOrder->get_id(), $oItem->get_id()
+			));
+		}
+		else
+		{
+			$aLive = $wpdb->get_col($wpdb->prepare(
+				'SELECT nano_id FROM %i WHERE product_id = %d AND order_id = %d AND order_line_id = %d AND deleted IS NULL;',
+				$wpdb->prefix . $sTable, $oItem->get_product_id(), $oOrder->get_id(), $oItem->get_id()
+			));
+		}
 		if(!is_array($aLive) || count($aLive) !== $iExpected || array_diff($aIDs, $aLive)) return false;
 		foreach($aIDs as $sNanoID)
 		{
@@ -126,13 +169,12 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	}
 
 	/**
-	 * The message editors sit in collapsible metaboxes, which need core's postbox script.
+	 * Adds the email screen's own script strings; core's postbox script comes in as a dependency of the screen script.
 	 *
 	 * @return array
 	 */
 	protected function get_script_params()
 	{
-		wp_enqueue_script('postbox');
 		$aParams = parent::get_script_params();
 		$aParams['translations']['sCopied']     = __('Copied!', 'tickets-passes-for-woocommerce');
 		$aParams['translations']['sSaveFailed'] = __('Failed to save settings.', 'tickets-passes-for-woocommerce');
@@ -157,19 +199,19 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	 *
 	 * Admin screens keep the meta so staff can still look a code up, and so do the customer's own
 	 * My Account / order-received pages (is_wc_endpoint_url()), where the order is theirs anyway.
-	 * The exception is the admin resending the order details email: that output is the customer's
-	 * email and the meta is stripped as usual.
+	 * The exception is any email: it is sent from wp-admin and admin-ajax too (a status change, a
+	 * resend), where is_admin() is true, so an email render is detected by WooCommerce's own
+	 * order-details actions being on the stack instead, and the meta is stripped as usual.
 	 *
 	 * @param array         $formatted_meta Meta ready for display.
 	 * @param WC_Order_Item $item           Line the meta belongs to.
 	 * @return array
 	 */
 	public function unset_specific_order_item_meta_data($formatted_meta, $item)
-	{	
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- read-only input used to decide what to display; no state is changed.
-		$is_resend = isset($_POST['wc_order_action']) ?  sanitize_text_field(wp_unslash($_POST['wc_order_action'] ?? '')) === 'send_order_details' : false;
+	{
+		$bInEmail = doing_action('woocommerce_email_order_details') || doing_action('woocommerce_email_fulfillment_details');
 
-		if(!$is_resend && (is_admin() || is_wc_endpoint_url())) 
+		if(!$bInEmail && (is_admin() || is_wc_endpoint_url()))
 		{
 			return $formatted_meta;
 		}
@@ -199,9 +241,10 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	 * The intro text is the admin-configured message with its placeholders substituted. It is
 	 * stored through wp_kses_post() when saved, so it is emitted as markup on purpose.
 	 *
-	 * Timeslot tickets also get an "Add to Calendar" link to the .ics endpoint, when that route is
-	 * registered (API or built-in scanner enabled). Plain-text emails and the admin's copy of an
-	 * email are left untouched.
+	 * Timeslot tickets also get an "Add to Calendar" link to the .ics endpoint, which is registered
+	 * whatever the API and scanner toggles say. A plain-text email gets one block per code
+	 * instead - product, holder name, the signed QR URL and the calendar URL - since a guest has
+	 * no My Account to fall back on. The admin's copy of an email is left untouched.
 	 *
 	 * @param WC_Order $order         Order the email is about.
 	 * @param bool     $sent_to_admin Whether this copy goes to an admin.
@@ -217,14 +260,17 @@ class TPFW_Emails extends TPFW_Settings_Tab
 			return;
 		}
 
-		// WooCommerce fires this hook from its plain-text templates too; a <table> of <img> QR
-		// codes is unreadable there, and the codes are still in the customer's HTML email and
-		// My Account. The admin copy of a "new order" email is a staff notification, not the
-		// customer's confirmation, so it gets neither the greeting nor the codes.
-		if ($plain_text || $sent_to_admin)
+		// The admin copy of a "new order" email is a staff notification, not the customer's
+		// confirmation, so it gets neither the greeting nor the codes.
+		if ($sent_to_admin)
 		{
 			return;
 		}
+
+		// Payment completes and the email goes out in one request, so the order handed in can hold
+		// line items cached before issuance wrote the codes; read it again, as the gate does.
+		$oFresh = wc_get_order($oOrder->get_id());
+		if (is_a($oFresh, 'WC_Order')) $oOrder = $oFresh;
 
 		if (empty($oOrder->get_items())) 
 		{ 
@@ -237,14 +283,14 @@ class TPFW_Emails extends TPFW_Settings_Tab
 		// order is full of tickets. Keying the whole block off $aQRCodes meant the order
 		// confirmation text never went out at all.
 		$bHasAdmissionItem  = false;
-		foreach ($oOrder->get_items() as $iOrderItemKey => $oOrderItem)
+		foreach ($oOrder->get_items() as $oOrderItem)
 		{
-			$oOrderItemProduct = wc_get_product($oOrderItem->get_product_id());
-			if (is_a($oOrderItemProduct, 'TPFW_Product_Ticket') || is_a($oOrderItemProduct, 'TPFW_Product_Timeslot_Ticket') || is_a($oOrderItemProduct, 'TPFW_Product_Pass'))
+			$sItemClass = $this->line_class($oOrderItem);
+			if ($sItemClass !== '')
 			{
 				$bHasAdmissionItem = true;
 			}
-			if (is_a($oOrderItemProduct, 'TPFW_Product_Ticket'))
+			if ($sItemClass === 'TPFW_Product_Ticket')
 			{
 				for ($iLoopValue = 1; $iLoopValue <= $oOrderItem->get_quantity(); $iLoopValue++) 
 				{            						
@@ -261,7 +307,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 					}
 				}                
 			}			
-			if (is_a($oOrderItemProduct, 'TPFW_Product_Timeslot_Ticket')) 
+			if ($sItemClass === 'TPFW_Product_Timeslot_Ticket') 
 			{
 				for ($iLoopValue = 1; $iLoopValue <= $oOrderItem->get_quantity(); $iLoopValue++) 
 				{            						
@@ -278,7 +324,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 					}
 				}                
 			} 
-			else if (is_a($oOrderItemProduct, 'TPFW_Product_Pass')) 
+			else if ($sItemClass === 'TPFW_Product_Pass') 
 			{
 				for ($iLoopValue = 1; $iLoopValue <= $oOrderItem->get_quantity(); $iLoopValue++) 
 				{            						
@@ -302,26 +348,66 @@ class TPFW_Emails extends TPFW_Settings_Tab
 			return;
 		}
 
+		// WooCommerce fires this hook from its plain-text templates too, where a <table> of <img>
+		// is unreadable; the same signed URLs go out as text lines, in WooCommerce's own plain
+		// layout. Nothing is printed before the codes are issued.
+		if ($plain_text)
+		{
+			if (empty($aQRCodes))
+			{
+				return;
+			}
+			echo "\n" . esc_html(wc_strtoupper(esc_html__('Purchased Items', 'tickets-passes-for-woocommerce'))) . "\n\n";
+			foreach ($aQRCodes as $oQR)
+			{
+				echo esc_html($oQR['product_name']) . "\n";
+				if (!empty($oQR['firstname']) || !empty($oQR['lastname']))
+				{
+					echo esc_html__('Firstname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($oQR['firstname']) . "\n";
+					echo esc_html__('Lastname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($oQR['lastname']) . "\n";
+				}
+				echo esc_html__('Your QR Code', 'tickets-passes-for-woocommerce') . ': ' . esc_url($this->oFunctions->get_file_url('qr', $oQR['qr_id'], 'webp', true)) . "\n";
+				if ($oQR['type'] === 'timeslot_ticket')
+				{
+					echo esc_html__('Add to Calendar', 'tickets-passes-for-woocommerce') . ': ' . esc_url(rest_url('tpfw/v1/timeslot-ticket/ics/'.$oQR['qr_id'])) . "\n";
+				}
+				echo "\n";
+			}
+			echo "=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=-=\n\n";
+			return;
+		}
+
 		// The completed-order email is the first one that can actually carry the QR codes, so
 		// it gets its own template: the earlier emails have to promise the codes rather than
 		// show them, and one text cannot honestly do both.
 		$sTemplateKey = (is_a($email, 'WC_Email') && $email->id === 'customer_completed_order') ? 'wc_completed_email' : 'wc_confirmation_email';
+		// A refunded, cancelled or failed order will not be sent its codes, so the confirmation
+		// text promising them would be false there; those emails get no message at all.
+		$bNoPromise = is_a($email, 'WC_Email') && in_array($email->id, array('customer_refunded_order', 'customer_partially_refunded_order', 'customer_pos_refunded_order', 'customer_cancelled_order', 'customer_failed_order'), true);
+		if ($bNoPromise && empty($aQRCodes))
+		{
+			return;
+		}
 
-		ob_start();
 		?>
 		<h2><?php echo esc_html__('Purchased Items', 'tickets-passes-for-woocommerce'); ?></h2>
-		<div style="padding-bottom: 10px;">
-			<?php
-			$sEmailMessage = $this->oFunctions->get_email_setting($sTemplateKey, 'message');
-
-			foreach($this->oFunctions->wc_confirmation_email_replacement($oOrder) as $sReplacementKey => $sReplacementText)
-			{
-				$sEmailMessage = str_replace($sReplacementKey, $sReplacementText, $sEmailMessage);
-			}
-			echo wp_kses_post($sEmailMessage);
-			?>
-		</div>
 		<?php
+		if (!$bNoPromise)
+		{
+			?>
+			<div style="padding-bottom: 10px;">
+				<?php
+				$sEmailMessage = $this->oFunctions->get_email_setting($sTemplateKey, 'message');
+
+				foreach($this->oFunctions->wc_confirmation_email_replacement($oOrder) as $sReplacementKey => $sReplacementText)
+				{
+					$sEmailMessage = str_replace($sReplacementKey, $sReplacementText, $sEmailMessage);
+				}
+				echo wp_kses_post($sEmailMessage);
+				?>
+			</div>
+			<?php
+		}
 		if (!empty($aQRCodes))
 		{
 			?>
@@ -348,8 +434,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 									<?php echo esc_html__('Firstname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($oQR['firstname']); ?><br/>
 									<?php echo esc_html__('Lastname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($oQR['lastname']); ?><br/>
 								<?php endif; ?>
-								<?php // The .ics route only exists while TPFW_API is loaded (API or scanner enabled). ?>
-								<?php if ($oQR['type'] === 'timeslot_ticket' && ($this->oFunctions->is_api_enabled() || $this->oFunctions->is_scanner_enabled())): ?>
+								<?php if ($oQR['type'] === 'timeslot_ticket'): ?>
 									<a href="<?php echo esc_url(rest_url('tpfw/v1/timeslot-ticket/ics/'.$oQR['qr_id'])); ?>"><?php echo esc_html__('Add to Calendar', 'tickets-passes-for-woocommerce'); ?></a><br/>
 								<?php endif; ?>
 							</td>
@@ -365,7 +450,6 @@ class TPFW_Emails extends TPFW_Settings_Tab
 			<br><br><br>
 			<?php
 		}
-		echo ob_get_clean(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- buffered markup assembled above in this method; every dynamic value in it is escaped at the point it is written.
 	}
 
 	/**

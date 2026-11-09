@@ -68,6 +68,27 @@ class TPFW_API
 			),
 		);
 
+		// Open, unlike the checkin and /scanner/history routes below it: the nano_id is the
+		// unguessable secret (it is what the QR code and the emailed link both already expose), so
+		// no login is required - a customer opening this link from their confirmation email on a
+		// different device, not logged in, must still get their calendar file. Registered whatever
+		// the API and scanner toggles say, since those links are already in customers' inboxes.
+		register_rest_route( 'tpfw/v1', '/timeslot-ticket/ics/(?P<nano_id>\w+)', array(
+			'methods'             => 'GET',
+			'callback'            => array($this, 'timeslot_ticket_ics'),
+			'permission_callback' => '__return_true',
+			'args'                => $aNanoIDArgs,
+		));
+
+		// Either toggle needs the scanner routes: the built-in scanner page is itself a client of
+		// the check-in endpoint. The API toggle is not about whether the routes exist but about
+		// who may authenticate against them - get_scanner_user() turns outside callers away when
+		// it is off.
+		if(!$this->oFunctions->is_api_enabled() && !$this->oFunctions->is_scanner_enabled())
+		{
+			return;
+		}
+
 		// Check-in writes, so it is POST only. Link previewers, prefetchers and an <img> tag on
 		// any page all fetch GET URLs on their own; none of them may admit a visitor. GET is still
 		// registered - behind the same permission gate - so a stale client gets a 405 that names
@@ -107,18 +128,6 @@ class TPFW_API
 			'callback'            => array($this, 'scanner_history'),
 			'permission_callback' => array($this, 'scanner_permission'),
 		  ));
-
-		  // Open like the .ics route documented on register_routes() above, unlike the checkin and
-		  // /scanner/history routes above it: the nano_id is the unguessable secret (it is what the
-		  // QR code and the emailed link both already expose), so no login is required - a customer
-		  // opening this link from their confirmation email on a different device, not logged in,
-		  // must still get their calendar file.
-		  register_rest_route( 'tpfw/v1', '/timeslot-ticket/ics/(?P<nano_id>\w+)', array(
-			'methods'             => 'GET',
-			'callback'            => array($this, 'timeslot_ticket_ics'),
-			'permission_callback' => '__return_true',
-			'args'                => $aNanoIDArgs,
-		  ));
 	}
 
 
@@ -149,8 +158,10 @@ class TPFW_API
 		header('Content-Length: '.strlen($sICS));
 
 		// Raw output + exit rather than a WP_REST_Response: the response has to be a bare .ics
-		// body, and anything returned from here would be JSON-encoded by the REST server.
-		echo $sICS; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- text/calendar body assembled by generate_timeslot_ticket_ics(), not HTML; escaping would corrupt it.
+		// body, and anything returned from here would be JSON-encoded by the REST server. Written
+		// to the output stream like the dashboard CSV export: a text/calendar body is not HTML, and
+		// HTML-escaping it would corrupt it.
+		file_put_contents('php://output', $sICS);
 		exit;
 	}
 
@@ -162,8 +173,12 @@ class TPFW_API
 	 * WordPress core has already authenticated the caller before this runs - a door scanner app
 	 * with an Application Password over HTTP Basic, the built-in /check-in/ page with its login
 	 * cookie plus the wp_rest nonce. get_scanner_user() only decides whether that user may scan,
-	 * and applies the "Enable API" switch to the Application Password path. The user is set as
-	 * current so the callbacks can record who performed the check-in via get_current_user_id().
+	 * and applies the "Enable API" switch to every path but the cookie one. Core already made that
+	 * user current, so the callbacks record who performed the check-in via get_current_user_id().
+	 *
+	 * Untrusted here: whoever core signed in, or nobody. A refusal is 401 only when nobody is
+	 * signed in (rest_authorization_required_code()); a signed-in user who may not scan, or an
+	 * outside caller while the API is off, is 403 - credentials will not help them.
 	 *
 	 * This lives here rather than at the top of each callback so the REST server rejects an
 	 * unauthenticated request before the callback (and its database work) is ever reached,
@@ -189,11 +204,9 @@ class TPFW_API
 			return new WP_Error(
 				'tpfw_scanner_forbidden',
 				__('Access denied', 'tickets-passes-for-woocommerce'),
-				array('status' => 401, 'sMessage' => __('Access denied', 'tickets-passes-for-woocommerce'), 'sHexColor' => $aSettingsOptions['status_406'])
+				array('status' => rest_authorization_required_code(), 'sMessage' => __('Access denied', 'tickets-passes-for-woocommerce'), 'sHexColor' => $aSettingsOptions['status_406'])
 			);
 		}
-
-		wp_set_current_user($oScannerUser->ID);
 
 		return true;
 	}

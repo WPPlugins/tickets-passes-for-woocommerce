@@ -99,4 +99,19 @@ class TPFW_Timeslot_Tickets_Table_Dashboard extends TPFW_Dashboard_Table
 		$aRow['actions']     = $this->standard_actions($oResult, $sSlug);
 		return $aRow;
 	}
+
+	/**
+	 * Adds the timeslot the ticket is booked on, which the screen shows and a ticket has not.
+	 *
+	 * @param object $oResult Database row.
+	 * @param array  $aCtx    Batched context.
+	 * @return array
+	 */
+	protected function export_row($oResult, $aCtx)
+	{
+		return array_merge(
+			array(__('Timeslot ID', 'tickets-passes-for-woocommerce') => (string) $oResult->timeslot_id),
+			parent::export_row($oResult, $aCtx)
+		);
+	}
 }

@@ -55,9 +55,9 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 	 */
 	protected function enqueue_extra_assets()
 	{
-		wp_register_script($this->sPrefix.'pass-dashboard', plugins_url('', __FILE__).'/js/pass-dashboard.js', array('jquery', $this->sPrefix.'dashboard'), filemtime(dirname(__FILE__).'/js/pass-dashboard.js'), true);
+		wp_register_script($this->sPrefix.'pass-dashboard', plugins_url('', __FILE__).'/js/pass-dashboard.js', array('jquery', $this->sPrefix.'dashboard'), TPFW_VERSION, true);
 		wp_enqueue_script($this->sPrefix.'pass-dashboard');
-		wp_enqueue_style($this->sPrefix.'pass-dashboard', plugins_url('', __FILE__).'/css/pass-dashboard.css', array($this->sPrefix.'dashboard'), filemtime(dirname(__FILE__).'/css/pass-dashboard.css'));
+		wp_enqueue_style($this->sPrefix.'pass-dashboard', plugins_url('', __FILE__).'/css/pass-dashboard.css', array($this->sPrefix.'dashboard'), TPFW_VERSION);
 	}
 
 	/**
@@ -65,10 +65,10 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 	 *
 	 * @param WC_Order   $oOrder   Order the pass was bought on.
 	 * @param object     $oRow     Row from the pass table.
-	 * @param WC_Product $oProduct Product behind the row.
+	 * @param string     $sProductName Product name, from the order line when the product is gone.
 	 * @return array Placeholder => value.
 	 */
-	protected function build_resend_replacements($oOrder, $oRow, $oProduct)
+	protected function build_resend_replacements($oOrder, $oRow, $sProductName)
 	{
 		$oMatchedItem = null;
 		foreach($oOrder->get_items() as $oItem)
@@ -79,7 +79,7 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 		{
 			wp_send_json_error(array('sMessage' => __('No matching order item found for the provided Order Line ID', 'tickets-passes-for-woocommerce')));
 		}
-		return $this->oFunctions->resend_pass_email_replacement($oOrder, $oRow->nano_id, $oProduct->get_name(), $oMatchedItem, !empty($oRow->parent_nano_id_fk));
+		return $this->oFunctions->resend_pass_email_replacement($oOrder, $oRow->nano_id, $sProductName, $oMatchedItem, !empty($oRow->parent_nano_id_fk));
 	}
 
 	/**
@@ -130,16 +130,23 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 		$iRowID = absint($_POST['row_id'] ?? 0);
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see above.
 		$iUserID = absint($_POST['user_id'] ?? 0);
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- see above.
-		$sType = sanitize_key(wp_unslash($_POST['profile_image_type'] ?? ''));
 
-		if($iRowID <= 0 || $iUserID <= 0 || !preg_match('/^[a-zA-Z0-9]+$/', $sNanoID) || !in_array($sType, array('jpeg', 'jpg', 'png', 'webp'), true))
+		if($iRowID <= 0 || $iUserID <= 0 || !preg_match('/^[a-zA-Z0-9]+$/', $sNanoID))
 		{
 			wp_send_json_error(array('sMessage' => __('Invalid request', 'tickets-passes-for-woocommerce')));
 		}
 
 		global $wpdb;
-		$wpdb->query($wpdb->prepare('UPDATE %i SET profile_image_type = NULL WHERE id = %d AND nano_id = %s AND user_id = %d AND profile_image_type IS NOT NULL', $wpdb->prefix . 'tpfw_pass', $iRowID, $sNanoID, $iUserID));
+		// The file extension comes from the row, never the request, so the file unlinked is the
+		// photo this pass actually has. Anything outside the allow-list (an upload's in-flight
+		// claim token included) is not a stored photo, and nothing is cleared.
+		$sType = (string)$wpdb->get_var($wpdb->prepare('SELECT profile_image_type FROM %i WHERE id = %d AND nano_id = %s AND user_id = %d', $wpdb->prefix . 'tpfw_pass', $iRowID, $sNanoID, $iUserID));
+		if(!in_array($sType, array('jpeg', 'jpg', 'png', 'webp'), true))
+		{
+			wp_send_json_error(array('sMessage' => __('No profile image was found on that pass', 'tickets-passes-for-woocommerce')));
+		}
+
+		$wpdb->query($wpdb->prepare('UPDATE %i SET profile_image_type = NULL WHERE id = %d AND nano_id = %s AND user_id = %d AND profile_image_type = %s', $wpdb->prefix . 'tpfw_pass', $iRowID, $sNanoID, $iUserID, $sType));
 		if($wpdb->rows_affected < 1)
 		{
 			wp_send_json_error(array('sMessage' => __('No profile image was found on that pass', 'tickets-passes-for-woocommerce')));
@@ -163,7 +170,6 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 {
 	protected $sTable         = 'tpfw_pass';
 	protected $sStatsTable    = 'tpfw_pass_stats';
-	protected $sBaseWhere     = 't.parent_nano_id_fk IS NULL';
 	protected $aSearchColumns = array('nano_id', 'user_id', 'order_id', 'id', 'firstname', 'lastname');
 	protected $aSortable      = array('buyer_user' => 'user_payer_id', 'pass_holder_name' => 'lastname', 'valid' => 'valid_from', 'product_id' => 'product_id', 'order_id' => 'order_id', 'created' => 'created');
 
@@ -201,18 +207,87 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	}
 
 	/**
-	 * A pass has no "used up" state - max_uses is a per-period allowance, not a total.
+	 * A pass has no "used up" state - max_uses is the lifetime total of check-ins for one pass, not a per-period allowance.
 	 *
 	 * @return array See TPFW_Dashboard_Table::get_status_filters().
 	 */
 	protected function get_status_filters()
 	{
 		return array(
-			'active'        => array('label' => __('Active', 'tickets-passes-for-woocommerce'),        'where' => 't.deleted IS NULL AND t.valid_from <= {now} AND t.valid_to >= {now}'),
-			'expired'       => array('label' => __('Expired', 'tickets-passes-for-woocommerce'),       'where' => 't.deleted IS NULL AND t.valid_to < {now}'),
-			'not_valid_yet' => array('label' => __('Not valid yet', 'tickets-passes-for-woocommerce'), 'where' => 't.deleted IS NULL AND t.valid_from > {now}'),
-			'cancelled'     => array('label' => __('Cancelled', 'tickets-passes-for-woocommerce'),     'where' => 't.deleted IS NOT NULL'),
+			'active'        => array('label' => __('Active', 'tickets-passes-for-woocommerce')),
+			'expired'       => array('label' => __('Expired', 'tickets-passes-for-woocommerce')),
+			'not_valid_yet' => array('label' => __('Not valid yet', 'tickets-passes-for-woocommerce')),
+			'cancelled'     => array('label' => __('Cancelled', 'tickets-passes-for-woocommerce')),
 		);
+	}
+
+	/**
+	 * Counts or loads parent passes matching the current search and status filter; guest passes
+	 * are listed under their parent instead. Same literal-query scheme, untrusted input and
+	 * guards as TPFW_Dashboard_Table::query_rows().
+	 *
+	 * @param bool $bCount  True for the row count, false for one page of rows.
+	 * @param int  $iOffset First row of the page.
+	 * @param int  $iLimit  Rows in the page.
+	 * @return int|array
+	 */
+	protected function query_rows($bCount, $iOffset = 0, $iLimit = 0)
+	{
+		global $wpdb;
+		$sStatus = $this->get_status_filter();
+		$sNow    = $this->sQueryNow ??= current_time('mysql');
+		$aArgs   = array_merge(array($wpdb->prefix . $this->sTable), $this->search_args(), array(
+			$sStatus,
+			$sStatus, $sNow, $sNow,
+			$sStatus, $sNow,
+			$sStatus, $sNow,
+			$sStatus,
+		));
+
+		if($bCount)
+		{
+			return (int) $wpdb->get_var($wpdb->prepare(
+				'SELECT COUNT(*) FROM %i t
+				WHERE t.parent_nano_id_fk IS NULL
+				AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
+				AND ( %s = \'\'
+					OR ( %s = \'active\' AND t.deleted IS NULL AND t.valid_from <= %s AND t.valid_to >= %s )
+					OR ( %s = \'expired\' AND t.deleted IS NULL AND t.valid_to < %s )
+					OR ( %s = \'not_valid_yet\' AND t.deleted IS NULL AND t.valid_from > %s )
+					OR ( %s = \'cancelled\' AND t.deleted IS NOT NULL ) )',
+				$aArgs
+			));
+		}
+
+		list($sColumn, $bAsc) = $this->get_order();
+		array_push($aArgs, $sColumn, $iOffset, $iLimit);
+		if($bAsc)
+		{
+			return $wpdb->get_results($wpdb->prepare(
+				'SELECT t.* FROM %i t
+				WHERE t.parent_nano_id_fk IS NULL
+				AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
+				AND ( %s = \'\'
+					OR ( %s = \'active\' AND t.deleted IS NULL AND t.valid_from <= %s AND t.valid_to >= %s )
+					OR ( %s = \'expired\' AND t.deleted IS NULL AND t.valid_to < %s )
+					OR ( %s = \'not_valid_yet\' AND t.deleted IS NULL AND t.valid_from > %s )
+					OR ( %s = \'cancelled\' AND t.deleted IS NOT NULL ) )
+				ORDER BY t.%i ASC, t.id ASC LIMIT %d, %d',
+				$aArgs
+			));
+		}
+		return $wpdb->get_results($wpdb->prepare(
+			'SELECT t.* FROM %i t
+			WHERE t.parent_nano_id_fk IS NULL
+			AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
+			AND ( %s = \'\'
+				OR ( %s = \'active\' AND t.deleted IS NULL AND t.valid_from <= %s AND t.valid_to >= %s )
+				OR ( %s = \'expired\' AND t.deleted IS NULL AND t.valid_to < %s )
+				OR ( %s = \'not_valid_yet\' AND t.deleted IS NULL AND t.valid_from > %s )
+				OR ( %s = \'cancelled\' AND t.deleted IS NOT NULL ) )
+			ORDER BY t.%i DESC, t.id DESC LIMIT %d, %d',
+			$aArgs
+		));
 	}
 
 	/**
@@ -246,17 +321,22 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 		$aParentIDs = wp_list_pluck($aResults, 'nano_id');
 		if(!empty($aParentIDs))
 		{
-			$sPlaceholders = implode(', ', array_fill(0, count($aParentIDs), '%s'));
-			$oPrepared     = $wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholder scaffold; every value is bound through the array.
-				"SELECT * FROM %i WHERE parent_nano_id_fk IN ($sPlaceholders) ORDER BY id ASC",
-				array_merge(array($wpdb->prefix . 'tpfw_pass'), $aParentIDs)
-			);
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
-			foreach((array) $wpdb->get_results($oPrepared) as $oGuest)
+			// One literal IN of twenty %s - a page - per chunk, the last chunk padded with its own
+			// last id, which an IN ignores; so the parent_nano_id_fk index is used and every id is
+			// bound. Chunks hold distinct parents, so each parent's guests stay in id order.
+			foreach(array_chunk(array_values(array_unique($aParentIDs)), 20) as $aChunk)
 			{
-				$this->aGuestPassesByParent[$oGuest->parent_nano_id_fk][] = $oGuest;
-				$aParentIDs[] = $oGuest->nano_id;
+				$aChunk    = array_pad($aChunk, 20, end($aChunk));
+				$oPrepared = $wpdb->prepare(
+					'SELECT * FROM %i WHERE parent_nano_id_fk IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) ORDER BY id ASC',
+					$wpdb->prefix . 'tpfw_pass', ...$aChunk
+				);
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
+				foreach((array) $wpdb->get_results($oPrepared) as $oGuest)
+				{
+					$this->aGuestPassesByParent[$oGuest->parent_nano_id_fk][] = $oGuest;
+					$aParentIDs[] = $oGuest->nano_id;
+				}
 			}
 		}
 		return $aParentIDs;
@@ -305,7 +385,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 		$aIDs     = array('nanoid' => $oResult->nano_id, 'orderid' => $oResult->order_id, 'orderlineid' => $oResult->order_line_id, 'userid' => $oResult->user_id, 'maxuses' => $oResult->max_uses);
 
 		$sActions  = '<div class="tpfw-actions">';
-		$sActions .= $this->action_button('delete-image', 'ajax_admin_delete_pass_image', __('Delete Image', 'tickets-passes-for-woocommerce'), array_merge($aIDs, array('rowid' => $oResult->id, 'imagetype' => $oResult->profile_image_type)), $bHideAll || empty($oResult->profile_image_type));
+		$sActions .= $this->action_button('delete-image', 'ajax_admin_delete_pass_image', __('Delete Image', 'tickets-passes-for-woocommerce'), array_merge($aIDs, array('rowid' => $oResult->id)), $bHideAll || empty($oResult->profile_image_type));
 		$sActions .= $this->action_button('checkin', 'ajax_checkin_pass', __('Checkin', 'tickets-passes-for-woocommerce'), $aIDs, $bHideAll || $bCancelled);
 		if(!$bIsGuestRow && $iGuestCount > 0)
 		{
@@ -313,12 +393,15 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 		}
 		$sActions .= $this->action_button('reset',  'ajax_admin_reset_'  . $sKey, __('Reset', 'tickets-passes-for-woocommerce'),  $aIDs, $bHideAll);
 		$sActions .= $this->action_button('resend', 'ajax_admin_resend_' . $sKey, __('Resend', 'tickets-passes-for-woocommerce'), $aIDs, $bHideAll || $bCancelled);
-		$sActions .= $bHideAll ? '' : $this->download_button($oResult, $bIsGuestRow ? 'guest' : 'qr');
+		$sActions .= $bHideAll ? '' : $this->download_button($oResult, $bIsGuestRow ? 'guest' : 'qr', $bCancelled);
 		$sActions .= $this->action_button('cancel', 'ajax_admin_cancel_' . $sKey, __('Cancel', 'tickets-passes-for-woocommerce'), $aIDs, $bHideAll || $bCancelled);
 		$sActions .= '</div>';
 
 		$aRow = $this->common_cells($oResult, $aCtx, $sStatus, $iUses);
-		$aRow['buyer_user']       = '<a target="_blank" href="' . esc_url(get_edit_user_link((int) $oResult->user_payer_id)) . '">#' . (int) $oResult->user_payer_id . ' ' . esc_html($sBuyerName) . '</a>';
+		// get_edit_user_link(0) is the viewing admin's own profile, so a guest checkout gets no link.
+		$aRow['buyer_user']       = (int) $oResult->user_payer_id === 0
+			? '#0 ' . esc_html__('Guest', 'tickets-passes-for-woocommerce')
+			: '<a target="_blank" href="' . esc_url(get_edit_user_link((int) $oResult->user_payer_id)) . '">#' . (int) $oResult->user_payer_id . ' ' . esc_html($sBuyerName) . '</a>';
 		$aRow['profile_image']    = (!$bIsGuestRow && !empty($oResult->profile_image_type)) ? '<img src="' . esc_url($this->oFunctions->get_file_url('profile', $oResult->nano_id, $oResult->profile_image_type)) . '" class="tpfw-profile-thumb" alt="">' : '';
 		$aRow['pass_holder_name'] = esc_html($oResult->firstname . (!empty($oResult->lastname) ? ' ' . mb_substr($oResult->lastname, 0, 1) . '.' : ''));
 		$aRow['nano_id']          = $this->oFunctions->get_truncated_id_html($oResult->nano_id, 'tpfw-nano-id');
@@ -428,7 +511,8 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 			{
 				// Guest rows are not bulk-selectable: cancel/reset cascade from the parent.
 				$sInner = $sColumnName === 'cb' ? '' : $this->column_default($aGuestItem, $sColumnName);
-				echo '<td class="column-' . esc_attr($sColumnName) . '"><div class="tpfw-row-inner">' . $sInner . '</div></td>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- column_default() returns wp_kses()'d markup.
+				// column_default() already ran wp_kses(); the same allowlist again here is a no-op on that output.
+				echo '<td class="column-' . esc_attr($sColumnName) . '"><div class="tpfw-row-inner">' . wp_kses($sInner, $this->oFunctions->get_dashboard_allowed_html()) . '</div></td>';
 			}
 			echo '</tr>';
 		}

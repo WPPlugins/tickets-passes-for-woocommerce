@@ -32,18 +32,18 @@ jQuery(document).ready(function()
     function toggleStatusRows()
     {
         var bEither = jQuery('.tpfw-api-enable-api').is(':checked') || jQuery('.tpfw-api-enable-scanner').is(':checked');
-        jQuery('.tpfw-status-row').toggleClass('hide', !bEither);
+        jQuery('.tpfw-status-row').toggleClass('tpfw-hide', !bEither);
     }
 
     jQuery('.tpfw-api-enable-api').on('change', function()
     {
-        jQuery('.tpfw-api-docs-row').toggleClass('hide', !jQuery(this).is(':checked'));
+        jQuery('.tpfw-api-docs-row').toggleClass('tpfw-hide', !jQuery(this).is(':checked'));
         toggleStatusRows();
     });
 
     jQuery('.tpfw-api-enable-scanner').on('change', function()
     {
-        jQuery('.tpfw-scanner-url').toggleClass('hide', !jQuery(this).is(':checked'));
+        jQuery('.tpfw-scanner-url').toggleClass('tpfw-hide', !jQuery(this).is(':checked'));
         toggleStatusRows();
     })
 

@@ -66,12 +66,12 @@ jQuery(document).ready(function()
         else if(sKind === 'cancel')
         {
             setCellHtml(oRow, 'column-status', oData.sNewStatus);
-            oActions.find('[data-kind="cancel"], [data-kind="resend"], [data-kind="checkin"]').hide();
+            oActions.find('[data-kind="cancel"], [data-kind="resend"], [data-kind="checkin"], [data-kind="download"], [data-kind="transfer"]').hide();
         }
         else if(sKind === 'reset')
         {
             setCellHtml(oRow, 'column-status', oData.sNewStatus);
-            oActions.find('[data-kind="cancel"], [data-kind="resend"], [data-kind="checkin"], [data-kind="reset"]').show();
+            oActions.find('[data-kind="cancel"], [data-kind="resend"], [data-kind="checkin"], [data-kind="reset"], [data-kind="download"], [data-kind="transfer"]').show();
             var sUses = oData.sNewUses || ('0 / ' + oActions.find('[data-kind="checkin"]').attr('data-attr-maxuses'));
             setCellHtml(oRow, 'column-checkins', sUses);
             setCellHtml(oRow, 'column-uses', sUses);
@@ -118,7 +118,7 @@ jQuery(document).ready(function()
             // data-attr-nanoid -> nano_id, data-attr-orderlineid -> orderline_id, etc.
             if(oAttr.name.indexOf('data-attr-') !== 0) return;
             var sKey = oAttr.name.substring(10);
-            var aMap = { nanoid: 'nano_id', orderid: 'order_id', orderlineid: 'orderline_id', userid: 'user_id', maxuses: 'max_uses', rowid: 'row_id', imagetype: 'profile_image_type' };
+            var aMap = { nanoid: 'nano_id', orderid: 'order_id', orderlineid: 'orderline_id', userid: 'user_id', maxuses: 'max_uses', rowid: 'row_id' };
             data[aMap[sKey] || sKey] = oAttr.value;
         });
 

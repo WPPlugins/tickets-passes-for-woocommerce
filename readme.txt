@@ -1,15 +1,15 @@
-=== Tickets & Passes for WooCommerce ===
+=== Tickets & Passes for WooCommerce â€“ QR Code Tickets & Check-in ===
 Contributors: macvej
-Tags: event tickets, qr code, ticket scanner, season pass, timeslot booking
+Tags: woocommerce tickets, event tickets, qr code, ticket scanner, check-in
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: woocommerce
-Stable tag: 1.6.1
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sell event tickets, timeslot bookings and season passes in WooCommerce. Scan QR codes at the door from any phone. No per-ticket fees.
+Sell tickets, timeslots and season passes in WooCommerce. QR code per order, check-in from a phone browser. No per-ticket fees.
 
 == Description ==
 
@@ -137,6 +137,14 @@ No. There is no external service and nothing to sign up for. You sell through yo
 
 Yes. All three product types can be on at once, and they can sit in the same cart and the same order as your normal products.
 
+= Can I sell season passes or memberships? =
+
+Yes. The **Pass** product type is valid across a period rather than a single visit: season passes, memberships and annual cards. A pass can include guest passes the holder gives away, carry a cardholder photo, and enforce a cooldown between scans.
+
+= Can I limit how many people book each time slot? =
+
+Yes. A **Timeslot Ticket** has a capacity per slot. Capacity is checked when the item is added to the cart, and unpaid reservations are released automatically, so an abandoned checkout never holds a seat.
+
 = Do door staff have to install an app? =
 
 No. The scanner is a web page that uses the phone camera. It needs a browser and HTTPS, which is what the camera API requires.
@@ -148,6 +156,15 @@ No. Every scan is checked against your site as it happens, so the phone needs a 
 = Who is allowed to check people in? =
 
 Users with the Scanner role, and users with the `manage_woocommerce` capability, which covers Administrators and Shop Managers. The scanner page turns everyone else away.
+
+= How do door staff use the scanner? =
+
+1. Give them a user with the **Scanner** role (**Users > edit user > Role**). They need no other access.
+2. On their phone, open `/check-in/` on your site (for example `https://example.com/check-in/`) and log in. Add the page to the home screen for one-tap access.
+3. Allow camera access when the browser asks. The camera only works over HTTPS.
+4. Point the camera at the QR code on the ticket or pass. The scanner locks onto the code and shows who it belongs to. Tap **Check In** to confirm, or **Cancel** to scan again.
+5. The result is shown in the colour you chose on the **Scanner / API** tab: valid, already used, expired, on cooldown or not found.
+6. If a code will not scan, open the menu and type it in by hand. The menu also lists recent check-ins and has **Log out**.
 
 = Can I check people in without a phone? =
 
@@ -222,8 +239,8 @@ This plugin ships no compiled or obfuscated code. Every PHP, JavaScript and CSS 
 written for this plugin is included in readable, editable form, and no build step
 (npm, webpack, Composer, etc.) is required to run or modify it.
 
-The following third-party libraries are bundled unmodified. Each is the upstream
-distribution file, at the version listed:
+The following third-party libraries are bundled at the version listed. All are the
+upstream distribution files except the Air Datepicker stylesheet, described below:
 
 * dompdf 3.1.6 - PDF rendering - https://github.com/dompdf/dompdf - LGPL-2.1
   (bundled in inc/functions/lib/dompdf/, installed with Composer, together with its
@@ -242,44 +259,47 @@ distribution file, at the version listed:
 The two Composer-installed libraries can be regenerated from their composer.json with
 `composer install`; the three JavaScript libraries are the unmodified `dist` files
 published by their projects on npm, and their readable sources live in the linked
-repositories.
+repositories. The Air Datepicker stylesheet (lib/air-datepicker/css/air-datepicker.css)
+is the 3.6.0 `dist` stylesheet, unminified, with every selector scoped under
+`.tpfw-datepicker` and the unused mobile overlay and global container rules removed;
+to regenerate it, take `air-datepicker.css` from the upstream 3.6.0 `dist` folder and
+prefix its selectors the same way.
 
 == Changelog ==
 
 The three most recent releases are below. The full history is in `changelog.txt` in the plugin folder.
 
+= 2.1.1 =
+* Security: refunds and revokes that fail on a database error are now retried; an order-screen Cancel that was locked still cancels on retry; deleting a refund restores the codes it had revoked.
+* Security: the legacy `scanner` role is only migrated or honoured when this plugin created it.
+* Fix: a timeslot's start and end are locked while places are held, not only once sold; cancelling releases a saved hold even if reservations were switched off.
+* Fix: the cart's reservation countdown uses the hold's own duration; a failed check-in read no longer yields an incomplete privacy export.
+
+= 2.1.0 =
+* New: picking a timeslot's start or end time fills the empty other side an hour away (start + 1h, end - 1h) until you edit it yourself.
+* Security: cancel and refund revoke every code on a line under the issue and check-in locks, retry when locked, and fail on a failed read; timeslot seats can't be double-booked; slot and series cancels check database errors.
+* Security: scanner API returns correct 401/403 and accepts only a login cookie when off; dashboard PDF links checked per row; pass photos lose EXIF, GPS and XMP data.
+* Fix: recurring timeslots generate once per series, follow rule edits, keep cancelled slots cancelled, use ISO weeks; cancelling a series keeps slots that have started.
+* Fix: Reset refuses a ticket whose slot was cancelled; transfer emails greet the new holder and hide the buyer's order number.
+* Fix: guest passes, plain-text and failure emails, Add to Calendar, daylight-saving reservations, type-off behaviour, Privacy tools, My Account, scanner camera states, analytics year, gift accounts, #rgb colours and limit validation.
+* Fix: network activation and deactivation cover every site and require WooCommerce on each.
+* Accessibility: labelled guest pass dialog, labelled settings fields, text equivalents for analytics charts.
+* Performance: dashboard and CSV queries load orders per page in one read; assets are versioned by plugin version; datepicker CSS is scoped under `.tpfw-datepicker`.
+
 = 1.6.1 =
-* New: translations for 23 more languages - Arabic, Chinese (Simplified and Traditional), Czech, Dutch, Finnish, French, German, Greek, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Norwegian (Bokmål), Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Turkish and Ukrainian. They are machine translations with a hand review of plurals and formatting; corrections are welcome on translate.wordpress.org, where a community translation still wins over the one shipped here.
+* New: translations for 23 more languages - Arabic, Chinese (Simplified and Traditional), Czech, Dutch, Finnish, French, German, Greek, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Norwegian (BokmÃ¥l), Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Turkish and Ukrainian. They are machine translations with a hand review of plurals and formatting; corrections are welcome on translate.wordpress.org, where a community translation still wins over the one shipped here.
 * Fix: the Danish and Swedish translations now cover the strings added in 1.6.0, which were showing in English.
 * Fix: every shipped translation now declares its language's plural rules, so counts such as "3 spots left" use the correct word form in languages with more than two forms.
-
-= 1.6.0 =
-* New: Settings > Privacy gained personal data export and erasure for tickets and passes. A person's own rows are listed with their check-in times; an erasure request blanks the holder's name and deletes their photo but keeps check-in history and analytics counts intact, and any ticket or pass for an event that hasn't happened yet is kept and reported as retained so the holder can still get in.
-* New: Cart and Checkout Blocks now accept a timeslot booking of more than one ticket.
-* Security: cancelling or refunding a pass now matches it by its own order line rather than by the order's current customer, so a pass that was gifted or transferred is cancelled correctly instead of being left live.
-* Security: ticket, timeslot and pass lines are re-validated again at the moment of checkout, closing a gap where a line added earlier under different conditions could still go through.
-* Security: a timeslot product can no longer be saved with time slots that actually belong to a different product.
-* Fix: dashboard pages and CSV exports no longer load every order in the shop to render a single page or batch.
-* Fix: rows from a guest checkout now follow the order to the customer's account once WooCommerce links the two, and the dashboard's Resend action reaches the billing email; a mailer failure is now reported on the order instead of assumed sent.
-* Fix: a cancelled pass is no longer silently revived by the next issue, and pressing Create again on a live pass no longer wipes out its check-in history.
-* Fix: guest-pass check-ins are now counted in the Analytics charts and CSV export.
-* Fix: a failed database schema update now backs off for an hour instead of re-running (and re-failing) on every page load, and a timeslot reservation the cleanup job cannot release is parked and re-checked once a day instead of every minute.
-* Fix: a privacy export or erasure request that hits a database error is now reported as an error instead of quietly returning "nothing to do"; the personal data tools, and WooCommerce's own order clean-up, now also run correctly under WP-CLI.
-
-= 1.5.0 =
-* Danish. The plugin now ships a Danish translation covering all of its strings. It follows the site language; a wordpress.org translation for your language still wins over the one shipped here.
-* Fix: a QR code with a centre logo could fail to scan. Error correction now rises when a logo is present, and the logo is capped at a fifth of the code with its aspect ratio kept - a portrait photo could grow over the payload. This reaches codes issued from now on; the new redraw control applies it to the rest.
-* New: the QR tab on a Ticket, Timeslot Ticket or Pass product can repaint the codes already issued for it with the current colours, logo and labels. Opt-in and manual - nothing sweeps after an update - and it runs in batches with a progress row.
-* Security: a transferred ticket survived a refund. The cancel matched rows by the buyer, but a transfer rewrites who holds them, so after a transfer it matched nothing and left a working code with the new holder.
-* Security: an expired timeslot reservation attached to an order was never released - the branch that releases the hold and removes the abandoned line had never run, and the job reported no error.
-* A cancel from the dashboard could be undone by the next issue pass: pressing Create brought the killed code back. A manual cancel is now marked as one and is out of the reuse pool; Reset clears the mark.
-* Cancelling and refunding take the same per-line lock as issuing, so a write arriving in between cannot make their decision stale. Issuing still refuses when it cannot lock; revoking proceeds, because a refund that revokes nothing leaves a live code.
-* Check-in re-reads the code's row once it holds the lock, rather than deciding on a read from several steps earlier.
-* Security: a failed schema upgrade is no longer permanent. The new version is recorded only after a complete pass, so anything that failed part way through is retried on the next load instead of never running again.
 
 Older releases: see `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 2.1.1 =
+Reliability fixes for refunds, cancels, timeslot holds and the scanner role. No other action needed.
+
+= 2.1.0 =
+Security and reliability fixes for cancel and refund, timeslot booking, recurring timeslots, guest passes and the scanner API. No other action needed.
 
 = 1.6.1 =
 Adds translations for 23 more languages, and brings the Danish and Swedish translations up to date with 1.6.0. No action needed.

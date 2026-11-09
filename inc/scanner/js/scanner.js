@@ -8,9 +8,10 @@
  * State machine: SCANNING -> LOCKED (valid code decoded, button enabled) -> CHECKING
  * (button tapped, request in flight) -> notification shown -> back to SCANNING automatically.
  *
- * Dummy mode: when no real camera is available (old browser, insecure context, no device,
- * permission denied - all realistic on a desktop browser used for testing), the Check-In
- * button stays always-enabled and cycles through fake results instead of calling fetch().
+ * Dummy mode: when no real camera is available (old browser, insecure context, no device -
+ * all realistic on a desktop browser used for testing), the Check-In button stays
+ * always-enabled and cycles through fake results instead of calling fetch(). A camera that is
+ * denied or busy is not dummy mode: it shows a red "camera blocked" state instead.
  */
 (function () {
 	'use strict';
@@ -39,6 +40,7 @@
 	var elTorch           = document.getElementById('tpfw-torch-btn');
 	var oVideoTrack       = null;   // the live camera track, kept for the torch constraint
 	var bTorchOn          = false;
+	var bLooping          = false;  // the decode loop is running; start() may run more than once
 
 	// Small inline glyphs so the notification reads at a glance without a bare status number
 	// doing all the work. No icon library - two paths is not worth a dependency.
@@ -56,6 +58,7 @@
 
 	var sState       = STATE_SCANNING;
 	var bDummyMode   = false;
+	var bCameraBlocked = false;  // a camera exists but was denied or is busy - no fake results then
 	var iDummyIndex  = 0;
 	var oPending     = null;  // { sNanoID, bGuest } while LOCKED
 	var iNoticeTimer = null;
@@ -63,6 +66,7 @@
 	var RESULT_MS         = 2500;  // how long a success notification stays up before scanning resumes
 	var RESULT_REFUSAL_MS = 6000;  // refusals carry a reason staff must read ("outside its window ..."), so they stay longer
 	var FRAME_MS          = 100;   // jsQR decode budget - ~10fps is plenty and saves the battery
+	var CHECKIN_TIMEOUT_MS = 15000; // give up on a check-in request rather than hang in CHECKING
 
 	// Same status codes the real API answers with: 200 admitted, 202 refused with a reason,
 	// 401 unknown code. Built in PHP (class--scanner.php) so the messages are translatable
@@ -72,11 +76,13 @@
 	/**
 	 * Writes the one-line status text under the viewfinder.
 	 *
-	 * @param {string} sText Already translated status message.
+	 * @param {string}  sText    Already translated status message.
+	 * @param {boolean} bBlocked True for the camera-blocked message, which is shown in red.
 	 * @returns {void}
 	 */
-	function status(sText) {
+	function status(sText, bBlocked) {
 		elStatus.textContent = sText;
+		elStatus.classList.toggle('tpfw-status--blocked', !!bBlocked);
 	}
 
 	/**
@@ -171,6 +177,9 @@
 	 */
 	function submitManual(e) {
 		e.preventDefault();
+		// One request at a time: a second submit here reset the state and fired another request,
+		// and whichever answered last painted the screen.
+		if (sState === STATE_CHECKING) { return; }
 		var sText = String(elManualInput.value || '').trim();
 		if (!sText) { return; }
 
@@ -200,10 +209,10 @@
 	function toScanning() {
 		sState   = STATE_SCANNING;
 		oPending = null;
-		elReticle.style.display = bDummyMode ? 'none' : '';
+		elReticle.style.display = (bDummyMode || bCameraBlocked) ? 'none' : '';
 		setButtonEnabled(bDummyMode);
 		elCancel.hidden = true;
-		status(bDummyMode ? S.sDummyReady : S.sReady);
+		status(bCameraBlocked ? S.sCameraBlocked : (bDummyMode ? S.sDummyReady : S.sReady), bCameraBlocked);
 	}
 
 	/**
@@ -267,15 +276,22 @@
 
 		var sURL = cfg.sCheckinBase + oPending.sNanoID + (oPending.bGuest ? '/guest' : '');
 
+		// A stalled request on a weak signal otherwise left the screen in CHECKING for good.
+		// The abort lands in the catch below as the network-error notice.
+		var oAbort      = window.AbortController ? new AbortController() : null;
+		var iAbortTimer = oAbort ? setTimeout(function () { oAbort.abort(); }, CHECKIN_TIMEOUT_MS) : null;
+
 		// POST: a check-in writes, and the route refuses GET so nothing that fetches URLs on
 		// its own (link previews, prefetch) can admit anyone.
 		fetch(sURL, {
 			method: 'POST',
 			credentials: 'same-origin',
 			cache: 'no-store',
-			headers: { 'X-WP-Nonce': cfg.sNonce, 'Accept': 'application/json' }
+			headers: { 'X-WP-Nonce': cfg.sNonce, 'Accept': 'application/json' },
+			signal: oAbort ? oAbort.signal : undefined
 		}).then(function (res) {
 			return res.json().catch(function () { return {}; }).then(function (data) {
+				clearTimeout(iAbortTimer);
 				// A WP nonce dies after ~12h, which lands mid-shift. Without this the scanner
 				// would just start rejecting every valid ticket with no hint why.
 				if (res.status === 403 && data.code === 'rest_cookie_invalid_nonce') {
@@ -288,6 +304,7 @@
 				showNotice(res.status, oBody.sMessage || data.message || String(res.status), oBody.sHexColor, oBody.sPhotoURL);
 			});
 		}).catch(function () {
+			clearTimeout(iAbortTimer);
 			showNotice(0, S.sNetworkError, cfg.sErrorColor);
 		});
 	}
@@ -330,7 +347,7 @@
 
 		oCtx.drawImage(elVideo, 0, 0, oCanvas.width, oCanvas.height);
 		var oImage = oCtx.getImageData(0, 0, oCanvas.width, oCanvas.height);
-		var oCode  = window.jsQR(oImage.data, oImage.width, oImage.height, { inversionAttempts: 'dontInvert' });
+		var oCode  = window.jsQR(oImage.data, oImage.width, oImage.height, { inversionAttempts: 'attemptBoth' });
 		if (oCode && oCode.data) { handleDecoded(oCode.data); }
 	}
 
@@ -380,11 +397,48 @@
 		}).then(function () {
 			toScanning();
 			offerTorch();
-			loop();
-		}).catch(function () {
-			// No camera device, permission denied, etc. - same reasoning as above.
-			enterDummyMode();
+			// start() runs again after a lock screen ended the stream; the loop from the first
+			// run is still going, and a second one would decode every frame twice.
+			if (!bLooping) {
+				bLooping = true;
+				loop();
+			}
+		}).catch(function (oErr) {
+			// No camera device at all - same reasoning as above.
+			if (oErr && oErr.name === 'NotFoundError') {
+				enterDummyMode();
+				return;
+			}
+			// Denied or busy (another app holds it) on a phone at the door: dummy mode here kept
+			// Check In live and painted a green sample "Ticket valid". Say so in red instead and
+			// leave only manual entry, which still hits the real endpoint.
+			bCameraBlocked = true;
+			toScanning();
+			showNotice(0, S.sCameraBlocked, cfg.sErrorColor);
 		});
+	}
+
+	/**
+	 * Brings the camera back when the page returns from the lock screen or another app.
+	 *
+	 * iOS ends the camera track while the phone is locked and some Android browsers pause the
+	 * video, which left a frozen frame that never decoded again until a reload.
+	 *
+	 * @returns {void}
+	 */
+	function resumeCamera() {
+		if (document.hidden || !oVideoTrack) { return; }
+		if (oVideoTrack.readyState === 'ended') {
+			// The new track starts with the torch off.
+			bTorchOn = false;
+			if (elTorch) {
+				elTorch.setAttribute('aria-pressed', 'false');
+				elTorch.hidden = true;
+			}
+			start();
+		} else if (elVideo.paused) {
+			elVideo.play().catch(function () { /* the next visibility change tries again */ });
+		}
 	}
 
 	/**
@@ -653,6 +707,7 @@
 		elNotice.addEventListener('click', dismissNotice);
 		if (elManualForm) { elManualForm.addEventListener('submit', submitManual); }
 		if (elTorch) { elTorch.addEventListener('click', toggleTorch); }
+		document.addEventListener('visibilitychange', resumeCamera);
 		document.addEventListener('keydown', function (e) {
 			if (e.key === 'Escape' && elMenu.classList.contains('is-open')) { dismissMenuLevel(); }
 		});

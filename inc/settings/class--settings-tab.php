@@ -28,6 +28,8 @@ abstract class TPFW_Settings_Tab
 	protected $sMenuLabel;
 	/** @var string Parent menu slug: 'hidden-tpfw' keeps the tab out of the sidebar. */
 	protected $sParent = 'hidden-tpfw';
+	/** @var string Hook suffix add_submenu_page() returned; '' until the menu is built or when it was refused. */
+	protected $sPageHook = '';
 	/** @var string Template path relative to the subclass directory. */
 	protected $sTemplate;
 	/** @var string Script path relative to the subclass directory; '' uses the shared settings-tab.js. */
@@ -111,7 +113,7 @@ abstract class TPFW_Settings_Tab
 	 */
 	public function add_settings_page()
 	{
-		add_submenu_page($this->sParent, $this->sMenuLabel, $this->sMenuLabel, 'manage_woocommerce', $this->sSlug, array($this, 'page_content'));
+		$this->sPageHook = (string) add_submenu_page($this->sParent, $this->sMenuLabel, $this->sMenuLabel, 'manage_woocommerce', $this->sSlug, array($this, 'page_content'));
 	}
 
 	/**
@@ -139,13 +141,15 @@ abstract class TPFW_Settings_Tab
 	/**
 	 * Whether the current admin request is this tab.
 	 *
+	 * Compares the screen core resolved against the hook add_submenu_page() returned, so no
+	 * request value is read. Fails closed: no screen or no registered page is not this tab.
+	 *
 	 * @return bool
 	 */
 	protected function is_own_screen()
 	{
-		global $pagenow;
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		return isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'] ?? '')) == $this->sSlug;
+		$oScreen = function_exists('get_current_screen') ? get_current_screen() : null;
+		return $oScreen !== null && $this->sPageHook !== '' && $oScreen->id === $this->sPageHook;
 	}
 
 	/**
@@ -176,23 +180,23 @@ abstract class TPFW_Settings_Tab
 
 		$sSharedDir = dirname(__FILE__);
 		$sSharedURL = plugins_url('', __FILE__);
-		wp_enqueue_style($this->sPrefix.'settings', $sSharedURL.'/css/settings.css', array(), filemtime($sSharedDir.'/css/settings.css'));
+		wp_enqueue_style($this->sPrefix.'settings', $sSharedURL.'/css/settings.css', array(), TPFW_VERSION);
 
 		$sHandle = $this->sPrefix . $this->sSlug;
 		if($this->sScriptFile === '')
 		{
-			wp_register_script($sHandle, $sSharedURL.'/js/settings-tab.js', array_merge(array('jquery'), $this->aScriptDeps), filemtime($sSharedDir.'/js/settings-tab.js'), true);
+			wp_register_script($sHandle, $sSharedURL.'/js/settings-tab.js', array_merge(array('jquery'), $this->aScriptDeps), TPFW_VERSION, true);
 		}
 		else
 		{
-			wp_register_script($sHandle, plugins_url($this->sScriptFile, $this->get_dir() . '/x'), array_merge(array('jquery'), $this->aScriptDeps), filemtime($this->get_dir() . '/' . $this->sScriptFile), true);
+			wp_register_script($sHandle, plugins_url($this->sScriptFile, $this->get_dir() . '/x'), array_merge(array('jquery'), $this->aScriptDeps), TPFW_VERSION, true);
 		}
 		wp_enqueue_script($sHandle);
 		wp_localize_script($sHandle, $this->sParamsName, $this->get_script_params());
 
 		if($this->sStyleFile !== '')
 		{
-			wp_enqueue_style($sHandle, plugins_url($this->sStyleFile, $this->get_dir() . '/x'), array($this->sPrefix.'settings'), filemtime($this->get_dir() . '/' . $this->sStyleFile));
+			wp_enqueue_style($sHandle, plugins_url($this->sStyleFile, $this->get_dir() . '/x'), array($this->sPrefix.'settings'), TPFW_VERSION);
 		}
 
 		$this->oFunctions->enqueue_help_tip_assets();
@@ -316,7 +320,7 @@ abstract class TPFW_Type_Settings_Tab extends TPFW_Settings_Tab
 	protected function print_color_rows($aRows, $aOptions, $bEnabled)
 	{
 		$aSwatches   = $this->get_palette_swatches();
-		$sRowClasses = ltrim($this->sExtraRowSelector, '.') . ($bEnabled ? '' : ' hide');
+		$sRowClasses = ltrim($this->sExtraRowSelector, '.') . ($bEnabled ? '' : ' tpfw-hide');
 
 		foreach($this->aColorDefaults as $sOptionKey => $sDefault)
 		{
@@ -325,6 +329,8 @@ abstract class TPFW_Type_Settings_Tab extends TPFW_Settings_Tab
 			if(!isset($aRows[$sRow])) continue;
 
 			$sValue = (isset($aOptions[$sOptionKey]) && $aOptions[$sOptionKey] !== '') ? $aOptions[$sOptionKey] : $sDefault;
+			// A #rgb saved before the save widened it would show #000000 in <input type=color>.
+			$sValue = $this->oFunctions->expand_hex_color($sValue);
 			$sBase  = 'tpfw-' . $this->sTypeKey . '-color-' . $sRow;
 			?>
 			<tr class="<?php echo esc_attr($sRowClasses); ?>">
@@ -400,7 +406,7 @@ abstract class TPFW_Type_Settings_Tab extends TPFW_Settings_Tab
 		$aKeys   = array_keys($this->aColorDefaults);
 		$sPrefix = substr($aKeys[0], 0, strpos($aKeys[0], 'Color') + 5);
 		?>
-		<aside class="tpfw-preview <?php echo esc_attr(ltrim($this->sExtraRowSelector, '.') . ($bEnabled ? '' : ' hide')); ?>">
+		<aside class="tpfw-preview <?php echo esc_attr(ltrim($this->sExtraRowSelector, '.') . ($bEnabled ? '' : ' tpfw-hide')); ?>">
 			<div class="tpfw-preview-head">
 				<h3><?php echo esc_html__('Preview', 'tickets-passes-for-woocommerce'); ?></h3>
 				<div class="tpfw-preview-theme">

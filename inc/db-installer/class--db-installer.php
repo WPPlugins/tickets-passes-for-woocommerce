@@ -134,196 +134,215 @@ class TPFW_DB_Installer
 	public function install()
 	{
 		global $wpdb;
-		$sCharsetCollate = $wpdb->get_charset_collate();
-		$sPrefix         = $wpdb->prefix;
+		$sPrefix  = $wpdb->prefix;
+		$sCharset = $wpdb->charset;
+		$sCollate = $wpdb->collate;
 
-		$aTables = array();
-
-		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_tickets` (
-			`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-			`nano_id` VARCHAR(32) NOT NULL,
-			`product_id` BIGINT UNSIGNED NOT NULL,
-			`user_id` BIGINT UNSIGNED NOT NULL,
-			`order_id` BIGINT UNSIGNED NOT NULL,
-			`order_line_id` BIGINT UNSIGNED NOT NULL,
-			`valid_duration` INT UNSIGNED NOT NULL DEFAULT 0,
-			`valid_from` DATETIME NULL DEFAULT NULL,
-			`valid_to` DATETIME NULL DEFAULT NULL,
-			`max_uses` INT UNSIGNED NOT NULL DEFAULT 1,
-			`created` DATETIME NULL DEFAULT NULL,
-			`updated` DATETIME NULL DEFAULT NULL,
-			`deleted` DATETIME NULL DEFAULT NULL,
-			`manual_cancelled_at` DATETIME NULL DEFAULT NULL,
-			PRIMARY KEY (`id`),
-			UNIQUE KEY `nano_id` (`nano_id`),
-			KEY `product_id` (`product_id`),
-			KEY `user_id` (`user_id`),
-			KEY `order_id` (`order_id`)
-		) {$sCharsetCollate};";
-
-		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_tickets_stats` (
-			`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-			`nano_id_fk` VARCHAR(32) NOT NULL,
-			`user_id` BIGINT UNSIGNED NOT NULL,
-			`created` DATETIME NULL DEFAULT NULL,
-			`updated` DATETIME NULL DEFAULT NULL,
-			`deleted` DATETIME NULL DEFAULT NULL,
-			PRIMARY KEY (`id`),
-			KEY `nano_id_fk` (`nano_id_fk`),
-			KEY `user_created` (`user_id`, `created`)
-		) {$sCharsetCollate};";
-
-		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_timeslot_tickets` (
-			`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-			`timeslot_id` VARCHAR(32) NOT NULL,
-			`nano_id` VARCHAR(32) NOT NULL,
-			`product_id` BIGINT UNSIGNED NOT NULL,
-			`user_id` BIGINT UNSIGNED NOT NULL,
-			`order_id` BIGINT UNSIGNED NOT NULL,
-			`order_line_id` BIGINT UNSIGNED NOT NULL,
-			`before_checkin_duration` INT NOT NULL DEFAULT 0,
-			`valid_from` DATETIME NULL DEFAULT NULL,
-			`valid_to` DATETIME NULL DEFAULT NULL,
-			`max_uses` INT UNSIGNED NOT NULL DEFAULT 1,
-			`created` DATETIME NULL DEFAULT NULL,
-			`updated` DATETIME NULL DEFAULT NULL,
-			`deleted` DATETIME NULL DEFAULT NULL,
-			`manual_cancelled_at` DATETIME NULL DEFAULT NULL,
-			PRIMARY KEY (`id`),
-			UNIQUE KEY `nano_id` (`nano_id`),
-			KEY `timeslot_id` (`timeslot_id`),
-			KEY `product_id` (`product_id`),
-			KEY `user_id` (`user_id`),
-			KEY `order_id` (`order_id`)
-		) {$sCharsetCollate};";
-
-		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_timeslot_tickets_stats` (
-			`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-			`nano_id_fk` VARCHAR(32) NOT NULL,
-			`user_id` BIGINT UNSIGNED NOT NULL,
-			`created` DATETIME NULL DEFAULT NULL,
-			`updated` DATETIME NULL DEFAULT NULL,
-			`deleted` DATETIME NULL DEFAULT NULL,
-			PRIMARY KEY (`id`),
-			KEY `nano_id_fk` (`nano_id_fk`),
-			KEY `user_created` (`user_id`, `created`)
-		) {$sCharsetCollate};";
-
-		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_timeslots` (
-			`id` VARCHAR(32) NOT NULL,
-			`product_id` BIGINT UNSIGNED NOT NULL,
-			`user_id` BIGINT UNSIGNED NOT NULL,
-			`start` DATETIME NULL DEFAULT NULL,
-			`end` DATETIME NULL DEFAULT NULL,
-			`available_slots` INT UNSIGNED NOT NULL DEFAULT 0,
-			`timeslot_recurring_id_fk` VARCHAR(32) NULL DEFAULT NULL,
-			`manual` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
-			`created` DATETIME NULL DEFAULT NULL,
-			`updated` DATETIME NULL DEFAULT NULL,
-			`deleted` DATETIME NULL DEFAULT NULL,
-			PRIMARY KEY (`id`),
-			KEY `product_id` (`product_id`),
-			KEY `timeslot_recurring_id_fk` (`timeslot_recurring_id_fk`)
-		) {$sCharsetCollate};";
-
-		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_timeslots_recurring` (
-			`id` VARCHAR(32) NOT NULL,
-			`start` DATETIME NULL DEFAULT NULL,
-			`end` DATETIME NULL DEFAULT NULL,
-			`slot_start` TIME NULL DEFAULT NULL,
-			`slot_end` TIME NULL DEFAULT NULL,
-			`weekday` TINYINT UNSIGNED NOT NULL DEFAULT 0,
-			`week_number_start` INT NOT NULL DEFAULT 0,
-			`week_number_end` INT NOT NULL DEFAULT 0,
-			`available_slots` INT UNSIGNED NOT NULL DEFAULT 0,
-			`product_id` BIGINT UNSIGNED NOT NULL,
-			`user_id` BIGINT UNSIGNED NOT NULL,
-			`created` DATETIME NULL DEFAULT NULL,
-			`updated` DATETIME NULL DEFAULT NULL,
-			`deleted` DATETIME NULL DEFAULT NULL,
-			PRIMARY KEY (`id`),
-			KEY `product_id` (`product_id`),
-			KEY `end` (`end`),
-			KEY `updated` (`updated`)
-		) {$sCharsetCollate};";
-
-		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_timeslot_reservations` (
-			`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-			`timeslot_id` VARCHAR(32) NOT NULL,
-			`reservation_id` VARCHAR(32) NOT NULL,
-			`product_id` BIGINT UNSIGNED NOT NULL,
-			`quantity` INT UNSIGNED NOT NULL DEFAULT 1,
-			`user_id` BIGINT UNSIGNED NOT NULL,
-			`order_id` BIGINT UNSIGNED NULL DEFAULT NULL,
-			`order_line_id` BIGINT UNSIGNED NULL DEFAULT NULL,
-			`valid_from` DATETIME NULL DEFAULT NULL,
-			`valid_to` DATETIME NULL DEFAULT NULL,
-			`created` DATETIME NULL DEFAULT NULL,
-			`updated` DATETIME NULL DEFAULT NULL,
-			`deleted` DATETIME NULL DEFAULT NULL,
-			PRIMARY KEY (`id`),
-			KEY `reservation_id` (`reservation_id`),
-			KEY `timeslot_id` (`timeslot_id`),
-			KEY `order_id` (`order_id`),
-			KEY `valid_to` (`valid_to`)
-		) {$sCharsetCollate};";
-
-		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_pass` (
-			`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-			`nano_id` VARCHAR(32) NOT NULL,
-			`parent_nano_id_fk` VARCHAR(32) NULL DEFAULT NULL,
-			`guest_slot` TINYINT UNSIGNED NULL DEFAULT NULL,
-			`product_id` BIGINT UNSIGNED NOT NULL,
-			`user_id` BIGINT UNSIGNED NOT NULL,
-			`user_payer_id` BIGINT UNSIGNED NOT NULL,
-			`order_id` BIGINT UNSIGNED NOT NULL,
-			`order_line_id` BIGINT UNSIGNED NOT NULL,
-			`firstname` VARCHAR(255) NULL DEFAULT NULL,
-			`lastname` VARCHAR(255) NULL DEFAULT NULL,
-			`valid_duration` INT UNSIGNED NOT NULL DEFAULT 0,
-			`valid_from` DATETIME NULL DEFAULT NULL,
-			`valid_to` DATETIME NULL DEFAULT NULL,
-			`max_uses` INT UNSIGNED NOT NULL DEFAULT 1,
-			`profile_image_type` VARCHAR(10) NULL DEFAULT NULL,
-			`created` DATETIME NULL DEFAULT NULL,
-			`updated` DATETIME NULL DEFAULT NULL,
-			`deleted` DATETIME NULL DEFAULT NULL,
-			`manual_cancelled_at` DATETIME NULL DEFAULT NULL,
-			PRIMARY KEY (`id`),
-			UNIQUE KEY `nano_id` (`nano_id`),
-			UNIQUE KEY `parent_guest_slot` (`parent_nano_id_fk`, `guest_slot`),
-			KEY `parent_nano_id_fk` (`parent_nano_id_fk`),
-			KEY `product_id` (`product_id`),
-			KEY `user_id` (`user_id`),
-			KEY `order_id` (`order_id`)
-		) {$sCharsetCollate};";
-
-		$aTables[] = "CREATE TABLE IF NOT EXISTS `{$sPrefix}tpfw_pass_stats` (
-			`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-			`nano_id_fk` VARCHAR(32) NOT NULL,
-			`user_id` BIGINT UNSIGNED NOT NULL,
-			`created` DATETIME NULL DEFAULT NULL,
-			`updated` DATETIME NULL DEFAULT NULL,
-			`deleted` DATETIME NULL DEFAULT NULL,
-			PRIMARY KEY (`id`),
-			KEY `nano_id_fk` (`nano_id_fk`),
-			KEY `user_created` (`user_id`, `created`)
-		) {$sCharsetCollate};";
-
-		foreach($aTables as $sTableSQL)
+		// Every CREATE binds the table name, charset and collation through %i. get_charset_collate()
+		// leaves out whichever name is empty and lets MySQL fill it in - the database default for
+		// both, or the charset's default collation - so ask MySQL for that same answer. Untrusted:
+		// nothing; the names are wpdb's connection settings and the server's own answers.
+		if(empty($sCharset) && empty($sCollate))
 		{
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- schema DDL built from $wpdb->prefix and get_charset_collate(); identifiers cannot be placeholders.
-			if($wpdb->query($sTableSQL) === false)
-			{
-				return false;
-			}
+			$aDefault = $wpdb->get_row('SELECT @@character_set_database AS sCharset, @@collation_database AS sCollate;', ARRAY_A);
+			$sCharset = $aDefault['sCharset'] ?? '';
+			$sCollate = $aDefault['sCollate'] ?? '';
+		}
+		elseif(empty($sCollate))
+		{
+			$sCollate = $wpdb->get_var($wpdb->prepare('SELECT DEFAULT_COLLATE_NAME FROM information_schema.CHARACTER_SETS WHERE CHARACTER_SET_NAME = %s;', $sCharset));
+		}
+		elseif(empty($sCharset))
+		{
+			$sCharset = $wpdb->get_var($wpdb->prepare('SELECT CHARACTER_SET_NAME FROM information_schema.COLLATIONS WHERE COLLATION_NAME = %s;', $sCollate));
+		}
+		if(empty($sCharset) || empty($sCollate))
+		{
+			return false;
+		}
+
+		// One literal per table; || stops at the first CREATE that fails, as the loop did.
+		if(
+			   $wpdb->query($wpdb->prepare('CREATE TABLE IF NOT EXISTS %i (
+				`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				`nano_id` VARCHAR(32) NOT NULL,
+				`product_id` BIGINT UNSIGNED NOT NULL,
+				`user_id` BIGINT UNSIGNED NOT NULL,
+				`order_id` BIGINT UNSIGNED NOT NULL,
+				`order_line_id` BIGINT UNSIGNED NOT NULL,
+				`valid_duration` INT UNSIGNED NOT NULL DEFAULT 0,
+				`valid_from` DATETIME NULL DEFAULT NULL,
+				`valid_to` DATETIME NULL DEFAULT NULL,
+				`max_uses` INT UNSIGNED NOT NULL DEFAULT 1,
+				`created` DATETIME NULL DEFAULT NULL,
+				`updated` DATETIME NULL DEFAULT NULL,
+				`deleted` DATETIME NULL DEFAULT NULL,
+				`manual_cancelled_at` DATETIME NULL DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				UNIQUE KEY `nano_id` (`nano_id`),
+				KEY `product_id` (`product_id`),
+				KEY `user_id` (`user_id`),
+				KEY `order_id` (`order_id`)
+			) DEFAULT CHARACTER SET %i COLLATE %i;', $sPrefix . 'tpfw_tickets', $sCharset, $sCollate)) === false
+
+			|| $wpdb->query($wpdb->prepare('CREATE TABLE IF NOT EXISTS %i (
+				`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				`nano_id_fk` VARCHAR(32) NOT NULL,
+				`user_id` BIGINT UNSIGNED NOT NULL,
+				`created` DATETIME NULL DEFAULT NULL,
+				`updated` DATETIME NULL DEFAULT NULL,
+				`deleted` DATETIME NULL DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				KEY `nano_id_fk` (`nano_id_fk`),
+				KEY `user_created` (`user_id`, `created`)
+			) DEFAULT CHARACTER SET %i COLLATE %i;', $sPrefix . 'tpfw_tickets_stats', $sCharset, $sCollate)) === false
+
+			|| $wpdb->query($wpdb->prepare('CREATE TABLE IF NOT EXISTS %i (
+				`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				`timeslot_id` VARCHAR(32) NOT NULL,
+				`nano_id` VARCHAR(32) NOT NULL,
+				`product_id` BIGINT UNSIGNED NOT NULL,
+				`user_id` BIGINT UNSIGNED NOT NULL,
+				`order_id` BIGINT UNSIGNED NOT NULL,
+				`order_line_id` BIGINT UNSIGNED NOT NULL,
+				`before_checkin_duration` INT NOT NULL DEFAULT 0,
+				`valid_from` DATETIME NULL DEFAULT NULL,
+				`valid_to` DATETIME NULL DEFAULT NULL,
+				`max_uses` INT UNSIGNED NOT NULL DEFAULT 1,
+				`created` DATETIME NULL DEFAULT NULL,
+				`updated` DATETIME NULL DEFAULT NULL,
+				`deleted` DATETIME NULL DEFAULT NULL,
+				`manual_cancelled_at` DATETIME NULL DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				UNIQUE KEY `nano_id` (`nano_id`),
+				KEY `timeslot_id` (`timeslot_id`),
+				KEY `product_id` (`product_id`),
+				KEY `user_id` (`user_id`),
+				KEY `order_id` (`order_id`)
+			) DEFAULT CHARACTER SET %i COLLATE %i;', $sPrefix . 'tpfw_timeslot_tickets', $sCharset, $sCollate)) === false
+
+			|| $wpdb->query($wpdb->prepare('CREATE TABLE IF NOT EXISTS %i (
+				`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				`nano_id_fk` VARCHAR(32) NOT NULL,
+				`user_id` BIGINT UNSIGNED NOT NULL,
+				`created` DATETIME NULL DEFAULT NULL,
+				`updated` DATETIME NULL DEFAULT NULL,
+				`deleted` DATETIME NULL DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				KEY `nano_id_fk` (`nano_id_fk`),
+				KEY `user_created` (`user_id`, `created`)
+			) DEFAULT CHARACTER SET %i COLLATE %i;', $sPrefix . 'tpfw_timeslot_tickets_stats', $sCharset, $sCollate)) === false
+
+			|| $wpdb->query($wpdb->prepare('CREATE TABLE IF NOT EXISTS %i (
+				`id` VARCHAR(32) NOT NULL,
+				`product_id` BIGINT UNSIGNED NOT NULL,
+				`user_id` BIGINT UNSIGNED NOT NULL,
+				`start` DATETIME NULL DEFAULT NULL,
+				`end` DATETIME NULL DEFAULT NULL,
+				`available_slots` INT UNSIGNED NOT NULL DEFAULT 0,
+				`timeslot_recurring_id_fk` VARCHAR(32) NULL DEFAULT NULL,
+				`manual` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0,
+				`created` DATETIME NULL DEFAULT NULL,
+				`updated` DATETIME NULL DEFAULT NULL,
+				`deleted` DATETIME NULL DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				KEY `product_id` (`product_id`),
+				KEY `timeslot_recurring_id_fk` (`timeslot_recurring_id_fk`)
+			) DEFAULT CHARACTER SET %i COLLATE %i;', $sPrefix . 'tpfw_timeslots', $sCharset, $sCollate)) === false
+
+			|| $wpdb->query($wpdb->prepare('CREATE TABLE IF NOT EXISTS %i (
+				`id` VARCHAR(32) NOT NULL,
+				`start` DATETIME NULL DEFAULT NULL,
+				`end` DATETIME NULL DEFAULT NULL,
+				`slot_start` TIME NULL DEFAULT NULL,
+				`slot_end` TIME NULL DEFAULT NULL,
+				`weekday` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+				`week_number_start` INT NOT NULL DEFAULT 0,
+				`week_number_end` INT NOT NULL DEFAULT 0,
+				`available_slots` INT UNSIGNED NOT NULL DEFAULT 0,
+				`product_id` BIGINT UNSIGNED NOT NULL,
+				`user_id` BIGINT UNSIGNED NOT NULL,
+				`created` DATETIME NULL DEFAULT NULL,
+				`updated` DATETIME NULL DEFAULT NULL,
+				`deleted` DATETIME NULL DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				KEY `product_id` (`product_id`),
+				KEY `end` (`end`),
+				KEY `updated` (`updated`)
+			) DEFAULT CHARACTER SET %i COLLATE %i;', $sPrefix . 'tpfw_timeslots_recurring', $sCharset, $sCollate)) === false
+
+			|| $wpdb->query($wpdb->prepare('CREATE TABLE IF NOT EXISTS %i (
+				`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				`timeslot_id` VARCHAR(32) NOT NULL,
+				`reservation_id` VARCHAR(32) NOT NULL,
+				`product_id` BIGINT UNSIGNED NOT NULL,
+				`quantity` INT UNSIGNED NOT NULL DEFAULT 1,
+				`user_id` BIGINT UNSIGNED NOT NULL,
+				`order_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+				`order_line_id` BIGINT UNSIGNED NULL DEFAULT NULL,
+				`valid_from` DATETIME NULL DEFAULT NULL,
+				`valid_to` DATETIME NULL DEFAULT NULL,
+				`created` DATETIME NULL DEFAULT NULL,
+				`updated` DATETIME NULL DEFAULT NULL,
+				`deleted` DATETIME NULL DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				KEY `reservation_id` (`reservation_id`),
+				KEY `timeslot_id` (`timeslot_id`),
+				KEY `order_id` (`order_id`),
+				KEY `valid_to` (`valid_to`)
+			) DEFAULT CHARACTER SET %i COLLATE %i;', $sPrefix . 'tpfw_timeslot_reservations', $sCharset, $sCollate)) === false
+
+			|| $wpdb->query($wpdb->prepare('CREATE TABLE IF NOT EXISTS %i (
+				`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				`nano_id` VARCHAR(32) NOT NULL,
+				`parent_nano_id_fk` VARCHAR(32) NULL DEFAULT NULL,
+				`guest_slot` TINYINT UNSIGNED NULL DEFAULT NULL,
+				`product_id` BIGINT UNSIGNED NOT NULL,
+				`user_id` BIGINT UNSIGNED NOT NULL,
+				`user_payer_id` BIGINT UNSIGNED NOT NULL,
+				`order_id` BIGINT UNSIGNED NOT NULL,
+				`order_line_id` BIGINT UNSIGNED NOT NULL,
+				`firstname` VARCHAR(255) NULL DEFAULT NULL,
+				`lastname` VARCHAR(255) NULL DEFAULT NULL,
+				`valid_duration` INT UNSIGNED NOT NULL DEFAULT 0,
+				`valid_from` DATETIME NULL DEFAULT NULL,
+				`valid_to` DATETIME NULL DEFAULT NULL,
+				`max_uses` INT UNSIGNED NOT NULL DEFAULT 1,
+				`profile_image_type` VARCHAR(10) NULL DEFAULT NULL,
+				`created` DATETIME NULL DEFAULT NULL,
+				`updated` DATETIME NULL DEFAULT NULL,
+				`deleted` DATETIME NULL DEFAULT NULL,
+				`manual_cancelled_at` DATETIME NULL DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				UNIQUE KEY `nano_id` (`nano_id`),
+				UNIQUE KEY `parent_guest_slot` (`parent_nano_id_fk`, `guest_slot`),
+				KEY `parent_nano_id_fk` (`parent_nano_id_fk`),
+				KEY `product_id` (`product_id`),
+				KEY `user_id` (`user_id`),
+				KEY `order_id` (`order_id`)
+			) DEFAULT CHARACTER SET %i COLLATE %i;', $sPrefix . 'tpfw_pass', $sCharset, $sCollate)) === false
+
+			|| $wpdb->query($wpdb->prepare('CREATE TABLE IF NOT EXISTS %i (
+				`id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+				`nano_id_fk` VARCHAR(32) NOT NULL,
+				`user_id` BIGINT UNSIGNED NOT NULL,
+				`created` DATETIME NULL DEFAULT NULL,
+				`updated` DATETIME NULL DEFAULT NULL,
+				`deleted` DATETIME NULL DEFAULT NULL,
+				PRIMARY KEY (`id`),
+				KEY `nano_id_fk` (`nano_id_fk`),
+				KEY `user_created` (`user_id`, `created`)
+			) DEFAULT CHARACTER SET %i COLLATE %i;', $sPrefix . 'tpfw_pass_stats', $sCharset, $sCollate)) === false
+		)
+		{
+			return false;
 		}
 
 		// CREATE TABLE IF NOT EXISTS leaves an existing table exactly as it is, so an index added
 		// after a site's first install only arrives through here.
 		foreach(array('tpfw_tickets_stats', 'tpfw_timeslot_tickets_stats', 'tpfw_pass_stats') as $sStatsTable)
 		{
-			if(!$this->maybe_add_index($sPrefix.$sStatsTable, 'user_created', '(`user_id`, `created`)'))
+			if(!$this->maybe_add_index($sPrefix.$sStatsTable, 'user_created'))
 			{
 				return false;
 			}
@@ -333,12 +352,12 @@ class TPFW_DB_Installer
 		// cron filter timeslots by start; neither had an index, so both were full scans.
 		foreach(array('tpfw_tickets', 'tpfw_timeslot_tickets', 'tpfw_pass') as $sRowTable)
 		{
-			if(!$this->maybe_add_index($sPrefix.$sRowTable, 'created', '(`created`)'))
+			if(!$this->maybe_add_index($sPrefix.$sRowTable, 'created'))
 			{
 				return false;
 			}
 		}
-		if(!$this->maybe_add_index($sPrefix.'tpfw_timeslots', 'product_start', '(`product_id`, `start`)'))
+		if(!$this->maybe_add_index($sPrefix.'tpfw_timeslots', 'product_start'))
 		{
 			return false;
 		}
@@ -347,7 +366,7 @@ class TPFW_DB_Installer
 		// row tables were only ever queried by nano id or by date before that.
 		foreach(array('tpfw_tickets', 'tpfw_timeslot_tickets', 'tpfw_pass') as $sRowTable)
 		{
-			if(!$this->maybe_add_index($sPrefix.$sRowTable, 'product_id', '(`product_id`)'))
+			if(!$this->maybe_add_index($sPrefix.$sRowTable, 'product_id'))
 			{
 				return false;
 			}
@@ -359,12 +378,12 @@ class TPFW_DB_Installer
 		// upgrade never retro-classifies an old cancel as manual.
 		foreach(array('tpfw_tickets', 'tpfw_timeslot_tickets') as $sRowTable)
 		{
-			if(!$this->maybe_add_column($sPrefix.$sRowTable, 'manual_cancelled_at', 'DATETIME NULL DEFAULT NULL'))
+			if(!$this->maybe_add_column($sPrefix.$sRowTable, 'manual_cancelled_at'))
 			{
 				return false;
 			}
 		}
-		if(!$this->maybe_add_column($sPrefix.'tpfw_pass', 'manual_cancelled_at', 'DATETIME NULL DEFAULT NULL'))
+		if(!$this->maybe_add_column($sPrefix.'tpfw_pass', 'manual_cancelled_at'))
 		{
 			return false;
 		}
@@ -375,11 +394,11 @@ class TPFW_DB_Installer
 		// connection pool can hand the INSERT to a different backend than the lock was taken on.
 		// Rows that predate the column keep guest_slot NULL, and MySQL counts NULLs as distinct,
 		// so the index goes on without touching them and they simply claim no number.
-		if(!$this->maybe_add_column($sPrefix.'tpfw_pass', 'guest_slot', 'TINYINT UNSIGNED NULL DEFAULT NULL AFTER `parent_nano_id_fk`'))
+		if(!$this->maybe_add_column($sPrefix.'tpfw_pass', 'guest_slot'))
 		{
 			return false;
 		}
-		if(!$this->maybe_add_index($sPrefix.'tpfw_pass', 'parent_guest_slot', '(`parent_nano_id_fk`, `guest_slot`)', true))
+		if(!$this->maybe_add_index($sPrefix.'tpfw_pass', 'parent_guest_slot'))
 		{
 			return false;
 		}
@@ -394,22 +413,30 @@ class TPFW_DB_Installer
 	 * Same reasoning as maybe_add_index(): CREATE TABLE IF NOT EXISTS never alters a table that
 	 * exists, so a column added after a site's first install only arrives through here.
 	 *
-	 * @param string $sTable      Full table name, prefix included.
-	 * @param string $sColumn     Column name.
-	 * @param string $sDefinition Type and position: 'TINYINT UNSIGNED NULL DEFAULT NULL AFTER `x`'.
+	 * Untrusted: nothing; both arguments are literals from install(). The table reaches SQL only
+	 * through %i, and each column's definition is its own literal ALTER - a name with no ALTER
+	 * here fails, so a typo cannot record the schema version.
+	 *
+	 * @param string $sTable  Full table name, prefix included.
+	 * @param string $sColumn Column name.
 	 * @return bool False when the lookup or the ALTER fails.
 	 */
-	private function maybe_add_column($sTable, $sColumn, $sDefinition)
+	private function maybe_add_column($sTable, $sColumn)
 	{
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- $sTable and $sColumn are literals from install(); identifiers cannot be placeholders.
-		$aExisting = $wpdb->get_results("SHOW COLUMNS FROM `{$sTable}` LIKE '{$sColumn}'");
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- schema inspection on install.
+		$aExisting = $wpdb->get_results($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $sTable, $sColumn));
 		if(!$this->lookup_ok($wpdb, $aExisting)) return false;
 		if(!empty($aExisting)) return true;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema DDL; see above.
-		return $wpdb->query("ALTER TABLE `{$sTable}` ADD COLUMN `{$sColumn}` {$sDefinition}") !== false;
+		$mResult = match($sColumn)
+		{
+			'manual_cancelled_at' => $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD COLUMN `manual_cancelled_at` DATETIME NULL DEFAULT NULL', $sTable)),
+			'guest_slot'          => $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD COLUMN `guest_slot` TINYINT UNSIGNED NULL DEFAULT NULL AFTER `parent_nano_id_fk`', $sTable)),
+			default               => false,
+		};
+		return $mResult !== false;
 	}
 
 
@@ -420,25 +447,33 @@ class TPFW_DB_Installer
 	 * MySQL has no ADD KEY IF NOT EXISTS, and this runs on every DB_VERSION bump, so the
 	 * existence check is the idempotency.
 	 *
-	 * @param string $sTable   Full table name, prefix included.
-	 * @param string $sIndex   Index name.
-	 * @param string $sColumns Column list, parentheses included: '(`user_id`, `created`)'.
-	 * @param bool   $bUnique  UNIQUE KEY rather than a plain KEY.
+	 * Untrusted: nothing; both arguments are literals from install(). The table reaches SQL only
+	 * through %i, and each index's columns are its own literal ALTER - a name with no ALTER here
+	 * fails, so a typo cannot record the schema version.
+	 *
+	 * @param string $sTable Full table name, prefix included.
+	 * @param string $sIndex Index name.
 	 * @return bool False when the lookup or the ALTER fails.
 	 */
-	private function maybe_add_index($sTable, $sIndex, $sColumns, $bUnique = false)
+	private function maybe_add_index($sTable, $sIndex)
 	{
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- $sTable and $sIndex are literals from install(); identifiers cannot be placeholders.
-		$aExisting = $wpdb->get_results("SHOW INDEX FROM `{$sTable}` WHERE Key_name = '{$sIndex}'");
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.NoCaching -- schema inspection on install.
+		$aExisting = $wpdb->get_results($wpdb->prepare('SHOW INDEX FROM %i WHERE Key_name = %s', $sTable, $sIndex));
 		if(!$this->lookup_ok($wpdb, $aExisting)) return false;
 		if(!empty($aExisting)) return true;
 
-		$sKeyword = $bUnique ? 'UNIQUE KEY' : 'KEY';
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema DDL; see above.
-		return $wpdb->query("ALTER TABLE `{$sTable}` ADD {$sKeyword} `{$sIndex}` {$sColumns}") !== false;
+		$mResult = match($sIndex)
+		{
+			'user_created'      => $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD KEY `user_created` (`user_id`, `created`)', $sTable)),
+			'created'           => $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD KEY `created` (`created`)', $sTable)),
+			'product_start'     => $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD KEY `product_start` (`product_id`, `start`)', $sTable)),
+			'product_id'        => $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD KEY `product_id` (`product_id`)', $sTable)),
+			'parent_guest_slot' => $wpdb->query($wpdb->prepare('ALTER TABLE %i ADD UNIQUE KEY `parent_guest_slot` (`parent_nano_id_fk`, `guest_slot`)', $sTable)),
+			default             => false,
+		};
+		return $mResult !== false;
 	}
 
 

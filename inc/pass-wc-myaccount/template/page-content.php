@@ -41,9 +41,9 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                 foreach ($aUserPass as $iUserPassKey => $oUserUserPass)
                 {
                     $sCustomerName     = $oUserUserPass->firstname . ' ' . $oUserUserPass->lastname;
+                    // A deleted product does not void a pass already issued, so the card stays.
                     $oProduct          = wc_get_product($oUserUserPass->product_id);
-                    if(empty($oProduct)) continue;
-                    $sProductName      = $oProduct ? $oProduct->get_name() : __('Product Not Found', 'tickets-passes-for-woocommerce');
+                    $sProductName     = $oProduct ? $oProduct->get_name() : __('Product Not Found', 'tickets-passes-for-woocommerce');
                     $sDateTimeFormat   = $this->oFunctions->get_datetime_format('datetime');
                     $sValidFrom        = gmdate($sDateTimeFormat, strtotime($oUserUserPass->valid_from));
                     $sValidTo          = gmdate($sDateTimeFormat, strtotime($oUserUserPass->valid_to));
@@ -93,7 +93,7 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                                 </div>
                             </div>
 
-                            <dl class="valid-dates">
+                            <dl class="tpfw-valid-dates">
                                 <div class="valid-from">
                                     <dt><?php echo esc_html__('Valid from', 'tickets-passes-for-woocommerce'); ?></dt>
                                     <dd><?php echo esc_html($sValidFrom); ?></dd>
@@ -123,14 +123,14 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                                             </button>
                                             <button type="button" style="display: none;" class="remove-btn"><?php echo esc_html__('Cancel', 'tickets-passes-for-woocommerce'); ?></button>
                                             <button type="button" style="display: none;" class="upload-btn"><?php echo esc_html__('Save Photo', 'tickets-passes-for-woocommerce'); ?></button>
-                                            <input type="file" class="fileinput-image" accept="image/jpeg, image/png, image/jpg, image/webp" style="display: none;">
+                                            <input type="file" class="fileinput-image" accept="image/jpeg, image/png, image/jpg, image/webp" data-max-bytes="<?php echo esc_attr($this->get_profile_image_max_mb($oUserUserPass->product_id) * 1024 * 1024); ?>" style="display: none;">
                                         <?php
                                     }
                                 ?>
                                 <?php
                                     // Only when the product actually grants some: with a quantity of 0 the button
                                     // could only ever answer with an error.
-                                    if(get_post_meta($oProduct->get_id(), '_tpfw_pass_guest_pass_enable', true) == 'yes' && (int) get_post_meta($oProduct->get_id(), '_tpfw_pass_guest_pass_quantity', true) > 0)
+                                    if(get_post_meta($oUserUserPass->product_id, '_tpfw_pass_guest_pass_enable', true) == 'yes' && (int) get_post_meta($oUserUserPass->product_id, '_tpfw_pass_guest_pass_quantity', true) > 0)
                                     {
                                         ?>
                                             <button type="button" class="guesspass-btn">
@@ -176,19 +176,19 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
     <?php endif; ?>
 </div>
 
-<div class="modal-guest-wrapper">
-    <div class="modal-guest">
-        <span class="modal-guest-close">
+<div class="tpfw-modal-guest-wrapper">
+    <div class="tpfw-modal-guest" role="dialog" aria-modal="true" aria-labelledby="tpfw-modal-guest-title" tabindex="-1">
+        <button type="button" class="tpfw-modal-guest-close" aria-label="<?php echo esc_attr__('Close', 'tickets-passes-for-woocommerce'); ?>">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path d="M5 5l14 14M19 5 5 19"/>
             </svg>
-        </span>
-        <div class="modal-guest-top">
-            <span class="modal-guest-title"><?php echo esc_html__('Guest Pass', 'tickets-passes-for-woocommerce'); ?></span>
-            <p class="modal-guest-subtitle"><?php echo esc_html__('Scan one of these codes at check-in.', 'tickets-passes-for-woocommerce'); ?></p>
+        </button>
+        <div class="tpfw-modal-guest-top">
+            <span class="tpfw-modal-guest-title" id="tpfw-modal-guest-title"><?php echo esc_html__('Guest Pass', 'tickets-passes-for-woocommerce'); ?></span>
+            <p class="tpfw-modal-guest-subtitle"><?php echo esc_html__('Scan one of these codes at check-in.', 'tickets-passes-for-woocommerce'); ?></p>
         </div>
-        <div class="modal-tabs-header"></div>
-        <div class="modal-tabs-content"></div>
+        <div class="tpfw-modal-tabs-header" role="tablist"></div>
+        <div class="tpfw-modal-tabs-content"></div>
     </div>
 </div>
 </div><!-- .tpfw-pass-myaccount-wrap -->

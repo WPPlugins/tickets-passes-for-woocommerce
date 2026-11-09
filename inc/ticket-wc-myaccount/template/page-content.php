@@ -5,21 +5,12 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
  * The Tickets tab on the WooCommerce My Account page.
  *
  * Rendered from TPFW_Ticket_WC_MyAccount, so $this is that class. Plain tickets and timeslot
- * tickets are listed together, newest first, which is why the two arrays it passes in are merged
- * and re-sorted here rather than queried as one.
+ * tickets are listed together, newest first: $aTicketsMerged is that page, already merged, sorted
+ * and paged by myaccount_ticket_tab_content().
  *
  * ticket-wc-myaccount.js binds to the classes below by name, so renaming one here disables the
  * matching handler.
  */
-$aTicketsMerged = array_merge($aUserTickets, $aUserTimeslotTickets);
-
-usort($aTicketsMerged, function($a, $b)
-{
-    $iByTime = strcmp((string)$b->created, (string)$a->created);
-    if($iByTime !== 0) return $iByTime;
-    $iByType = (int)isset($b->timeslot_id) <=> (int)isset($a->timeslot_id);
-    return $iByType !== 0 ? $iByType : ((int)$b->id <=> (int)$a->id);
-});
 
 // The check-in count used to be a COUNT(*) per row inside the render loop below, so a
 // customer holding a full page of tickets paid for twenty extra queries to draw one tab.
@@ -37,15 +28,23 @@ foreach(array('ticket' => 'tpfw_tickets_stats', 'timeslot' => 'tpfw_timeslot_tic
 {
     if(empty($aNanoIDs[$sTicketType])) { continue; }
 
-    $sNanoIdsPlaceholders = implode(', ', array_fill(0, count($aNanoIDs[$sTicketType]), '%s'));
-    $sCheckinCountsSQL    = $wpdb->prepare(
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sNanoIdsPlaceholders is a "%s, %s, ..." scaffold, not user data; the values are bound via array_merge() below.
-        "SELECT nano_id_fk, COUNT(*) AS used_count FROM %i WHERE deleted IS NULL AND nano_id_fk IN ($sNanoIdsPlaceholders) GROUP BY nano_id_fk",
-        array_merge(array($wpdb->prefix.$sStatsTable), $aNanoIDs[$sTicketType])
-    );
-    // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sCheckinCountsSQL is the return value of $wpdb->prepare() above.
-    $aCheckinCounts[$sTicketType] = wp_list_pluck($wpdb->get_results($sCheckinCountsSQL), 'used_count', 'nano_id_fk');
+    // One literal IN of twenty %s - a page - per chunk, the last chunk padded with its own last
+    // id, which an IN ignores; so the nano_id_fk index is used and every id is bound.
+    foreach(array_chunk(array_values(array_unique($aNanoIDs[$sTicketType])), 20) as $aChunk)
+    {
+        $aChunk            = array_pad($aChunk, 20, end($aChunk));
+        $sCheckinCountsSQL = $wpdb->prepare(
+            'SELECT nano_id_fk, COUNT(*) AS used_count FROM %i WHERE deleted IS NULL AND nano_id_fk IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) GROUP BY nano_id_fk',
+            $wpdb->prefix.$sStatsTable, ...$aChunk
+        );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sCheckinCountsSQL is the return value of $wpdb->prepare() above.
+        $aCheckinCounts[$sTicketType] += wp_list_pluck($wpdb->get_results($sCheckinCountsSQL), 'used_count', 'nano_id_fk');
+    }
 }
+// The page's orders in one read, so wc_get_order() in the card loop below finds each one cached
+// instead of reading it on its own.
+$aOrderIDs = array_values(array_unique(array_filter(array_map('intval', wp_list_pluck($aTicketsMerged, 'order_id')))));
+if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); }
 ?>
 <div class="tpfw-tickets-page">
     <div class="tpfw-tickets-header">
@@ -74,11 +73,15 @@ foreach(array('ticket' => 'tpfw_tickets_stats', 'timeslot' => 'tpfw_timeslot_tic
             <?php
                 foreach($aTicketsMerged as $iUserTicketKey => $oUserTicket)
                 {
+                    // A deleted product does not void a ticket already issued, so the card stays,
+                    // named after the order line it was bought on.
                     $oProduct        = wc_get_product($oUserTicket->product_id);
-                    if(empty($oProduct)) continue;
-                    $sProductName    = $oProduct ? $oProduct->get_name() : __('No Variation Found', 'tickets-passes-for-woocommerce');
-                    $iProductPrice   = $oProduct ? $oProduct->get_price() : 0;
-                    $sFormattedPrice = $iProductPrice ? wc_price($iProductPrice) : __('No Price Found', 'tickets-passes-for-woocommerce');
+                    $oOrder          = wc_get_order($oUserTicket->order_id);
+                    $oOrderItem      = $oOrder ? $oOrder->get_item($oUserTicket->order_line_id) : false;
+                    $sProductName    = $oProduct ? $oProduct->get_name() : ($oOrderItem ? $oOrderItem->get_name() : __('No Variation Found', 'tickets-passes-for-woocommerce'));
+                    // What the line was paid per ticket (line total / quantity, tax as the shop
+                    // displays it), not today's catalogue price; no price at all when the line is gone.
+                    $sFormattedPrice = $oOrderItem && $oOrderItem->get_quantity() > 0 ? wc_price($oOrder->get_item_total($oOrderItem, get_option('woocommerce_tax_display_cart') === 'incl'), array('currency' => $oOrder->get_currency())) : '';
                     $sDateTimeFormat = $this->oFunctions->get_datetime_format('datetime');
                     $sValidFrom      = gmdate($sDateTimeFormat, strtotime($oUserTicket->valid_from));
                     $sValidTo        = gmdate($sDateTimeFormat, strtotime($oUserTicket->valid_to));
@@ -151,9 +154,11 @@ foreach(array('ticket' => 'tpfw_tickets_stats', 'timeslot' => 'tpfw_timeslot_tic
                                     <span class="variation-name"><?php echo esc_html($sProductName); ?></span>
                                 </div>
 
-                                <div class="price"><?php echo wp_kses_post($sFormattedPrice); ?></div>
+                                <?php if($sFormattedPrice !== '') : ?>
+                                    <div class="price"><?php echo wp_kses_post($sFormattedPrice); ?></div>
+                                <?php endif; ?>
 
-                                <dl class="valid-dates">
+                                <dl class="tpfw-valid-dates">
                                     <div class="valid-from">
                                         <dt><?php echo esc_html($sValidFromLabel); ?></dt>
                                         <dd><?php echo esc_html($sValidFrom); ?></dd>
@@ -181,8 +186,7 @@ foreach(array('ticket' => 'tpfw_tickets_stats', 'timeslot' => 'tpfw_timeslot_tic
                                             </svg>
                                             <?php echo esc_html__('Download', 'tickets-passes-for-woocommerce'); ?>
                                         </button>
-                                        <?php // The .ics route only exists while TPFW_API is loaded (API or scanner enabled). ?>
-                                        <?php if($bIsTimeslotTicket && ($this->oFunctions->is_api_enabled() || $this->oFunctions->is_scanner_enabled())) : ?>
+                                        <?php if($bIsTimeslotTicket) : ?>
                                             <a class="tpfw-add-to-calendar-btn" href="<?php echo esc_url(rest_url('tpfw/v1/timeslot-ticket/ics/'.$oUserTicket->nano_id)); ?>">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                     <rect x="3.5" y="5" width="17" height="15" rx="2"/>

@@ -54,10 +54,10 @@ $sDateTimeFormat = $this->oFunctions->get_datetime_format('datetime');
             </td>
         </tr>
         <tr>
-            <th scope="row"><?php echo esc_html__('Enable Analytics Dashboard', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Adds a dashboard showing check-in and sales statistics for tickets, timeslot tickets and passes.', 'tickets-passes-for-woocommerce'))); ?></th>
+            <th scope="row"><label for="tpfw-general-enable-analytics"><?php echo esc_html__('Enable Analytics Dashboard', 'tickets-passes-for-woocommerce'); ?></label> <?php echo wp_kses_post(wc_help_tip(__('Adds a dashboard showing check-in and sales statistics for tickets, timeslot tickets and passes.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <label class="tpfw-toggle">
-                    <input type="checkbox" class="tpfw-general-enable-analytics" <?php checked($bEnableAnalytics); ?>>
+                    <input type="checkbox" id="tpfw-general-enable-analytics" class="tpfw-general-enable-analytics" <?php checked($bEnableAnalytics); ?>>
                     <span class="tpfw-toggle-slider" aria-hidden="true"></span>
                 </label>
             </td>

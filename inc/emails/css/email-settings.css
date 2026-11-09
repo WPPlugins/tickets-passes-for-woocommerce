@@ -1,26 +1,6 @@
 /* Email settings tab */
 
-.hide {
-	display: none !important;
-}
-
-.tpfw-settings-wrap .nav-tab-wrapper {
-	margin-bottom: 1.5em;
-}
-
-/* #wpfooter ("Thank you for creating with WordPress.") is "position: absolute; bottom: 0"
-   relative to <body> in WP core. That only resolves correctly once, against whatever
-   body's height happens to be at that moment - opening a template here adds a full TinyMCE
-   editor, growing real content well past that, and the footer's absolute position does not
-   recompute to track it (verified: its resolved position stays pinned to the original,
-   shorter body height, landing visually in the middle of the now-taller page). Taking it out
-   of absolute positioning entirely and letting it sit in normal flow is what actually makes
-   it follow content, on both short and tall pages. Scoped to this page only, since the
-   stylesheet is only enqueued here. */
-#wpfooter {
-	position: static;
-	margin-top: 20px;
-}
+/* .tpfw-hide, .nav-tab-wrapper spacing and the #wpfooter fix come from settings.css, which this tab loads first. */
 
 /* Shared card look, matching the General/API tabs (see settings.css / api-settings.css) */
 .tpfw-settings-page {

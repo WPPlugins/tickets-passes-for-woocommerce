@@ -3,9 +3,8 @@ defined('ABSPATH') or die('No script kiddies please!');
     /*
      *  Plugin Name: Tickets & Passes for WooCommerce
      *  Description: Sell tickets, timeslot bookings and passes with WooCommerce, and check visitors in at the door with a built-in QR scanner.
-     *  Version: 1.6.1
+     *  Version: 2.1.1
      *  Requires at least: 6.5
-     *  Tested up to: 7.1
      *  Requires PHP: 8.0
      *  Requires Plugins: woocommerce
      *  WC requires at least: 7.1
@@ -24,7 +23,7 @@ defined('ABSPATH') or die('No script kiddies please!');
     define('TPFW_PLUGIN_URL',  plugin_dir_url(__FILE__));
 
     // Keep in step with the Version: header above - asset cache-busting keys off it.
-    define('TPFW_VERSION', '1.6.1');
+    define('TPFW_VERSION', '2.1.1');
 
     // Bump to force a one-time rewrite flush on existing sites. See tpfw_maybe_flush_rewrites().
     // 4: the My Account endpoints gained the plugin prefix (/pass -> /tpfw-pass).
@@ -90,12 +89,26 @@ defined('ABSPATH') or die('No script kiddies please!');
      * Deactivates this plugin and explains why, rather than leaving it active to fatal on
      * the next WC_Product or WC_Order reference.
      *
+     * Not when it is network-active: deactivate_plugins() would take it off the network-wide
+     * list, so one subsite without WooCommerce would stop issuance and scanning on every site.
+     * tpfw_init_plugin() already boots nothing on a site without WooCommerce, so that site only
+     * gets a notice.
+     *
+     * Untrusted: nothing from the request decides the deactivation; it rests on WordPress's own
+     * active-plugin lists and whether WooCommerce's class is loaded.
+     *
      * @return void
      */
     function tpfw_check_woocommerce_still_active()
     {
         if(!is_plugin_active(plugin_basename(__FILE__)) || tpfw_is_woocommerce_active())
         {
+            return;
+        }
+
+        if(is_multisite() && is_plugin_active_for_network(plugin_basename(__FILE__)))
+        {
+            add_action('admin_notices', 'tpfw_woocommerce_missing_site_notice');
             return;
         }
 
@@ -123,6 +136,20 @@ defined('ABSPATH') or die('No script kiddies please!');
         <?php
     }
 
+    /**
+     * Per-site notice for a network-active plugin on a site where WooCommerce is not active.
+     *
+     * @return void
+     */
+    function tpfw_woocommerce_missing_site_notice()
+    {
+        ?>
+        <div class="notice notice-error">
+            <p><?php esc_html_e('Tickets & Passes for WooCommerce is network-active but does nothing on this site, because WooCommerce is not active here. Activate WooCommerce on this site to use it.', 'tickets-passes-for-woocommerce'); ?></p>
+        </div>
+        <?php
+    }
+
     require_once dirname(__FILE__).'/class--main.php';
     require_once dirname(__FILE__).'/inc/db-installer/class--db-installer.php';
 
@@ -137,9 +164,14 @@ defined('ABSPATH') or die('No script kiddies please!');
      * hand. Clearing the version option instead defers the flush to the next request, where
      * 'init' has run. See tpfw_maybe_flush_rewrites().
      *
+     * Tables, options and the upload folder are per site, so a network activation sets up every
+     * site, as the deactivation hook cleans up every site. Untrusted: nothing - $network_wide
+     * comes from core, and the site ids from get_sites().
+     *
+     * @param bool $network_wide Whether the plugin is being activated for the whole network.
      * @return void
      */
-    function tpfw_activate_plugin()
+    function tpfw_activate_plugin($network_wide = false)
     {
         if(!tpfw_is_woocommerce_active())
         {
@@ -151,6 +183,65 @@ defined('ABSPATH') or die('No script kiddies please!');
             );
         }
 
+        if(!is_multisite() || !$network_wide)
+        {
+            $bInstalled = tpfw_activate_site();
+        }
+        else
+        {
+            // The plugin cannot run without WooCommerce, so every site must have it before any is set up.
+            $aMissingWooCommerce = array();
+            foreach(get_sites(array('fields' => 'ids', 'number' => 0)) as $iSiteID)
+            {
+                switch_to_blog($iSiteID);
+                if(!is_plugin_active('woocommerce/woocommerce.php'))
+                {
+                    $aMissingWooCommerce[] = get_bloginfo('name') . ' (#' . $iSiteID . ')';
+                }
+                restore_current_blog();
+            }
+            if(!empty($aMissingWooCommerce))
+            {
+                deactivate_plugins(plugin_basename(__FILE__), false, true);
+                wp_die(
+                    esc_html(sprintf(
+                        /* translators: %s: comma-separated list of sites */
+                        __('Tickets & Passes for WooCommerce could not be network activated because WooCommerce is not active on: %s. Activate it on those sites, or activate this plugin on single sites.', 'tickets-passes-for-woocommerce'),
+                        implode(', ', $aMissingWooCommerce)
+                    )),
+                    esc_html__('Plugin activation error', 'tickets-passes-for-woocommerce'),
+                    ['back_link' => true]
+                );
+            }
+
+            // Every site is set up even after one fails, and the activation still fails closed.
+            $bInstalled = true;
+            foreach(get_sites(array('fields' => 'ids', 'number' => 0)) as $iSiteID)
+            {
+                switch_to_blog($iSiteID);
+                $bInstalled = tpfw_activate_site() && $bInstalled;
+                restore_current_blog();
+            }
+        }
+
+        if(!$bInstalled)
+        {
+            deactivate_plugins(plugin_basename(__FILE__));
+            wp_die(
+                esc_html__('Tickets & Passes for WooCommerce could not create its database tables or upload folder, so it has not been activated. Check the server error log and the uploads folder permissions, then try again.', 'tickets-passes-for-woocommerce'),
+                esc_html__('Plugin activation error', 'tickets-passes-for-woocommerce'),
+                ['back_link' => true]
+            );
+        }
+    }
+
+    /**
+     * Activation setup for the current site.
+     *
+     * @return bool False when the database tables could not be created.
+     */
+    function tpfw_activate_site()
+    {
         // The constructor runs the pass; schema_is_current() then reports whether it landed. A
         // second maybe_install() here would return the cached "yes" of a first pass that failed.
         // Activation is the owner's explicit retry, so it skips the failed-install backoff.
@@ -158,12 +249,7 @@ defined('ABSPATH') or die('No script kiddies please!');
         new TPFW_DB_Installer();
         if(!TPFW_DB_Installer::schema_is_current())
         {
-            deactivate_plugins(plugin_basename(__FILE__));
-            wp_die(
-                esc_html__('Tickets & Passes for WooCommerce could not create its database tables, so it has not been activated. Check the server error log and try again.', 'tickets-passes-for-woocommerce'),
-                esc_html__('Plugin activation error', 'tickets-passes-for-woocommerce'),
-                ['back_link' => true]
-            );
+            return false;
         }
 
         // Defers the rewrite flush to the next request - see the note above.
@@ -175,8 +261,11 @@ defined('ABSPATH') or die('No script kiddies please!');
         $oFunctions = new TPFW_Functions('tpfw');
         foreach(array_keys(TPFW_Functions::FILE_TYPE_FOLDERS) as $sFileType)
         {
-        	$oFunctions->get_upload_dir_for_type($sFileType);
+        	$sDir = $oFunctions->get_upload_dir_for_type($sFileType);
+        	// Tickets cannot be issued without a writable QR folder; the others are made again on demand.
+        	if($sFileType === 'qr' && !is_writable($sDir)) return false;
         }
+        return true;
     }
 
     register_deactivation_hook(__FILE__, 'tpfw_deactivate_plugin');
@@ -186,9 +275,35 @@ defined('ABSPATH') or die('No script kiddies please!');
      * Both events recur, so without this they stay in the cron array firing at a hook
      * nothing listens to, and start up again on reactivation regardless of settings.
      *
+     * Cron, Action Scheduler and the options are per site, so a network deactivation runs the
+     * cleanup on every site, as uninstall.php does.
+     *
+     * @param bool $network_wide Whether the plugin is being deactivated for the whole network.
      * @return void
      */
-    function tpfw_deactivate_plugin()
+    function tpfw_deactivate_plugin($network_wide = false)
+    {
+        if(!is_multisite() || !$network_wide)
+        {
+            tpfw_deactivate_site();
+            return;
+        }
+
+        foreach(get_sites(array('fields' => 'ids', 'number' => 0)) as $iSiteID)
+        {
+            switch_to_blog($iSiteID);
+            tpfw_deactivate_site(true);
+            restore_current_blog();
+        }
+    }
+
+    /**
+     * Deactivation cleanup for the current site.
+     *
+     * @param bool $bSwitched Whether this runs inside switch_to_blog().
+     * @return void
+     */
+    function tpfw_deactivate_site($bSwitched = false)
     {
         wp_clear_scheduled_hook('tpfw_hourly_create_recurring_timeslots_cronjob');
         wp_clear_scheduled_hook('tpfw_minute_delete_expired_reservations_cronjob');
@@ -201,7 +316,14 @@ defined('ABSPATH') or die('No script kiddies please!');
 		delete_option('tpfw_qr_redraw_jobs');
 
         // The My Account endpoints and /check-in/ are gone now; drop the rules that point
-        // at them so those URLs 404 cleanly instead of resolving to nothing.
+        // at them so those URLs 404 cleanly instead of resolving to nothing. Inside
+        // switch_to_blog() $wp_rewrite still holds the original site's rules, so a flush there
+        // would write them into this site; deleting the option makes the site rebuild its own.
+        if($bSwitched)
+        {
+            delete_option('rewrite_rules');
+            return;
+        }
         flush_rewrite_rules();
     }
 
@@ -214,11 +336,14 @@ defined('ABSPATH') or die('No script kiddies please!');
      * Doing this inside any one class would flush before the classes constructed after it
      * had registered anything.
      *
+     * Not while WooCommerce is inactive: tpfw_init_plugin() registered no rules then, and storing
+     * the version would keep the scanner and My Account URLs 404ing once WooCommerce is enabled.
+     *
      * @return void
      */
     function tpfw_maybe_flush_rewrites()
     {
-        if(get_option('tpfw_rewrite_version') === TPFW_REWRITE_VERSION)
+        if(!tpfw_is_woocommerce_active() || get_option('tpfw_rewrite_version') === TPFW_REWRITE_VERSION)
         {
             return;
         }

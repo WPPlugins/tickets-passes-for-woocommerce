@@ -34,18 +34,18 @@ if(isset($settingsOptions['sPassHintText']) && $settingsOptions['sPassHintText']
     <div class="tpfw-appearance">
     <table class="form-table" role="presentation">
         <tr>
-            <th scope="row"><?php echo esc_html__('Enable Pass Product', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Lets shop admins create long-validity passes, optionally including guest passes for other people.', 'tickets-passes-for-woocommerce'))); ?></th>
+            <th scope="row"><label for="tpfw-pass-enable"><?php echo esc_html__('Enable Pass Product', 'tickets-passes-for-woocommerce'); ?></label> <?php echo wp_kses_post(wc_help_tip(__('Lets shop admins create long-validity passes, optionally including guest passes for other people.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <label class="tpfw-toggle">
-                    <input type="checkbox" class="tpfw-pass-enable" <?php checked($bEnablePassProduct); ?>>
+                    <input type="checkbox" id="tpfw-pass-enable" class="tpfw-pass-enable" <?php checked($bEnablePassProduct); ?>>
                     <span class="tpfw-toggle-slider" aria-hidden="true"></span>
                 </label>
             </td>
         </tr>
-        <tr class="tpfw-pass-extra-row<?php echo esc_attr($bEnablePassProduct ? '' : ' hide'); ?>">
-            <th scope="row"><?php echo esc_html__('Persons Section Hint Text', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Shown to customers just above the person fields on the pass product page, explaining what to fill in.', 'tickets-passes-for-woocommerce'))); ?></th>
+        <tr class="tpfw-pass-extra-row<?php echo esc_attr($bEnablePassProduct ? '' : ' tpfw-hide'); ?>">
+            <th scope="row"><label for="tpfw-pass-hint-text"><?php echo esc_html__('Persons Section Hint Text', 'tickets-passes-for-woocommerce'); ?></label> <?php echo wp_kses_post(wc_help_tip(__('Shown to customers just above the person fields on the pass product page, explaining what to fill in.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
-                <textarea class="tpfw-pass-hint-text" rows="2"><?php echo esc_textarea($sPassHintText); ?></textarea>
+                <textarea id="tpfw-pass-hint-text" class="tpfw-pass-hint-text" rows="2"><?php echo esc_textarea($sPassHintText); ?></textarea>
             </td>
         </tr>
         <?php

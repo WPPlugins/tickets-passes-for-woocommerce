@@ -30,6 +30,8 @@ abstract class TPFW_Dashboard
 	protected $sMenuLabel;
 	/** @var string Translated page heading. */
 	protected $sPageTitle;
+	/** @var string Hook suffix add_submenu_page() returned for this screen; admin_enqueue_scripts passes it back. */
+	protected $sPageHook = '';
 	/** @var string List-table class rendered on the screen. */
 	protected $sTableClass;
 	/** @var string Suffix of the row-action AJAX names: ajax_admin_{resend|reset|cancel}_{sActionKey}. */
@@ -101,7 +103,7 @@ abstract class TPFW_Dashboard
 	 */
 	public function add_settings_page()
 	{
-		$sHook = add_submenu_page('tpfw', $this->sMenuLabel, $this->sMenuLabel, 'manage_woocommerce', $this->sSlug, array($this, 'page_content'));
+		$sHook = $this->sPageHook = add_submenu_page('tpfw', $this->sMenuLabel, $this->sMenuLabel, 'manage_woocommerce', $this->sSlug, array($this, 'page_content'));
 		// Bulk actions run before any output so the request can be redirected to a clean URL;
 		// left in the page render, the nonce and the action stayed in the address bar and a
 		// reload re-ran them.
@@ -125,7 +127,6 @@ abstract class TPFW_Dashboard
 	 */
 	public function maybe_export_csv()
 	{
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check only; the nonce is verified on the next line before anything is read or sent.
 		if(!isset($_GET['tpfw_export'])) return;
 
 		check_admin_referer('tpfw_export_' . $this->sSlug);
@@ -143,7 +144,6 @@ abstract class TPFW_Dashboard
 		// Anything already buffered would be prepended to the file and corrupt it.
 		while(ob_get_level() > 0) { ob_end_clean(); }
 
-		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- output stream has no WP_Filesystem equivalent.
 		$fh = fopen('php://output', 'w');
 		$oTable->stream_export_csv($fh);
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the php://output download stream opened above; WP_Filesystem has no stream API.
@@ -175,17 +175,17 @@ abstract class TPFW_Dashboard
 	 */
 	public function maybe_download_pdf()
 	{
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- presence check only; the nonce is verified on the next line before anything is read or sent.
 		if(!isset($_GET['tpfw_pdf'])) return;
 
-		check_admin_referer('tpfw_pdf_' . $this->sSlug);
+		// Untrusted: the nano id in the URL. It is read first only to name the nonce action, which
+		// is per row (see get_pdf_url()), so a nonce lifted from one row's link fails on another.
+		$sNanoID = sanitize_text_field(wp_unslash($_GET['tpfw_pdf'] ?? ''));
+
+		check_admin_referer('tpfw_pdf_' . $this->sSlug . '_' . $sNanoID);
 		if(!$this->oFunctions->user_can_manage())
 		{
 			wp_die(esc_html__('This action is only allowed for site admins', 'tickets-passes-for-woocommerce'), '', array('response' => 403));
 		}
-
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- check_admin_referer() above has verified the request.
-		$sNanoID = sanitize_text_field(wp_unslash($_GET['tpfw_pdf'] ?? ''));
 
 		global $wpdb;
 		// Looked up in this screen's own table, so the id in the URL decides which row is
@@ -221,11 +221,11 @@ abstract class TPFW_Dashboard
 	 * URL that downloads one row's PDF.
 	 *
 	 * @param string $sNanoID Row's nano id.
-	 * @return string Nonced URL.
+	 * @return string URL nonced for this row alone (action tpfw_pdf_{slug}_{nano id}).
 	 */
 	public function get_pdf_url($sNanoID)
 	{
-		return wp_nonce_url(add_query_arg('tpfw_pdf', $sNanoID), 'tpfw_pdf_' . $this->sSlug);
+		return wp_nonce_url(add_query_arg('tpfw_pdf', $sNanoID), 'tpfw_pdf_' . $this->sSlug . '_' . $sNanoID);
 	}
 
 	/**
@@ -235,6 +235,10 @@ abstract class TPFW_Dashboard
 	 */
 	public function handle_bulk_action()
 	{
+		// The redirect's tpfw_bulk report is one-shot: listed as removable, WordPress drops it from
+		// the address bar and the pagination links, so a reload or a page change does not repeat it.
+		add_filter('removable_query_args', array($this, 'add_removable_query_args'));
+
 		$oTable  = new $this->sTableClass($this->oFunctions, $this);
 		$aResult = $oTable->process_bulk_action();
 		if($aResult === null) return;
@@ -242,6 +246,18 @@ abstract class TPFW_Dashboard
 		$sURL = remove_query_arg(array('action', 'action2', '_wpnonce', '_wp_http_referer', 'nano_ids', 'bulk_action'));
 		wp_safe_redirect(add_query_arg('tpfw_bulk', implode(':', $aResult), $sURL));
 		exit;
+	}
+
+	/**
+	 * Adds the one-shot tpfw_bulk report to the query args WordPress strips from the URL.
+	 *
+	 * @param array $aArgs Removable query args.
+	 * @return array
+	 */
+	public function add_removable_query_args($aArgs)
+	{
+		$aArgs[] = 'tpfw_bulk';
+		return $aArgs;
 	}
 
 	/**
@@ -256,18 +272,6 @@ abstract class TPFW_Dashboard
 		$sSlug             = $this->sSlug;
 		$bSupportsTransfer = $this->bSupportsTransfer;
 		include(dirname(__FILE__) . '/template/page-content.php');
-	}
-
-	/**
-	 * Whether the current admin request is this screen.
-	 *
-	 * @return bool
-	 */
-	protected function is_own_screen()
-	{
-		global $pagenow;
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only check of the current admin screen to decide whether to enqueue assets; no state is changed.
-		return isset($pagenow) && $pagenow == 'admin.php' && isset($_GET['page']) && sanitize_text_field(wp_unslash($_GET['page'] ?? '')) == $this->sSlug;
 	}
 
 	/**
@@ -288,11 +292,13 @@ abstract class TPFW_Dashboard
 	/**
 	 * Loads the shared dashboard script and stylesheet, and only on this screen.
 	 *
+	 * @param string $sHook Hook suffix of the admin page being loaded.
+	 *
 	 * @return void
 	 */
-	public function enqueue_script_admin()
+	public function enqueue_script_admin($sHook = '')
 	{
-		if(!$this->is_own_screen()) return;
+		if($sHook === '' || $sHook !== $this->sPageHook) return;
 
 		$aParams = array(
 			'aNonces'      => $this->oFunctions->get_ajax_nonces($this->get_nonce_keys()),
@@ -309,12 +315,11 @@ abstract class TPFW_Dashboard
 			),
 		);
 
-		$sBaseDir = dirname(__FILE__);
 		$sBaseURL = plugins_url('', __FILE__);
-		wp_register_script($this->sPrefix.'dashboard', $sBaseURL.'/js/dashboard.js', array('jquery'), filemtime($sBaseDir.'/js/dashboard.js'), true);
+		wp_register_script($this->sPrefix.'dashboard', $sBaseURL.'/js/dashboard.js', array('jquery'), TPFW_VERSION, true);
 		wp_enqueue_script($this->sPrefix.'dashboard');
 		wp_localize_script($this->sPrefix.'dashboard', 'tpfwParamsDashboard', $aParams);
-		wp_enqueue_style($this->sPrefix.'dashboard', $sBaseURL.'/css/dashboard.css', array(), filemtime($sBaseDir.'/css/dashboard.css'));
+		wp_enqueue_style($this->sPrefix.'dashboard', $sBaseURL.'/css/dashboard.css', array(), TPFW_VERSION);
 
 		$this->enqueue_extra_assets();
 	}
@@ -375,7 +380,9 @@ abstract class TPFW_Dashboard
 		$sNanoID  = $this->posted_nano_id();
 
 		global $wpdb;
-		$oRow = $wpdb->get_row($wpdb->prepare('SELECT * FROM %i WHERE nano_id = %s', $wpdb->prefix . $this->sTable, $sNanoID));
+		// Live rows only: a cancelled row's QR image and link are gone, so mailing it out would hand
+		// the customer a dead code.
+		$oRow = $wpdb->get_row($wpdb->prepare('SELECT * FROM %i WHERE nano_id = %s AND deleted IS NULL', $wpdb->prefix . $this->sTable, $sNanoID));
 		if(!$oRow)
 		{
 			wp_send_json_error(array('sMessage' => __('No matching row found for the provided Nano ID', 'tickets-passes-for-woocommerce')));
@@ -432,11 +439,16 @@ abstract class TPFW_Dashboard
 			return __('Order not found', 'tickets-passes-for-woocommerce');
 		}
 
-		// The product behind the row can be gone (deleted since the sale), so its name is guarded.
+		// The product behind the row can be gone (deleted since the sale); the order line keeps
+		// the name it was sold under, and the row is still valid.
 		$oProduct = wc_get_product($oRow->product_id);
-		if(!$oProduct)
+		$sProductName = $oProduct ? $oProduct->get_name() : '';
+		if($sProductName === '')
 		{
-			return __('The product this ticket was bought from no longer exists', 'tickets-passes-for-woocommerce');
+			foreach($oOrder->get_items() as $oItem)
+			{
+				if((int)$oItem->get_id() === (int)$oRow->order_line_id) { $sProductName = $oItem->get_name(); break; }
+			}
 		}
 
 		$sSubject = $this->oFunctions->get_email_setting($this->sResendTemplateKey, 'subject');
@@ -449,7 +461,17 @@ abstract class TPFW_Dashboard
 		// The body is HTML and keeps its escaped values; the subject is plain text, so its
 		// values are decoded back from entities such as &#039; that WooCommerce's own
 		// subject filter leaves untouched (it decodes without ENT_QUOTES).
-		foreach($this->build_resend_replacements($oOrder, $oRow, $oProduct) as $sKey => $sValue)
+		$aReplacements = $this->build_resend_replacements($oOrder, $oRow, $sProductName);
+		// No order number for a transferred row's holder: an aside such as the default
+		// "(order #{{order_id}})" goes whole rather than reading "(order #)". Full-width brackets
+		// too: the zh_CN, zh_TW and ja subjects use them. Text that is not valid UTF-8 is left as it was.
+		if(($aReplacements['{{order_id}}'] ?? null) === '')
+		{
+			$sAside   = '/\s*[(（][^()（）]*\{\{order_id\}\}[^()（）]*[)）]/u';
+			$sSubject = preg_replace($sAside, '', $sSubject) ?? $sSubject;
+			$sBody    = preg_replace($sAside, '', $sBody) ?? $sBody;
+		}
+		foreach($aReplacements as $sKey => $sValue)
 		{
 			$sBody    = str_replace($sKey, $sValue, $sBody);
 			$sSubject = str_replace($sKey, wp_specialchars_decode($sValue, ENT_QUOTES), $sSubject);
@@ -549,12 +571,26 @@ abstract class TPFW_Dashboard
 	 *
 	 * @param WC_Order   $oOrder   Order the row was bought on.
 	 * @param object     $oRow     Row from the table.
-	 * @param WC_Product $oProduct Product behind the row.
+	 * @param string     $sProductName Product name, from the order line when the product is gone.
 	 * @return array Placeholder => value.
 	 */
-	protected function build_resend_replacements($oOrder, $oRow, $oProduct)
+	protected function build_resend_replacements($oOrder, $oRow, $sProductName)
 	{
-		return $this->oFunctions->{$this->sResendReplacementMethod}($oOrder, $oRow->nano_id, $oProduct->get_name(), $oRow->product_id);
+		$aReplacements = $this->oFunctions->{$this->sResendReplacementMethod}($oOrder, $oRow->nano_id, $sProductName, $oRow->product_id);
+
+		// A row transferred away from the buyer is mailed to its new holder (S-122): greet them by
+		// their own account name and keep the buyer's order number out of it. A guest row
+		// (user_id 0) has no account and was never transferred.
+		$iHolderID = (int) $oRow->user_id;
+		if($iHolderID !== 0 && $iHolderID !== (int) $oOrder->get_customer_id())
+		{
+			$oHolder = get_user_by('ID', $iHolderID);
+			$sName   = $oHolder ? trim($oHolder->first_name . ' ' . $oHolder->last_name) : '';
+			if($sName === '' && $oHolder) $sName = $oHolder->display_name;
+			$aReplacements['{{customer_name}}'] = esc_html($sName);
+			$aReplacements['{{order_id}}']      = '';
+		}
+		return $aReplacements;
 	}
 
 	/**
@@ -649,12 +685,12 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	protected $sTable;
 	/** @var string Check-in stats table without prefix. */
 	protected $sStatsTable;
-	/** @var array Columns the free-text search matches with LIKE. */
+	/** @var array Columns the free-text search matches with LIKE; at most six (see search_args()). */
 	protected $aSearchColumns = array('nano_id', 'user_id', 'order_id', 'id');
-	/** @var string Extra SQL always ANDed into the WHERE (no leading AND), e.g. parent-only. */
-	protected $sBaseWhere = '';
 	/** @var array Column id => database column it sorts on. */
 	protected $aSortable = array('user_id' => 'user_id', 'valid' => 'valid_from', 'product_id' => 'product_id', 'order_id' => 'order_id', 'created' => 'created');
+	/** @var string|null Site time the status filters compare against, fixed for the request so the count and every export batch agree. */
+	protected $sQueryNow = null;
 
 
 	/**
@@ -672,8 +708,8 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	/**
 	 * Statuses the table can be filtered on.
 	 *
-	 * Each entry is slug => array('label' => translated, 'where' => SQL against alias `t`, with
-	 * {uses} standing for the row's live check-in count and {now} for the current site time).
+	 * Each entry is slug => array('label' => translated). The SQL each slug filters on is written
+	 * out in that table's query_rows().
 	 *
 	 * @return array
 	 */
@@ -732,7 +768,11 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 			</select>
 			<label class="screen-reader-text" for="post-search-input"><?php esc_html_e('Search', 'tickets-passes-for-woocommerce'); ?></label>
 			<input type="search" id="post-search-input" name="s" value="<?php echo esc_attr($this->get_search()); ?>" placeholder="<?php esc_attr_e('Search', 'tickets-passes-for-woocommerce'); ?>">
-			<?php submit_button(__('Filter', 'tickets-passes-for-woocommerce'), 'button', '', false, array('id' => 'search-submit')); ?>
+			<?php
+				// Named filter_action, as on the core list screens: WP_List_Table::current_action()
+				// then reports no action, so Filter never runs whatever the bulk dropdown holds.
+				submit_button(__('Filter', 'tickets-passes-for-woocommerce'), 'button', 'filter_action', false, array('id' => 'search-submit'));
+			?>
 
 			<?php
 				// Sits with the filter controls rather than in the page header, because what it
@@ -832,6 +872,9 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	{
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display-only: three sanitized tokens the redirect added, nothing is changed.
 		$aParts = explode(':', sanitize_text_field(wp_unslash($_GET['tpfw_bulk'] ?? '')));
+		// The sortable headings are built from REQUEST_URI after this, so the report is taken out
+		// of it here (as wp-admin/edit.php does with its own notices): sorting must not repeat it.
+		$_SERVER['REQUEST_URI'] = remove_query_arg('tpfw_bulk');
 		if(count($aParts) !== 3 || !in_array($aParts[0], array('cancel', 'reset'), true)) return;
 
 		$sNotice = $aParts[0] === 'cancel'
@@ -843,65 +886,122 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	}
 
 	/**
-	 * Live check-in count subquery for the row aliased `t`.
+	 * Bound values for the search clause every query_rows() opens its WHERE with:
+	 * ( %s = '' OR t.%i LIKE %s ... six times ). The term itself switches the clause off when
+	 * empty. Untrusted: the term (sanitized, LIKE-escaped, then bound); the column names are the
+	 * subclass's own literals and reach SQL only through %i. Fewer than six columns are padded
+	 * with the last one - ORing the same LIKE twice changes nothing.
 	 *
-	 * @return string SQL fragment.
+	 * @return array 13 values.
 	 */
-	protected function uses_subquery()
+	protected function search_args()
 	{
 		global $wpdb;
-		return '(SELECT COUNT(*) FROM `' . esc_sql($wpdb->prefix . $this->sStatsTable) . '` s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL)';
-	}
-
-	/**
-	 * WHERE clause for the current search + status filter, with a leading ' WHERE ' or ''.
-	 *
-	 * @return string Prepared SQL.
-	 */
-	protected function build_where()
-	{
-		global $wpdb;
-		$aParts = array();
-		if($this->sBaseWhere !== '') $aParts[] = $this->sBaseWhere;
-
 		$sSearch = $this->get_search();
-		if($sSearch !== '')
+		$sLike   = '%' . $wpdb->esc_like($sSearch) . '%';
+		$aArgs   = array($sSearch);
+		foreach(array_pad($this->aSearchColumns, 6, end($this->aSearchColumns)) as $sColumn)
 		{
-			$sLike  = '%' . $wpdb->esc_like($sSearch) . '%';
-			$aLikes = array();
-			foreach($this->aSearchColumns as $sColumn)
-			{
-				$aLikes[] = $wpdb->prepare('t.`' . esc_sql($sColumn) . '` LIKE %s', $sLike); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- column names are literals from the subclass.
-			}
-			$aParts[] = '(' . implode(' OR ', $aLikes) . ')';
+			$aArgs[] = $sColumn;
+			$aArgs[] = $sLike;
 		}
-
-		$sStatus = $this->get_status_filter();
-		if($sStatus !== '')
-		{
-			$aParts[] = '(' . str_replace(
-				array('{uses}', '{now}'),
-				array($this->uses_subquery(), $wpdb->prepare('%s', current_time('mysql'))),
-				$this->get_status_filters()[$sStatus]['where']
-			) . ')';
-		}
-
-		return empty($aParts) ? '' : ' WHERE ' . implode(' AND ', $aParts);
+		return $aArgs;
 	}
 
 	/**
-	 * ORDER BY for the requested column, falling back to newest first.
+	 * Sort column and direction for the request, falling back to newest first.
 	 *
-	 * @return string SQL fragment.
+	 * Untrusted: orderby and order from the request. orderby only selects a column out of the
+	 * $aSortable safelist (bound through %i); order only picks which literal query runs.
+	 *
+	 * @return array Column name, true for ascending.
 	 */
-	protected function build_order_by()
+	protected function get_order()
 	{
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only list-table sort input; both values are checked against safelists below.
 		$sOrderBy = isset($_REQUEST['orderby']) ? sanitize_key(wp_unslash($_REQUEST['orderby'])) : 'created';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- see above.
-		$sOrder   = isset($_REQUEST['order']) && strtolower(sanitize_key(wp_unslash($_REQUEST['order']))) === 'asc' ? 'ASC' : 'DESC';
-		$sColumn  = $this->aSortable[$sOrderBy] ?? 'created';
-		return ' ORDER BY t.`' . esc_sql($sColumn) . '` ' . $sOrder . ', t.`id` ' . $sOrder;
+		$bAsc     = isset($_REQUEST['order']) && strtolower(sanitize_key(wp_unslash($_REQUEST['order']))) === 'asc';
+		return array($this->aSortable[$sOrderBy] ?? 'created', $bAsc);
+	}
+
+	/**
+	 * Counts or loads the rows matching the current search and status filter (tickets and
+	 * timeslot tickets; passes override this).
+	 *
+	 * Every query is one literal: the status slug is bound and each status's condition sits in
+	 * its own `%s = 'slug'` branch, so only the requested one can match, and '' matches all.
+	 * Untrusted: the status (safelisted by get_status_filter()), the search term and the sort -
+	 * see search_args() and get_order(). Table names come from $wpdb->prefix and literals.
+	 *
+	 * @param bool $bCount  True for the row count, false for one page of rows.
+	 * @param int  $iOffset First row of the page.
+	 * @param int  $iLimit  Rows in the page.
+	 * @return int|array
+	 */
+	protected function query_rows($bCount, $iOffset = 0, $iLimit = 0)
+	{
+		global $wpdb;
+		$sStatus = $this->get_status_filter();
+		$sStats  = $wpdb->prefix . $this->sStatsTable;
+		$sNow    = $this->sQueryNow ??= current_time('mysql');
+		$aArgs   = array_merge(array($wpdb->prefix . $this->sTable), $this->search_args(), array(
+			$sStatus,
+			$sStatus, $sStats, $sNow, $sNow,
+			$sStatus, $sStats, $sStats, $sNow, $sNow,
+			$sStatus, $sStats,
+			$sStatus, $sStats, $sNow,
+			$sStatus, $sStats, $sNow,
+			$sStatus,
+		));
+
+		if($bCount)
+		{
+			return (int) $wpdb->get_var($wpdb->prepare(
+				'SELECT COUNT(*) FROM %i t
+				WHERE ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
+				AND ( %s = \'\'
+					OR ( %s = \'unused\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) = 0 AND t.valid_to >= %s AND t.valid_from <= %s )
+					OR ( %s = \'partial\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) >= 1 AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) < t.max_uses AND t.valid_to >= %s AND t.valid_from <= %s )
+					OR ( %s = \'used\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) >= t.max_uses )
+					OR ( %s = \'expired\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) < t.max_uses AND t.valid_to < %s )
+					OR ( %s = \'not_valid_yet\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) < t.max_uses AND t.valid_from > %s )
+					OR ( %s = \'cancelled\' AND t.deleted IS NOT NULL ) )',
+				$aArgs
+			));
+		}
+
+		list($sColumn, $bAsc) = $this->get_order();
+		array_push($aArgs, $sColumn, $iOffset, $iLimit);
+		if($bAsc)
+		{
+			return $wpdb->get_results($wpdb->prepare(
+				'SELECT t.* FROM %i t
+				WHERE ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
+				AND ( %s = \'\'
+					OR ( %s = \'unused\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) = 0 AND t.valid_to >= %s AND t.valid_from <= %s )
+					OR ( %s = \'partial\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) >= 1 AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) < t.max_uses AND t.valid_to >= %s AND t.valid_from <= %s )
+					OR ( %s = \'used\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) >= t.max_uses )
+					OR ( %s = \'expired\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) < t.max_uses AND t.valid_to < %s )
+					OR ( %s = \'not_valid_yet\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) < t.max_uses AND t.valid_from > %s )
+					OR ( %s = \'cancelled\' AND t.deleted IS NOT NULL ) )
+				ORDER BY t.%i ASC, t.id ASC LIMIT %d, %d',
+				$aArgs
+			));
+		}
+		return $wpdb->get_results($wpdb->prepare(
+			'SELECT t.* FROM %i t
+			WHERE ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
+			AND ( %s = \'\'
+				OR ( %s = \'unused\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) = 0 AND t.valid_to >= %s AND t.valid_from <= %s )
+				OR ( %s = \'partial\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) >= 1 AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) < t.max_uses AND t.valid_to >= %s AND t.valid_from <= %s )
+				OR ( %s = \'used\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) >= t.max_uses )
+				OR ( %s = \'expired\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) < t.max_uses AND t.valid_to < %s )
+				OR ( %s = \'not_valid_yet\' AND t.deleted IS NULL AND (SELECT COUNT(*) FROM %i s WHERE s.nano_id_fk = t.nano_id AND s.deleted IS NULL) < t.max_uses AND t.valid_from > %s )
+				OR ( %s = \'cancelled\' AND t.deleted IS NOT NULL ) )
+			ORDER BY t.%i DESC, t.id DESC LIMIT %d, %d',
+			$aArgs
+		));
 	}
 
 	/**
@@ -924,14 +1024,18 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 		$aNanoIDs = $this->context_nano_ids($aResults);
 		if(!empty($aNanoIDs))
 		{
-			$sPlaceholders = implode(', ', array_fill(0, count($aNanoIDs), '%s'));
-			$oPrepared     = $wpdb->prepare(
-				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- placeholder scaffold; every value is bound through the array.
-				"SELECT nano_id_fk, COUNT(*) AS used_count FROM %i WHERE deleted IS NULL AND nano_id_fk IN ($sPlaceholders) GROUP BY nano_id_fk",
-				array_merge(array($wpdb->prefix . $this->sStatsTable), $aNanoIDs)
-			);
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
-			$aCtx['aStatisticCounts'] = wp_list_pluck($wpdb->get_results($oPrepared), 'used_count', 'nano_id_fk');
+			// One literal IN of twenty %s - a page - per chunk, the last chunk padded with its own
+			// last id, which an IN ignores; so the nano_id_fk index is used and every id is bound.
+			foreach(array_chunk(array_values(array_unique($aNanoIDs)), 20) as $aChunk)
+			{
+				$aChunk    = array_pad($aChunk, 20, end($aChunk));
+				$oPrepared = $wpdb->prepare(
+					'SELECT nano_id_fk, COUNT(*) AS used_count FROM %i WHERE deleted IS NULL AND nano_id_fk IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) GROUP BY nano_id_fk',
+					$wpdb->prefix . $this->sStatsTable, ...$aChunk
+				);
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
+				$aCtx['aStatisticCounts'] += wp_list_pluck($wpdb->get_results($oPrepared), 'used_count', 'nano_id_fk');
+			}
 		}
 
 		$aProductIDs = array_filter(array_map('intval', wp_list_pluck($aResults, 'product_id')));
@@ -960,15 +1064,9 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	{
 		$this->_column_headers = array($this->get_columns(), array(), $this->get_sortable_columns());
 
-		global $wpdb;
-		$sFrom  = $wpdb->prepare(' FROM %i t', $wpdb->prefix . $this->sTable);
-		$sWhere = $this->build_where();
-		$iStart = ($this->get_pagenum() - 1) * $this->perPage;
-
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- assembled from $wpdb->prepare() fragments and safelisted identifiers.
-		$aResults   = $wpdb->get_results('SELECT t.*' . $sFrom . $sWhere . $this->build_order_by() . $wpdb->prepare(' LIMIT %d, %d', $iStart, $this->perPage));
-		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- see above.
-		$iTotal     = (int) $wpdb->get_var('SELECT COUNT(*)' . $sFrom . $sWhere);
+		$iStart   = ($this->get_pagenum() - 1) * $this->perPage;
+		$aResults = $this->query_rows(false, $iStart, $this->perPage);
+		$iTotal   = $this->query_rows(true);
 
 		$this->set_pagination_args(array('total_items' => $iTotal, 'per_page' => $this->perPage));
 
@@ -989,15 +1087,10 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	 */
 	public function stream_export_csv($fh)
 	{
-		global $wpdb;
-		$sFrom = $wpdb->prepare(' FROM %i t', $wpdb->prefix . $this->sTable);
-		$sWhere = $this->build_where();
-		$sOrder = $this->build_order_by();
 		$bHeaderWritten = false;
 		for($iOffset = 0; ; $iOffset += 100)
 		{
-			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared,PluginCheck.Security.DirectDB.UnescapedDBParameter -- assembled from $wpdb->prepare() fragments and safelisted identifiers, as in prepare_items().
-			$aResults = $wpdb->get_results('SELECT t.*' . $sFrom . $sWhere . $sOrder . $wpdb->prepare(' LIMIT %d, %d', $iOffset, 100));
+			$aResults = $this->query_rows(false, $iOffset, 100);
 			if(!is_array($aResults) || !$aResults) break;
 			$aCtx = $this->get_row_context($aResults);
 			foreach($aResults as $oResult)
@@ -1103,12 +1196,12 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	protected function ticket_status_filters()
 	{
 		return array(
-			'unused'        => array('label' => __('Unused', 'tickets-passes-for-woocommerce'),        'where' => 't.deleted IS NULL AND {uses} = 0 AND t.valid_to >= {now} AND t.valid_from <= {now}'),
-			'partial'       => array('label' => __('Partial', 'tickets-passes-for-woocommerce'),       'where' => 't.deleted IS NULL AND {uses} >= 1 AND {uses} < t.max_uses AND t.valid_to >= {now} AND t.valid_from <= {now}'),
-			'used'          => array('label' => __('Used', 'tickets-passes-for-woocommerce'),          'where' => 't.deleted IS NULL AND {uses} >= t.max_uses'),
-			'expired'       => array('label' => __('Expired', 'tickets-passes-for-woocommerce'),       'where' => 't.deleted IS NULL AND {uses} < t.max_uses AND t.valid_to < {now}'),
-			'not_valid_yet' => array('label' => __('Not valid yet', 'tickets-passes-for-woocommerce'), 'where' => 't.deleted IS NULL AND {uses} < t.max_uses AND t.valid_from > {now}'),
-			'cancelled'     => array('label' => __('Cancelled', 'tickets-passes-for-woocommerce'),     'where' => 't.deleted IS NOT NULL'),
+			'unused'        => array('label' => __('Unused', 'tickets-passes-for-woocommerce')),
+			'partial'       => array('label' => __('Partial', 'tickets-passes-for-woocommerce')),
+			'used'          => array('label' => __('Used', 'tickets-passes-for-woocommerce')),
+			'expired'       => array('label' => __('Expired', 'tickets-passes-for-woocommerce')),
+			'not_valid_yet' => array('label' => __('Not valid yet', 'tickets-passes-for-woocommerce')),
+			'cancelled'     => array('label' => __('Cancelled', 'tickets-passes-for-woocommerce')),
 		);
 	}
 
@@ -1143,20 +1236,23 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	 * the click. That is one stat per row on the page, which is what makes it honest: the QR
 	 * folder is the only place that knows.
 	 *
-	 * A link, not one of the AJAX buttons above: it ends in a file, not in a changed row.
+	 * A link, not one of the AJAX buttons above: it ends in a file, not in a changed row. On a
+	 * cancelled row it is rendered hidden, like Resend, so the shop does not hand out a ticket it
+	 * has cancelled; data-kind lets dashboard.js hide it on Cancel and show it again on Reset.
 	 *
 	 * @param object $oResult Database row.
 	 * @param string $sQRType File type key of the folder its QR lives in: 'qr', or 'guest' for a guest pass.
+	 * @param bool   $bHidden Render hidden (the row is cancelled).
 	 * @return string
 	 */
-	protected function download_button($oResult, $sQRType = 'qr')
+	protected function download_button($oResult, $sQRType = 'qr', $bHidden = false)
 	{
 		if(!file_exists($this->oFunctions->get_upload_dir_for_type($sQRType) . $oResult->nano_id . '.webp'))
 		{
 			return '';
 		}
 
-		return '<a class="button button-secondary tpfw-btn tpfw-btn--download" href="' . esc_url($this->oDashboard->get_pdf_url($oResult->nano_id)) . '">' . esc_html__('Download', 'tickets-passes-for-woocommerce') . '</a>';
+		return '<a class="button button-secondary tpfw-btn tpfw-btn--download" data-kind="download" href="' . esc_url($this->oDashboard->get_pdf_url($oResult->nano_id)) . '"' . ($bHidden ? ' style="display:none;"' : '') . '>' . esc_html__('Download', 'tickets-passes-for-woocommerce') . '</a>';
 	}
 
 	/**
@@ -1179,7 +1275,7 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 		return '<div class="tpfw-actions">'
 			. $this->action_button('checkin', 'ajax_checkin_' . $this->oDashboard->get_checkin_key(), __('Checkin', 'tickets-passes-for-woocommerce'), $aIDs, in_array($sStatusSlug, array('cancelled', 'used'), true))
 			. $this->action_button('resend',  'ajax_admin_resend_' . $sKey, __('Resend', 'tickets-passes-for-woocommerce'), $aIDs, $bCancelled)
-			. $this->download_button($oResult)
+			. $this->download_button($oResult, 'qr', $bCancelled)
 			. $this->action_button('reset',   'ajax_admin_reset_'  . $sKey, __('Reset', 'tickets-passes-for-woocommerce'),  $aIDs)
 			. $this->action_button('cancel',  'ajax_admin_cancel_' . $sKey, __('Cancel', 'tickets-passes-for-woocommerce'), $aIDs, $bCancelled)
 			. $sTransfer
@@ -1198,14 +1294,19 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	protected function common_cells($oResult, $aCtx, $sStatus, $iUses)
 	{
 		$oProduct     = wc_get_product($oResult->product_id);
-		$sProductName = $oProduct ? wp_strip_all_tags($oProduct->get_formatted_name()) : '#' . (int) $oResult->product_id . ' ' . __('(deleted product)', 'tickets-passes-for-woocommerce');
+		$sProductName = $oProduct ? wp_strip_all_tags($oProduct->get_formatted_name()) : sprintf(
+			/* translators: %d: product id */
+			__('#%d (deleted product)', 'tickets-passes-for-woocommerce'),
+			(int) $oResult->product_id
+		);
 
 		return array(
 			'nano_id_raw' => $oResult->nano_id,
-			'user_id'     => '<a target="_blank" href="' . esc_url(get_edit_user_link($oResult->user_id)) . '">' . esc_html($oResult->user_id) . '</a>',
+			// get_edit_user_link(0) is the viewing admin's own profile, so a guest checkout gets no link.
+			'user_id'     => (int) $oResult->user_id === 0 ? esc_html($oResult->user_id) : '<a target="_blank" href="' . esc_url(get_edit_user_link($oResult->user_id)) . '">' . esc_html($oResult->user_id) . '</a>',
 			'nano_id'     => $this->oFunctions->get_truncated_id_html($oResult->nano_id),
 			'status'      => $sStatus,
-			'valid'       => empty($oResult->valid_from) ? '&mdash;' : $this->oFunctions->get_stacked_datetime_html($aCtx['sDateOnlyFormat'], $aCtx['sTimeOnlyFormat'], $oResult->valid_from, __('Valid to', 'tickets-passes-for-woocommerce') . ': ' . gmdate($aCtx['sDateTimeFormat'], strtotime($oResult->valid_to))),
+			'valid'       => empty($oResult->valid_from) ? '&mdash;' : $this->oFunctions->get_stacked_datetime_html($aCtx['sDateOnlyFormat'], $aCtx['sTimeOnlyFormat'], $oResult->valid_from, /* translators: %s: date and time */ sprintf(__('Valid to: %s', 'tickets-passes-for-woocommerce'), gmdate($aCtx['sDateTimeFormat'], strtotime($oResult->valid_to)))),
 			'checkins'    => esc_html($iUses . ' / ' . $oResult->max_uses),
 			'product_id'  => '<a target="_blank" class="tpfw-product-link" title="' . esc_attr($sProductName) . '" href="' . esc_url(admin_url('post.php?post=' . (int) $oResult->product_id . '&action=edit')) . '">' . esc_html($sProductName) . '</a>',
 			'order_id'    => '<a target="_blank" href="' . esc_url($this->oFunctions->get_order_edit_url($oResult->order_id)) . '">#' . esc_html($oResult->order_id) . '</a>',

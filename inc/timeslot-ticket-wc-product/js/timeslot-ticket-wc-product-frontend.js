@@ -98,15 +98,35 @@ jQuery(document).ready(function($)
 
     $qty.on('change input', syncQuantity);
 
-    // Only dim the controls when the date picker is actually on the page: without a picker
-    // there are no slots to choose, and disabling add to cart would leave no way to buy.
-    if($('#timeslot-date-picker').length >= 1)
+    const sSummaryEmpty = $summary.text();
+
+    /**
+     * Drops the chosen slot and disables purchase until another one is picked.
+     *
+     * @returns {void}
+     */
+    function clearSelection()
     {
+        $(".single-product-timeslot").removeClass("selected");
+        $(".input-single-product-timeslot-id, .input-single-product-timeslot-start, .input-single-product-timeslot-end").val('');
+        $summary.text(sSummaryEmpty);
         $(".single_add_to_cart_button").css("pointer-events", "none").fadeTo("fast", 0.2);
         $qty.css("pointer-events", "none").fadeTo("fast", 0.2);
         $qty.val(0);
         $qty.attr('max', 0);
         $qty.attr('min', 0);
+        syncQuantity();
+    }
+
+    // The datepicker's onSelect fires this on a day change: the slot chosen on the previous
+    // day is hidden then, and Add to cart would otherwise still book it.
+    $(document).on('tpfw-timeslot-day-change', clearSelection);
+
+    // Only dim the controls when the date picker is actually on the page: without a picker
+    // there are no slots to choose, and disabling add to cart would leave no way to buy.
+    if($('#timeslot-date-picker').length >= 1)
+    {
+        clearSelection();
 
         // A product sold individually still renders a quantity field, just a hidden one holding
         // a fixed 1 - showing a stepper for it would offer a choice that cannot be made.

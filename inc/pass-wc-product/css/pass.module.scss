@@ -1,4 +1,4 @@
-.hide {
+.tpfw-hide {
     display: none !important;
 }
 
@@ -6,7 +6,8 @@
 /*  CARD-BASED SETTINGS LAYOUT (all 4 product types: Pass, Guest Pass, Ticket, Timeslot Ticket)                        */
 /****************************************************************************************************************************/
 
-.woocommerce_options_panel {
+.tpfw-cards,
+.tpfw-qr-layout {
     --tpfw-ink: #1d2327;
     // Pass, Ticket and Timeslot Ticket cards follow the admin's own colour scheme
     // (--wp-admin-theme-color, set by WP core per user) instead of a fixed hue.
@@ -57,11 +58,22 @@
 
 .tpfw-card-header {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 8px;
     padding: 12px 18px;
     background: var(--tpfw-surface-muted);
     border-bottom: 1px solid var(--tpfw-border);
+}
+
+.tpfw-card-icon {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    stroke: var(--tpfw-ink);
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .tpfw-card-title {
@@ -73,28 +85,89 @@
     color: var(--tpfw-ink);
 }
 
+.tpfw-card-tag {
+    margin-left: auto;
+    font-family: var(--tpfw-mono);
+    font-size: 11px;
+    letter-spacing: .02em;
+    color: #646970;
+    background: #fff;
+    border: 1px solid var(--tpfw-border);
+    border-radius: 9999px;
+    padding: 2px 10px;
+    white-space: nowrap;
+}
+
+// Grid variant: opt-in via .tpfw-cards--grid, other product types keep the plain stacked
+// layout untouched.
+.tpfw-cards.tpfw-cards--grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tpfw-cards--grid .tpfw-card--wide {
+    grid-column: 1 / -1;
+}
+
+@media (max-width: 1024px) {
+    .tpfw-cards.tpfw-cards--grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 .tpfw-card-body {
     padding: 0 18px;
+}
 
+// !important needed: WooCommerce core hard-codes padding-left:162px on
+// .woocommerce_options_panel p.form-field to make room for its classic
+// absolutely-positioned label - our flex layout doesn't use that label
+// style, so the inherited padding left a dead gap that pushed every field
+// off the left edge and read as "centered". The extra ":is(.tpfw-cards, .tpfw-qr-layout)"
+// qualifier below matches that rule's specificity (2 classes + a tag) so
+// this override actually wins instead of just tying and losing on source order.
+:is(.tpfw-cards, .tpfw-qr-layout) .tpfw-card-body .form-field,
+.tpfw-card-body .form-field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 16px 0 12px !important;
+    margin: 0;
+    border-bottom: 1px dashed var(--tpfw-border);
+}
+
+// Checkbox/toggle fields are the one exception - label and switch stay on one line.
+:is(.tpfw-cards, .tpfw-qr-layout) .tpfw-card-body .form-field:has(> input[type="checkbox"]),
+.tpfw-card-body .form-field:has(> input[type="checkbox"]) {
+    flex-direction: row;
+    align-items: center;
+    column-gap: 12px;
+}
+
+.tpfw-card-body {
     .form-field {
-        display: flex;
-        align-items: center;
-        flex-wrap: nowrap;
-        column-gap: 12px;
-        padding: 12px 0;
-        margin: 0;
-        border-bottom: 1px dashed var(--tpfw-border);
-
         &:last-child { border-bottom: none; }
 
         label {
             float: none;
-            width: 220px;
-            flex: 0 0 220px;
+            width: auto;
+            flex: 0 0 auto;
             margin: 0;
             padding: 0;
+            // !important: WooCommerce sets line-height:40px on these labels for its classic
+            // inline layout. On a 12px font that is ~14px of dead half-leading under the text,
+            // which reads as a big gap above the stacked control. Its selector outweighs ours
+            // on specificity, but it is not !important, so this wins.
+            line-height: 1.4 !important;
             font-weight: 600;
             color: var(--tpfw-ink);
+        }
+
+        &:has(> input[type="checkbox"]) label {
+            width: 220px;
+            flex: 0 0 220px;
         }
 
         // Help tip sits right after the label, before the control - same spot
@@ -197,11 +270,23 @@
         > .description {
             order: 3;
             flex: 1 1 100%;
+            // !important on the left: WooCommerce indents .description by 7px when it directly
+            // follows a checkbox, which knocked the hint out of line with the label above it.
             margin: 4px 0 0;
+            margin-left: 0 !important;
             font-size: 12px;
             color: #646970;
         }
     }
+}
+
+.tpfw-note-counter {
+    display: block;
+    font-family: var(--tpfw-mono);
+    font-size: 11px;
+    color: #8c8f94;
+    margin: -8px 0 8px;
+    text-align: right;
 }
 
 // Checkboxes styled as switches, accented per pass type via --tpfw-toggle-accent.
@@ -223,32 +308,32 @@
     position: relative;
     cursor: pointer;
     transition: background .15s ease;
+}
 
-    &::before {
-        content: "";
-        position: absolute;
-        top: 2px;
-        left: 2px;
-        width: 18px;
-        height: 18px;
-        border-radius: 50%;
-        background: #fff;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
-        transition: left .15s ease;
-    }
+.tpfw-card-body .form-field input[type="checkbox"]::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+    transition: left .15s ease;
+}
 
-    &:checked {
-        background: var(--tpfw-toggle-accent, #2271b1);
-    }
+.tpfw-card-body .form-field input[type="checkbox"]:checked {
+    background: var(--tpfw-toggle-accent, #2271b1);
+}
 
-    &:checked::before {
-        left: 20px;
-    }
+.tpfw-card-body .form-field input[type="checkbox"]:checked::before {
+    left: 20px;
+}
 
-    &:focus-visible {
-        outline: 2px solid var(--tpfw-toggle-accent, #2271b1);
-        outline-offset: 2px;
-    }
+.tpfw-card-body .form-field input[type="checkbox"]:focus-visible {
+    outline: 2px solid var(--tpfw-toggle-accent, #2271b1);
+    outline-offset: 2px;
 }
 
 // Number + unit duration control - visible UI sits beside a hidden input that carries the raw seconds value.
@@ -458,10 +543,10 @@
     display: block;
     font-size: 11px;
     color: #8c8f94;
+}
 
-    &.tpfw-qr-redraw-sub--warn {
-        color: #b32d2e;
-    }
+.tpfw-qr-redraw-sub--warn {
+    color: #b32d2e;
 }
 
 .tpfw-qr-redraw-running-top {
@@ -475,3 +560,36 @@
     text-align: left;
 }
 
+// Colour reset button on the QR tabs - the same control as on the settings screens, so the same
+// rules apply. Written as .tpfw-color-reset.button to tie core's own button rules, which is what
+// otherwise sets the theme-blue border, the text-label padding and the 30px line-height that
+// pushes the icon off centre.
+.tpfw-color-reset.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    line-height: 1;
+    border-color: #8c8f94;
+    color: #50575e;
+
+    &:hover,
+    &:active {
+        border-color: #787c82;
+        color: #1d2327;
+        background: #f6f7f7;
+    }
+
+    // Focus ring is left to core on purpose - it is the only visible focus indicator here.
+
+    .dashicons {
+        font-size: 17px;
+        width: 17px;
+        height: 17px;
+        line-height: 1;
+        color: inherit;
+    }
+}
