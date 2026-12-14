@@ -422,6 +422,7 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
      */
     public function tpfw_add_ticket_meta_to_order_line($item, $cart_item_key, $values, $order)
     {
+        if(!is_a(wc_get_product($item->get_product_id()), 'TPFW_Product_Ticket')) return;
         if(!empty($values['tpfw_predefined_date']))
         {
             $item->update_meta_data('tpfw_predefined_date', sanitize_text_field($values['tpfw_predefined_date']));

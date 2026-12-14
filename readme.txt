@@ -1,11 +1,11 @@
-=== Tickets & Passes for WooCommerce â€“ QR Code Tickets & Check-in ===
+=== Tickets & Passes for WooCommerce – QR Code Tickets & Check-in ===
 Contributors: macvej
 Tags: woocommerce tickets, event tickets, qr code, ticket scanner, check-in
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: woocommerce
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -269,6 +269,9 @@ prefix its selectors the same way.
 
 The three most recent releases are below. The full history is in `changelog.txt` in the plugin folder.
 
+= 2.1.2 =
+* Fix: a pass with a customer-chosen start date showed its start date as "Valid to" in the order details. Display only: the pass was always valid for its full period. Orders placed before this update keep the old "Valid to" text.
+
 = 2.1.1 =
 * Security: refunds and revokes that fail on a database error are now retried; an order-screen Cancel that was locked still cancels on retry; deleting a refund restores the codes it had revoked.
 * Security: the legacy `scanner` role is only migrated or honoured when this plugin created it.
@@ -286,14 +289,12 @@ The three most recent releases are below. The full history is in `changelog.txt`
 * Accessibility: labelled guest pass dialog, labelled settings fields, text equivalents for analytics charts.
 * Performance: dashboard and CSV queries load orders per page in one read; assets are versioned by plugin version; datepicker CSS is scoped under `.tpfw-datepicker`.
 
-= 1.6.1 =
-* New: translations for 23 more languages - Arabic, Chinese (Simplified and Traditional), Czech, Dutch, Finnish, French, German, Greek, Hungarian, Icelandic, Indonesian, Italian, Japanese, Korean, Norwegian (BokmÃ¥l), Polish, Portuguese (Brazil), Romanian, Russian, Spanish, Turkish and Ukrainian. They are machine translations with a hand review of plurals and formatting; corrections are welcome on translate.wordpress.org, where a community translation still wins over the one shipped here.
-* Fix: the Danish and Swedish translations now cover the strings added in 1.6.0, which were showing in English.
-* Fix: every shipped translation now declares its language's plural rules, so counts such as "3 spots left" use the correct word form in languages with more than two forms.
-
 Older releases: see `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 2.1.2 =
+Fixes the "Valid to" date shown on orders for passes with a customer-chosen start date. No other action needed.
 
 = 2.1.1 =
 Reliability fixes for refunds, cancels, timeslot holds and the scanner role. No other action needed.
