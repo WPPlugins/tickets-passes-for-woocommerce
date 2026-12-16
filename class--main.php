@@ -116,12 +116,16 @@ class TPFW_Main
 
 		$aGeneralSettings = get_option('tpfw_general_settings_options');
 		// A type's switch stops new sales; holders of admissions already sold keep their account page.
-		$fnHasRows = function(...$aTables)
+		// Memoised per request: admin asks about the same tables twice. LIMIT 1 stops at the first
+		// live row, so the probe is cheap unless nearly every row of a large table is deleted.
+		$aHasRows  = array();
+		$fnHasRows = function(...$aTables) use (&$aHasRows)
 		{
 			global $wpdb;
 			foreach($aTables as $sTable)
 			{
-				if($wpdb->get_var($wpdb->prepare('SELECT 1 FROM %i WHERE deleted IS NULL LIMIT 1', $wpdb->prefix . $sTable))) return true;
+				if(!isset($aHasRows[$sTable])) $aHasRows[$sTable] = (bool)$wpdb->get_var($wpdb->prepare('SELECT 1 FROM %i WHERE deleted IS NULL LIMIT 1', $wpdb->prefix . $sTable));
+				if($aHasRows[$sTable]) return true;
 			}
 			return false;
 		};
@@ -238,6 +242,7 @@ class TPFW_Main
 			// end, so the order line reads like the cart and checkout it came from.
 			'tpfw_start_date'     => __('Valid from', 'tickets-passes-for-woocommerce'),
 			'tpfw_predefined_date' => __('Valid from', 'tickets-passes-for-woocommerce'),
+			'tpfw_valid_from'     => __('Valid from', 'tickets-passes-for-woocommerce'),
 			'tpfw_valid_to'       => __('Valid to', 'tickets-passes-for-woocommerce'),
 			'tpfw_timeslot_start' => __('Start', 'tickets-passes-for-woocommerce'),
 			'tpfw_timeslot_end'   => __('End', 'tickets-passes-for-woocommerce'),
@@ -277,7 +282,14 @@ class TPFW_Main
 	 */
 	public function tpfw_order_item_display_meta_value($sDisplayValue, $oMeta)
 	{
-		if(!isset($oMeta->key) || !in_array($oMeta->key, array('tpfw_start_date', 'tpfw_predefined_date'), true)) return $sDisplayValue;
+		if(!isset($oMeta->key)) return $sDisplayValue;
+		// Timeslot times are stored as site wall clock (Y-m-d H:i:s); show them in the plugin's format.
+		if(in_array($oMeta->key, array('tpfw_timeslot_start', 'tpfw_timeslot_end'), true))
+		{
+			$iTime = is_string($oMeta->value) ? strtotime($oMeta->value) : false;
+			return $iTime === false ? $sDisplayValue : gmdate($this->oFunctions->get_datetime_format('datetime'), $iTime);
+		}
+		if(!in_array($oMeta->key, array('tpfw_start_date', 'tpfw_predefined_date', 'tpfw_valid_from', 'tpfw_valid_to'), true)) return $sDisplayValue;
 		if(!$this->oFunctions->is_valid_ymd($oMeta->value)) return $sDisplayValue;
 
 		return gmdate($this->oFunctions->get_datetime_format('date'), strtotime($oMeta->value));

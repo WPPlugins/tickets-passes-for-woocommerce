@@ -11,6 +11,18 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
  * (.select-btn / .remove-btn / .upload-btn), the guest-pass modal and the PDF download - so
  * renaming a class in this template silently disables the matching handler.
  */
+// Check-ins per pass on this page, in one read, so a used-up pass shows Used as the scanner
+// treats it (same count as get_checkin_usage()). A page holds at most 20 passes.
+global $wpdb;
+$aPassCheckinCounts = array();
+if(!empty($aUserPass))
+{
+    $aPassIDs = array_pad(array_values(array_unique(wp_list_pluck($aUserPass, 'nano_id'))), 20, '');
+    $aPassCheckinCounts = wp_list_pluck($wpdb->get_results($wpdb->prepare(
+        'SELECT nano_id_fk, COUNT(*) AS used_count FROM %i WHERE deleted IS NULL AND nano_id_fk IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) GROUP BY nano_id_fk',
+        $wpdb->prefix . 'tpfw_pass_stats', ...array_slice($aPassIDs, 0, 20)
+    )), 'used_count', 'nano_id_fk');
+}
 ?>
 <div class="tpfw-pass-myaccount-wrap" style="<?php echo esc_attr($sMyAccountColorStyle); ?>">
 <div class="tpfw-pass-page">
@@ -28,9 +40,14 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                 <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v1.75a1.75 1.75 0 0 0 0 3.5v1.75a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-1.75a1.75 1.75 0 0 0 0-3.5V8.5Z"/>
                 <path d="M9.5 7v10" stroke-dasharray="2.5 2.5"/>
             </svg>
+            <?php if($iPassPage > 1) : // Past the last page (a stale link): the passes are on page 1. ?>
+            <p class="tpfw-pass-empty__text"><?php echo esc_html__('There is nothing on this page.', 'tickets-passes-for-woocommerce'); ?></p>
+            <a class="tpfw-pass-empty__cta" href="<?php echo esc_url(wc_get_account_endpoint_url('tpfw-pass')); ?>"><?php echo esc_html__('Go to the first page', 'tickets-passes-for-woocommerce'); ?></a>
+            <?php else : ?>
             <p class="tpfw-pass-empty__text"><?php echo esc_html__("You don't have any passes yet.", 'tickets-passes-for-woocommerce'); ?></p>
             <?php if(function_exists('wc_get_page_permalink')) : ?>
                 <a class="tpfw-pass-empty__cta" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"><?php echo esc_html__('Browse passes', 'tickets-passes-for-woocommerce'); ?></a>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
 
@@ -41,9 +58,12 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                 foreach ($aUserPass as $iUserPassKey => $oUserUserPass)
                 {
                     $sCustomerName     = $oUserUserPass->firstname . ' ' . $oUserUserPass->lastname;
-                    // A deleted product does not void a pass already issued, so the card stays.
+                    // A deleted product does not void a pass already issued, so the card stays,
+                    // named after the order line it was bought on.
                     $oProduct          = wc_get_product($oUserUserPass->product_id);
-                    $sProductName     = $oProduct ? $oProduct->get_name() : __('Product Not Found', 'tickets-passes-for-woocommerce');
+                    $oPassOrder        = $oProduct ? false : wc_get_order($oUserUserPass->order_id);
+                    $oPassOrderItem    = $oPassOrder ? $oPassOrder->get_item($oUserUserPass->order_line_id) : false;
+                    $sProductName     = $oProduct ? $oProduct->get_name() : ($oPassOrderItem ? $oPassOrderItem->get_name() : __('Product Not Found', 'tickets-passes-for-woocommerce'));
                     $sDateTimeFormat   = $this->oFunctions->get_datetime_format('datetime');
                     $sValidFrom        = gmdate($sDateTimeFormat, strtotime($oUserUserPass->valid_from));
                     $sValidTo          = gmdate($sDateTimeFormat, strtotime($oUserUserPass->valid_to));
@@ -51,8 +71,14 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
                     $sStatusText 		= "";
                     $sStatusModifier	= "";
+                    $iUsesLeft          = max(0, (int)$oUserUserPass->max_uses - (int)($aPassCheckinCounts[$oUserUserPass->nano_id] ?? 0));
                     // The row query already filters deleted IS NULL, so a cancelled row never reaches here.
-                    if(strtotime($oUserUserPass->valid_to) < current_time('timestamp'))
+                    if($iUsesLeft === 0)
+                    {
+                        $sStatusText 		= __('Used', 'tickets-passes-for-woocommerce');
+                        $sStatusModifier	= 'used';
+                    }
+                    else if(strtotime($oUserUserPass->valid_to) < current_time('timestamp'))
                     {
                         $sStatusText 		= __('Expired', 'tickets-passes-for-woocommerce');
                         $sStatusModifier	= 'expired';
@@ -102,6 +128,10 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                                     <dt><?php echo esc_html__('Valid to', 'tickets-passes-for-woocommerce'); ?></dt>
                                     <dd><?php echo esc_html($sValidTo); ?></dd>
                                 </div>
+                                <div class="uses-left">
+                                    <dt><?php echo esc_html__('Uses left', 'tickets-passes-for-woocommerce'); ?></dt>
+                                    <dd><?php echo esc_html($iUsesLeft); ?></dd>
+                                </div>
                             </dl>
 
                             <?php $sProductNote = $this->oFunctions->get_product_note($oUserUserPass->product_id); ?>
@@ -129,8 +159,8 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
                                 ?>
                                 <?php
                                     // Only when the product actually grants some: with a quantity of 0 the button
-                                    // could only ever answer with an error.
-                                    if(get_post_meta($oUserUserPass->product_id, '_tpfw_pass_guest_pass_enable', true) == 'yes' && (int) get_post_meta($oUserUserPass->product_id, '_tpfw_pass_guest_pass_quantity', true) > 0)
+                                    // could only ever answer with an error. An expired pass cannot hand out guest passes either.
+                                    if($sStatusModifier !== 'expired' && get_post_meta($oUserUserPass->product_id, '_tpfw_pass_guest_pass_enable', true) == 'yes' && (int) get_post_meta($oUserUserPass->product_id, '_tpfw_pass_guest_pass_quantity', true) > 0)
                                     {
                                         ?>
                                             <button type="button" class="guesspass-btn">

@@ -172,6 +172,11 @@
     cursor: pointer;
     transition: background-color .15s ease;
 
+    &:focus-visible {
+        outline: 2px solid var(--tpfw-accent);
+        outline-offset: -2px;
+    }
+
     .tpfw-timeslot-option-icon {
         width: 34px;
         height: 34px;

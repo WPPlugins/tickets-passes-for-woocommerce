@@ -317,6 +317,8 @@ class TPFW_Analytics_Dashboard
 		header('Content-Disposition: attachment; filename="' . $sFilename . '"');
 		while(ob_get_level() > 0) ob_end_clean();
 		$fh = fopen('php://output', 'w');
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- UTF-8 BOM so Excel does not read the CSV as ANSI.
+		fwrite($fh, "\xEF\xBB\xBF");
 		fputcsv($fh, array(__('Customer ID', 'tickets-passes-for-woocommerce'), __('Customer Email', 'tickets-passes-for-woocommerce'), __('Customer Name', 'tickets-passes-for-woocommerce'), __('Product ID', 'tickets-passes-for-woocommerce'), __('Product Name', 'tickets-passes-for-woocommerce'), __('Checkin Date', 'tickets-passes-for-woocommerce')), ',', '"', '');
 		foreach($aSources as $aSource)
 		{
@@ -329,7 +331,7 @@ class TPFW_Analytics_Dashboard
 				foreach($aRows as $oRow)
 				{
 					list($sEmail, $sName) = $this->csv_customer($oRow);
-					$this->oFunctions->write_csv_row($fh, array($oRow->user_id, $sEmail, $sName, $oRow->product_id, $aSource[2], gmdate($this->oFunctions->get_datetime_format('date'), strtotime($oRow->created))));
+					$this->oFunctions->write_csv_row($fh, array($oRow->user_id, $sEmail, $sName, $oRow->product_id, $aSource[2], gmdate($this->oFunctions->get_datetime_format('datetime'), strtotime($oRow->created))));
 				}
 				if(count($aRows) < 100) break;
 			}
@@ -456,7 +458,7 @@ class TPFW_Analytics_Dashboard
 
 		if(!isset($_POST['sEndDate']) || empty($_POST['sEndDate']) || sanitize_text_field(wp_unslash($_POST['sEndDate'] ?? '')) == "")
 		{
-			$response['sMessage'] = __('The start date seems not to be set', 'tickets-passes-for-woocommerce');
+			$response['sMessage'] = __('The end date seems not to be set', 'tickets-passes-for-woocommerce');
 			wp_send_json_error($response);
 		}
 
@@ -495,17 +497,17 @@ class TPFW_Analytics_Dashboard
 			$oProduct   = wc_get_product($iProductID);
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
 			$sProductType     = get_class($oProduct);
-			$aCheckingResults = $this->get_checkin_rows($sProductType, $sStartDate, $sEndDate, (int)$iProductID, null);
-			if(!empty($aCheckingResults))
+			$aDayCounts = $this->get_checkin_rows($sProductType, $sStartDate, $sEndDate, (int)$iProductID, null, 0, 0, true);
+			if(!empty($aDayCounts))
 			{
-				foreach($aCheckingResults as $iResultKey => $oCheckinResult)
+				foreach($aDayCounts as $oDayCount)
 				{
-					$iCreatedTimestamp = strtotime($oCheckinResult->created);
-					$iMonth            = (int)gmdate('m', $iCreatedTimestamp);
-					$iDay              = (int)gmdate('d', $iCreatedTimestamp);				
-					if(isset($aData[$iMonth-1]) && isset($aData[$iMonth-1][$iDay-1]) && isset($aData[$iMonth-1][$iDay-1]['y']))
+					$iDayTimestamp = strtotime($oDayCount->day);
+					$iMonth        = (int)gmdate('m', $iDayTimestamp);
+					$iDay          = (int)gmdate('d', $iDayTimestamp);
+					if(isset($aData[$iMonth-1][$iDay-1]['y']))
 					{
-						$aData[$iMonth-1][$iDay-1]['y'] = $aData[$iMonth-1][$iDay-1]['y']+1;
+						$aData[$iMonth-1][$iDay-1]['y'] += (int)$oDayCount->checkins;
 					}
 				}
 			}
@@ -535,9 +537,11 @@ class TPFW_Analytics_Dashboard
 	 * @param int    $iUserID      Restrict to one user, or null for all.
 	 * @param int    $iLimit       Maximum rows to return; 0 means no limit (and $iOffset is ignored).
 	 * @param int    $iOffset      Rows to skip before $iLimit applies; negative values count as 0.
-	 * @return array Rows of product_id, user_id, nano_id, created, nano_id_fk.
+	 * @param bool   $bPerDay      Return one row per day (day, checkins) instead of each check-in;
+	 *                             $iLimit and $iOffset are then ignored.
+	 * @return array Rows of product_id, user_id, nano_id, created, nano_id_fk - or day, checkins.
 	 */
-	public function get_checkin_rows($sProductType, $sStartDate, $sEndDate, $iProductID = 0, $iUserID = NULL, $iLimit = 0, $iOffset = 0)
+	public function get_checkin_rows($sProductType, $sStartDate, $sEndDate, $iProductID = 0, $iUserID = NULL, $iLimit = 0, $iOffset = 0, $bPerDay = false)
 	{
 		if(!isset(self::CHECKIN_SOURCES[$sProductType])) { return array(); }
 
@@ -569,6 +573,11 @@ class TPFW_Analytics_Dashboard
 		$aSQLData[] = ($iUserID != null && is_int($iUserID)) ? $iUserID : 0;
 		$aSQLData[] = end($aSQLData);
 
+		// The yearly chart only counts per day: grouped in SQL, a busy year is ~365 rows, not every check-in.
+		if($bPerDay)
+		{
+			return $wpdb->get_results($wpdb->prepare('SELECT DATE(s.created) AS day, COUNT(*) AS checkins FROM %i s INNER JOIN %i r ON r.nano_id = s.nano_id_fk WHERE s.deleted IS NULL AND s.created >= %s AND s.created < %s AND ( %d = 0 OR r.product_id = %d ) AND ( %d = 0 OR r.user_id = %d ) GROUP BY DATE(s.created);', $aSQLData));
+		}
 		if($iLimit > 0)
 		{
 			$aSQLData[] = $iLimit;

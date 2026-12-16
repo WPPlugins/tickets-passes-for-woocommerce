@@ -258,7 +258,7 @@ class TPFW_Ticket_WC_MyAccount
         $wp_current_user = wp_get_current_user();
         if(!$wp_current_user->exists())
         {
-            $response['sMessage'] = __('You must be logged in to upload an image', 'tickets-passes-for-woocommerce');
+            $response['sMessage'] = __('You must be logged in to download this PDF', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
         }
         
@@ -274,7 +274,7 @@ class TPFW_Ticket_WC_MyAccount
             wp_send_json_error($response);
         }		
 
-		$_ROW_ID  = (int)sanitize_text_field(wp_unslash($_POST['row_id'] ?? ''));
+		$_ROW_ID  = absint(wp_unslash($_POST['row_id'] ?? ''));
 		$_NANO_ID = sanitize_text_field(wp_unslash($_POST['nano_id'] ?? ''));
 
 		global $wpdb;

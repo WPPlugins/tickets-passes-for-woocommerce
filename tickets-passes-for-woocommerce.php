@@ -3,12 +3,12 @@ defined('ABSPATH') or die('No script kiddies please!');
     /*
      *  Plugin Name: Tickets & Passes for WooCommerce – QR Code Tickets & Check-in
      *  Description: Sell tickets, timeslot bookings and passes with WooCommerce, and check visitors in at the door with a built-in QR scanner.
-     *  Version: 2.1.2
+     *  Version: 2.1.3
      *  Requires at least: 6.5
      *  Requires PHP: 8.0
      *  Requires Plugins: woocommerce
      *  WC requires at least: 7.1
-     *  WC tested up to: 11.1
+     *  WC tested up to: 11.2
      *  Author: Magnus V.
      *  Text Domain: tickets-passes-for-woocommerce
      *  Domain Path: /languages
@@ -23,7 +23,7 @@ defined('ABSPATH') or die('No script kiddies please!');
     define('TPFW_PLUGIN_URL',  plugin_dir_url(__FILE__));
 
     // Keep in step with the Version: header above - asset cache-busting keys off it.
-    define('TPFW_VERSION', '2.1.2');
+    define('TPFW_VERSION', '2.1.3');
 
     // Bump to force a one-time rewrite flush on existing sites. See tpfw_maybe_flush_rewrites().
     // 4: the My Account endpoints gained the plugin prefix (/pass -> /tpfw-pass).
@@ -318,13 +318,10 @@ defined('ABSPATH') or die('No script kiddies please!');
         // The My Account endpoints and /check-in/ are gone now; drop the rules that point
         // at them so those URLs 404 cleanly instead of resolving to nothing. Inside
         // switch_to_blog() $wp_rewrite still holds the original site's rules, so a flush there
-        // would write them into this site; deleting the option makes the site rebuild its own.
-        if($bSwitched)
-        {
-            delete_option('rewrite_rules');
-            return;
-        }
-        flush_rewrite_rules();
+        // would write them into this site; and on this request our own rules are still
+        // registered, so a flush would store them again. Deleting the option makes the next
+        // request rebuild the site's rules without ours.
+        delete_option('rewrite_rules');
     }
 
     add_action('wp_loaded', 'tpfw_maybe_flush_rewrites', 99);

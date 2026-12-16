@@ -145,6 +145,8 @@ abstract class TPFW_Dashboard
 		while(ob_get_level() > 0) { ob_end_clean(); }
 
 		$fh = fopen('php://output', 'w');
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- UTF-8 BOM so Excel does not read the CSV as ANSI.
+		fwrite($fh, "\xEF\xBB\xBF");
 		$oTable->stream_export_csv($fh);
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the php://output download stream opened above; WP_Filesystem has no stream API.
 		fclose($fh);
@@ -302,8 +304,6 @@ abstract class TPFW_Dashboard
 
 		$aParams = array(
 			'aNonces'      => $this->oFunctions->get_ajax_nonces($this->get_nonce_keys()),
-			'sActionKey'   => $this->sActionKey,
-			'sCheckinKey'  => $this->sCheckinKey,
 			'translations' => array(
 				'sActionFailed'       => __('The action could not be completed. Please try again.', 'tickets-passes-for-woocommerce'),
 				'sResent'             => __('Sent', 'tickets-passes-for-woocommerce'),
@@ -657,8 +657,6 @@ abstract class TPFW_Dashboard
 	/** @return string */
 	public function get_checkin_key() { return $this->sCheckinKey; }
 	/** @return string */
-	public function get_slug()        { return $this->sSlug; }
-	/** @return string */
 	public function get_reset_method()  { return $this->sResetMethod; }
 	/** @return string */
 	public function get_cancel_method() { return $this->sCancelMethod; }
@@ -850,7 +848,8 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 		if(!$this->oFunctions->user_can_manage()) return null;
 
 		$aNanoIDs = array_filter(array_map('sanitize_text_field', (array) wp_unslash($_REQUEST['nano_ids'] ?? array())));
-		if(empty($aNanoIDs)) return null;
+		// None ticked is still reported, so the redirect strips the action and nonce from the URL.
+		if(empty($aNanoIDs)) return array($sAction, 0, 0);
 
 		$sMethod = $sAction === 'cancel' ? $this->oDashboard->get_cancel_method() : $this->oDashboard->get_reset_method();
 		$iDone   = 0;
@@ -1040,6 +1039,9 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 
 		$aProductIDs = array_filter(array_map('intval', wp_list_pluck($aResults, 'product_id')));
 		if(!empty($aProductIDs)) { _prime_post_caches(array_unique($aProductIDs), false, true); }
+		// build_row() reads each holder with get_user_by(); one query for the page instead.
+		$aUserIDs = array_filter(array_map('intval', wp_list_pluck($aResults, 'user_id')));
+		if(!empty($aUserIDs)) { cache_users(array_unique($aUserIDs)); }
 
 		return $aCtx;
 	}
@@ -1064,11 +1066,13 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	{
 		$this->_column_headers = array($this->get_columns(), array(), $this->get_sortable_columns());
 
+		// Total first: get_pagenum() clamps to the last page only once the pagination args are set,
+		// so a search, filter or bulk cancel that shrank the list from page 2+ still shows rows.
+		$iTotal   = $this->query_rows(true);
+		$this->set_pagination_args(array('total_items' => $iTotal, 'per_page' => $this->perPage));
+
 		$iStart   = ($this->get_pagenum() - 1) * $this->perPage;
 		$aResults = $this->query_rows(false, $iStart, $this->perPage);
-		$iTotal   = $this->query_rows(true);
-
-		$this->set_pagination_args(array('total_items' => $iTotal, 'per_page' => $this->perPage));
 
 		$aCtx  = $this->get_row_context((array) $aResults);
 		$aData = array();

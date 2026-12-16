@@ -106,8 +106,10 @@ class TPFW_Admin
 		if(empty($oOrder)) 					{ return; }	
 		if(empty($oOrder->get_items())) 	{ return; }	
 		
-		$bTPFWOrder 	= false;				
-		foreach($oOrder->get_items() as $oOrderItem)
+		// Issued orders keep the box even when a sold product was later deleted or retyped,
+		// since Cancel still revokes those lines (is_own_line() falls back to the code rows).
+		$bTPFWOrder 	= $oOrder->get_meta('_tpfw_codes_issued') === 'yes';
+		if(!$bTPFWOrder) foreach($oOrder->get_items() as $oOrderItem)
 		{		
 			$oProduct = wc_get_product($oOrderItem->get_product_id());
 			if(!$oProduct) continue;
@@ -143,7 +145,7 @@ class TPFW_Admin
 		?>
 			<div class="order-tpfw-attribution-metabox">
 				<div class="woocommerce-tpfw-order-attribution-pass-container">
-					<h4><?php echo esc_html__('Tickets, Timeslot Tickets & Pass\'s', 'tickets-passes-for-woocommerce'); ?></h4>
+					<h4><?php echo esc_html__('Tickets, Timeslot Tickets & Passes', 'tickets-passes-for-woocommerce'); ?></h4>
 					<input data-attr-orderid="<?php echo esc_attr($iOrderID); ?>" style="width: 49%;" type="button" class="button create-admin-order-tpfw button-primary" value="<?php echo esc_attr__('Create', 'tickets-passes-for-woocommerce'); ?>">
 					<input data-attr-orderid="<?php echo esc_attr($iOrderID); ?>" style="width: 49%;" type="button" class="button cancel-admin-order-tpfw button-primary" value="<?php echo esc_attr__('Cancel', 'tickets-passes-for-woocommerce'); ?>">
 				</div>
@@ -177,14 +179,11 @@ class TPFW_Admin
 
 		$iOrderID = absint(wp_unslash($_POST['order_id'] ?? ''));
 
-		// Each of these three handles is null whenever its product type is switched off in
-		// the general settings (see TPFW_Main::load_dependencies()), while this metabox shows
-		// for an order containing ANY of the three - so calling them unguarded fataled the
-		// whole request the moment a site had, say, only tickets enabled.
-		$aFailures = array();
-		if($this->oPassWCProduct)            { $aFailures = array_merge($aFailures, $this->oPassWCProduct->order_cancelled($iOrderID)); }
-		if($this->oTicketWCProduct)          { $aFailures = array_merge($aFailures, $this->oTicketWCProduct->order_cancelled($iOrderID)); }
-		if($this->oTimeslotTicketWCProduct)  { $aFailures = array_merge($aFailures, $this->oTimeslotTicketWCProduct->order_cancelled($iOrderID)); }
+		$aFailures = array_merge(
+			$this->oPassWCProduct->order_cancelled($iOrderID),
+			$this->oTicketWCProduct->order_cancelled($iOrderID),
+			$this->oTimeslotTicketWCProduct->order_cancelled($iOrderID)
+		);
 		if($aFailures)
 		{
 			$response['sMessage'] = __('Some lines could not be cancelled. Review the order notes and retry.', 'tickets-passes-for-woocommerce');
@@ -192,7 +191,7 @@ class TPFW_Admin
 			wp_send_json_error($response);
 		}
 
-		$response['sMessage'] = __('Pass\'s cancelled for order', 'tickets-passes-for-woocommerce');
+		$response['sMessage'] = __('Tickets, timeslot tickets and passes cancelled for this order', 'tickets-passes-for-woocommerce');
 		wp_send_json_success($response);
 	}
 	/**
@@ -221,12 +220,12 @@ class TPFW_Admin
 		
 		$iOrderID = absint(wp_unslash($_POST['order_id'] ?? ''));
 
-		// Null-guarded for the same reason as the cancel handler above. Forced: a pressed button
-		// must act even on a line that already looks fully issued (regenerates its QR files).
-		$aFailures = array();
-		if($this->oPassWCProduct)            { $aFailures = array_merge($aFailures, $this->oPassWCProduct->order_completed($iOrderID, true)); }
-		if($this->oTicketWCProduct)          { $aFailures = array_merge($aFailures, $this->oTicketWCProduct->order_completed($iOrderID, true)); }
-		if($this->oTimeslotTicketWCProduct)  { $aFailures = array_merge($aFailures, $this->oTimeslotTicketWCProduct->order_completed($iOrderID, true)); }
+		// Forced: a pressed button must act even on a line that already looks fully issued (regenerates its QR files).
+		$aFailures = array_merge(
+			$this->oPassWCProduct->order_completed($iOrderID, true),
+			$this->oTicketWCProduct->order_completed($iOrderID, true),
+			$this->oTimeslotTicketWCProduct->order_completed($iOrderID, true)
+		);
 		if($aFailures)
 		{
 			$response['sMessage'] = __('Some lines could not be issued. Review the order notes and retry.', 'tickets-passes-for-woocommerce');
@@ -234,7 +233,7 @@ class TPFW_Admin
 			wp_send_json_error($response);
 		}
 		
-		$response['sMessage'] = __('Tickets, Timeslot Tickets & Pass\'s created for order', 'tickets-passes-for-woocommerce');
+		$response['sMessage'] = __('Tickets, timeslot tickets and passes created for this order', 'tickets-passes-for-woocommerce');
 		wp_send_json_success($response);
 	}
 }

@@ -14,6 +14,8 @@ jQuery(document).ready(function()
 
     let aTranslations       = tpfwParamsTimeslotTicketWcProduct.aTranslations
     let oDatepickerLocale   = tpfwParamsTimeslotTicketWcProduct.aDatepickerLocale
+    // Site clock minus browser clock: stored times are site-local, so "now" must be too.
+    let iSiteSkewMs         = (new Date(tpfwParamsTimeslotTicketWcProduct.sSiteNow.replace(' ', 'T')).getTime() - Date.now()) || 0
 
     /**
      * Renumbers every timeslot row's field names so they post as one contiguous array.
@@ -96,7 +98,7 @@ jQuery(document).ready(function()
         let oEnd   = tpfwParseTimeslotStorageValue(oRow.find('.tpfw-timeslot-end').val());
         let iQty   = parseInt(oRow.find('.tpfw-timeslot-qty').val()) || 0;
         let iUsed  = parseInt(oRow.find('.tpfw-timeslot-current-used').text()) || 0;
-        let bPast  = oStart ? (oStart.getTime() < Date.now()) : false;
+        let bPast  = oStart ? (oStart.getTime() < Date.now() + iSiteSkewMs) : false;
         let bFull  = iQty > 0 && iUsed >= iQty;
 
         let sDuration = '';
@@ -546,7 +548,7 @@ jQuery(document).ready(function()
             dateFormat    : fnLabel,
             timeFormat    : 'HH:mm',
             selectedDates : oStartDate ? [oStartDate] : undefined,
-            minDate       : bIsNewRow ? new Date() : undefined,
+            minDate       : bIsNewRow ? new Date(Date.now() + iSiteSkewMs) : undefined,
             onSelect({date})
             {
                 if(!date) return;

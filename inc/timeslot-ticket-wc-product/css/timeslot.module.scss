@@ -554,10 +554,6 @@ $tpfw-danger: #b32d2e;
     margin-left: auto;
 }
 
-.tpfw-timeslot-row-divider {
-    display: none;
-}
-
 // Lives in the "Timeslots" card header (see markup), next to the title, instead of as a loose
 // button below the row list - pushed to the header's far right so it still reads clearly as
 // "add a row to *this* card" rather than a generic action.

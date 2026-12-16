@@ -35,16 +35,19 @@ jQuery(document).ready(function()
         if(sKind === 'cancel')
         {
             oGuestRows.find('td.column-status .tpfw-row-inner').html(oData.sNewStatus);
-            oGuestRows.find('.tpfw-row-action').hide();
+            oGuestRows.find('.tpfw-row-action, [data-kind="download"]').hide();
         }
         else if(sKind === 'reset')
         {
-            oGuestRows.find('td.column-status .tpfw-row-inner').html(oData.sNewStatus);
-            oGuestRows.find('.tpfw-row-action').not('[data-kind="delete-image"]').show();
-            // Each guest pass reports its own max_uses, so each row is patched by its own id.
+            // Each guest pass reports its own status and max_uses, so each row is patched by its own id.
+            // A guest cancelled on its own stays cancelled, with its actions hidden.
             jQuery.each(oData.aGuestUses || [], function(iIndex, oGuestUse)
             {
-                oGuestRows.filter('[data-nanoid="' + oGuestUse.sNanoId + '"]').find('td.column-uses .tpfw-row-inner').text(oGuestUse.sNewUses);
+                var oGuestRow = oGuestRows.filter('[data-nanoid="' + oGuestUse.sNanoId + '"]');
+                if(oGuestUse.bCancelled) return;
+                oGuestRow.find('td.column-status .tpfw-row-inner').html(oGuestUse.sNewStatus);
+                oGuestRow.find('td.column-uses .tpfw-row-inner').text(oGuestUse.sNewUses);
+                oGuestRow.find('.tpfw-row-action, [data-kind="download"]').not('[data-kind="delete-image"]').show();
             });
         }
     });

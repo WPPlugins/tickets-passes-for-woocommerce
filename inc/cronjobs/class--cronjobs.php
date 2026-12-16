@@ -204,21 +204,10 @@ class TPFW_Cronjobs
 				// status lists by default, so its reservation used to be re-fetched here every
 				// minute for ever. Nothing can issue a ticket from it any more, so it is released.
 				$bOrderIsFinished = in_array($sOrderStatus, array('refunded', 'trash'), true);
-				if(!$iIssued && ($bOrderIsFinished || (!$bPaid && in_array($sOrderStatus, $_timeslot_ticket_reservation_status_delete, true))))
-				{
-					$sUpdateReservationSQL = $wpdb->prepare('	UPDATE %i
-																SET   deleted        = %s, updated = %s
-																WHERE deleted IS NULL AND valid_to <= %s AND reservation_id=%s', $sReservationTableName, $sCurrentDatetime, $sCurrentDatetime, $sCurrentDatetime, $oOrderCreatedReservation->reservation_id);
-        			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateReservationSQL is the return value of $wpdb->prepare() above.
-        			$wpdb->query($sUpdateReservationSQL);
-				}
-				// A failed COUNT read is not proof of an issued ticket - leave that row to the next pass.
-				else if($bPaid || ($iIssued && $mIssued !== null))
-				{
-					$this->park_reservation($sReservationTableName, $oOrderCreatedReservation->id, $sCurrentDatetime);
-				}
-
 				$_timeslot_ticket_orderline_status_delete = $this->cleanup_statuses($oOrderCreatedReservation->product_id, '_tpfw_timeslot_ticket_orderline_status_delete');
+				// The line goes before the reservation is released: a release takes the row out of
+				// every later pass, so a removal that could not decide yet must leave it behind.
+				$bLineSettled = true;
 				if(!$bPaid && !$iIssued && in_array($sOrderStatus, $_timeslot_ticket_orderline_status_delete, true))
 				{
 					foreach($oOrder->get_items() as $oOrderItem)
@@ -228,8 +217,27 @@ class TPFW_Cronjobs
 						if($oOrderItem->get_meta('tpfw_reservation_id', true) == null || $oOrderItem->get_meta('tpfw_reservation_id', true) == "") continue;
 						if($oOrderItem->get_meta('tpfw_reservation_id', true) != $oOrderCreatedReservation->reservation_id) continue;
 						// Only a line actually removed recalculates and saves the order.
-						$this->remove_unpaid_line((int)$oOrderCreatedReservation->order_id, (int)$oOrderItem->get_id(), $_timeslot_ticket_orderline_status_delete);
+						if(!$this->remove_unpaid_line((int)$oOrderCreatedReservation->order_id, (int)$oOrderItem->get_id(), $_timeslot_ticket_orderline_status_delete)) $bLineSettled = false;
 					}
+				}
+				if(!$bLineSettled) continue;
+				// An issued line's ticket holds the place now, so its expired hold is released rather
+				// than parked: parked rows came back daily, so every reservation ever sold was
+				// re-read for good.
+				if(($mIssued !== null && $mIssued > 0) || (!$iIssued && ($bOrderIsFinished || (!$bPaid && in_array($sOrderStatus, $_timeslot_ticket_reservation_status_delete, true)))))
+				{
+					$sUpdateReservationSQL = $wpdb->prepare('	UPDATE %i
+																SET   deleted        = %s, updated = %s
+																WHERE deleted IS NULL AND valid_to <= %s AND reservation_id=%s', $sReservationTableName, $sCurrentDatetime, $sCurrentDatetime, $sCurrentDatetime, $oOrderCreatedReservation->reservation_id);
+        			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateReservationSQL is the return value of $wpdb->prepare() above.
+        			$wpdb->query($sUpdateReservationSQL);
+				}
+				// Paid but not issued yet, or unpaid in a status the product does not clean up: parked,
+				// so it is looked at once a day rather than on every pass. A failed COUNT read is no
+				// answer - that row is left to the next pass.
+				else if($mIssued !== null)
+				{
+					$this->park_reservation($sReservationTableName, $oOrderCreatedReservation->id, $sCurrentDatetime);
 				}
 			}
 		}
@@ -316,12 +324,12 @@ class TPFW_Cronjobs
 	 * @param int      $iOrderID  Order id, from the reservation row.
 	 * @param int      $iLineID   Order line to remove.
 	 * @param string[] $aStatuses Order statuses the product lets the job remove a line in.
-	 * @return void
+	 * @return bool False when the decision could not be made (busy lock, failed read, throw).
 	 */
 	private function remove_unpaid_line($iOrderID, $iLineID, $aStatuses)
 	{
 		global $wpdb;
-		$this->oFunctions->with_named_lock($wpdb, 'tpfw_issue_' . $iLineID, function() use ($iOrderID, $iLineID, $aStatuses, $wpdb)
+		list($bRan, $bSettled) = $this->oFunctions->with_named_lock($wpdb, 'tpfw_issue_' . $iLineID, function() use ($iOrderID, $iLineID, $aStatuses, $wpdb)
 		{
 			$wpdb->last_error = '';
 			try
@@ -331,13 +339,16 @@ class TPFW_Cronjobs
 				clean_post_cache($iOrderID);
 				$oOrder = wc_get_order($iOrderID);
 			}
-			catch(\Throwable $oError) { return; }
-			if(empty($oOrder) || !empty($wpdb->last_error)) return;
-			if($this->order_is_paid($oOrder) || !in_array($oOrder->get_status(), $aStatuses, true)) return;
-			if($this->issued_on_line($oOrder, $iLineID) !== 0) return;
+			catch(\Throwable $oError) { return false; }
+			if(empty($oOrder) || !empty($wpdb->last_error)) return false;
+			if($this->order_is_paid($oOrder) || !in_array($oOrder->get_status(), $aStatuses, true)) return true;
+			$mIssued = $this->issued_on_line($oOrder, $iLineID);
+			if($mIssued !== 0) return $mIssued !== null;
 			$oOrder->remove_item($iLineID);
 			$oOrder->calculate_totals();
 			$oOrder->save();
+			return true;
 		}, true);
+		return $bRan && $bSettled === true;
 	}
 }

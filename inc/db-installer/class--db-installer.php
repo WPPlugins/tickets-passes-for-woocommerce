@@ -29,6 +29,24 @@ class TPFW_DB_Installer
 	// Transient set after a failed install pass; see maybe_install().
 	const RETRY_BACKOFF = 'tpfw_db_install_backoff';
 
+	// The nine tables, unprefixed. uninstall.php keeps its own copy: it runs without this file.
+	const TABLES = array('tpfw_tickets', 'tpfw_tickets_stats', 'tpfw_timeslot_tickets', 'tpfw_timeslot_tickets_stats', 'tpfw_timeslots', 'tpfw_timeslots_recurring', 'tpfw_timeslot_reservations', 'tpfw_pass', 'tpfw_pass_stats');
+
+	/**
+	 * Adds a deleted subsite's tables to the ones WordPress drops (wpmu_drop_tables).
+	 *
+	 * @param string[] $aTables Table names WordPress will drop.
+	 * @param int      $iBlogID The site being deleted.
+	 * @return string[]
+	 */
+	public static function add_site_tables($aTables, $iBlogID)
+	{
+		global $wpdb;
+		$sPrefix = $wpdb->get_blog_prefix($iBlogID);
+		foreach(self::TABLES as $sTable) { $aTables[] = $sPrefix . $sTable; }
+		return $aTables;
+	}
+
 	/**
 	 * Runs the schema check immediately - the class is only ever instantiated on plugin load.
 	 */
@@ -99,10 +117,8 @@ class TPFW_DB_Installer
 	 */
 	private function migrate_renamed_cron_hooks()
 	{
-		if(wp_next_scheduled('tpfw_minut_delete_expired_reservations_cronjob'))
-		{
-			wp_unschedule_hook('tpfw_minut_delete_expired_reservations_cronjob');
-		}
+		// Unconditional: wp_next_scheduled() without args only finds an event scheduled with none.
+		wp_unschedule_hook('tpfw_minut_delete_expired_reservations_cronjob');
 	}
 
 
@@ -498,3 +514,6 @@ class TPFW_DB_Installer
 		return !(is_object($wpdb) && isset($wpdb->last_error) && $wpdb->last_error !== '');
 	}
 }
+// shortcut: fires only where the plugin is loaded in network admin (network-activated); a per-site
+// activation leaves the tables on site delete, as before.
+add_filter('wpmu_drop_tables', array('TPFW_DB_Installer', 'add_site_tables'), 10, 2);

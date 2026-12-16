@@ -39,26 +39,6 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
 
 		add_filter('woocommerce_get_item_data',                     array($this, 'tpfw_cart_display_ticket_meta_data'),                 10, 2);
 
-		// Issued when the gateway confirms payment, and again (a no-op for lines already issued)
-		// when the order is marked completed - the latter is how an unpaid checkout is issued.
-		add_action('woocommerce_payment_complete',                  array($this, 'order_completed'),   10, 1);
-		add_action('woocommerce_order_status_completed',            array($this, 'order_completed'),   1, 1);
-
-		// Cancelled / refunded / failed must all revoke the ticket, otherwise a refunded
-		// customer keeps a scannable QR code. cancel_ticket() is idempotent.
-		add_action('woocommerce_order_status_cancelled',            array($this, 'order_cancelled'),   10, 1);
-		add_action('woocommerce_order_status_refunded',             array($this, 'order_cancelled'),   10, 1);
-		add_action('woocommerce_order_status_failed',               array($this, 'order_cancelled'),   10, 1);
-		// A partial refund of item quantity revokes that many tickets; an amount-only refund none.
-		add_action('woocommerce_order_refunded',                    array($this, 'order_refunded'),    10, 2);
-		add_action('woocommerce_refund_deleted',                    array($this, 'refund_deleted'),    10, 2);
-		// A removed line or a trashed/deleted order revokes from the rows, before the items go.
-		add_action('woocommerce_before_delete_order_item',          array($this, 'order_item_removed'), 10, 1);
-		add_action('woocommerce_before_trash_order',                array($this, 'revoke_order_rows'), 10, 1);
-		add_action('woocommerce_before_delete_order',               array($this, 'revoke_order_rows'), 10, 1);
-		add_action('wp_trash_post',                                 array($this, 'order_post_removed'), 10, 1);
-		add_action('before_delete_post',                            array($this, 'order_post_removed'), 10, 1);
-
 		// Product type registration and the admin product-data UI.
 		add_filter('product_type_selector',                         array($this, 'tpfw_add_ticket_tpfw_product_type'));
 		add_filter('woocommerce_product_class',                     array($this, 'tpfw_woocommerce_ticket_product_class'),   10, 3);
@@ -103,7 +83,6 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
             $aParams = array
             (
                 'aNonces'                  => $this->oFunctions->get_ajax_nonces(array('ajax_settings_preview_ticket_qr')),
-                'sTicketQRPlaceholderLogo'  => TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp',
                 'aTranslations'             => array
                 (
                     'sInsertQRLogo'   => __('Upload/Insert Logo', 'tickets-passes-for-woocommerce'),
@@ -361,6 +340,14 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
                 continue;
             }
 
+            // Switched to "customer picks the date" after this line was added: it has no date to issue for.
+            if(empty($aCartItem['tpfw_start_date']) && get_post_meta($iProductID, '_tpfw_ticket_user_start_date_enable', true) == 'yes')
+            {
+                /* translators: %s: product name */
+                wc_add_notice(sprintf(__('%s now needs a start date. Remove it from the cart and add it again with a date.', 'tickets-passes-for-woocommerce'), $sName), 'error');
+                continue;
+            }
+
             // Same empty() test the order line uses, so every date that would reach create_ticket() is checked.
             if(!empty($aCartItem['tpfw_start_date']) && !$this->is_offered_start_date($iProductID, $aCartItem['tpfw_start_date']))
             {
@@ -547,7 +534,12 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
             $sDateTimeFormat    = $this->oFunctions->get_datetime_format('date');
             // Site-local, like the current_time('mysql') the issued row is stamped with.
             $iStart = current_time('timestamp');
-            if(get_post_meta($cart_item_data['product_id'], '_tpfw_ticket_predefined_start_date_enable', true) == 'yes')
+            // The date fixed at add-to-cart is the one the order will carry; the product's is for older cart lines.
+            if(!empty($cart_item_data['tpfw_predefined_date']) && strtotime($cart_item_data['tpfw_predefined_date']) !== false)
+            {
+                $iStart = strtotime($cart_item_data['tpfw_predefined_date']);
+            }
+            elseif(get_post_meta($cart_item_data['product_id'], '_tpfw_ticket_predefined_start_date_enable', true) == 'yes')
             {                
                 $iParsed = strtotime(get_post_meta($cart_item_data['product_id'], '_tpfw_ticket_predefined_start_date', true));
                 if($iParsed !== false) $iStart = $iParsed;
@@ -559,7 +551,7 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
                 if($iParsed !== false) $iStart = $iParsed;
             }
             $sStartDate = gmdate($sDateTimeFormat, $iStart);
-            $sEndDate = gmdate($sDateTimeFormat, $iStart + (int)get_post_meta($cart_item_data['product_id'], '_tpfw_ticket_valid_duration', true));
+            $sEndDate = $this->oFunctions->format_last_valid_date($iStart, (int)get_post_meta($cart_item_data['product_id'], '_tpfw_ticket_valid_duration', true));
 
             // Every case - shop-set date, customer-picked date or valid-from-purchase - is shown
             // as the same window, so the cart, checkout and order line all read alike.
@@ -685,6 +677,7 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
         
         
         $aTempTicketReset  = array();
+        $aResetDeletedAt   = array();
         $aTempTicketDelete = array();
         $aTempGeneratedIDs = array();
         // Refunded units are not re-issued: the target is the quantity less what was refunded.
@@ -694,13 +687,8 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
         // Create would hand the seat a new working code. Reset on that screen brings it back.
         // Untrusted: nothing from the request - the rows come from the prepared read above.
         $iManualCancelled  = count(array_filter((array)$aExistsResult, function($oRow) { return !empty($oRow->manual_cancelled_at); }));
-        // A refunded unit and a cancelled seat can be the same one, as order_refunded() leaves it:
-        // only the cancellations beyond the refunded units come off the target.
-        // A row revoked by a refund (deleted, not cancelled by an admin) already stands for a refunded unit, so only the refunded units
-        // beyond those can have landed on a cancelled seat; the rest of the cancellations are separate seats.
-        $iRefundRevoked = count(array_filter((array)$aExistsResult, function($oRow) { return !empty($oRow->deleted) && empty($oRow->manual_cancelled_at); }));
-        $iOverlap = max(0, min($iManualCancelled, ((int)$oOrderItem->get_quantity() - $iQuantity) - $iRefundRevoked));
-        $iQuantity         = max(0, $iQuantity - ($iManualCancelled - $iOverlap));
+        // Cancelled seats that are not themselves refunded units come off the target - see reissue_target().
+        $iQuantity         = $this->reissue_target($oOrderItem, $aExistsResult, $iQuantity);
 
         if(!empty($aExistsResult))
         {
@@ -718,6 +706,7 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
                 if($iQuantity > $iTempQTY)
                 {                    
                     $aTempTicketReset[] = $oExistingTicketResult->nano_id;
+                    $aResetDeletedAt[] = (string)$oExistingTicketResult->deleted;
                     $iTempQTY++;
                 }
                 else
@@ -734,6 +723,12 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
                 // above and reach SQL only as %s values; the table name goes through %i.
                 foreach($aTempTicketReset as $sResetNanoID)
                 {
+                    // The check-ins the revoke soft-deleted with this row (same timestamp) come back with it,
+                    // so a used code is not handed its uses again; ones deleted another way stay deleted.
+                    $sRowDeletedAt = $aResetDeletedAt[array_search($sResetNanoID, $aTempTicketReset, true)];
+                    if($sRowDeletedAt !== '' && $wpdb->query($wpdb->prepare('UPDATE %i SET deleted = NULL, updated = %s WHERE nano_id_fk = %s AND deleted = %s',
+                        $wpdb->prefix . $this->sStatsTable, $sCurrentDatetime, $sResetNanoID, $sRowDeletedAt
+                    )) === false) return array('sMessage' => __('Check-ins could not be restored; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
                     if($wpdb->query($wpdb->prepare(
                         'UPDATE %i SET deleted = NULL, updated = %s WHERE nano_id = %s',
                         $sTicketTableName, $sCurrentDatetime, $sResetNanoID
@@ -751,11 +746,18 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
                 if($this->revoke_row($oSurplusRow, $sCurrentDatetime) !== '') return array('sMessage' => __('Ticket quantity update failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
             }
         }
+        // Untrusted: line meta an admin can edit. A customer date that cannot be read must not be
+        // swapped for another day the customer never chose, nor issued for 1970.
+        $sLineCustomerDate = (string)$oOrderItem->get_meta('tpfw_start_date');
+        if(($iQuantity-(int)count($aTempTicketReset)) > 0 && $sLineCustomerDate !== '' && strtotime($sLineCustomerDate) === false)
+        {
+            return array('sMessage' => __('The start date on this order line cannot be read. Correct it on the order line, then press Create.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+        }
         if(($iQuantity-(int)count($aTempTicketReset)) > 0)
         {
             for ($i = 1; $i <= ($iQuantity-(int)count($aTempTicketReset)); $i++)
             {
-                $sStartDate = current_time('mysql');
+                $sStartDate = $this->oFunctions->get_activation_time($iOrderID);
                 // The shop-set date checkout froze on the line (tpfw_add_ticket_meta_to_order_line())
                 // wins over the product's current one, which may have been re-dated since; "Valid
                 // to" on the line was computed from it too. Untrusted: line meta an admin can edit -
@@ -832,6 +834,16 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
         {
             $oOrderItem->add_meta_data('tpfw_ticket_id_'.($iKey+1), $sTicketNanoID);
         }
+        $this->forget_refund_revoked($oOrderItem, $aExpectedIDs);
+        // A line whose codes were all reinstated takes the window from one of them.
+        if(!isset($sStartDate, $sEndDate))
+        {
+            foreach((array)$aExistsResult as $oRow)
+            {
+                if(in_array($oRow->nano_id, $aTempTicketReset, true)) { $sStartDate = (string)$oRow->valid_from; $sEndDate = (string)$oRow->valid_to; break; }
+            }
+        }
+        if(isset($sStartDate, $sEndDate)) $this->oFunctions->add_issued_window_to_order_item_meta($oOrderItem, $sStartDate, $sEndDate);
         if($oOrderItem->save() === false)
         {
             return array('sMessage' => __('Ticket metadata could not be saved; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);

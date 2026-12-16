@@ -36,7 +36,7 @@ class TPFW_Pass_Settings extends TPFW_Type_Settings_Tab
 	public function __construct($sPrefix, $oFunctions)
 	{
 		$this->sMenuLabel   = __('Pass Settings', 'tickets-passes-for-woocommerce');
-		$this->sHintDefault = __('Add a name for each person this pass covers. You can optionally email someone their own copy of the pass.', 'tickets-passes-for-woocommerce');
+		$this->sHintDefault = __('Add a name for each person this pass covers. To give someone their pass, add their email: it moves to their account.', 'tickets-passes-for-woocommerce');
 		$this->sSavedMessage = __('Pass settings have successfully been updated', 'tickets-passes-for-woocommerce');
 		$this->sColorError   = __('One of the pass colors is not a valid HEX format color', 'tickets-passes-for-woocommerce');
 		parent::__construct($sPrefix, $oFunctions);

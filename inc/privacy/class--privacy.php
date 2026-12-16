@@ -56,6 +56,10 @@ class TPFW_Privacy
 			'exporter_friendly_name' => __('Tickets and passes', 'tickets-passes-for-woocommerce'),
 			'callback'               => array($this, 'export'),
 		);
+		$aExporters['tickets-passes-for-woocommerce-holders'] = array(
+			'exporter_friendly_name' => __('Ticket and pass holder details on orders', 'tickets-passes-for-woocommerce'),
+			'callback'               => array($this, 'export_holder_lines'),
+		);
 		return $aExporters;
 	}
 
@@ -68,6 +72,10 @@ class TPFW_Privacy
 		$aErasers['tickets-passes-for-woocommerce'] = array(
 			'eraser_friendly_name' => __('Tickets and passes', 'tickets-passes-for-woocommerce'),
 			'callback'             => array($this, 'erase'),
+		);
+		$aErasers['tickets-passes-for-woocommerce-holders'] = array(
+			'eraser_friendly_name' => __('Ticket and pass holder details on orders', 'tickets-passes-for-woocommerce'),
+			'callback'             => array($this, 'erase_holder_lines'),
 		);
 		return $aErasers;
 	}
@@ -126,10 +134,11 @@ class TPFW_Privacy
 			if(empty($aNanoIDs)) continue;
 
 			// One %s per id: $sNanoIn holds placeholders only, the ids go in as values.
+			// Revoked check-ins too: cancel and refund keep them, soft-deleted, so they are still held.
 			$sNanoIn = implode(', ', array_fill(0, count($aNanoIDs), '%s'));
 			$aStats  = $wpdb->get_results($wpdb->prepare(
 				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sNanoIn is %s placeholders only.
-				"SELECT nano_id_fk, created FROM %i WHERE deleted IS NULL AND nano_id_fk IN ({$sNanoIn}) ORDER BY created",
+				"SELECT nano_id_fk, created FROM %i WHERE nano_id_fk IN ({$sNanoIn}) ORDER BY created",
 				array_merge(array($wpdb->prefix . $sTable . '_stats'), $aNanoIDs)
 			));
 			// A failed read is an empty list, which would export the person's rows with no check-in times.
@@ -251,6 +260,7 @@ class TPFW_Privacy
 				return $aResponse;
 			}
 			$aResponse['items_removed'] = true;
+			$this->delete_pdf((string)$oRow->nano_id);
 
 			if(!empty($oRow->profile_image_type))
 			{
@@ -298,15 +308,126 @@ class TPFW_Privacy
 		if(!is_a($oOrder, 'WC_Abstract_Order')) return;
 		foreach($oOrder->get_items() as $oItem)
 		{
-			$bChanged = false;
-			foreach(array('tpfw_firstname', 'tpfw_lastname', 'tpfw_email') as $sKey)
-			{
-				if($oItem->get_meta($sKey) === '') continue;
-				$oItem->update_meta_data($sKey, '');
-				$bChanged = true;
-			}
-			if($bChanged) $oItem->save();
+			$this->blank_line_holder_data($oItem);
 		}
+	}
+
+	/**
+	 * Blanks the holder name and email on one order line, saving it only when something changed.
+	 *
+	 * @param WC_Order_Item $oItem Order line.
+	 * @return void
+	 */
+	private function blank_line_holder_data($oItem)
+	{
+		$bChanged = false;
+		foreach(array('tpfw_firstname', 'tpfw_lastname', 'tpfw_email') as $sKey)
+		{
+			if($oItem->get_meta($sKey) === '') continue;
+			$oItem->update_meta_data($sKey, '');
+			$bChanged = true;
+		}
+		if($bChanged) $oItem->save();
+	}
+
+	/**
+	 * Order lines, on anyone's order, whose holder email is this one: a gift recipient's name
+	 * and email sit on the buyer's order, which WooCommerce's own exporter never reaches.
+	 *
+	 * Untrusted: $sEmail, passed only as a placeholder value.
+	 *
+	 * @param string $sEmail  Email address of the request.
+	 * @param int    $iLimit  Rows to return.
+	 * @param int    $iOffset Rows to skip.
+	 * @return array|false Rows of order_item_id, order_id, order_item_name; false on a database error.
+	 */
+	private function get_holder_lines($sEmail, $iLimit, $iOffset = 0)
+	{
+		global $wpdb;
+		if(!is_email($sEmail)) return array();
+
+		$aRows = $wpdb->get_results($wpdb->prepare(
+			"SELECT i.order_item_id, i.order_id, i.order_item_name FROM %i m JOIN %i i ON i.order_item_id = m.order_item_id WHERE m.meta_key = 'tpfw_email' AND m.meta_value = %s ORDER BY i.order_item_id LIMIT %d OFFSET %d",
+			$wpdb->prefix . 'woocommerce_order_itemmeta', $wpdb->prefix . 'woocommerce_order_items', $sEmail, (int)$iLimit, (int)$iOffset
+		));
+		return (!is_array($aRows) || !empty($wpdb->last_error)) ? false : $aRows;
+	}
+
+	/**
+	 * Exporter callback: the holder name and email on order lines issued to this email.
+	 *
+	 * @param string $sEmail Email address of the request.
+	 * @param int    $iPage  1-based page.
+	 * @return array|WP_Error Core exporter response, or an error on a database failure.
+	 */
+	public function export_holder_lines($sEmail, $iPage = 1)
+	{
+		$iPage = max(1, (int)$iPage);
+		$aRows = $this->get_holder_lines($sEmail, self::BATCH, ($iPage - 1) * self::BATCH);
+		if($aRows === false)
+		{
+			return new WP_Error('tpfw_privacy_db_error', __('Your tickets and passes could not be exported because of a database error. Try again.', 'tickets-passes-for-woocommerce'));
+		}
+
+		$aItems = array();
+		foreach($aRows as $oRow)
+		{
+			$iItemID  = (int)$oRow->order_item_id;
+			$aItems[] = array(
+				'group_id'    => 'tpfw-holder-lines',
+				'group_label' => __('Ticket and pass holder details on orders', 'tickets-passes-for-woocommerce'),
+				'item_id'     => 'tpfw-line-' . $iItemID,
+				'data'        => array(
+					array('name' => __('Order', 'tickets-passes-for-woocommerce'),       'value' => (string)(int)$oRow->order_id),
+					array('name' => __('Product', 'tickets-passes-for-woocommerce'),     'value' => (string)$oRow->order_item_name),
+					array('name' => __('Holder name', 'tickets-passes-for-woocommerce'), 'value' => trim(wc_get_order_item_meta($iItemID, 'tpfw_firstname', true) . ' ' . wc_get_order_item_meta($iItemID, 'tpfw_lastname', true))),
+					array('name' => __('Email', 'tickets-passes-for-woocommerce'),       'value' => (string)wc_get_order_item_meta($iItemID, 'tpfw_email', true)),
+				),
+			);
+		}
+
+		return array('data' => $aItems, 'done' => count($aRows) < self::BATCH);
+	}
+
+	/**
+	 * Eraser callback: blanks the holder name and email on order lines issued to this email,
+	 * except on orders not yet issued (pending, on hold, processing), which still need them.
+	 *
+	 * @param string $sEmail Email address of the request.
+	 * @param int    $iPage  1-based page; unused, the whole set is read in one go.
+	 * @return array Core eraser response.
+	 */
+	public function erase_holder_lines($sEmail, $iPage = 1)
+	{
+		$aResponse = array('items_removed' => false, 'items_retained' => false, 'messages' => array(), 'done' => true);
+		// shortcut: one unpaged read, a person is the holder on few lines; page it if that grows.
+		$aRows = $this->get_holder_lines($sEmail, PHP_INT_MAX);
+		if($aRows === false)
+		{
+			$aResponse['items_retained'] = true;
+			$aResponse['messages'][]     = __('A ticket or pass could not be checked because of a database error. Run the erasure again.', 'tickets-passes-for-woocommerce');
+			return $aResponse;
+		}
+
+		foreach($aRows as $oRow)
+		{
+			$oOrder = wc_get_order((int)$oRow->order_id);
+			$oItem  = $oOrder ? $oOrder->get_item((int)$oRow->order_item_id) : false;
+			if(!$oItem) continue;
+			if($oOrder->has_status(array('pending', 'on-hold', 'processing')))
+			{
+				$aResponse['items_retained'] = true;
+				continue;
+			}
+			$this->blank_line_holder_data($oItem);
+			$aResponse['items_removed'] = true;
+		}
+
+		if($aResponse['items_retained'])
+		{
+			$aResponse['messages'][] = __('Holder details on orders not yet completed were kept so the tickets can still be issued. Erase again once the orders are completed.', 'tickets-passes-for-woocommerce');
+		}
+		return $aResponse;
 	}
 
 	/**
@@ -328,9 +449,34 @@ class TPFW_Privacy
 			return;
 		}
 
-		$sDir  = realpath($this->oFunctions->get_profile_image_upload_dir());
-		$sFile = realpath($this->oFunctions->get_profile_image_upload_dir() . $sNanoID . '.' . $sType);
-		if($sDir !== false && $sFile !== false && dirname($sFile) === $sDir && is_file($sFile))
+		$this->delete_from_dir($this->oFunctions->get_profile_image_upload_dir(), $sNanoID . '.' . $sType);
+	}
+
+	/**
+	 * Deletes a cached ticket or pass PDF, which prints the holder's name and photo. The file
+	 * access handler renders a fresh one on the next download, so nothing is lost.
+	 *
+	 * @param string $sNanoID Nano id the file is named after; must be alphanumeric.
+	 * @return void
+	 */
+	private function delete_pdf($sNanoID)
+	{
+		if(!preg_match('/^[a-zA-Z0-9]+$/', $sNanoID)) return;
+		$this->delete_from_dir($this->oFunctions->get_pdf_upload_dir(), $sNanoID . '.pdf');
+	}
+
+	/**
+	 * Deletes a file only when realpath() puts it directly in realpath() of the folder.
+	 *
+	 * @param string $sDir      Trailing-slashed folder.
+	 * @param string $sFileName File name, already validated by the caller.
+	 * @return void
+	 */
+	private function delete_from_dir($sDir, $sFileName)
+	{
+		$sRealDir = realpath($sDir);
+		$sFile    = realpath($sDir . $sFileName);
+		if($sRealDir !== false && $sFile !== false && dirname($sFile) === $sRealDir && is_file($sFile))
 		{
 			wp_delete_file($sFile);
 		}
@@ -382,8 +528,9 @@ class TPFW_Privacy
 		}
 		if(!empty($aOrderIDs))
 		{
-			$aMatch[] = '(r.user_id = 0 AND r.order_id IN (' . implode(', ', array_fill(0, count($aOrderIDs), '%d')) . '))';
-			$aArgs    = array_merge($aArgs, $aOrderIDs);
+			// Or a user id whose account was deleted since: WooCommerce detaches the order, the row keeps the id.
+			$aMatch[] = '((r.user_id = 0 OR NOT EXISTS (SELECT 1 FROM %i u WHERE u.ID = r.user_id)) AND r.order_id IN (' . implode(', ', array_fill(0, count($aOrderIDs), '%d')) . '))';
+			$aArgs    = array_merge($aArgs, array($wpdb->users), $aOrderIDs);
 		}
 		if(empty($aMatch))
 		{

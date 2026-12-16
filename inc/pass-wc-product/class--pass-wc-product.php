@@ -60,26 +60,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
 		// One pass per line - the quantity is expressed by the number of person rows instead.
 		add_filter('woocommerce_is_sold_individually',              array($this, 'wc_force_pass_sold_individually'),         10, 2);
 
-		// Issued when the gateway confirms payment, and again (a no-op for lines already issued)
-		// when the order is marked completed - the latter is how an unpaid checkout is issued.
-		add_action('woocommerce_payment_complete',                  array($this, 'order_completed'),   10, 1);
-		add_action('woocommerce_order_status_completed',            array($this, 'order_completed'),   1, 1);
 		add_action('tpfw_retry_gift_pass_email',                    array($this, 'retry_gift_pass_email'), 10, 2);
-
-		// Cancelled / refunded / failed must all revoke the pass, otherwise a refunded customer
-		// keeps a scannable QR code. cancel_annual_pass() is idempotent.
-		add_action('woocommerce_order_status_cancelled',            array($this, 'order_cancelled'),   10, 1);
-		add_action('woocommerce_order_status_refunded',             array($this, 'order_cancelled'),   10, 1);
-		add_action('woocommerce_order_status_failed',               array($this, 'order_cancelled'),   10, 1);
-		// A refund of the line's quantity (always 1 for a pass) revokes it; an amount-only refund does not.
-		add_action('woocommerce_order_refunded',                    array($this, 'order_refunded'),    10, 2);
-		add_action('woocommerce_refund_deleted',                    array($this, 'refund_deleted'),    10, 2);
-		// A removed line or a trashed/deleted order revokes from the rows, before the items go.
-		add_action('woocommerce_before_delete_order_item',          array($this, 'order_item_removed'), 10, 1);
-		add_action('woocommerce_before_trash_order',                array($this, 'revoke_order_rows'), 10, 1);
-		add_action('woocommerce_before_delete_order',               array($this, 'revoke_order_rows'), 10, 1);
-		add_action('wp_trash_post',                                 array($this, 'order_post_removed'), 10, 1);
-		add_action('before_delete_post',                            array($this, 'order_post_removed'), 10, 1);
 
 		// Product type registration and the admin product-data UI.
 		add_filter('product_type_selector',                         array($this, 'tpfw_add_custom_tpfw_pass_product_type'));
@@ -124,8 +105,6 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             $aParams = array
             (
                 'aNonces'                     => $this->oFunctions->get_ajax_nonces(array('ajax_settings_preview_guestpass_qr', 'ajax_settings_preview_pass_qr')),
-                'sGuestpassQRPlaceholderLogo'  => TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp',
-                'sPassQRPlaceholderLogo' => TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp',
                 'aTranslations'                => array
                 (
                     'sInsertQRLogo'   => __('Upload/Insert Logo', 'tickets-passes-for-woocommerce'),
@@ -353,35 +332,14 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                     $_pass_guest_pass_enable = get_post_meta($post->ID, '_tpfw_pass_guest_pass_enable', true);
                     $sHideClass = ($_pass_guest_pass_enable == 'yes' ) ? '' : 'tpfw-hide';
 
-                    $_pass_guest_pass_quantity = get_post_meta($post->ID, '_tpfw_pass_guest_pass_quantity', true);
-                    if(empty($_pass_guest_pass_quantity))
-                    {
-                        $iQuantityValue = 1;
-                    }
-                    else
-                    {
-                        $iQuantityValue = $_pass_guest_pass_quantity;
-                    }
+                    // Shown as stored: a made-up 1 here hid that My Account mints none (P-5).
+                    $iQuantityValue = (int)get_post_meta($post->ID, '_tpfw_pass_guest_pass_quantity', true) ?: '';
 
-                    $_guestpass_cooldown_sec = get_post_meta($post->ID, '_tpfw_guestpass_cooldown_sec', true);
-                    if(empty($_guestpass_cooldown_sec))
-                    {
-                        $iCooldownValue = 1;
-                    }
-                    else
-                    {
-                        $iCooldownValue = (int)$_guestpass_cooldown_sec;
-                    }
+                    // Blank or 0 is no cooldown, which is what check-in does with it; showing 1 implied one.
+                    $iCooldownValue = (int)get_post_meta($post->ID, '_tpfw_guestpass_cooldown_sec', true);
 
-                    $_pass_guest_pass_valid_duration = get_post_meta($post->ID, '_tpfw_pass_guest_pass_valid_duration', true);
-                    if(empty($_pass_guest_pass_valid_duration))
-                    {
-                        $iValidAfterValue = 1;
-                    }
-                    else
-                    {
-                        $iValidAfterValue = (int)$_pass_guest_pass_valid_duration;
-                    }
+                    // Shown as stored: a made-up 1 here hid a 0 that expires guests on activation (P-1).
+                    $iValidAfterValue = (int)get_post_meta($post->ID, '_tpfw_pass_guest_pass_valid_duration', true);
                 ?>
                 <div class="tpfw-card tpfw-card--guest">
                     <div class="tpfw-card-header">
@@ -400,7 +358,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                             woocommerce_wp_text_input(
                                 array(
                                     'id'                => '_tpfw_pass_guest_pass_quantity',
-                                    'label'             => __('Number of Guest Pass\'s', 'tickets-passes-for-woocommerce'),
+                                    'label'             => __('Number of Guest Passes', 'tickets-passes-for-woocommerce'),
                                     'type'              => 'number',
                                     'value'             => $iQuantityValue,
                                     'wrapper_class'     => $sHideClass,
@@ -416,7 +374,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                             $this->oFunctions->render_duration_field(
                                 '_tpfw_guestpass_cooldown_sec',
                                 __('Guest Pass Checkin Cooldown', 'tickets-passes-for-woocommerce'),
-                                __('The minimum time required between check-ins on a guest pass that allows multiple uses.', 'tickets-passes-for-woocommerce'),
+                                __('The minimum time required between check-ins on a guest pass that allows multiple uses. Leave empty for no cooldown.', 'tickets-passes-for-woocommerce'),
                                 $iCooldownValue,
                                 $sHideClass
                             );
@@ -424,7 +382,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                             $this->oFunctions->render_duration_field(
                                 '_tpfw_pass_guest_pass_valid_duration',
                                 __('Valid After Parent Check-in', 'tickets-passes-for-woocommerce'),
-                                __('How long after the primary pass is checked in that its guest passes remain valid for check-in.', 'tickets-passes-for-woocommerce'),
+                                __('How long guest passes stay valid. The period starts at the primary pass\'s first check-in, or when a guest pass is created if that happens later. It never runs past the primary pass\'s own end.', 'tickets-passes-for-woocommerce'),
                                 $iValidAfterValue,
                                 $sHideClass
                             );
@@ -543,15 +501,23 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             $_guestpass_cooldown_sec               = absint($_POST['_tpfw_guestpass_cooldown_sec'] ?? 0);
             // phpcs:ignore WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
             $_pass_guest_pass_valid_duration = absint($_POST['_tpfw_pass_guest_pass_valid_duration'] ?? 0);
-            if(!empty($_pass_guest_pass_quantity))
+            // Guest passes need at least one guest and a window: 0 or blank mints none, or expires
+            // each guest the moment it is activated. Refuse it loudly rather than keep an old value silently.
+            if(empty($_pass_guest_pass_quantity))
+            {
+                WC_Admin_Meta_Boxes::add_error(__('Guest passes need a number of guest passes between 1 and 20; the number was not saved.', 'tickets-passes-for-woocommerce'));
+            }
+            else
             {
                 update_post_meta($post_id, '_tpfw_pass_guest_pass_quantity', $_pass_guest_pass_quantity);
-            }            
-            if(!empty($_guestpass_cooldown_sec))
-            {
-                update_post_meta($post_id, '_tpfw_guestpass_cooldown_sec', $_guestpass_cooldown_sec);
             }
-            if(!empty($_pass_guest_pass_valid_duration))
+            // 0 is a real choice (no cooldown), so it is saved rather than leaving the old value.
+            update_post_meta($post_id, '_tpfw_guestpass_cooldown_sec', $_guestpass_cooldown_sec);
+            if(empty($_pass_guest_pass_valid_duration))
+            {
+                WC_Admin_Meta_Boxes::add_error(__('Guest passes need a validity period longer than 0; the period was not saved.', 'tickets-passes-for-woocommerce'));
+            }
+            else
             {
                 update_post_meta($post_id, '_tpfw_pass_guest_pass_valid_duration', $_pass_guest_pass_valid_duration);
             }
@@ -692,46 +658,31 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
 
             // Reinstates the guest passes along with the parent (cancel soft-deletes both), so the
             // guest QR codes the customer already handed out keep working instead of My Account
-            // minting a fresh set. A cancelled pass gets its check-ins wiped below, so its guests'
-            // windows are emptied too: activate_guest_passes() only opens a window that is empty,
-            // and the old one would otherwise leave a reinstated guest expired. A live pass (forced
-            // Create) keeps its guests' windows, as it keeps its check-ins.
-            $iResetGuestWindows             = empty($oExistsResult->deleted) ? 0 : 1;
+            // minting a fresh set. The check-ins the revoke soft-deleted with the pass (same
+            // timestamp) come back too, as for tickets, so a used pass is not handed its visits
+            // again; the guests therefore keep their windows. A live pass (forced Create) has
+            // nothing to restore.
             $sUpdatePassSQL 		        = $wpdb->prepare('	UPDATE %i
-                                                                    SET deleted = null, updated = %s,
-                                                                    valid_from = IF(parent_nano_id_fk IS NOT NULL AND %d = 1, NULL, valid_from),
-                                                                    valid_to = IF(parent_nano_id_fk IS NOT NULL AND %d = 1, NULL, valid_to)
-                                                                    WHERE (nano_id = %s OR parent_nano_id_fk = %s) AND manual_cancelled_at IS NULL', $sPassTableName, $sCurrentDatetime, $iResetGuestWindows, $iResetGuestWindows, $oExistsResult->nano_id, $oExistsResult->nano_id);
-                                                                
-            $sPassStatisticDeleteSQL 		= $wpdb->prepare('	DELETE FROM %i
-                                                                    WHERE nano_id_fk = %s', $sPassStatisticTableName, $oExistsResult->nano_id);
-
-            $sGuestPassStatisticDeleteSQL 		= $wpdb->prepare('	DELETE FROM %i
-                                                                    WHERE nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s AND manual_cancelled_at IS NULL)', $sPassStatisticTableName, $sPassTableName, $oExistsResult->nano_id);
+                                                                    SET deleted = null, updated = %s
+                                                                    WHERE (nano_id = %s OR parent_nano_id_fk = %s) AND manual_cancelled_at IS NULL', $sPassTableName, $sCurrentDatetime, $oExistsResult->nano_id, $oExistsResult->nano_id);
 
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdatePassSQL is the return value of $wpdb->prepare() above.
             if($wpdb->query($sUpdatePassSQL) === false)
             {
                 return array('sMessage' => __('Pass restoration failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
             }
-            // Only a pass that was cancelled before this call gets a fresh start. The order
-            // screen's Create forces this path for passes that are still live, and wiping their
-            // check-ins there would hand a used-up pass all its visits back. Read from the row
-            // loaded above, so a retry after the un-delete leaves the (soft-deleted) rows alone.
+            // Read from the row loaded above, so a retry after the un-delete restores nothing twice.
             if(!empty($oExistsResult->deleted))
             {
-                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sPassStatisticDeleteSQL is the return value of $wpdb->prepare() above.
-                if($wpdb->query($sPassStatisticDeleteSQL) === false)
+                $mRestored = $wpdb->query($wpdb->prepare(
+                    'UPDATE %i SET deleted = NULL, updated = %s
+                    WHERE deleted = %s AND (nano_id_fk = %s OR nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s AND manual_cancelled_at IS NULL))',
+                    $sPassStatisticTableName, $sCurrentDatetime, $oExistsResult->deleted, $oExistsResult->nano_id, $sPassTableName, $oExistsResult->nano_id
+                ));
+                if($mRestored === false)
                 {
-                    // The pass was already un-deleted above, so a retry no longer sees it as
-                    // cancelled and will skip this reset - pressing Create again will not help.
-                    return array('sMessage' => __('Pass usage reset failed after the pass was restored; it is no longer cancelled, so pressing Create again will not repeat this step. Clear its check-in history manually if needed.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
-                }
-                // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sGuestPassStatisticDeleteSQL is the return value of $wpdb->prepare() above.
-                if($wpdb->query($sGuestPassStatisticDeleteSQL) === false)
-                {
-                    // Same as above: the pass is no longer cancelled, so a retry will not repeat this reset.
-                    return array('sMessage' => __('Guest pass usage reset failed after the pass was restored; it is no longer cancelled, so pressing Create again will not repeat this step. Clear its check-in history manually if needed.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+                    // The pass was already un-deleted above, so a retry no longer sees it as cancelled.
+                    return array('sMessage' => __('Pass check-ins could not be restored after the pass was restored; it is no longer cancelled, so pressing Create again will not repeat this step.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
                 }
             }
 
@@ -758,6 +709,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             }
 
             $oOrderItem->update_meta_data('tpfw_pass_id_1', $oExistsResult->nano_id);
+            $this->oFunctions->add_issued_window_to_order_item_meta($oOrderItem, (string)$oExistsResult->valid_from, (string)$oExistsResult->valid_to);
             if($oOrderItem->save() === false) return array('sMessage' => __('Pass metadata could not be saved; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
         }
         else
@@ -765,7 +717,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             $sGeneratedNanoID = $this->oFunctions->generateNanoId();
             $iUserID = $iCustomerID;
             $sGiftEmail = $oOrderItem->get_meta('tpfw_email');
-            if(is_string($sGiftEmail) && filter_var($sGiftEmail, FILTER_VALIDATE_EMAIL))
+            if(is_string($sGiftEmail) && filter_var($sGiftEmail, FILTER_VALIDATE_EMAIL) && $this->gift_recipient_allowed(wc_get_order($iOrderID)))
             {
                 $oUser = $this->oFunctions->get_pass_user($sGiftEmail);
                 if($oUser === false)
@@ -785,8 +737,15 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                 }
             }
 
-            $sStartDate = current_time('mysql');            
-            if(get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_predefined_start_date_enable', true) == 'yes')
+            $sStartDate = $this->oFunctions->get_activation_time($iOrderID);
+            // The shop-set date checkout froze on the line wins over the product's current one, as in
+            // create_ticket(). Untrusted line meta: an unparseable value falls through to the product.
+            $iLinePredefinedDate = strtotime((string)$oOrderItem->get_meta('tpfw_predefined_date'));
+            if($iLinePredefinedDate !== false)
+            {
+                $sStartDate = gmdate('Y-m-d H:i:s', $iLinePredefinedDate);
+            }
+            elseif(get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_predefined_start_date_enable', true) == 'yes')
             {                
                 $sStartDate = gmdate('Y-m-d H:i:s', strtotime(get_post_meta($oOrderItem->get_product_id(), '_tpfw_pass_predefined_start_date', true)));
             }
@@ -840,6 +799,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                 return array('sMessage' => __('Pass QR or row verification failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
             }
             $oOrderItem->update_meta_data('tpfw_pass_id_1', $sGeneratedNanoID);
+            $this->oFunctions->add_issued_window_to_order_item_meta($oOrderItem, $sStartDate, $sEndDate);
             if($oOrderItem->save() === false) return array('sMessage' => __('Pass metadata could not be saved; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
         }
 
@@ -857,6 +817,19 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
     }
 
     /**
+     * Whether a gift email on this order may pick the pass holder: create their account, attach
+     * the pass to it and email them. An anonymous free order (guest checkout, nothing paid) could
+     * otherwise open accounts and send shop emails for any address; its pass stays with the buyer.
+     *
+     * @param WC_Order|false $oOrder
+     * @return bool
+     */
+    private function gift_recipient_allowed($oOrder)
+    {
+        return $oOrder && ((int)$oOrder->get_user_id() > 0 || (float)$oOrder->get_total() > 0);
+    }
+
+    /**
      * Send only after the pass row, QR and order-line ID have all been saved.
      *
      * @param int          $iOrderID   Order id the pass line belongs to.
@@ -871,6 +844,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
         if($oOrderItem->get_meta('_tpfw_gift_notification_sent') === $sNanoID) return true;
 
         $oOrder = wc_get_order($iOrderID);
+        if($oOrder && !$this->gift_recipient_allowed($oOrder)) return true;
         $oRecipient = get_user_by('email', $sEmail);
         if(!$oOrder || !$oRecipient) return false;
         $oBuyer = get_user_by('ID', $oOrder->get_user_id());
@@ -1052,8 +1026,8 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             if(!is_array($aGuestIDs) || !empty($wpdb->last_error))
                 return array('sMessage' => __('Guest passes could not be loaded for cancellation.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
             $sUpdatePassSQL 	= $wpdb->prepare('	UPDATE %i
-                                SET deleted = %s
-                                WHERE (nano_id = %s OR parent_nano_id_fk = %s) AND deleted IS NULL', $sPassTableName, $sCurrentDatetime, $oExistResult->nano_id, $oExistResult->nano_id);
+                                SET deleted = %s, updated = %s
+                                WHERE (nano_id = %s OR parent_nano_id_fk = %s) AND deleted IS NULL', $sPassTableName, $sCurrentDatetime, $sCurrentDatetime, $oExistResult->nano_id, $oExistResult->nano_id);
             // Under the check-in lock of the pass and each guest pass - see
             // TPFW_Functions::with_checkin_locks(). A busy code fails the line for a retry.
             list($bRan, $iChanged) = $this->oFunctions->with_checkin_locks($wpdb, array_merge(array($oExistResult->nano_id), $aGuestIDs), function() use ($wpdb, $sUpdatePassSQL)
@@ -1151,17 +1125,20 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
     }
 
     /**
-     * Passes are sold one per line, so there is no "part of the line" to keep: any quantity
-     * refund is the full cancel, which also takes the pass's guest passes and their QR files.
+     * A line issues one pass, so it is kept while any of the line is unrefunded (a quantity
+     * above 1 comes from an admin edit) and fully cancelled, guest passes and QR files with it,
+     * once none is.
      *
      * @param int           $iOrderID    Order id.
      * @param int           $iCustomerID Purchasing customer's user id.
      * @param WC_Order_Item $oOrderItem  Line item being processed.
-     * @param int           $iTarget     Ignored.
+     * @param int           $iTarget     Unrefunded quantity left on the line.
      * @return array{sMessage:string,bStatus:bool}
      */
     protected function shrink_entry($iOrderID, $iCustomerID, $oOrderItem, $iTarget)
     {
+        if((int)$iTarget > 0)
+            return array('sMessage' => __('Refund noted; the pass stays valid while part of its line is unrefunded', 'tickets-passes-for-woocommerce'), 'bStatus' => true, 'bNoop' => true);
         return $this->cancel_annual_pass($iOrderID, $iCustomerID, $oOrderItem);
     }
 
@@ -1197,6 +1174,11 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
 				$item->update_meta_data('tpfw_lastname', sanitize_text_field($values['lastname']));                
 			}
 
+			if(!empty($values['tpfw_predefined_date']))
+			{
+				$item->update_meta_data('tpfw_predefined_date', sanitize_text_field($values['tpfw_predefined_date']));
+				$this->oFunctions->add_valid_to_order_item_meta($item, $values['tpfw_predefined_date'], '_tpfw_pass_valid_duration');
+			}
 			if(!empty($values['tpfw_start_date']))
 			{
 				$item->update_meta_data('tpfw_start_date', sanitize_text_field($values['tpfw_start_date']));
@@ -1254,7 +1236,10 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                 wc_add_notice(__('Please enter a first and last name for every person on this pass.', 'tickets-passes-for-woocommerce'), 'error');
                 return false;
             }
-            if(isset($aPerson['emailchecked']) && (!is_string($aPerson['email'] ?? null) || !is_email($aPerson['email'])))
+            // Checked the way issuance checks it (FILTER_VALIDATE_EMAIL on the sanitized value):
+            // is_email() alone accepts addresses like a..b@x.com that issuance then drops silently.
+            if(isset($aPerson['emailchecked']) && (!is_string($aPerson['email'] ?? null) || !is_email($aPerson['email'])
+                || !filter_var(sanitize_email($aPerson['email']), FILTER_VALIDATE_EMAIL)))
             {
                 wc_add_notice(__('Please enter a valid email address for every person you chose to email.', 'tickets-passes-for-woocommerce'), 'error');
                 return false;
@@ -1339,6 +1324,25 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                 continue;
             }
 
+            // One pass per line, issued to a named holder: create_pass() mints a single pass and
+            // prints these names, so a tampered quantity or a nameless line would be paid for wrongly.
+            if((int)($aCartItem['quantity'] ?? 1) !== 1
+                || !is_string($aCartItem['firstname'] ?? null) || trim($aCartItem['firstname']) === ''
+                || !is_string($aCartItem['lastname'] ?? null) || trim($aCartItem['lastname']) === '')
+            {
+                /* translators: %s: product name */
+                wc_add_notice(sprintf(__('%s needs exactly one pass with the holder\'s first and last name. Remove it from the cart and add it again.', 'tickets-passes-for-woocommerce'), $sName), 'error');
+                continue;
+            }
+
+            // Switched to "customer picks the date" after this line was added: it has no date to issue for.
+            if(empty($aCartItem['tpfw_start_date']) && get_post_meta($iProductID, '_tpfw_pass_user_start_date_enable', true) == 'yes')
+            {
+                /* translators: %s: product name */
+                wc_add_notice(sprintf(__('%s now needs a start date. Remove it from the cart and add it again with a date.', 'tickets-passes-for-woocommerce'), $sName), 'error');
+                continue;
+            }
+
             // Same empty() test the order line uses, so every date that would reach the pass is checked.
             if(!empty($aCartItem['tpfw_start_date']) && !$this->is_offered_start_date($iProductID, $aCartItem['tpfw_start_date']))
             {
@@ -1383,7 +1387,18 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
 
         // The same picked date applies to every person on this add-to-cart, so read it once.
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- add-to-cart is a public storefront POST that WooCommerce does not nonce-protect; this only reads the posted date.
-        $sCustomerStartDate = sanitize_text_field(wp_unslash($_POST['tpfw-start-date'] ?? ''));
+        // Only when the customer picks the date: validation skips the field otherwise, so a
+        // posted date would override the shop's fixed or purchase-time start unchecked.
+        $sCustomerStartDate = get_post_meta($product_id, '_tpfw_pass_user_start_date_enable', true) == 'yes'
+            ? sanitize_text_field(wp_unslash($_POST['tpfw-start-date'] ?? '')) : '';
+        // A shop-set date is fixed now, as Y-m-d, like the ticket's (see tpfw_ticket_add_to_cart_action()),
+        // so a product re-dated before payment does not move a pass already bought.
+        $sPredefinedDate = '';
+        if(get_post_meta($product_id, '_tpfw_pass_predefined_start_date_enable', true) == 'yes')
+        {
+            $iPredefined = strtotime(get_post_meta($product_id, '_tpfw_pass_predefined_start_date', true));
+            if($iPredefined !== false) $sPredefinedDate = gmdate('Y-m-d', $iPredefined);
+        }
 
         // All or nothing. The unnamed quantity-N line goes first, so WooCommerce's stock check on
         // the per-person adds does not count it on top of them (that refused every add once stock
@@ -1407,6 +1422,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                     $aCartData['email'] = sanitize_email($oPerson['email'] ?? '');
                 }
                 if($sCustomerStartDate !== '') $aCartData['tpfw_start_date'] = $sCustomerStartDate;
+                if($sPredefinedDate !== '')    $aCartData['tpfw_predefined_date'] = $sPredefinedDate;
                 $mAddedKey = $oCart->add_to_cart($product_id, 1, $variation_id, array(), $aCartData);
                 if($mAddedKey === false)
                 {
@@ -1456,8 +1472,13 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             $sDateTimeFormat    = $this->oFunctions->get_datetime_format('date');
             // Site-local, like the current_time('mysql') the issued row is stamped with.
             $iStart = current_time('timestamp');
-            if(get_post_meta($cart_item_data['product_id'], '_tpfw_pass_predefined_start_date_enable', true) == 'yes')
-            {                
+            // The date fixed at add-to-cart is the one the order will carry; the product's is for older cart lines.
+            if(!empty($cart_item_data['tpfw_predefined_date']) && strtotime($cart_item_data['tpfw_predefined_date']) !== false)
+            {
+                $iStart = strtotime($cart_item_data['tpfw_predefined_date']);
+            }
+            elseif(get_post_meta($cart_item_data['product_id'], '_tpfw_pass_predefined_start_date_enable', true) == 'yes')
+            {
                 $iParsed = strtotime(get_post_meta($cart_item_data['product_id'], '_tpfw_pass_predefined_start_date', true));
                 if($iParsed !== false) $iStart = $iParsed;
             }
@@ -1468,7 +1489,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                 if($iParsed !== false) $iStart = $iParsed;
             }
             $sStartDate = gmdate($sDateTimeFormat, $iStart);
-            $sEndDate = gmdate($sDateTimeFormat, $iStart + (int)get_post_meta($cart_item_data['product_id'], '_tpfw_pass_valid_duration', true));
+            $sEndDate = $this->oFunctions->format_last_valid_date($iStart, (int)get_post_meta($cart_item_data['product_id'], '_tpfw_pass_valid_duration', true));
 
             // Every case - shop-set date, customer-picked date or valid-from-purchase - is shown
             // as the same window, so the cart, checkout and order line all read alike.
@@ -1505,7 +1526,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             $oProduct = wc_get_product($post->ID);        			
 			if(is_a($oProduct, 'TPFW_Product_Pass'))
 			{
-				$sPassHintText = __('Add a name for each person this pass covers. You can optionally email someone their own copy of the pass.', 'tickets-passes-for-woocommerce');
+				$sPassHintText = __('Add a name for each person this pass covers. To give someone their pass, add their email: it moves to their account.', 'tickets-passes-for-woocommerce');
 				$aGeneralSettings    = get_option('tpfw_general_settings_options');
 				if(isset($aGeneralSettings['sPassHintText']) && $aGeneralSettings['sPassHintText'] != '')
 				{
@@ -1537,7 +1558,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
 				<div class="tpfw-season-passes tpfw-roster" data-count-one="<?php /* translators: %d: number of people on the pass. */ echo esc_attr__('%d person', 'tickets-passes-for-woocommerce'); ?>" data-count-many="<?php /* translators: %d: number of people on the pass. */ echo esc_attr__('%d people', 'tickets-passes-for-woocommerce'); ?>" style="<?php echo esc_attr($sColorStyle); ?>">
                     <div class="tpfw-roster-head">
                         <div>
-                            <label for="type"><?php echo esc_html__('Passes', 'tickets-passes-for-woocommerce'); ?></label>
+                            <label><?php echo esc_html__('Passes', 'tickets-passes-for-woocommerce'); ?></label>
                             <p class="tpfw-roster-hint"><?php echo esc_html($sPassHintText); ?></p>
                         </div>
                         <?php /* Writes the WooCommerce quantity input below and lets its change handler do the rest, so the party size is set on the block it fills rather than under it. */ ?>
@@ -1552,8 +1573,8 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                             <?php /* Number while the row is empty, initials once it is named - the row's whole status readout. */ ?>
                             <span class="tpfw-avatar" data-tpfw-avatar>1</span>
                             <div class="tpfw-namefield">
-                                <input class="season-pass-person-firstname" name="persons[1][firstname]" type="text" value="" placeholder="<?php echo esc_attr__('Firstname', 'tickets-passes-for-woocommerce'); ?>">
-                                <input class="season-pass-person-lastname" name="persons[1][lastname]" type="text" value="" placeholder="<?php echo esc_attr__('Lastname', 'tickets-passes-for-woocommerce'); ?>">
+                                <input class="season-pass-person-firstname" name="persons[1][firstname]" type="text" value="" placeholder="<?php echo esc_attr__('Firstname', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Firstname', 'tickets-passes-for-woocommerce'); ?>">
+                                <input class="season-pass-person-lastname" name="persons[1][lastname]" type="text" value="" placeholder="<?php echo esc_attr__('Lastname', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Lastname', 'tickets-passes-for-woocommerce'); ?>">
                             </div>
                             <div class="tpfw-rowtools">
                                 <?php /* The checkbox stays in the form so the posted shape is unchanged - the button is only its label. */ ?>
@@ -1562,9 +1583,9 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                             </div>
                             <p class="field-error tpfw-error-name"><?php echo esc_html__('Enter a first and last name.', 'tickets-passes-for-woocommerce'); ?></p>
                             <div class="email-box tpfw-roster-email">
-                                <input class="season-pass-person-email" name="persons[1][email]" type="text" value="" placeholder="<?php echo esc_attr__('Email address', 'tickets-passes-for-woocommerce'); ?>">
+                                <input class="season-pass-person-email" name="persons[1][email]" type="text" value="" placeholder="<?php echo esc_attr__('Email address', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Email address', 'tickets-passes-for-woocommerce'); ?>">
                                 <p class="field-error tpfw-error-email"><?php echo esc_html__('Enter a valid email address.', 'tickets-passes-for-woocommerce'); ?></p>
-                                <p class="tpfw-roster-email-hint"><?php echo esc_html__('They get their own copy of the pass at this address.', 'tickets-passes-for-woocommerce'); ?></p>
+                                <p class="tpfw-roster-email-hint"><?php echo esc_html__('The pass is sent to this address and moves to their account, out of yours.', 'tickets-passes-for-woocommerce'); ?></p>
                             </div>
                         </li>
                     </ul>

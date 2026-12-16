@@ -114,6 +114,10 @@ function tpfw_uninstall_site()
 	// and orders themselves are left alone.
 	$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE meta_key LIKE %s', $wpdb->postmeta, $wpdb->esc_like('_tpfw_') . '%'));
 	$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE meta_key LIKE %s OR meta_key LIKE %s', $wpdb->prefix . 'woocommerce_order_itemmeta', $wpdb->esc_like('tpfw_') . '%', $wpdb->esc_like('_tpfw_') . '%'));
+	// With HPOS the order-level flag (_tpfw_codes_issued) lives in wc_orders_meta, not postmeta.
+	$sOrdersMeta = $wpdb->prefix . 'wc_orders_meta';
+	if($wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $wpdb->esc_like($sOrdersMeta))) === $sOrdersMeta)
+		$wpdb->query($wpdb->prepare('DELETE FROM %i WHERE meta_key LIKE %s', $sOrdersMeta, $wpdb->esc_like('_tpfw_') . '%'));
 
 	tpfw_uninstall_delete_uploads($sUploadSlug, $aUploadSettings, $sMigrationSource, $aPhotoRows);
 	// Kept on a plain uninstall so emailed QR and PDF links still verify after a reinstall.

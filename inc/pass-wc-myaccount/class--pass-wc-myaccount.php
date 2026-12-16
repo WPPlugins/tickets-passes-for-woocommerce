@@ -255,7 +255,7 @@ class TPFW_Pass_WC_MyAccount
         $wp_current_user = wp_get_current_user();
         if(!$wp_current_user->exists())
         {
-            $response['sMessage'] = __('You must be logged in to upload an image', 'tickets-passes-for-woocommerce');
+            $response['sMessage'] = __('You must be logged in to download this PDF', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
         }
         
@@ -271,7 +271,7 @@ class TPFW_Pass_WC_MyAccount
             wp_send_json_error($response);
         }		
 
-		$_ROW_ID  = (int)sanitize_text_field(wp_unslash($_POST['row_id'] ?? ''));
+		$_ROW_ID  = absint(wp_unslash($_POST['row_id'] ?? ''));
 		$_NANO_ID = sanitize_text_field(wp_unslash($_POST['nano_id'] ?? ''));
 
 		global $wpdb;
@@ -329,7 +329,7 @@ class TPFW_Pass_WC_MyAccount
         $wp_current_user = wp_get_current_user();
         if(!$wp_current_user->exists())
         {
-            $response['sMessage'] = __('You must be logged in to upload an image', 'tickets-passes-for-woocommerce');
+            $response['sMessage'] = __('You must be logged in to get a guest pass', 'tickets-passes-for-woocommerce');
             wp_send_json_error($response);
         }
         
@@ -445,18 +445,18 @@ class TPFW_Pass_WC_MyAccount
 				// this lock while another request was preparing the guests.
 				$oActivatePrepared = $wpdb->prepare(
 					'UPDATE %i AS guest SET guest.valid_from = %s,
-					guest.valid_to = DATE_ADD(%s, INTERVAL guest.valid_duration SECOND), guest.updated = %s
+					guest.valid_to = LEAST(DATE_ADD(%s, INTERVAL guest.valid_duration SECOND), CAST(%s AS DATETIME)), guest.updated = %s
 					WHERE guest.parent_nano_id_fk = %s AND guest.deleted IS NULL
 					AND guest.valid_from IS NULL AND guest.valid_to IS NULL
 					AND NOT EXISTS (SELECT 1 FROM %i AS s WHERE s.nano_id_fk = guest.nano_id AND s.deleted IS NULL);',
-					$wpdb->prefix . 'tpfw_pass', current_time('mysql'), current_time('mysql'),
+					$wpdb->prefix . 'tpfw_pass', current_time('mysql'), current_time('mysql'), $this->oFunctions->guest_valid_to_cap($oPassResult),
 					current_time('mysql'), $_PARENT_NANO_ID, $wpdb->prefix . 'tpfw_pass_stats'
 				);
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- prepared UPDATE.
 				$wpdb->query($oActivatePrepared);
 			}
 			$sGuestValidFrom = current_time('mysql');
-			$sGuestValidTo = gmdate('Y-m-d H:i:s', current_time('timestamp') + $_pass_guest_pass_valid_duration);
+			$sGuestValidTo = min(gmdate('Y-m-d H:i:s', current_time('timestamp') + $_pass_guest_pass_valid_duration), $this->oFunctions->guest_valid_to_cap($oPassResult));
 			$iNextSlot  = 1;
 
 			for($x = count($aAnnualGuestPassResult); $x < $_pass_guest_pass_quantity; $x++)
@@ -531,10 +531,42 @@ class TPFW_Pass_WC_MyAccount
 			$aGuestPassURL[] =$this->oFunctions->get_file_url('guest', $sGuestPassNanoID, 'webp', true);
 		}
 
-		$response['aGuestPassURL'] = $aGuestPassURL;
-		$response['aGuestPassID']  = $aTempNanoID;
+		// Per-guest state, so a used-up or expired guest is not shown like a working one.
+		global $wpdb;
+		$aGuestRows = $wpdb->get_results($wpdb->prepare(
+			'SELECT p.nano_id, p.valid_from, p.valid_to, p.max_uses,
+			(SELECT COUNT(*) FROM %i AS s WHERE s.nano_id_fk = p.nano_id AND s.deleted IS NULL) AS uses
+			FROM %i AS p WHERE p.nano_id IN (' . implode(',', array_fill(0, count($aTempNanoID), '%s')) . ')',
+			array_merge(array($wpdb->prefix . 'tpfw_pass_stats', $wpdb->prefix . 'tpfw_pass'), $aTempNanoID)
+		), OBJECT_K);
+		$aGuestPassStatus = array();
+		foreach($aTempNanoID as $sGuestPassNanoID)
+		{
+			$oGuest = is_array($aGuestRows) && isset($aGuestRows[$sGuestPassNanoID]) ? $aGuestRows[$sGuestPassNanoID] : null;
+			$aGuestPassStatus[] = $this->guest_status_text($oGuest);
+		}
+
+		$response['aGuestPassURL']    = $aGuestPassURL;
+		$response['aGuestPassID']     = $aTempNanoID;
+		$response['aGuestPassStatus'] = $aGuestPassStatus;
 		$response['sMessage']      = __('Successfully fetched all guest passes.', 'tickets-passes-for-woocommerce');
         wp_send_json_success($response);
+    }
+    /**
+     * The status line a guest pass card shows: unknown (row unreadable) is an empty string.
+     *
+     * @param object|null $oGuest Row with valid_from, valid_to, max_uses and uses.
+     * @return string
+     */
+    public function guest_status_text($oGuest)
+    {
+        if(!$oGuest) return '';
+        $iNow = current_time('timestamp');
+        if((int)$oGuest->uses >= (int)$oGuest->max_uses) return __('Used', 'tickets-passes-for-woocommerce');
+        if(empty($oGuest->valid_from)) return __("Starts at the holder's first check-in", 'tickets-passes-for-woocommerce');
+        if(!empty($oGuest->valid_to) && strtotime($oGuest->valid_to) < $iNow) return __('Expired', 'tickets-passes-for-woocommerce');
+        if(strtotime($oGuest->valid_from) > $iNow) return __('Not valid yet', 'tickets-passes-for-woocommerce');
+        return __('Active', 'tickets-passes-for-woocommerce');
     }
     /**
      * Stores a pass holder's profile photo.
@@ -599,7 +631,7 @@ class TPFW_Pass_WC_MyAccount
 		// %d for the row id (it is cast to int above), and "deleted IS NULL" to match the
 		// sibling lookups in this class - without it a cancelled pass still accepted uploads.
 		$sPassPrepared = $wpdb->prepare(
-			'SELECT * FROM %i WHERE id = %d AND user_id = %d AND nano_id = %s AND deleted IS NULL;',
+			'SELECT * FROM %i WHERE id = %d AND user_id = %d AND nano_id = %s AND parent_nano_id_fk IS NULL AND deleted IS NULL;',
 			array(
 				$wpdb->prefix . 'tpfw_pass',
 				$_ROW_ID,

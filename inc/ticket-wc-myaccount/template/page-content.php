@@ -61,9 +61,14 @@ if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); 
                 <path d="M3 8.5A1.5 1.5 0 0 1 4.5 7h15A1.5 1.5 0 0 1 21 8.5v1.75a1.75 1.75 0 0 0 0 3.5v1.75a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-1.75a1.75 1.75 0 0 0 0-3.5V8.5Z"/>
                 <path d="M9.5 7v10" stroke-dasharray="2.5 2.5"/>
             </svg>
+            <?php if($iTicketPage > 1) : // Past the last page (a stale link): the tickets are on page 1. ?>
+            <p class="tpfw-tickets-empty__text"><?php echo esc_html__('There is nothing on this page.', 'tickets-passes-for-woocommerce'); ?></p>
+            <a class="tpfw-tickets-empty__cta" href="<?php echo esc_url(wc_get_account_endpoint_url('tpfw-tickets')); ?>"><?php echo esc_html__('Go to the first page', 'tickets-passes-for-woocommerce'); ?></a>
+            <?php else : ?>
             <p class="tpfw-tickets-empty__text"><?php echo esc_html__("You don't have any tickets yet.", 'tickets-passes-for-woocommerce'); ?></p>
             <?php if(function_exists('wc_get_page_permalink')) : ?>
                 <a class="tpfw-tickets-empty__cta" href="<?php echo esc_url(wc_get_page_permalink('shop')); ?>"><?php echo esc_html__('Browse tickets', 'tickets-passes-for-woocommerce'); ?></a>
+            <?php endif; ?>
             <?php endif; ?>
         </div>
 
@@ -83,12 +88,13 @@ if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); 
                     // displays it), not today's catalogue price; no price at all when the line is gone.
                     $sFormattedPrice = $oOrderItem && $oOrderItem->get_quantity() > 0 ? wc_price($oOrder->get_item_total($oOrderItem, get_option('woocommerce_tax_display_cart') === 'incl'), array('currency' => $oOrder->get_currency())) : '';
                     $sDateTimeFormat = $this->oFunctions->get_datetime_format('datetime');
-                    $sValidFrom      = gmdate($sDateTimeFormat, strtotime($oUserTicket->valid_from));
-                    $sValidTo        = gmdate($sDateTimeFormat, strtotime($oUserTicket->valid_to));
                     // Only rows from the timeslot_tickets table carry a timeslot_id - a regular
                     // Ticket's dates are a purchase-based validity window ("Valid from/to"), while
                     // a Timeslot Ticket's are a specific reserved event time ("Start"/"End").
                     $bIsTimeslotTicket = isset($oUserTicket->timeslot_id);
+                    // A timeslot's valid_from opens the door early by before_checkin_duration; the event starts that much later (as in the .ics).
+                    $sValidFrom      = gmdate($sDateTimeFormat, strtotime($oUserTicket->valid_from) + ($bIsTimeslotTicket ? (int)($oUserTicket->before_checkin_duration ?? 0) : 0));
+                    $sValidTo        = gmdate($sDateTimeFormat, strtotime($oUserTicket->valid_to));
                     $sValidFromLabel = $bIsTimeslotTicket ? __('Start', 'tickets-passes-for-woocommerce') : __('Valid from', 'tickets-passes-for-woocommerce');
                     $sValidToLabel   = $bIsTimeslotTicket ? __('End', 'tickets-passes-for-woocommerce') : __('Valid to', 'tickets-passes-for-woocommerce');
                     // Counts this ticket's check-ins so a fully-used ticket can be told apart
@@ -178,14 +184,17 @@ if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); 
                                     <p class="tpfw-ticket-card-note"><?php echo nl2br(esc_html($sProductNote)); ?></p>
                                 <?php endif; ?>
 
-                                <?php if(extension_loaded('mbstring')) : ?>
+                                <?php // Only the PDF needs mbstring; the calendar link does not. ?>
+                                <?php if(extension_loaded('mbstring') || $bIsTimeslotTicket) : ?>
                                     <div class="download-ticket-wrapper">
+                                        <?php if(extension_loaded('mbstring')) : ?>
                                         <button type="button" class="download-ticket-pdf-btn">
                                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                 <path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>
                                             </svg>
                                             <?php echo esc_html__('Download', 'tickets-passes-for-woocommerce'); ?>
                                         </button>
+                                        <?php endif; ?>
                                         <?php if($bIsTimeslotTicket) : ?>
                                             <a class="tpfw-add-to-calendar-btn" href="<?php echo esc_url(rest_url('tpfw/v1/timeslot-ticket/ics/'.$oUserTicket->nano_id)); ?>">
                                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">

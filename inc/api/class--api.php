@@ -296,10 +296,9 @@ class TPFW_API
 	/**
 	 * POST /tpfw/v1/scanner/checkin/<nano_id>/guest - checks in a guest pass.
 	 *
-	 * Resolves the guest pass and insists its parent still exists; everything after that -
-	 * validity window, max uses, cooldown and the locking that stops one QR admitting two people
-	 * scanned at once - is TPFW_Functions::checkin_guest_pass(), the same implementation the
-	 * other three types use.
+	 * Resolves the guest pass; everything after that - the live-parent rule, validity window,
+	 * max uses, cooldown and the locking that stops one QR admitting two people scanned at
+	 * once - is TPFW_Functions::checkin(), the same implementation the other three types use.
 	 *
 	 * @param WP_REST_Request $request Carries the validated nano_id.
 	 * @return WP_REST_Response
@@ -320,15 +319,7 @@ class TPFW_API
 			), 401);
 		}
 
-		if(!$this->get_row_by_nano_id($wpdb, 'tpfw_pass', $oGuestPass->parent_nano_id_fk))
-		{
-			return new WP_REST_Response(array(
-				'sMessage'  => __('Parent Pass could not be found with the given id', 'tickets-passes-for-woocommerce'),
-				'sHexColor' => $aSettingsOptions['status_406'],
-			), 401);
-		}
-
-		return $this->checkin_response($this->oFunctions->checkin_guest_pass($wpdb, $oGuestPass, get_current_user_id()));
+		return $this->checkin_response($this->oFunctions->checkin($wpdb, 'guestpass', $oGuestPass, get_current_user_id()));
 	}
 
 
@@ -357,20 +348,8 @@ class TPFW_API
 
 			// The pass table holds guest passes too, and they have their own cooldown setting -
 			// scanning one at the plain route used to apply the parent product's pass cooldown.
-			// The parent must still be live, exactly as the /guest route insists, so dropping
-			// the "/guest" suffix cannot dodge that rule.
-			if($sType === 'pass' && !empty($oRow->parent_nano_id_fk))
-			{
-				$sType = 'guestpass';
-				if(!$this->get_row_by_nano_id($wpdb, 'tpfw_pass', $oRow->parent_nano_id_fk))
-				{
-					$aSettingsOptions = $this->oFunctions->get_api_settings_options();
-					return new WP_REST_Response(array(
-						'sMessage'  => __('Parent Pass could not be found with the given id', 'tickets-passes-for-woocommerce'),
-						'sHexColor' => $aSettingsOptions['status_406'],
-					), 401);
-				}
-			}
+			// checkin() makes the same switch and refuses a guest whose parent is gone.
+			if($sType === 'pass' && !empty($oRow->parent_nano_id_fk)) $sType = 'guestpass';
 
 			return $this->checkin_response($this->oFunctions->checkin($wpdb, $sType, $oRow, get_current_user_id()));
 		}

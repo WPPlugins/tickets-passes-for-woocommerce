@@ -67,11 +67,30 @@ class TPFW_QR_Redraw
 	 */
 	public static function get_job($iProductID, $sType)
 	{
-		$aJobs = get_option(self::OPTION_JOBS, array());
-		if(!is_array($aJobs)) { return null; }
+		$aJobs = self::read_jobs();
 
 		$aJob = $aJobs[self::job_key($iProductID, $sType)] ?? null;
 		return is_array($aJob) ? $aJob : null;
+	}
+
+	/**
+	 * The jobs as stored now. A batch runner lives for many seconds; the copy get_option() cached
+	 * at its start may miss a job another request started or cancelled since, and writing that
+	 * copy back would undo it. So the cached copy is dropped before every read.
+	 *
+	 * @return array
+	 */
+	private static function read_jobs()
+	{
+		wp_cache_delete(self::OPTION_JOBS, 'options');
+		$aNotOptions = wp_cache_get('notoptions', 'options');
+		if(is_array($aNotOptions) && isset($aNotOptions[self::OPTION_JOBS]))
+		{
+			unset($aNotOptions[self::OPTION_JOBS]);
+			wp_cache_set('notoptions', $aNotOptions, 'options');
+		}
+		$aJobs = get_option(self::OPTION_JOBS, array());
+		return is_array($aJobs) ? $aJobs : array();
 	}
 
 	/**
@@ -171,6 +190,8 @@ class TPFW_QR_Redraw
 			'done'     => 0,
 			'failed'   => 0,
 			'started'  => (int) current_time('timestamp', 1),
+			// Names this run, so a batch of a cancelled run still going cannot advance the next one.
+			'run'      => bin2hex(random_bytes(8)),
 		);
 
 		global $wpdb;
@@ -213,19 +234,23 @@ class TPFW_QR_Redraw
 	 * @param int    $iWritten   How many were redrawn.
 	 * @param int    $iFailed    How many could not be written.
 	 * @param bool   $bComplete  True when the batch came back short, i.e. the end was reached.
+	 * @param string|null $sRun  The run the batch read; null skips the check.
 	 * @return array|null The job as it now stands, or null once the run is finished.
 	 */
-	public static function advance($iProductID, $sType, $iLastID, $iWritten, $iFailed, $bComplete)
+	public static function advance($iProductID, $sType, $iLastID, $iWritten, $iFailed, $bComplete, $sRun = null)
 	{
 		// The read (get_job), the decision and the write (put_job/forget_job) run under one lock,
 		// so a Cancel that lands between them cannot have its forget_job() overwritten by this
 		// batch putting the job straight back - which is what used to bring a cancelled run back
 		// or restart a finished one from an old bookmark.
 		global $wpdb;
-		list($bRan, $aJob) = self::$oFunctions->with_named_lock($wpdb, self::OPTION_JOBS, function() use ($iProductID, $sType, $iLastID, $iWritten, $iFailed, $bComplete)
+		list($bRan, $aJob) = self::$oFunctions->with_named_lock($wpdb, self::OPTION_JOBS, function() use ($iProductID, $sType, $iLastID, $iWritten, $iFailed, $bComplete, $sRun)
 		{
 			$aJob = self::get_job($iProductID, $sType);
 			if($aJob === null) { return null; }   // cancelled while the batch was running
+			// Cancelled and started again while it ran: the new run has its own batch queued, and
+			// this one's bookmark and counts belong to the old run.
+			if($sRun !== null && (string) ($aJob['run'] ?? '') !== $sRun) { return null; }
 
 			$aJob['bookmark'] = max((int) $aJob['bookmark'], (int) $iLastID);
 			$aJob['done']     = (int) $aJob['done'] + (int) $iWritten;
@@ -374,6 +399,7 @@ class TPFW_QR_Redraw
 		$aJob = self::get_job($iProductID, $sType);
 		if($aJob === null) { return; }   // cancelled before this batch ran
 
+		$sRun  = (string) ($aJob['run'] ?? '');
 		$aRows = self::next_batch($iProductID, $sType, (int) $aJob['bookmark'], self::BATCH_SIZE);
 
 		// The read failed: an advance of nothing keeps the bookmark where it is and queues the same
@@ -381,13 +407,13 @@ class TPFW_QR_Redraw
 		// ponytail: retried at once and without limit; Cancel stops it. Back off if a lasting outage makes that loop costly.
 		if($aRows === null)
 		{
-			self::advance($iProductID, $sType, (int) $aJob['bookmark'], 0, 0, false);
+			self::advance($iProductID, $sType, (int) $aJob['bookmark'], 0, 0, false, $sRun);
 			return;
 		}
 
 		if(empty($aRows))
 		{
-			self::advance($iProductID, $sType, (int) $aJob['bookmark'], 0, 0, true);
+			self::advance($iProductID, $sType, (int) $aJob['bookmark'], 0, 0, true, $sRun);
 			return;
 		}
 
@@ -406,7 +432,7 @@ class TPFW_QR_Redraw
 			$iWritten++;
 		}
 
-		self::advance($iProductID, $sType, $iLastID, $iWritten, $iFailed, count($aRows) < self::BATCH_SIZE);
+		self::advance($iProductID, $sType, $iLastID, $iWritten, $iFailed, count($aRows) < self::BATCH_SIZE, $sRun);
 	}
 
 	/**
@@ -533,8 +559,7 @@ class TPFW_QR_Redraw
 	 */
 	private static function put_job($iProductID, $sType, $aJob)
 	{
-		$aJobs = get_option(self::OPTION_JOBS, array());
-		if(!is_array($aJobs)) { $aJobs = array(); }
+		$aJobs = self::read_jobs();
 
 		$aJobs[self::job_key($iProductID, $sType)] = $aJob;
 		update_option(self::OPTION_JOBS, $aJobs, false);
@@ -550,8 +575,7 @@ class TPFW_QR_Redraw
 	 */
 	private static function forget_job($iProductID, $sType)
 	{
-		$aJobs = get_option(self::OPTION_JOBS, array());
-		if(!is_array($aJobs)) { return; }
+		$aJobs = self::read_jobs();
 
 		unset($aJobs[self::job_key($iProductID, $sType)]);
 

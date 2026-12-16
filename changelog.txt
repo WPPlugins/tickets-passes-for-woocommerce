@@ -2,7 +2,118 @@
 
 Full release history for Tickets & Passes for WooCommerce. The three most recent releases are also listed in readme.txt.
 
+= 2.1.3 =
+* Fix: Saving timeslots failed on MySQL 8.4 and later, where MANUAL is a reserved word; manual timeslots and recurring refreshes now save.
+* Fix: The order screen's TPFW actions box disappeared once a sold ticket or pass product was deleted or changed type, so its codes could no longer be cancelled from the order.
+* Fix: After deactivating the plugin, the /check-in/ page and the My Account Tickets and Passes URLs kept resolving instead of returning 404.
+* Fix: Uninstalling with "remove all data" left the plugin's order flag behind in the HPOS order meta table.
+* Fix: The API reference on the settings screen now lists the 403 response the scanner endpoints return.
+* Fix: The pass PDF showed "Valid to" one day later than the pass actually works; it now shows the last valid day, as the order and email do.
+* Fix: Resending a guest pass from the Passes dashboard labelled its QR with the main holder's name instead of the guest's.
+* Fix: A ticket or pass whose customer-picked start dates have all passed no longer shows "In stock", an empty calendar and an Add to cart button that always failed; it is no longer purchasable.
+* Fix: On a timeslot product the footer kept asking to "pick a date" after a date was chosen; it now asks for a time.
+* Fix: A pass without the customer date picker took any start date posted with the add-to-cart request, overriding the shop's fixed or purchase-time start.
+* Fix: The Passes dashboard showed a used-up pass as Active with a Checkin button the door would refuse; it now reads Used without the button.
+* Fix: On the analytics page, pressing Show with no products ticked while the year was still loading left the year panel stuck in its loading state.
+* Fix: In the My Account guest pass dialog, Tab could leave the dialog when a pass had two or more guest passes.
+* Fix: Cancelling an abandoned order no longer releases the timeslot hold that a later order from the same cart had taken over.
+* Fix: A pass already in the cart without a start date is now refused at checkout once the product asks the customer for a start date, as tickets already were.
+* Fix: A code scanned at the exact second its validity ends is now refused, matching the end shown on the ticket.
+* Fix: The personal data export now lists check-ins on cancelled or refunded codes, which are still stored.
+* Fix: The personal data export and erase now find the tickets and passes of a customer whose WordPress account was deleted, on their orders.
+* Tweak: The email settings (six message bodies) are no longer loaded on every page request.
+
 = 2.1.2 =
+* Fix: Reset no longer brings back a seat whose order line was partly refunded, or a code on a trashed order.
+* Fix: The scanner no longer reopens scanning when the camera resumes mid check-in, no longer lists history twice on a quick refresh, and clears a passing camera-blocked message; the guest pass window fetches one pass at a time.
+* Fix: A QR redraw batch still running after Cancel and a new Start no longer advances the new run.
+* Fix: The expired-reservation job no longer re-reads every sold timeslot reservation daily, parks unpaid orders it may not clean up instead of re-reading them every minute, and keeps a reservation until its unpaid order line is actually removed.
+* Tweak: The yearly analytics chart counts check-ins per day in the database instead of loading every check-in.
+* Fix: Cancelling a pass on the dashboard also hides the Download links of its guest passes, whose QR codes it removes.
+* Fix: Applying a bulk action with no rows ticked no longer breaks the Download and CSV links on the dashboard.
+* Fix: Resetting a ticket puts its id back on the order line under the line lock and renumbers the ids, so it can no longer overwrite another ticket's id.
+* Fix: Reset no longer brings back a ticket or pass revoked by a refund, an order cancellation or a trashed order; only a dashboard cancel on a standing order can be undone.
+* Security: settings preview images need the same Manage WooCommerce capability as every other admin file, not just Edit Products.
+* Fix: a guest pass whose parent pass is cancelled is refused on every check-in path, including the dashboards and My Account, not only the scanner API.
+* Privacy: erasing personal data also deletes the cached ticket or pass PDF that printed the holder name and photo.
+* Fix: a processing order that was already issued still gets codes for a line added later or a deleted refund, whatever the line type.
+* Fix: order screen notices and labels say "passes" instead of "Pass's", and the cancel notice names tickets too.
+* Performance: the ticket and timeslot dashboards load every holder on a page in one query instead of one per row.
+* Fix: analytics day drill-down and CSV exports cover the products the heatmap was drawn for, and a newer load cancels a slower older one.
+* Fix: when the scanner session has expired, the check-in history says to reload the page instead of offering a retry that always fails.
+* Fix: the scanner colour "reset to default" buttons and the scanner's fallbacks use the same default colours the settings save.
+* Fix: a dashboard bulk action chosen in the bottom bar now asks for confirmation too.
+* Fix: on a multisite network where the plugin is network-activated, deleting a subsite also drops its nine plugin tables.
+* Fix: the dashboard and analytics CSV exports start with a UTF-8 BOM, so Excel shows æ, ø and å correctly.
+* Fix: a crafted My Account request can no longer attach a profile photo to a guest pass.
+* Fix: the pass name and email fields have accessible names, and the Passes heading no longer points at a missing field.
+* Fix: the pass gift text no longer says the recipient gets "their own copy": a gifted pass moves to the recipient's account.
+* Fix: searching the pass dashboard for a guest pass ID finds the pass it belongs to.
+* Fix: after a pass Reset, the dashboard shows each pass's real status (Expired, Not valid yet) instead of Active, and leaves guests cancelled on their own untouched.
+* Fix: the admin timeslot Past/Upcoming label and the new-row earliest date follow the site clock, not the browser's.
+* Fix: far east of the site, the timeslot calendar no longer hides the site's today; only days with slots are selectable.
+* Fix: west of UTC the timeslot calendar no longer opens on the month before the first available day.
+* Fix: the QR preview uses the same white/black defaults as the real codes when a colour field is cleared, instead of a random colour.
+* Fix: saving a ticket or pass product with an invalid sales window no longer saves half of the settings.
+* Security: a refunded or cancelled code's PDF and photo can no longer be fetched by its former owner.
+* Fix: a ticket left in the cart without a start date cannot be checked out after the product is switched to customer-picked dates.
+* Fix: a My Account Tickets or Passes page past the last one says so and links back to page 1, instead of claiming you have none.
+* Fix: a ticket line whose customer start date cannot be read is not issued for 1970; Create asks for the date to be corrected.
+* Tweak: the analytics CSV check-in column includes the time.
+* Tweak: translation template regenerated for 2.1.2.
+* Tweak: WC tested up to 11.2.
+* Tweak: with a product type switched off, the check for existing admissions runs once per table per request instead of up to twice.
+* Fix: valid HTML on the timeslot product page (missing space between attributes).
+* Fix: the Add to Calendar link on timeslot tickets no longer disappears when the server lacks mbstring.
+* Tweak: the guest pass window shows each guest's status (active, used, expired, waiting for the holder's first check-in), and its tabs work with the arrow keys.
+* Fix: a pass whose product was deleted is named after its order line in My Account, not "Product Not Found".
+* Fix: undated tickets and passes show their Valid from/to on the order line, thank-you page and emails once issued.
+* Fix: an order line's "Valid to" is stored as a date and shown in the current date format, so it no longer goes stale when the format changes.
+* Fix: QR codes in emails are sent as PNG, so Outlook desktop and other clients without WebP support show them.
+* Fix: the QR code image alt text in emails is translatable.
+* Fix: the scanner's "outside its validity window" message shows the dates in the site's date format.
+* Fix: re-creating timeslot tickets no longer counts seats an admin cancelled on the line, so a nearly full slot does not refuse the line.
+* Fix: a dashboard page past the end (after a search, filter or bulk cancel) now shows the last page's rows instead of an empty table.
+* Security: a guest checkout that paid nothing can no longer create customer accounts or send gift emails to addresses it names; the pass stays with the order.
+* Fix: a pass that has used all its check-ins shows Used in My Account instead of Active, and each pass card shows how many uses are left.
+* Fix: the timeslot ticket PDF shows the event's Start and End (as My Account and the calendar file do) instead of the earlier check-in opening time.
+* Fix: paying an existing order through the block checkout now checks the timeslot the same way the classic pay page does, so an expired, full or moved slot cannot be paid for.
+* Fix: checkout is stopped with a clear message when a timeslot in the cart has been moved to another time, instead of taking payment for a ticket that is then not issued.
+* Fix: a QR code redraw that runs for a while no longer cancels or brings back another redraw started or stopped in the meantime.
+* Fix: resetting a pass no longer brings back guest passes that were cancelled one by one and already replaced, so the guest count is not exceeded.
+* Fix: a gift email address the pass could not be sent to (such as one with two dots in a row) is refused when adding to cart, instead of the pass silently going to the buyer.
+* Fix: the guest pass count and validity fields show what is stored instead of a made-up 1; a blank or 0 value is refused with an error instead of being ignored; the validity help text says when the period really starts.
+* Fix: timeslot times can be chosen with the keyboard (Tab, Enter/Space) and are announced as a radio group to screen readers.
+* Fix: an unpaid cash-on-delivery order in Processing no longer gets its codes (and gift emails) when an admin updates, restores or un-refunds it.
+* Fix: saving an order with a pass line of quantity above 1 no longer re-creates the pass and adds an order note every time.
+* Fix: a reinstated or untrashed pass gets back the check-ins it had, instead of starting over with all its visits.
+* Fix: the guest pass check-in cooldown can be set to none (empty or 0), and an unset cooldown no longer shows as 1 second.
+* Fix: a ticket or pass product can no longer be saved with Max Uses blank or 0, which made paid orders issue nothing; max uses and validity duration are range-checked on the server.
+* Fix: the logged-out message for PDF downloads and guest passes no longer talks about uploading an image.
+* Fix: the Guest Pass button is hidden on expired passes.
+* Fix: ticket and pass PDFs still download after their product is deleted, using the name on the order.
+* Fix: a resent order email that already shows the QR codes no longer says the codes will be emailed later.
+* Fix: privacy export and erase now cover a gift recipient's name and email on the buyer's order lines.
+* Fix: ticket PDFs are no longer cached by the browser for a year, so a re-download shows the current details.
+* Fix: My Account shows a timeslot ticket's real start time, not the earlier time check-in opens.
+* Fix: timeslot start and end on orders, emails and My Account use the plugin's date and time format.
+* Fix: a failed payment no longer releases the order's timeslot hold, so retrying the payment keeps the reserved places until the hold expires.
+* Fix: checkout refuses a pass cart line with a quantity above 1 or without the holder's names.
+* Fix: a timeslot cart line that WooCommerce drops when it loads the cart now releases its reserved places.
+* Fix: paying for an existing order (pay-for-order) now rechecks its timeslot and free places before payment is taken.
+* Fix: the cart's reservation sweep no longer releases a timeslot hold that checkout has handed to an order being paid.
+* Fix: a guest pass no longer stays valid after its parent pass expires.
+* Fix: resetting a pass now empties its guest passes' validity windows, so restored guests can be used again.
+* Fix: reinstating a cancelled ticket or timeslot ticket keeps its check-ins, so used entries are not handed back.
+* Fix: changing a line quantity on a paid order in the admin now issues or revokes the difference.
+* Fix: a partial refund on a pass line with a quantity above 1 no longer cancels the pass. It is cancelled once the whole line is refunded.
+* Fix: reinstating a cancelled order whose line had both a cancelled seat and a refund now issues the right number of tickets. Codes revoked by the order cancel were being counted as refunded.
+* Fix: restoring a trashed paid order now brings its tickets and passes back. Trashing revokes them, and untrashing used to leave them revoked.
+* Fix: a ticket or pass with no set start date now starts at the order's payment, not whenever tickets happen to be created. A retry or a later Create no longer shifts the dates.
+* Fix: a timeslot moved after an order was placed but before it was paid no longer issues tickets for the new time. Issuing now stops with an order note, so the admin can confirm the new time or refund.
+* Fix: the cart now shows the shop-set date a ticket was added with, the same date the order and ticket get.
+* Fix: a pass with a shop-set start date now keeps the date shown at purchase. Re-dating the product before an unpaid order was paid used to move the pass to the new date.
+* Fix: "Valid to" on the product page, cart, order and email now shows the last day a code works. A 1-day ticket for 5 September used to say "Valid to 6 September", but the scanner refuses it from midnight.
 * Fix: a pass with a customer-chosen start date showed its start date as "Valid to" in the order details. Display only: the pass was always valid for its full period. Orders placed before this update keep the old "Valid to" text.
 
 = 2.1.1 =

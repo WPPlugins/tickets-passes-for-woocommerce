@@ -213,7 +213,10 @@ jQuery(document).ready(function()
     // Bulk actions run server side on submit; only the confirmation lives here.
     jQuery(document).on('submit', '.tpfw-dashboard-table', function()
     {
-        var sAction = jQuery(this).find('select[name="action"]').val();
+        // WP_List_Table falls back to the bottom bar's action2 when the top select is -1.
+        var oForm   = jQuery(this);
+        var sAction = oForm.find('select[name="action"]').val();
+        if(!sAction || sAction === '-1') sAction = oForm.find('select[name="action2"]').val();
         if(sAction && sAction !== '-1' && !confirm(T.sConfirmBulk)) return false;
         return true;
     });

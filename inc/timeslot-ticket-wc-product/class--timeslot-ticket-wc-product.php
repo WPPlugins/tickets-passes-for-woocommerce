@@ -86,26 +86,6 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
         // Stored reservation_time meta stays a raw timestamp; this only formats it for display.
         add_filter('woocommerce_order_item_display_meta_value',                     array($this, 'tpfw_format_reservation_time_order_item_meta'),        10, 2);
 
-        // Issuing and revoking. Cancelled / refunded / failed must all revoke the ticket,
-        // otherwise a refunded customer keeps a scannable QR code. cancel_timeslot_ticket()
-        // is idempotent.
-		// Issued when the gateway confirms payment, and again (a no-op for lines already issued)
-		// when the order is marked completed - the latter is how an unpaid checkout is issued.
-		add_action('woocommerce_payment_complete',                                  array($this, 'order_completed'),   10, 1);
-		add_action('woocommerce_order_status_completed',                            array($this, 'order_completed'),   1, 1);
-		add_action('woocommerce_order_status_cancelled',                            array($this, 'order_cancelled'),   10, 1);
-		add_action('woocommerce_order_status_refunded',                             array($this, 'order_cancelled'),   10, 1);
-		add_action('woocommerce_order_status_failed',                               array($this, 'order_cancelled'),   10, 1);
-		// A partial refund of item quantity revokes that many tickets; an amount-only refund none.
-		add_action('woocommerce_order_refunded',                                    array($this, 'order_refunded'),    10, 2);
-		add_action('woocommerce_refund_deleted',                                    array($this, 'refund_deleted'),    10, 2);
-		// A removed line or a trashed/deleted order revokes from the rows, before the items go.
-		add_action('woocommerce_before_delete_order_item',                          array($this, 'order_item_removed'), 10, 1);
-		add_action('woocommerce_before_trash_order',                                array($this, 'revoke_order_rows'), 10, 1);
-		add_action('woocommerce_before_delete_order',                               array($this, 'revoke_order_rows'), 10, 1);
-		add_action('wp_trash_post',                                                 array($this, 'order_post_removed'), 10, 1);
-		add_action('before_delete_post',                                            array($this, 'order_post_removed'), 10, 1);
-
         // Reservations: sweep expired ones out of the cart on every path that can reach checkout.
         add_action('woocommerce_checkout_init',                                     array($this, 'tpfw_remove_expired_timeslot_ticket_reservations'));
         add_action('woocommerce_cart_updated',                                      array($this, 'tpfw_remove_expired_timeslot_ticket_reservations'));
@@ -116,9 +96,13 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
         add_action('woocommerce_check_cart_items',                                  array($this, 'tpfw_remove_expired_timeslot_ticket_reservations'));
         // Then re-check what is left (slot, sales window, capacity), so a line issuance would refuse never gets paid for.
         add_action('woocommerce_check_cart_items',                                  array($this, 'tpfw_revalidate_timeslot_cart_items'),                 20);
+        // Pay-for-order skips the cart, so it gets the same recheck before payment is taken.
+        add_action('woocommerce_before_pay_action',                                 array($this, 'tpfw_revalidate_timeslot_order_pay'));
+        add_action('woocommerce_checkout_validate_order_before_payment',            array($this, 'tpfw_revalidate_timeslot_order_store_api'),            10, 2);
 
         // Release a reservation the moment its cart item goes, rather than waiting for expiry.
         add_action('woocommerce_cart_item_removed',                                 array($this, 'tpfw_delete_reservation_on_cart_item_removed'),        10, 2);
+ add_action('woocommerce_remove_cart_item_from_session',                     array($this, 'tpfw_delete_reservation_on_session_drop'),           10, 2);
         // Extend the reservation once an order exists - one hook per checkout flavour.
         add_action('woocommerce_store_api_checkout_order_processed',                array($this, 'tpfw_reservation_time_added_woocommerce_new_order'),   10, 1); //Block style WC
         add_action('woocommerce_checkout_order_created',                            array($this, 'tpfw_reservation_time_added_woocommerce_new_order'),   10, 1); //Classic WC
@@ -177,8 +161,8 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
             $aParams = array
             (
                 'aNonces'                          => $this->oFunctions->get_ajax_nonces(array('ajax_delete_recurring_timeslot_children', 'ajax_delete_timeslot', 'ajax_force_recurring_timeslot_children', 'ajax_get_recurring_timeslot_children', 'ajax_settings_preview_timeslot_qr')),
-                'sTimeslotTicketQRPlaceholderLogo'  => TPFW_PLUGIN_URL . 'images/qr-logo-placeholder.webp',
                 'sSiteURL'                          => site_url(),
+                'sSiteNow'                          => current_time('mysql'),
                 'aDatepickerLocale'             => array
                 (
                                                         'days'        => $aDatepickerDays,
@@ -1389,7 +1373,7 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                     if(isset($oTimeslot['recurring-id']) && !empty($oTimeslot['recurring-id']) && $oTimeslot['recurring-id'] != "")
                     {
                         $sCreateTimeslotPrepared = $wpdb->prepare(
-                            '     INSERT INTO %i (id, product_id, user_id, start, end, available_slots, manual, timeslot_recurring_id_fk, created, updated)                     
+                            '     INSERT INTO %i (id, product_id, user_id, start, end, available_slots, `manual`, timeslot_recurring_id_fk, created, updated)                     
                                                          VALUES (%s, %d, %d, %s, %s, %d, 1, %s, %s, %s)
                                                          ON DUPLICATE KEY UPDATE
                                                          start=%s, end=%s, available_slots=%d, updated=%s;',
@@ -1418,7 +1402,7 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                     else
                     {
                         $sCreateTimeslotPrepared = $wpdb->prepare(
-                            '     INSERT INTO %i (id, product_id, user_id, start, end, available_slots, manual, created, updated)                     
+                            '     INSERT INTO %i (id, product_id, user_id, start, end, available_slots, `manual`, created, updated)                     
                                                          VALUES (%s, %d, %d, %s, %s, %d, 1, %s, %s)
                                                          ON DUPLICATE KEY UPDATE
                                                          start=%s, end=%s, available_slots=%d, updated=%s;',
@@ -1598,7 +1582,6 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
             if (is_a($oProduct, 'TPFW_Product_Timeslot_Ticket') && $oProduct->is_purchasable())
             {
                 global $wpdb;
-                // $_timeslots     = get_post_meta($oProduct->get_id(), '_tpfw_timeslots', true);
                 
                 $sTimeslotsNow      = current_time('mysql');
                 $sTimeslotsPrepared = $wpdb->prepare(
@@ -1688,10 +1671,10 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
 
                     <div class="tpfw-timeslot-times timeslot-wrapper">
                         <div class="tpfw-timeslot-times-seam">
-                            <span class="tpfw-timeslot-times-label"><?php echo esc_html__('Available Times', 'tickets-passes-for-woocommerce') ?></span>
+                            <span class="tpfw-timeslot-times-label" id="tpfw-timeslot-times-label"><?php echo esc_html__('Available Times', 'tickets-passes-for-woocommerce') ?></span>
                             <span class="tpfw-timeslot-times-day is-empty"><?php echo esc_html__('No date selected', 'tickets-passes-for-woocommerce'); ?></span>
                         </div>
-                        <div>
+                        <div role="radiogroup" aria-labelledby="tpfw-timeslot-times-label">
                         <?php
                         // These used to be two queries per timeslot, run while rendering the
                         // grid - a product with a season's worth of slots opened hundreds of
@@ -1789,7 +1772,8 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                                 data-end-date="<?php echo esc_attr($sEndDate); ?>"
                                 data-end-time="<?php echo esc_attr($sEndTime); ?>"
                                 data-timeslot-id="<?php echo esc_attr($oTimeslot->id); ?>"
-                                data-timeslot-qty="<?php echo esc_attr($iQuantity); ?>">
+                                data-timeslot-qty="<?php echo esc_attr($iQuantity); ?>"
+                                role="radio" tabindex="0" aria-checked="false"<?php echo $bSoldOut ? ' aria-disabled="true"' : ''; ?>>
                                 <span class="tpfw-timeslot-option-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 1.8"/></svg>
                                 </span>
@@ -1818,7 +1802,7 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                     </div>
 
                     <div class="tpfw-timeslot-picker-foot">
-                        <span class="tpfw-timeslot-picker-summary"><?php echo esc_html__('Pick a date to see available times', 'tickets-passes-for-woocommerce'); ?></span>
+                        <span class="tpfw-timeslot-picker-summary" data-tpfw-pick-time="<?php echo esc_attr__('Pick a time', 'tickets-passes-for-woocommerce'); ?>"><?php echo esc_html__('Pick a date to see available times', 'tickets-passes-for-woocommerce'); ?></span>
                         <span class="tpfw-timeslot-picker-meter"><i></i></span>
                     </div>
                 </div>
@@ -1835,12 +1819,12 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                         classes   : 'tpfw-datepicker',
                         locale: oCfg.locale,
                         timepicker: false,
-                        minDate   : [new Date()],
                         // Without this the calendar always opens on the current month - fine
                         // when slots start soon, but a recurring rule's first occurrence can be
                         // months out, and every day in the current month shows disabled with no
                         // hint that clicking "next" repeatedly would eventually find one.
-                        startDate : availableDates.length ? new Date(availableDates[0]) : new Date(),
+                        // A bare YYYY-MM-DD parses as UTC midnight, the previous day west of UTC.
+                        startDate : availableDates.length ? new Date(availableDates[0] + 'T00:00:00') : new Date(),
                         onRenderCell({date, cellType }) 
                         {                               
                             let offset 			= date.getTimezoneOffset()*60000; 							
@@ -2035,6 +2019,20 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                 'bStatus' => false,
             );
         }
+        // The line keeps the times the customer bought. A slot moved since then, which the slot-edit
+        // lock cannot see while the order is unpaid, would issue a ticket for a time they never chose.
+        // An admin who agrees the move can set the line's times to the slot's and press Create.
+        $sLineStart = (string)$oOrderItem->get_meta('tpfw_timeslot_start', true);
+        $sLineEnd   = (string)$oOrderItem->get_meta('tpfw_timeslot_end', true);
+        if(($sLineStart !== '' && strtotime($sLineStart) !== strtotime((string)$oCurrentTimeslot->start))
+            || ($sLineEnd !== '' && strtotime($sLineEnd) !== strtotime((string)$oCurrentTimeslot->end)))
+        {
+            return array(
+                /* translators: 1: start and end the customer bought, 2: the slot's start and end now. */
+                'sMessage' => sprintf(__('The booked timeslot was moved from %1$s to %2$s after this line was bought, so no tickets were created. Set the line\'s timeslot start and end to the new times and press Create to issue anyway, or refund the line.', 'tickets-passes-for-woocommerce'), $sLineStart . ' - ' . $sLineEnd, (string)$oCurrentTimeslot->start . ' - ' . (string)$oCurrentTimeslot->end),
+                'bStatus'  => false,
+            );
+        }
         if(strtotime((string)$oCurrentTimeslot->end) <= strtotime(current_time('mysql')))
         {
             return array(
@@ -2085,9 +2083,26 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
         // Refunded seats are not re-issued: the target is the quantity less what was refunded.
         $iQuantity            = $this->unrefunded_quantity($iOrderID, $oOrderItem);
 
-        // sold + held + this line's quantity must fit; ">= capacity" alone let a line of three
-        // through when one seat was left.
-        if($iTimeslotTicketsSold + $iQuantity > (int) $oCurrentTimeslot->available_slots)
+        $oTimeslotExistsPrepared = $wpdb->prepare(
+            'SELECT * FROM %i WHERE timeslot_id = %s AND product_id = %d AND order_id = %d AND order_line_id = %d ORDER BY -deleted;',
+            array(
+				$wpdb->prefix . 'tpfw_timeslot_tickets',                 
+                $sTimeslotID,
+                $oOrderItem->get_product_id(), 
+                $iOrderID, 
+                $oOrderItem->get_id()                 
+            )            
+        );
+        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oTimeslotExistsPrepared is the return value of $wpdb->prepare() above.
+        $aTimeslotExistsResult = $wpdb->get_results($oTimeslotExistsPrepared);
+        // A failed read is an empty array, which would pass for "no row yet" and insert a second one.
+        if(!is_array($aTimeslotExistsResult) || !empty($wpdb->last_error))
+        {
+            return array('sMessage' => __('Issued rows could not be read for this line; press Create to retry.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+        }
+        // sold + held + the seats this line will really hold must fit; ">= capacity" alone let a
+        // line of three through when one seat was left. Seats an admin cancelled are not re-taken.
+        if($iTimeslotTicketsSold + $this->reissue_target($oOrderItem, $aTimeslotExistsResult, $iQuantity) > (int) $oCurrentTimeslot->available_slots)
         {
             return array(
                 'sMessage' => __('Seems like the maximum number of tickets already created for the following timeslot', 'tickets-passes-for-woocommerce') .': ' . $sTimeslotID,
@@ -2139,36 +2154,15 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
         }
 
 
-        global $wpdb;
-        $oTimeslotExistsPrepared = $wpdb->prepare(
-            'SELECT * FROM %i WHERE timeslot_id = %s AND product_id = %d AND order_id = %d AND order_line_id = %d ORDER BY -deleted;',
-            array(
-				$wpdb->prefix . 'tpfw_timeslot_tickets',                 
-                $sTimeslotID,
-                $oOrderItem->get_product_id(), 
-                $iOrderID, 
-                $oOrderItem->get_id()                 
-            )            
-        );
-        // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oTimeslotExistsPrepared is the return value of $wpdb->prepare() above.
-        $aTimeslotExistsResult = $wpdb->get_results($oTimeslotExistsPrepared);
-        // A failed read is an empty array, which would pass for "no row yet" and insert a second one.
-        if(!is_array($aTimeslotExistsResult) || !empty($wpdb->last_error))
-        {
-            return array('sMessage' => __('Issued rows could not be read for this line; press Create to retry.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
-        }
         $sCurrentDatetime      = current_time('mysql');
         // Same rule as create_ticket(): a seat an admin cancelled on the dashboard stays taken by
         // its dead row and is not minted afresh. Untrusted: nothing - rows from the prepared read.
-        $iManualCancelled      = count(array_filter((array)$aTimeslotExistsResult, function($oRow) { return !empty($oRow->manual_cancelled_at); }));
-        // A refunded unit and a cancelled seat can be the same one - see create_ticket().
-        // A row revoked by a refund (deleted, not cancelled by an admin) already stands for a refunded unit, so only the refunded units
-        // beyond those can have landed on a cancelled seat; the rest of the cancellations are separate seats.
-        $iRefundRevoked = count(array_filter((array)$aTimeslotExistsResult, function($oRow) { return !empty($oRow->deleted) && empty($oRow->manual_cancelled_at); }));
-        $iOverlap = max(0, min($iManualCancelled, ((int)$oOrderItem->get_quantity() - $iQuantity) - $iRefundRevoked));
-        $iQuantity             = max(0, $iQuantity - ($iManualCancelled - $iOverlap));
+        $iManualCancelled  = count(array_filter((array)$aTimeslotExistsResult, function($oRow) { return !empty($oRow->manual_cancelled_at); }));
+        // Cancelled seats that are not themselves refunded units come off the target - see reissue_target().
+        $iQuantity         = $this->reissue_target($oOrderItem, $aTimeslotExistsResult, $iQuantity);
         
         $aTempTicketReset  = array();
+        $aResetDeletedAt   = array();
         $aTempTicketDelete = array();
         $aTempGeneratedIDs = array();
 
@@ -2186,6 +2180,7 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                 if($iQuantity > $iTempQTY)
                 {                    
                     $aTempTicketReset[] = $oExistingTimeslotTicketResult->nano_id;
+                    $aResetDeletedAt[] = (string)$oExistingTimeslotTicketResult->deleted;
                     $iTempQTY++;
                 }
                 else
@@ -2208,6 +2203,12 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                 $sSlotValidTo   = gmdate('Y-m-d H:i:s', strtotime($oCurrentTimeslot->end));
                 foreach($aTempTicketReset as $sResetNanoID)
                 {
+                    // The check-ins the revoke soft-deleted with this row (same timestamp) come back with it,
+                    // so a used code is not handed its uses again; ones deleted another way stay deleted.
+                    $sRowDeletedAt = $aResetDeletedAt[array_search($sResetNanoID, $aTempTicketReset, true)];
+                    if($sRowDeletedAt !== '' && $wpdb->query($wpdb->prepare('UPDATE %i SET deleted = NULL, updated = %s WHERE nano_id_fk = %s AND deleted = %s',
+                        $wpdb->prefix . $this->sStatsTable, $sCurrentDatetime, $sResetNanoID, $sRowDeletedAt
+                    )) === false) return array('sMessage' => __('Check-ins could not be restored; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
                     if($wpdb->query($wpdb->prepare(
                         'UPDATE %i SET deleted = NULL, updated = %s, valid_from = %s, valid_to = %s, before_checkin_duration = %d WHERE nano_id = %s',
                         $sTimeslotTicketTableName, $sCurrentDatetime, $sSlotValidFrom, $sSlotValidTo, $iProductBeforeCheckinDuration, $sResetNanoID
@@ -2285,6 +2286,7 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
         {
             $oOrderItem->add_meta_data('tpfw_timeslot_ticket_id_'.($iKey+1), $sTicketNanoID);
         }
+        $this->forget_refund_revoked($oOrderItem, $aExpectedIDs);
         if($oOrderItem->save() === false)
         {
             return array('sMessage' => __('Timeslot ticket metadata could not be saved; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
@@ -2388,14 +2390,18 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
             return array('sMessage' => __('Timeslot ticket cancelled but order-line metadata could not be saved. Retry.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
 
         // Released whenever the line carries a hold, even if the product's switch was turned off since: add-to-cart and checkout still count it.
-        if(!empty($oOrderItem->get_meta('tpfw_reservation_id', true)))
+        // Only while the hold is still this order's: a later order made from the same cart line takes it over.
+        // A failed payment keeps it: the customer usually retries the same order, and the hold
+        // still ends on its own valid_to if they do not.
+        $oHoldOrder = wc_get_order($iOrderID);
+        if(!empty($oOrderItem->get_meta('tpfw_reservation_id', true)) && !($oHoldOrder && $oHoldOrder->has_status('failed')))
         {                
             $sCurrentDatetime                       = current_time('mysql');
             $sReservationTableName                  = $wpdb->prefix . "tpfw_timeslot_reservations";
             $sUpdateTimeslotReservationSQL          = $wpdb->prepare('	UPDATE %i
                                                                         SET updated = %s, deleted = %s
-                                                                        WHERE reservation_id = %s', array(
-				$sReservationTableName,$sCurrentDatetime, $sCurrentDatetime, $oOrderItem->get_meta('tpfw_reservation_id', true)));
+                                                                        WHERE reservation_id = %s AND (order_id IS NULL OR order_id = %d)', array(
+				$sReservationTableName,$sCurrentDatetime, $sCurrentDatetime, $oOrderItem->get_meta('tpfw_reservation_id', true), $iOrderID));
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateTimeslotReservationSQL is the return value of $wpdb->prepare() above.
             if($wpdb->query($sUpdateTimeslotReservationSQL) === false)
                 return array('sMessage' => __('Timeslot reservation could not be released. Retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
@@ -2499,7 +2505,6 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
      */
     public function tpfw_reservation_time_added_woocommerce_new_order($oOrder)
     {
-        // $oOrder = wc_get_order($order_id);
         if(empty($oOrder)) return;
         if(empty($oOrder->get_items())) return;
         global $wpdb;
@@ -2572,9 +2577,16 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                 $oProduct              = wc_get_product($oCartItem['product_id']);
                 $sReservationTableName = $wpdb->prefix . "tpfw_timeslot_reservations";
                 $sCurrentDatetime      = current_time('mysql');
+                // A hold an order has taken over (checkout extended it) runs on that order's valid_to,
+                // not the cart clock: releasing it would strand an order that is being paid.
+                $oHold = $wpdb->get_row($wpdb->prepare('SELECT order_id, valid_to FROM %i WHERE reservation_id = %s AND deleted IS NULL LIMIT 1', $sReservationTableName, $oCartItem['reservation_id']));
+                if(!empty($oHold->order_id) && !empty($oHold->valid_to) && strtotime($oHold->valid_to) > strtotime($sCurrentDatetime))
+                {
+                    continue;
+                }
                 $sUpdateReservationSQL = $wpdb->prepare('	UPDATE %i
                                                                 SET   deleted        = %s, updated = %s
-                                                                WHERE reservation_id = %s', $sReservationTableName, $sCurrentDatetime, $sCurrentDatetime, $oCartItem['reservation_id']);
+                                                                WHERE reservation_id = %s AND (order_id IS NULL OR valid_to IS NULL OR valid_to <= %s)', $sReservationTableName, $sCurrentDatetime, $sCurrentDatetime, $oCartItem['reservation_id'], $sCurrentDatetime);
                 
                 // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdateReservationSQL is the return value of $wpdb->prepare() above.
                 $wpdb->get_results($sUpdateReservationSQL);
@@ -2647,6 +2659,17 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
                 wc_add_notice(sprintf(__('The timeslot booked for %s is no longer available. Remove it from the cart and pick another one.', 'tickets-passes-for-woocommerce'), $sName), 'error');
                 continue;
             }
+            // The cart keeps the time shown at add-to-cart; a slot moved since would be paid for at
+            // the old time and then refused at issuance (D-4), as pay-for-order checks too.
+            $sCartStart = is_string($aCartItem['timeslot_start'] ?? null) ? $aCartItem['timeslot_start'] : '';
+            $sCartEnd   = is_string($aCartItem['timeslot_end'] ?? null) ? $aCartItem['timeslot_end'] : '';
+            if(($sCartStart !== '' && strtotime($sCartStart) !== strtotime((string)$oSlot->start))
+                || ($sCartEnd !== '' && strtotime($sCartEnd) !== strtotime((string)$oSlot->end)))
+            {
+                /* translators: %s: product name */
+                wc_add_notice(sprintf(__('The timeslot booked for %s has been moved. Remove it from the cart and book it again.', 'tickets-passes-for-woocommerce'), $sName), 'error');
+                continue;
+            }
 
             $bReserve = get_post_meta($iProductID, '_tpfw_timeslot_ticket_reservation_enable', true) === 'yes';
             // A line whose places sit in a live reservation row is counted by the SUM below for
@@ -2693,6 +2716,100 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
     }
 
     /**
+     * woocommerce_before_pay_action: the pay-for-order page skips the cart, so its timeslot lines
+     * get the cart's slot and capacity recheck here. An error notice stops WooCommerce from taking
+     * the payment for an order whose ticket could not be issued.
+     *
+     * Untrusted: nothing customer-supplied - slot and reservation ids come from the order's lines
+     * and reach SQL through prepare(); capacity is counted under the slot lock, failing closed.
+     *
+     * @param WC_Order $oOrder The order about to be paid.
+     * @return void
+     */
+    public function tpfw_revalidate_timeslot_order_pay($oOrder)
+    {
+        foreach($this->timeslot_order_pay_errors($oOrder) as $sError) wc_add_notice($sError, 'error');
+    }
+
+    /**
+     * woocommerce_checkout_validate_order_before_payment: the block checkout's pay-for-order route
+     * never fires woocommerce_before_pay_action, so the same check runs here. An error on
+     * $oErrors makes the Store API refuse the payment. Block checkout of a new order also passes
+     * here; the cart check already ran then, so this repeats it a moment later.
+     *
+     * @param WC_Order $oOrder  The order about to be paid.
+     * @param WP_Error $oErrors Errors that stop the payment.
+     * @return void
+     */
+    public function tpfw_revalidate_timeslot_order_store_api($oOrder, $oErrors)
+    {
+        if(!is_a($oErrors, 'WP_Error')) return;
+        foreach($this->timeslot_order_pay_errors($oOrder) as $sError) $oErrors->add('tpfw_timeslot_unavailable', $sError);
+    }
+
+    /**
+     * @param WC_Order $oOrder The order about to be paid.
+     * @return string[] Why its timeslot lines cannot be paid; empty when they can.
+     */
+    private function timeslot_order_pay_errors($oOrder)
+    {
+        $aErrors = array();
+        if(!is_a($oOrder, 'WC_Order')) return $aErrors;
+        global $wpdb;
+        $sNow   = current_time('mysql');
+        $aTaken = array();
+        foreach($oOrder->get_items() as $oOrderItem)
+        {
+            $oProduct = $oOrderItem->get_product();
+            if(!is_a($oProduct, 'TPFW_Product_Timeslot_Ticket')) continue;
+            $sName     = $oOrderItem->get_name();
+            $iQuantity = max(1, (int)$oOrderItem->get_quantity());
+            $sOwnID    = (string)$oOrderItem->get_meta('tpfw_reservation_id', true);
+            $oSlot     = $wpdb->get_row($wpdb->prepare(
+                'SELECT id, start, end FROM %i WHERE id = %s AND product_id = %d AND deleted IS NULL AND start >= %s',
+                $wpdb->prefix . 'tpfw_timeslots', (string)$oOrderItem->get_meta('tpfw_timeslot_id', true), $oOrderItem->get_product_id(), $sNow
+            ));
+            if(!$oSlot)
+            {
+                /* translators: %s: product name */
+                $aErrors[] = sprintf(__('The timeslot booked for %s is no longer available, so this order cannot be paid. Please place a new order.', 'tickets-passes-for-woocommerce'), $sName);
+                continue;
+            }
+            // A slot moved since the line was bought would be refused at issuance (D-4), so refuse the payment now.
+            $sLineStart = (string)$oOrderItem->get_meta('tpfw_timeslot_start', true);
+            $sLineEnd   = (string)$oOrderItem->get_meta('tpfw_timeslot_end', true);
+            if(($sLineStart !== '' && strtotime($sLineStart) !== strtotime((string)$oSlot->start))
+                || ($sLineEnd !== '' && strtotime($sLineEnd) !== strtotime((string)$oSlot->end)))
+            {
+                /* translators: %s: product name */
+                $aErrors[] = sprintf(__('The timeslot booked for %s has been moved, so this order cannot be paid. Please place a new order.', 'tickets-passes-for-woocommerce'), $sName);
+                continue;
+            }
+            $iTaken = $aTaken[$oSlot->id] ?? 0;
+            $bOwnHold = false;
+            list($bRan, $bFits) = $this->oFunctions->with_named_lock($wpdb, 'tpfw_timeslot_' . $oSlot->id,
+                function() use ($wpdb, $oSlot, $sNow, $iQuantity, $sOwnID, $iTaken, &$bOwnHold)
+                {
+                    $iFree = $this->locked_free_places($wpdb, $oSlot->id, $sNow, $sOwnID);
+                    if($iFree === null || $iFree - $iTaken < $iQuantity) return false;
+                    $bOwnHold = $sOwnID !== '' && (bool)$wpdb->get_var($wpdb->prepare(
+                        'SELECT 1 FROM %i WHERE reservation_id = %s AND timeslot_id = %s AND deleted IS NULL AND valid_to > %s LIMIT 1',
+                        $wpdb->prefix . 'tpfw_timeslot_reservations', $sOwnID, $oSlot->id, $sNow
+                    ));
+                    return true;
+                }, true);
+            if(!$bRan || !$bFits)
+            {
+                /* translators: %s: product name */
+                $aErrors[] = sprintf(__('The timeslot booked for %s no longer has enough free places, so this order cannot be paid. Please place a new order.', 'tickets-passes-for-woocommerce'), $sName);
+                continue;
+            }
+            if(!$bOwnHold) $aTaken[$oSlot->id] = $iTaken + $iQuantity;
+        }
+        return $aErrors;
+    }
+
+    /**
      * Free places on a slot, read fresh. Call it inside the slot's lock.
      *
      * Re-reads the slot, so a slot cancelled or resized while the caller waited for the lock is
@@ -2735,14 +2852,29 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
         // same way) right before firing this hook - that's the only place the reservation_id
         // is still available, the item is already gone from get_cart() by this point.
         $aCartItem = $oCart->removed_cart_contents[$sCartItemKey] ?? null;
-        if(empty($aCartItem) || empty($aCartItem['reservation_id'])) return;
+        if(empty($aCartItem)) return;
+        $this->tpfw_delete_reservation_on_session_drop($sCartItemKey, $aCartItem);
+    }
+
+    /**
+     * woocommerce_remove_cart_item_from_session: WooCommerce drops a line it cannot load (product
+     * deleted, unpurchasable, changed) without remove_cart_item(), so its hold is released here.
+     * A hold an order has taken over is left to that order.
+     *
+     * @param string $sCartItemKey Key of the dropped item.
+     * @param array  $aCartItem    The dropped item's session values.
+     * @return void
+     */
+    public function tpfw_delete_reservation_on_session_drop($sCartItemKey, $aCartItem)
+    {
+        if(!is_array($aCartItem) || empty($aCartItem['reservation_id']) || !is_string($aCartItem['reservation_id'])) return;
 
         global $wpdb;
         $sReservationTableName = $wpdb->prefix . "tpfw_timeslot_reservations";
         $sCurrentDatetime      = current_time('mysql');
         $sDeleteReservationSQL = $wpdb->prepare('	UPDATE %i
                                                     SET deleted = %s, updated = %s
-                                                    WHERE deleted IS NULL AND reservation_id = %s', $sReservationTableName, $sCurrentDatetime, $sCurrentDatetime, $aCartItem['reservation_id']);
+                                                    WHERE deleted IS NULL AND order_id IS NULL AND reservation_id = %s', $sReservationTableName, $sCurrentDatetime, $sCurrentDatetime, $aCartItem['reservation_id']);
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sDeleteReservationSQL is the return value of $wpdb->prepare() above.
         $wpdb->query($sDeleteReservationSQL);
     }
@@ -3124,8 +3256,8 @@ class TPFW_Timeslot_Ticket_WC_Product extends TPFW_Product_Type
         {
             ?>
                 <input type="text" style="display:none;" value="" name="timeslot-id" class="input-single-product-timeslot-id">
-                <input type="text" style="display:none;"value="" name="timeslot-start" class="input-single-product-timeslot-start">
-                <input type="text" style="display:none;"value="" name="timeslot-end" class="input-single-product-timeslot-end">                
+                <input type="text" style="display:none;" value="" name="timeslot-start" class="input-single-product-timeslot-start">
+                <input type="text" style="display:none;" value="" name="timeslot-end" class="input-single-product-timeslot-end">                
             <?php
         }
     }

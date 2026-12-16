@@ -173,7 +173,7 @@
         gap: 28px;
         margin: 0 0 14px;
 
-        .valid-from, .valid-to {
+        .valid-from, .valid-to, .uses-left {
             display: flex;
             flex-direction: column;
             gap: 2px;
@@ -273,6 +273,12 @@
     }
 
     &.tpfw-status-pill--expired {
+        background: var(--tpfw-sunken);
+        color: var(--tpfw-ink-soft);
+    }
+
+    // Neutral like Expired: both mean "no longer usable".
+    &.tpfw-status-pill--used {
         background: var(--tpfw-sunken);
         color: var(--tpfw-ink-soft);
     }
@@ -530,6 +536,15 @@
     background-color: #fff;
     border-top: 1px solid #dcdcde;
     overflow-wrap: break-word;
+}
+
+.tpfw-modal-pass-card-status {
+    padding: 6px 16px 10px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1d2327;
+    background-color: #fff;
 }
 
 @media (max-width: 500px) {

@@ -178,7 +178,6 @@ abstract class TPFW_Settings_Tab
 	{
 		if(!$this->is_own_screen()) return;
 
-		$sSharedDir = dirname(__FILE__);
 		$sSharedURL = plugins_url('', __FILE__);
 		wp_enqueue_style($this->sPrefix.'settings', $sSharedURL.'/css/settings.css', array(), TPFW_VERSION);
 

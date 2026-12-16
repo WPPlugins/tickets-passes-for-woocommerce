@@ -15,7 +15,7 @@ if(isset($settingsOptions['bEnablePassProduct']) && $settingsOptions['bEnablePas
     $bEnablePassProduct = $settingsOptions['bEnablePassProduct'];
 }
 
-$sPassHintText = __('Add a name for each person this pass covers. You can optionally email someone their own copy of the pass.', 'tickets-passes-for-woocommerce');
+$sPassHintText = __('Add a name for each person this pass covers. To give someone their pass, add their email: it moves to their account.', 'tickets-passes-for-woocommerce');
 if(isset($settingsOptions['sPassHintText']) && $settingsOptions['sPassHintText'] != "")
 {
     $sPassHintText = $settingsOptions['sPassHintText'];

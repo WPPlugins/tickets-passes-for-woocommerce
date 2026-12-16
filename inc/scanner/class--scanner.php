@@ -205,6 +205,7 @@ class TPFW_Scanner
 		$sAssetsURL       = plugins_url('js/', __FILE__);
 		$sCheckinBase     = get_rest_url(null, 'tpfw/v1/scanner/checkin/');
 		$aSettingsOptions = $this->oFunctions->get_api_settings_options();
+		$aColorDefaults   = $this->oFunctions->get_api_settings_options(true);
 		$oUser            = wp_get_current_user();
 		$sInitial         = function_exists('mb_strtoupper') ? mb_strtoupper(mb_substr($oUser->display_name, 0, 1)) : strtoupper(substr($oUser->display_name, 0, 1));
 
@@ -228,17 +229,16 @@ class TPFW_Scanner
 			'sCheckinBase'          => $sCheckinBase,
 			'sHistoryBase'          => get_rest_url(null, 'tpfw/v1/scanner/history'),
 			'sNonce'                => wp_create_nonce('wp_rest'),
-			'sErrorColor'           => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : '#c0392b',
-			'sPlaceholderPhotoURL'  => TPFW_PLUGIN_URL . 'images/avatar-placeholder.webp',
+			'sErrorColor'           => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : $aColorDefaults['status_406'],
 			// Sample results the page cycles through when there is no camera. Same statuses the
 			// real API answers with, in the colours configured for them, so the demo looks like
 			// the real thing - and the messages are translatable, which they were not in JS.
 			'aDummyResults' => array(
-				array('iStatus' => 200, 'sMessage' => __('Ticket valid and checked in', 'tickets-passes-for-woocommerce'),  'sHexColor' => !empty($aSettingsOptions['status_200']) ? $aSettingsOptions['status_200'] : '#2e7d32'),
-				array('iStatus' => 200, 'sMessage' => __('Pass successfully checked in', 'tickets-passes-for-woocommerce'), 'sHexColor' => !empty($aSettingsOptions['status_200']) ? $aSettingsOptions['status_200'] : '#2e7d32', 'sPhotoURL' => TPFW_PLUGIN_URL . 'images/avatar-placeholder.webp'),
-				array('iStatus' => 202, 'sMessage' => __('Already checked in', 'tickets-passes-for-woocommerce'),           'sHexColor' => !empty($aSettingsOptions['status_202']) ? $aSettingsOptions['status_202'] : '#b8860b'),
-				array('iStatus' => 401, 'sMessage' => __('Ticket not found', 'tickets-passes-for-woocommerce'),             'sHexColor' => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : '#c0392b'),
-				array('iStatus' => 202, 'sMessage' => __('Not valid for today', 'tickets-passes-for-woocommerce'),          'sHexColor' => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : '#c0392b'),
+				array('iStatus' => 200, 'sMessage' => __('Ticket valid and checked in', 'tickets-passes-for-woocommerce'),  'sHexColor' => !empty($aSettingsOptions['status_200']) ? $aSettingsOptions['status_200'] : $aColorDefaults['status_200']),
+				array('iStatus' => 200, 'sMessage' => __('Pass successfully checked in', 'tickets-passes-for-woocommerce'), 'sHexColor' => !empty($aSettingsOptions['status_200']) ? $aSettingsOptions['status_200'] : $aColorDefaults['status_200'], 'sPhotoURL' => TPFW_PLUGIN_URL . 'images/avatar-placeholder.webp'),
+				array('iStatus' => 202, 'sMessage' => __('Already checked in', 'tickets-passes-for-woocommerce'),           'sHexColor' => !empty($aSettingsOptions['status_202']) ? $aSettingsOptions['status_202'] : $aColorDefaults['status_202']),
+				array('iStatus' => 401, 'sMessage' => __('Ticket not found', 'tickets-passes-for-woocommerce'),             'sHexColor' => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : $aColorDefaults['status_406']),
+				array('iStatus' => 202, 'sMessage' => __('Not valid for today', 'tickets-passes-for-woocommerce'),          'sHexColor' => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : $aColorDefaults['status_406']),
 			),
 			'aStrings'     => array(
 				'sStarting'       => __('Starting camera...', 'tickets-passes-for-woocommerce'),

@@ -67,13 +67,7 @@ class TPFW_API_Settings extends TPFW_Settings_Tab
 	 */
 	public function ajax_save_tpfw_api_settings_callback()
 	{
-		$response = array();
-		check_ajax_referer('tpfw_ajax_save_tpfw_api_settings', 'security');
-		if(!$this->oFunctions->user_can_manage())
-		{
-			$response['sMessage'] = __('Current user does not have admin privileges', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}
+		$response = $this->guard_ajax();
 			
 		$bEnableAPI = 0;
 		if(isset($_POST['bEnableAPI']) && !empty($_POST['bEnableAPI']))

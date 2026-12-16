@@ -450,7 +450,10 @@ class TPFW_Functions
 		// wc_get_product() returns false for a product that has since been deleted or trashed,
 		// and the template below calls ->get_name() on it unconditionally - a deleted product
 		// turned every PDF download for its old tickets into a fatal instead of a message.
-		if(!$oProduct)
+		// A deleted product falls back to the name the order line kept, so old tickets still print.
+		$oLine        = $oProduct ? false : WC_Order_Factory::get_order_item((int)$oTicketOrTimeslotResult->order_line_id);
+		$sProductName = $oProduct ? $oProduct->get_name() : ($oLine ? $oLine->get_name() : '');
+		if($sProductName === '')
 		{
 			return array(
 				'bSuccess'  => false,
@@ -493,16 +496,18 @@ class TPFW_Functions
 					</tr>
 					<tr>
 						<td class="ticket-body">
-							<div class="product-name"><?php echo esc_html($oProduct->get_name()); ?></div>
+							<div class="product-name"><?php echo esc_html($sProductName); ?></div>
 
 							<table class="tpfw-valid-dates">
 								<tr>
 									<td class="valid-from">
-										<div class="date-label"><?php echo esc_html__('Valid from', 'tickets-passes-for-woocommerce'); ?></div>
-										<div class="date-value"><?php echo esc_html(gmdate($sDateTimeFormat, strtotime($oTicketOrTimeslotResult->valid_from))); ?></div>
+										<?php // A timeslot's valid_from opens the door early by before_checkin_duration; it is shown as the event's Start, as in My Account and the .ics. ?>
+										<?php $bIsTimeslotRow = isset($oTicketOrTimeslotResult->timeslot_id); ?>
+										<div class="date-label"><?php echo $bIsTimeslotRow ? esc_html__('Start', 'tickets-passes-for-woocommerce') : esc_html__('Valid from', 'tickets-passes-for-woocommerce'); ?></div>
+										<div class="date-value"><?php echo esc_html(gmdate($sDateTimeFormat, strtotime($oTicketOrTimeslotResult->valid_from) + ($bIsTimeslotRow ? (int)($oTicketOrTimeslotResult->before_checkin_duration ?? 0) : 0))); ?></div>
 									</td>
 									<td class="valid-to">
-										<div class="date-label"><?php echo esc_html__('Valid to', 'tickets-passes-for-woocommerce'); ?></div>
+										<div class="date-label"><?php echo $bIsTimeslotRow ? esc_html__('End', 'tickets-passes-for-woocommerce') : esc_html__('Valid to', 'tickets-passes-for-woocommerce'); ?></div>
 										<div class="date-value"><?php echo esc_html(gmdate($sDateTimeFormat, strtotime($oTicketOrTimeslotResult->valid_to))); ?></div>
 									</td>
 								</tr>
@@ -795,7 +800,10 @@ class TPFW_Functions
 
 		// See create_fetch_ticket_pdf_qr() - the template calls ->get_name() unconditionally, so
 		// a deleted product fataled the download rather than reporting it.
-		if(!$oProduct)
+		// A deleted product falls back to the name the order line kept, so old passs still print.
+		$oLine        = $oProduct ? false : WC_Order_Factory::get_order_item((int)$oPassExistResult->order_line_id);
+		$sProductName = $oProduct ? $oProduct->get_name() : ($oLine ? $oLine->get_name() : '');
+		if($sProductName === '')
 		{
 			return array(
 				'bSuccess'  => false,
@@ -861,7 +869,7 @@ class TPFW_Functions
 										<img class="profile-photo" src="<?php echo esc_url($sProfilePhotoDataURI, array('data')); ?>" alt="">
 									</td>
 									<td class="identity-text-cell">
-										<div class="product-name"><?php echo esc_html($oProduct->get_name()); ?></div>
+										<div class="product-name"><?php echo esc_html($sProductName); ?></div>
 										<div class="holder-name"><?php echo esc_html($sHolderName); ?></div>
 									</td>
 								</tr>
@@ -876,7 +884,8 @@ class TPFW_Functions
 									</td>
 									<td class="valid-to">
 										<div class="date-label"><?php echo esc_html__('Valid to', 'tickets-passes-for-woocommerce'); ?></div>
-										<div class="date-value"><?php echo esc_html(empty($oPassExistResult->valid_to) ? '—' : gmdate($sDateTimeFormat, strtotime($oPassExistResult->valid_to))); ?></div>
+										<?php // valid_to is exclusive (midnight after the last day); a date-only label shows the last valid day, as the order line does. ?>
+										<div class="date-value"><?php echo esc_html(empty($oPassExistResult->valid_to) ? '—' : gmdate($sDateTimeFormat, strtotime($oPassExistResult->valid_to) - 1)); ?></div>
 									</td>
 								</tr>
 							</table>
@@ -1145,7 +1154,7 @@ class TPFW_Functions
 		ob_start();
 			echo '<div style="text-align: center; margin: 20px auto;">';
 			echo '<h2 style="margin-bottom: 20px; text-align: center;">' . esc_html($sProductName) . '</h2>';
-			echo '<img src="' . esc_url($this->get_file_url('qr', $sNanoID, 'webp', true)) . '" alt="QR Code" style="width: 200px; height: auto; margin: 0 auto;" />';
+			echo '<img src="' . esc_url($this->get_file_url('qr', $sNanoID, 'png', true)) . '" alt="' . esc_attr__('QR code', 'tickets-passes-for-woocommerce') . '" style="width: 200px; height: auto; margin: 0 auto;" />';
 			echo '<p style="margin-top: 20px; font-size: 14px; text-align: center;">' . esc_html__('Ticket ID: ', 'tickets-passes-for-woocommerce') . esc_html($sNanoID) . '</p>';
 			echo '</div>';
 		$sImageHtml = ob_get_clean();
@@ -1176,11 +1185,14 @@ class TPFW_Functions
 	 * @param string             $sProductName Product name shown in the details table.
 	 * @param WC_Order_Item      $oOrderLine   Order line carrying the holder's first/last name.
 	 * @param bool               $bIsGuestPass True to read the QR image from the guest folder.
+	 * @param object|null        $oGuestRow    The guest pass row: its own holder name replaces the line's.
 	 * @return array Placeholder => replacement value.
 	 */
-	public function resend_pass_email_replacement($oOrder, $sNanoID, $sProductName, $oOrderLine, $bIsGuestPass = false)
+	public function resend_pass_email_replacement($oOrder, $sNanoID, $sProductName, $oOrderLine, $bIsGuestPass = false, $oGuestRow = null)
 	{
 		$sQrType = $bIsGuestPass ? 'guest' : 'qr';
+		$sFirstname = $oGuestRow ? (string)$oGuestRow->firstname : $oOrderLine->get_meta('tpfw_firstname', true);
+		$sLastname  = $oGuestRow ? (string)$oGuestRow->lastname : $oOrderLine->get_meta('tpfw_lastname', true);
 
 		ob_start();
 			echo '<table style="width:100%; border-collapse: collapse;">';
@@ -1195,8 +1207,8 @@ class TPFW_Functions
 			echo '<tr>';
 			echo '<td style="padding: 8px;">';
 			echo '<strong>' . esc_html($sProductName) . '</strong><br/>';
-			echo esc_html__('Firstname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($oOrderLine->get_meta('tpfw_firstname', true)) . '<br/>';
-			echo esc_html__('Lastname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($oOrderLine->get_meta('tpfw_lastname', true)) . '<br/>';
+			echo esc_html__('Firstname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($sFirstname) . '<br/>';
+			echo esc_html__('Lastname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($sLastname) . '<br/>';
 			echo '</td>';
 			echo '</tr>';
 		
@@ -1206,7 +1218,7 @@ class TPFW_Functions
 		
 			echo '<td style="vertical-align: top; width: 30%; padding: 10px; text-align: center;">';
 			echo '<h3>' . esc_html__('Your QR Code', 'tickets-passes-for-woocommerce') . '</h3>';
-			echo '<img src="' . esc_url($this->get_file_url($sQrType, $sNanoID, 'webp', true)) . '" alt="QR Code" style="width: 100%; max-width: 150px; height: auto;" />';
+			echo '<img src="' . esc_url($this->get_file_url($sQrType, $sNanoID, 'png', true)) . '" alt="' . esc_attr__('QR code', 'tickets-passes-for-woocommerce') . '" style="width: 100%; max-width: 150px; height: auto;" />';
 			echo '</td>';
 			echo '</tr>';
 			echo '</table>';
@@ -1449,7 +1461,7 @@ class TPFW_Functions
 		
 			echo '<td style="vertical-align: top; width: 30%; padding: 10px; text-align: center;">';
 			echo '<h3>' . esc_html__('Your QR Code', 'tickets-passes-for-woocommerce') . '</h3>';
-			echo '<img src="' . esc_url($this->get_file_url('qr', $sNanoID, 'webp', true)) . '" alt="QR Code" style="width: 100%; max-width: 150px; height: auto;" />';
+			echo '<img src="' . esc_url($this->get_file_url('qr', $sNanoID, 'png', true)) . '" alt="' . esc_attr__('QR code', 'tickets-passes-for-woocommerce') . '" style="width: 100%; max-width: 150px; height: auto;" />';
 			echo '</td>';
 			echo '</tr>';
 			echo '</table>';
@@ -1512,7 +1524,7 @@ class TPFW_Functions
 		
 			echo '<td style="vertical-align: top; width: 30%; padding: 10px; text-align: center;">';
 			echo '<h3>' . esc_html__('Your QR Code', 'tickets-passes-for-woocommerce') . '</h3>';
-			echo '<img src="' . esc_url($this->get_file_url('qr', $sNanoID, 'webp', true)) . '" alt="QR Code" style="width: 100%; max-width: 150px; height: auto;" />';
+			echo '<img src="' . esc_url($this->get_file_url('qr', $sNanoID, 'png', true)) . '" alt="' . esc_attr__('QR code', 'tickets-passes-for-woocommerce') . '" style="width: 100%; max-width: 150px; height: auto;" />';
 			echo '</td>';
 			echo '</tr>';
 			echo '</table>';
@@ -2078,9 +2090,9 @@ class TPFW_Functions
 			10,
 			sanitize_text_field(wp_unslash($_POST[$sType.'_qr_text'] ?? '')),
 			$sLogoImageDir,
-			$this->hex_to_color(sanitize_text_field(wp_unslash($_POST[$sType.'_qr_hex_background_color'] ?? ''))),
-			$this->hex_to_color(sanitize_text_field(wp_unslash($_POST[$sType.'_qr_hex_foreground_color'] ?? ''))),
-			$this->hex_to_color(sanitize_text_field(wp_unslash($_POST[$sType.'_qr_hex_label_color'] ?? ''))),
+			$this->hex_to_color(sanitize_text_field(wp_unslash($_POST[$sType.'_qr_hex_background_color'] ?? '')) ?: '#FFFFFF'),
+			$this->hex_to_color(sanitize_text_field(wp_unslash($_POST[$sType.'_qr_hex_foreground_color'] ?? '')) ?: '#000000'),
+			$this->hex_to_color(sanitize_text_field(wp_unslash($_POST[$sType.'_qr_hex_label_color'] ?? '')) ?: '#000000'),
 			'preview',
 			$sPreviewName,
 		);
@@ -2390,9 +2402,9 @@ class TPFW_Functions
 			10,
 			$aValues['label_text'],
 			$sLogoImageDir,
-			$this->hex_to_color($aValues['background_color']),
-			$this->hex_to_color($aValues['foreground_color']),
-			$this->hex_to_color($aValues['label_color']),
+			$this->hex_to_color($aValues['background_color'] ?: '#FFFFFF'),
+			$this->hex_to_color($aValues['foreground_color'] ?: '#000000'),
+			$this->hex_to_color($aValues['label_color'] ?: '#000000'),
 			'preview',
 			$sPreviewName,
 		);
@@ -3940,6 +3952,22 @@ class TPFW_Functions
 			{
 				$sType = 'guestpass';
 			}
+			// A guest pass is only as good as its parent: a cancelled or refunded parent admits
+			// no guests, whichever screen or route the scan came through.
+			if($sType === 'guestpass')
+			{
+				$mParent = $wpdb->get_var($wpdb->prepare('SELECT 1 FROM %i WHERE nano_id = %s AND deleted IS NULL LIMIT 1', $wpdb->prefix . 'tpfw_pass', (string) $mFresh->parent_nano_id_fk));
+				if(empty($mParent))
+				{
+					$aSettings = $oSelf->get_api_settings_options();
+					return new WP_REST_Response(array(
+						'sMessage'  => !empty($wpdb->last_error)
+							? __('The check-in could not be recorded - nobody was let through, try again', 'tickets-passes-for-woocommerce')
+							: __('Parent Pass could not be found with the given id', 'tickets-passes-for-woocommerce'),
+						'sHexColor' => $aSettings['status_406'],
+					), 401);
+				}
+			}
 			return $oSelf->checkin_row($wpdb, $sType, $mFresh, $iUserID, $bManual);
 		});
 	}
@@ -4000,20 +4028,6 @@ class TPFW_Functions
 		return $oFresh;
 	}
 
-
-	/**
-	 * @see checkin()
-	 *
-	 * @param wpdb   $wpdb             Database handle.
-	 * @param object $oGuestPassResult Row from the pass table carrying a parent_nano_id_fk.
-	 * @param int    $iUserID          Scanner/admin performing the check-in.
-	 * @param bool   $bManual          True to skip the validity-window check.
-	 * @return WP_REST_Response|array
-	 */
-	public function checkin_guest_pass($wpdb, $oGuestPassResult, $iUserID, $bManual = false)
-	{
-		return $this->checkin($wpdb, 'guestpass', $oGuestPassResult, $iUserID, $bManual);
-	}
 
 
 
@@ -4080,7 +4094,7 @@ class TPFW_Functions
 				if($iParentFirstUse !== false)
 				{
 					$sGuestValidFrom = gmdate('Y-m-d H:i:s', $iParentFirstUse);
-					$sGuestValidTo   = gmdate('Y-m-d H:i:s', $iParentFirstUse + (int)$oRow->valid_duration);
+					$sGuestValidTo   = min(gmdate('Y-m-d H:i:s', $iParentFirstUse + (int)$oRow->valid_duration), $this->guest_valid_to_cap($wpdb->get_row($wpdb->prepare('SELECT valid_to FROM %i WHERE nano_id = %s', $wpdb->prefix . 'tpfw_pass', $oRow->parent_nano_id_fk))));
 					$mActivated      = $wpdb->query($wpdb->prepare(
 						'UPDATE %i SET valid_from = %s, valid_to = %s, updated = %s
 						WHERE nano_id = %s AND deleted IS NULL AND valid_from IS NULL AND valid_to IS NULL;',
@@ -4102,11 +4116,11 @@ class TPFW_Functions
 			}
 		}
 
-		if(!$bManual && (strtotime($oRow->valid_from) > current_time('timestamp') || current_time('timestamp') > strtotime($oRow->valid_to)))
+		if(!$bManual && (strtotime($oRow->valid_from) > current_time('timestamp') || current_time('timestamp') >= strtotime($oRow->valid_to)))
 		{
 			return new WP_REST_Response(array(
 				/* translators: 1: ticket, timeslot ticket, pass or guest pass. 2: start of the validity window. 3: end of it. */
-				'sMessage'  => sprintf(__('%1$s is outside its validity window (%2$s - %3$s)', 'tickets-passes-for-woocommerce'), $sNoun, $oRow->valid_from, $oRow->valid_to),
+				'sMessage'  => sprintf(__('%1$s is outside its validity window (%2$s - %3$s)', 'tickets-passes-for-woocommerce'), $sNoun, gmdate($this->get_datetime_format(), strtotime($oRow->valid_from)), gmdate($this->get_datetime_format(), strtotime($oRow->valid_to))),
 				'sHexColor' => $aSettings['status_202'],
 			), 202);
 		}
@@ -4219,7 +4233,17 @@ class TPFW_Functions
 		return $aData;
 	}
 
-
+	/**
+	 * The latest a guest pass may stay valid: its parent's valid_to. A guest window is cut there so
+	 * it never outlives the pass that issued it; a parent with no end leaves it uncapped.
+	 *
+	 * @param object|null $oParent Parent pass row (needs valid_to).
+	 * @return string MySQL datetime.
+	 */
+	public function guest_valid_to_cap($oParent)
+	{
+		return (!empty($oParent->valid_to) && strtotime($oParent->valid_to) !== false) ? (string)$oParent->valid_to : '9999-12-31 23:59:59';
+	}
 
 	/**
 	 * Opens the validity window of every guest pass issued under a pass, at the moment the pass
@@ -4244,13 +4268,14 @@ class TPFW_Functions
 		{
 			$oPrepared = $wpdb->prepare(
 				'UPDATE %i AS guest SET guest.valid_from = %s,
-				guest.valid_to = DATE_ADD(%s, INTERVAL guest.valid_duration SECOND), guest.updated = %s
+				guest.valid_to = LEAST(DATE_ADD(%s, INTERVAL guest.valid_duration SECOND), CAST(%s AS DATETIME)), guest.updated = %s
 				WHERE guest.deleted IS NULL AND guest.parent_nano_id_fk = %s
 				AND guest.valid_from IS NULL AND guest.valid_to IS NULL
 				AND NOT EXISTS (SELECT 1 FROM %i AS s WHERE s.nano_id_fk = guest.nano_id AND s.deleted IS NULL);',
 				$wpdb->prefix . 'tpfw_pass',
 				current_time('mysql'),
 				current_time('mysql'),
+				$this->guest_valid_to_cap($oPassResult),
 				current_time('mysql'),
 				$oPassResult->nano_id,
 				$wpdb->prefix . 'tpfw_pass_stats'
@@ -4358,7 +4383,7 @@ class TPFW_Functions
 					// the same time is not doubled), keyed by start so the walk below can skip it.
 					// Deleted ones count too: a slot the admin cancelled must stay cancelled, and
 					// filtering on deleted IS NULL had the next cron run put it back on sale.
-					$sRecurringChildTimeslotsSQL = $wpdb->prepare('	SELECT id, start, end, available_slots, manual, deleted FROM %i
+					$sRecurringChildTimeslotsSQL = $wpdb->prepare('	SELECT id, start, end, available_slots, `manual`, deleted FROM %i
 																WHERE timeslot_recurring_id_fk = %s', $sTimeslotTableName,
 							$oRecurringTimeslot->id
 					);
@@ -4539,6 +4564,39 @@ class TPFW_Functions
 	}
 
 	/**
+	 * Why a reset must not bring this row back, or null when it may. A live row only has its
+	 * check-ins cleared. A cancelled one comes back only when the dashboard cancelled it
+	 * (manual_cancelled_at) and its order still stands: a refund, an order cancel, a trash or a
+	 * slot cancel leaves manual_cancelled_at empty, and reviving that code would admit someone
+	 * for money already returned.
+	 *
+	 * A partial refund leaves the order standing and lands on an already cancelled seat, so the
+	 * line must also have a paid unit left: for tickets more unrefunded units than live rows, for a
+	 * pass (its guests share the line) any unrefunded unit.
+	 *
+	 * @param object      $oRow   Ticket, timeslot ticket or pass row.
+	 * @param string|null $sTable Full ticket table name, so live rows on the line can be counted; null for passes.
+	 * @return array|null bSuccess false and sMessage, or null.
+	 */
+	private function reset_refusal($oRow, $sTable = null)
+	{
+		if(empty($oRow->deleted)) return null;
+		$aRefused = array('bSuccess' => false, 'sMessage' => __('This code was revoked by a refund or an order cancellation, so it cannot be reset. Issue it again from the order instead.', 'tickets-passes-for-woocommerce'));
+		$oOrder = wc_get_order((int) $oRow->order_id);
+		if(empty($oRow->manual_cancelled_at) || ($oOrder && $oOrder->has_status(array('cancelled', 'refunded', 'failed', 'trash')))) return $aRefused;
+		$oItem = $oOrder ? $oOrder->get_item((int) $oRow->order_line_id) : false;
+		if(!$oItem) return null;   // line gone: nothing to measure against, as before
+		$iUnrefunded = (int) $oItem->get_quantity() - abs((int) $oOrder->get_qty_refunded_for_item($oItem->get_id()));
+		if($iUnrefunded <= 0) return $aRefused;
+		if($sTable === null) return null;
+		global $wpdb;
+		$mLive = $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE order_line_id = %d AND deleted IS NULL', $sTable, (int) $oRow->order_line_id));
+		// A failed count cannot show a free paid unit, so it refuses rather than guess.
+		if($mLive === null || (int) $mLive >= $iUnrefunded) return $aRefused;
+		return null;
+	}
+
+	/**
 	 * The per-unit ticket ids stored on an order line, in the order they were written.
 	 *
 	 * Both prefixes are collected regardless of type: a line only ever carries one family, and
@@ -4577,8 +4635,10 @@ class TPFW_Functions
 		if(isset($aLoaded['bSuccess'])) return $aLoaded;
 		$aRules = $aLoaded['aRules'];
 		$oRow   = $aLoaded['oRow'];
-
 		global $wpdb;
+		$aRefusal = $this->reset_refusal($oRow, $wpdb->prefix . $aRules['sTable']);
+		if($aRefusal) return $aRefusal;
+
 		$sCurrentDatetime = current_time('mysql');
 		// The restore and the history wipe run under the code's check-in lock, as cancel does - see
 		// with_checkin_locks(). A scan cannot land between them and have its check-in wiped. A
@@ -4656,10 +4716,13 @@ class TPFW_Functions
 		}
 
 		// wc_get_order() returns false when the order has since been deleted. The ticket row
-		// still has to be reset in that case, so the order bookkeeping is simply skipped.
-		$oOrder = wc_get_order((int) $oRow->order_id);
-		if($oOrder && !empty($oOrder->get_items()))
+		// still has to be reset in that case, so the order bookkeeping is simply skipped. The line
+		// meta is rewritten under tpfw_issue_<line> and renumbered 1..n, as cancel_ticket_row()
+		// does: every lock above is released by now, so the lock order holds.
+		list($bRan, $bMetaSaved) = $this->with_named_lock($wpdb, 'tpfw_issue_' . (int) $oRow->order_line_id, function() use ($oRow, $aRules, $sNanoID)
 		{
+			$oOrder = wc_get_order((int) $oRow->order_id);
+			if(!$oOrder || empty($oOrder->get_items())) return true;
 			foreach($oOrder->get_items() as $oOrderLine)
 			{
 				if($oOrderLine->get_id() != (int) $oRow->order_line_id) continue;
@@ -4667,13 +4730,26 @@ class TPFW_Functions
 				$aExisting = $this->get_line_ticket_ids($oOrderLine);
 				if(!in_array($sNanoID, $aExisting, true))
 				{
-					$oOrderLine->add_meta_data($aRules['sMetaPrefix'] . (count($aExisting) + 1), $sNanoID);
-					if($oOrderLine->save() === false)
-						return array('bSuccess' => false, 'sMessage' => __('Ticket reset but order-line metadata could not be saved. Retry.', 'tickets-passes-for-woocommerce'));
+					foreach(array_keys($aExisting) as $sMetaKey) $oOrderLine->delete_meta_data($sMetaKey);
+					$iIndex = 1;
+					foreach(array_merge(array_values($aExisting), array($sNanoID)) as $sLineNanoID)
+					{
+						$oOrderLine->add_meta_data($aRules['sMetaPrefix'] . $iIndex++, $sLineNanoID);
+					}
+					if($oOrderLine->save() === false) return false;
 				}
 				$oOrder->add_order_note(sprintf($aRules['sResetNote'], $sNanoID));
 				$oOrder->save();
 			}
+			return true;
+		}, false);
+		if(!$bRan)
+		{
+			return array('bSuccess' => false, 'sMessage' => __('Ticket reset, but its order line is being changed in another request, so the line was not updated. Retry.', 'tickets-passes-for-woocommerce'));
+		}
+		if(!$bMetaSaved)
+		{
+			return array('bSuccess' => false, 'sMessage' => __('Ticket reset but order-line metadata could not be saved. Retry.', 'tickets-passes-for-woocommerce'));
 		}
 
 		return array(
@@ -4870,6 +4946,8 @@ class TPFW_Functions
 			);
 		}
 		$oPassExistResult     = $aPassExistResult[0];
+		$aRefusal = $this->reset_refusal($oPassExistResult);
+		if($aRefusal) return $aRefusal;
 		// $sNanoID is posted by the admin; the row it names decides the branch. A guest row shares
 		// its parent's order line, whose tpfw_pass_id_1 names the parent, and its QR lives in the
 		// guest folder - so a guest reset leaves the line alone and redraws only its own guest QR.
@@ -4890,11 +4968,19 @@ class TPFW_Functions
 		}
 		// The restore and the check-in wipe run under the check-in lock of the pass and each guest,
 		// like cancel_pass(): a scan cannot land between them and be erased, leaving an extra admission.
-		list($bRan, $sResetError) = $this->with_checkin_locks($wpdb, array_merge(array($sNanoID), $aResetGuestIDs), function() use ($wpdb, $sPassTableName, $sPassStatisticTableName, $sCurrentDatetime, $sNanoID)
+		// A guest cancelled on its own was already replaced in My Account; restoring it would exceed the
+		// guest count. Only guests never cancelled, or cancelled together with this pass, come back.
+		$sParentCancelledAt = (string)($oPassExistResult->manual_cancelled_at ?? '');
+		list($bRan, $sResetError) = $this->with_checkin_locks($wpdb, array_merge(array($sNanoID), $aResetGuestIDs), function() use ($wpdb, $sPassTableName, $sPassStatisticTableName, $sCurrentDatetime, $sNanoID, $sParentCancelledAt)
 		{
+			$sGuestRule = $sParentCancelledAt === ''
+				? 'manual_cancelled_at IS NULL'
+				: $wpdb->prepare('(manual_cancelled_at IS NULL OR manual_cancelled_at = %s)', $sParentCancelledAt);
 			$sUpdatePassSQL 				= $wpdb->prepare('	UPDATE %i
-											SET deleted = null, manual_cancelled_at = NULL, updated = %s
-											WHERE nano_id = %s OR parent_nano_id_fk = %s', $sPassTableName, $sCurrentDatetime, $sNanoID, $sNanoID);
+											SET deleted = null, manual_cancelled_at = NULL, updated = %s,
+											valid_from = IF(parent_nano_id_fk = %s, NULL, valid_from),
+											valid_to = IF(parent_nano_id_fk = %s, NULL, valid_to)
+											WHERE nano_id = %s OR (parent_nano_id_fk = %s AND ', $sPassTableName, $sCurrentDatetime, $sNanoID, $sNanoID, $sNanoID, $sNanoID) . $sGuestRule . ')';
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sUpdatePassSQL is the return value of $wpdb->prepare() above.
 			// false only - see reset_ticket_row(): 0 is a same-second repeat, not a failure.
 			if($wpdb->query($sUpdatePassSQL) === false)
@@ -4902,7 +4988,7 @@ class TPFW_Functions
 				return __('Pass reset could not be saved. Refresh and retry.', 'tickets-passes-for-woocommerce');
 			}
 			$sPassStatisticDeleteSQL 		= $wpdb->prepare('	DELETE FROM %i
-										WHERE nano_id_fk = %s OR nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s)', $sPassStatisticTableName, $sNanoID, $sPassTableName, $sNanoID);
+										WHERE nano_id_fk = %s OR nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s AND deleted IS NULL)', $sPassStatisticTableName, $sNanoID, $sPassTableName, $sNanoID);
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sPassStatisticDeleteSQL is the return value of $wpdb->prepare() above.
 			if($wpdb->query($sPassStatisticDeleteSQL) === false)
 			{
@@ -4960,7 +5046,7 @@ class TPFW_Functions
 		// Resetting a pass also resets its guest passes (the UPDATE above matches
 		// nano_id OR parent_nano_id_fk) - report their own max_uses back too, not
 		// just the parent's, since a guest pass isn't guaranteed to share it.
-		$sGuestUsesSQL = $wpdb->prepare('	SELECT nano_id, max_uses FROM %i
+		$sGuestUsesSQL = $wpdb->prepare('	SELECT nano_id, max_uses, deleted, valid_from, valid_to FROM %i
 											WHERE parent_nano_id_fk = %s', $sPassTableName, $sNanoID);
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sGuestUsesSQL is the return value of $wpdb->prepare() above.
 		$aGuestUses = $wpdb->get_results($sGuestUsesSQL);
@@ -4969,6 +5055,7 @@ class TPFW_Functions
 			'bSuccess'    => true,
 			'sMessage'   => /* translators: %s: pass nano id */ sprintf(__('Reset Pass with Nano ID: %s', 'tickets-passes-for-woocommerce'), $sNanoID),
 			'iMaxUses'   => $oPassExistResult->max_uses,
+			'oPass'      => (object) array_merge((array) $oPassExistResult, array('deleted' => null)),
 			'aGuestUses' => $aGuestUses,
 		);
 	}
@@ -5511,10 +5598,56 @@ class TPFW_Functions
 	public function add_valid_to_order_item_meta($oItem, $sStartDate, $sDurationKey)
 	{
 		$iDuration = (int)get_post_meta($oItem->get_product_id(), $sDurationKey, true);
-		$oItem->update_meta_data(
-			'tpfw_valid_to',
-			gmdate($this->get_datetime_format('date'), strtotime($sStartDate) + $iDuration)
-		);
+		// Stored Y-m-d and formatted on display (TPFW_Main), so a later date-format change reaches old orders.
+		$oItem->update_meta_data('tpfw_valid_to', gmdate('Y-m-d', strtotime($sStartDate) + max(1, $iDuration) - 1));
+	}
+
+	/**
+	 * Puts the issued window on a line that checkout left undated, so its order line, thank-you
+	 * page and emails show "Valid from/to" like a dated line's. A line that has one keeps it.
+	 *
+	 * @param WC_Order_Item_Product $oItem  Order line; saved by the caller.
+	 * @param string                $sStart Window start, Y-m-d H:i:s site-local.
+	 * @param string                $sEnd   Window end, Y-m-d H:i:s site-local.
+	 * @return void
+	 */
+	public function add_issued_window_to_order_item_meta($oItem, $sStart, $sEnd)
+	{
+		$iStart = strtotime((string)$sStart);
+		$iEnd   = strtotime((string)$sEnd);
+		if((string)$oItem->get_meta('tpfw_valid_to') !== '' || $iStart === false || $iEnd === false) return;
+		$oItem->update_meta_data('tpfw_valid_from', gmdate('Y-m-d', $iStart));
+		$oItem->update_meta_data('tpfw_valid_to', gmdate('Y-m-d', max($iStart, $iEnd - 1)));
+	}
+
+	/**
+	 * The last date a code works on, for the date-only "Valid to" shown before it is issued.
+	 *
+	 * Check-in refuses once now > valid_to, and a dated window ends at midnight, so the end
+	 * instant itself belongs to the next day: a 1-day ticket for 05/09 ends 06/09 00:00 but
+	 * works only on 05/09. One second back gives the day it actually still works.
+	 *
+	 * @param int $iStart    Start, site-local timestamp.
+	 * @param int $iDuration Duration in seconds.
+	 * @return string Date in the shop's date format.
+	 */
+	public function format_last_valid_date($iStart, $iDuration)
+	{
+		return gmdate($this->get_datetime_format('date'), $iStart + max(1, (int)$iDuration) - 1);
+	}
+
+	/**
+	 * When an undated ticket or pass starts: the order's payment, site-local, so a later Create or
+	 * a retry does not move the window; now when the order has no payment date.
+	 *
+	 * @param int $iOrderID Order id.
+	 * @return string Y-m-d H:i:s, site-local.
+	 */
+	public function get_activation_time($iOrderID)
+	{
+		$oOrder = wc_get_order($iOrderID);
+		$oPaid  = ($oOrder && method_exists($oOrder, 'get_date_paid')) ? $oOrder->get_date_paid() : null;
+		return $oPaid ? $oPaid->date('Y-m-d H:i:s') : current_time('mysql');
 	}
 
 	/**
@@ -5609,7 +5742,7 @@ class TPFW_Functions
 			}
 			if($bShowTo)
 			{
-				$aRows[] = array(__('Valid to', 'tickets-passes-for-woocommerce'), gmdate($sDateFormat, $iStart + (int)get_post_meta($iProductID, $aKeys['duration'], true)));
+				$aRows[] = array(__('Valid to', 'tickets-passes-for-woocommerce'), $this->format_last_valid_date($iStart, (int)get_post_meta($iProductID, $aKeys['duration'], true)));
 			}
 		}
 

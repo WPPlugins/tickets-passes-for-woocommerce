@@ -38,6 +38,13 @@ let sSelectedDay = '';
 /** The year the heatmap was last drawn for via Show, or an empty string before the first load. */
 let sAppliedYear = '';
 
+/** The products the heatmap was drawn for: drill-down and exports use these, not the live ticks. */
+let aAppliedProductIds = [];
+
+/** The yearly and daily requests in flight, aborted when a newer one replaces them. */
+let oYearlyXHR = null;
+let oDailyXHR  = null;
+
 /**
  * The product IDs currently ticked in the filter rail.
  *
@@ -94,10 +101,10 @@ function setPanelBusy(sPanel, bBusy)
  * @param {string} sFilename  Filename to offer, including the extension.
  * @returns {void}
  */
-function requestAnalyticsCSV(sStartDate, sEndDate, sFilename)
+function requestAnalyticsCSV(sStartDate, sEndDate, sFilename, aProductIds)
 {
 	clearAnalyticsError();
-	if(getSelectedAnalyticsProductIds().length === 0) { return; }
+	if(aProductIds.length === 0) { return; }
 	var oForm = document.createElement('form');
 	oForm.method = 'POST';
 	oForm.action = ajaxurl;
@@ -115,7 +122,7 @@ function requestAnalyticsCSV(sStartDate, sEndDate, sFilename)
 	addField('sStartDate', sStartDate);
 	addField('sEndDate', sEndDate);
 	addField('sFilename', sFilename);
-	getSelectedAnalyticsProductIds().forEach(function(iID) { addField('aProductID[]', iID); });
+	aProductIds.forEach(function(iID) { addField('aProductID[]', iID); });
 	document.body.appendChild(oForm);
 	oForm.submit();
 	oForm.remove();
@@ -146,6 +153,7 @@ jQuery(document).ready(function()
 	function resetDailyPanel()
 	{
 		if(oDailyChart) { oDailyChart.destroy(); oDailyChart = null; }
+		setPanelBusy('.tpfw-panel--day', false);
 		sSelectedDay = '';
 		jQuery('#apex-daily-chart').empty();
 		jQuery('[data-hour-table]').prop('hidden', true);
@@ -428,9 +436,10 @@ jQuery(document).ready(function()
 		let sISODate = sYear + '-' + String(iMonth).padStart(2, '0') + '-' + String(iDay).padStart(2, '0');
 
 		clearAnalyticsError();
+		if(oDailyXHR) { oDailyXHR.abort(); }
 
-		// No products ticked: nobody to count, so show the empty day rather than a server error.
-		if(getSelectedAnalyticsProductIds().length === 0)
+		// No products charted: nobody to count, so show the empty day rather than a server error.
+		if(aAppliedProductIds.length === 0)
 		{
 			resetDailyPanel();
 			jQuery('[data-empty="day"]').prop('hidden', true);
@@ -441,7 +450,7 @@ jQuery(document).ready(function()
 		setPanelBusy('.tpfw-panel--day', true);
 		jQuery('.tpfw-panel--day .tpfw-empty').prop('hidden', true);
 
-		jQuery.ajax({
+		oDailyXHR = jQuery.ajax({
 			url     : ajaxurl,
 			data    : {
 				action    : 'tpfw_ajax_fetch_daily_checkin_stats',
@@ -449,7 +458,7 @@ jQuery(document).ready(function()
 				sDateYear : sYear,
 				sDateMonth: iMonth,
 				sDateDay  : iDay,
-				aProductID: getSelectedAnalyticsProductIds(),
+				aProductID: aAppliedProductIds,
 			},
 			dataType: 'JSON',
 			method  : 'POST',
@@ -484,14 +493,15 @@ jQuery(document).ready(function()
 
 			insert_daily_data(oResult.data.aData);
 		})
-		.fail(function()
+		.fail(function(oXHR, sStatus)
 		{
+			if(sStatus === 'abort') { return; }
 			showAnalyticsError(aTranslations.sLoadFailed);
 			resetDailyPanel();
 		})
-		.always(function()
+		.always(function(oData, sStatus)
 		{
-			setPanelBusy('.tpfw-panel--day', false);
+			if(sStatus !== 'abort') { setPanelBusy('.tpfw-panel--day', false); }
 		});
 	}
 
@@ -504,6 +514,11 @@ jQuery(document).ready(function()
 	function loadYearlyStats()
 	{
 		let sYear = jQuery('#analytics-year').val();
+		let aIDs  = getSelectedAnalyticsProductIds();
+		// An aborted request's .always leaves busy alone, so clear it here: the empty-selection
+		// return below would otherwise keep the year panel in its loading state.
+		if(oYearlyXHR) { oYearlyXHR.abort(); setPanelBusy('.tpfw-panel--year', false); }
+		if(oDailyXHR)  { oDailyXHR.abort(); setPanelBusy('.tpfw-panel--day', false); }
 
 		/**
 		 * Makes sYear the one the heatmap, the hourly panel and the year export all read, so
@@ -513,7 +528,8 @@ jQuery(document).ready(function()
 		 */
 		function applyYear()
 		{
-			sAppliedYear = sYear;
+			sAppliedYear       = sYear;
+			aAppliedProductIds = aIDs;
 			jQuery('#analytics-day').attr('min', sYear+'-01-01').attr('max', sYear+'-12-31');
 			if(oYearlyChart) { oYearlyChart.destroy(); oYearlyChart = null; }
 			jQuery('#apex-yearly-chart').empty();
@@ -524,7 +540,7 @@ jQuery(document).ready(function()
 		resetDailyPanel();
 
 		// No products ticked: an empty year, not a request the server would only reject.
-		if(getSelectedAnalyticsProductIds().length === 0)
+		if(aIDs.length === 0)
 		{
 			applyYear();
 			updateReadout([]);
@@ -534,7 +550,7 @@ jQuery(document).ready(function()
 
 		setPanelBusy('.tpfw-panel--year', true);
 
-		jQuery.ajax({
+		oYearlyXHR = jQuery.ajax({
 			url     : ajaxurl,
 			data    : {
 				action    : 'tpfw_ajax_fetch_yearly_checkin_stats',
@@ -543,7 +559,7 @@ jQuery(document).ready(function()
 				// Inclusive end: the server widens it by a day itself, so next year's 1 January
 				// used to be counted into this year's 1 January bucket.
 				sEndDate  : sYear+'-12-31',
-				aProductID: getSelectedAnalyticsProductIds(),
+				aProductID: aIDs,
 			},
 			dataType: 'JSON',
 			method  : 'POST',
@@ -570,13 +586,14 @@ jQuery(document).ready(function()
 
 			insert_yearly_data(oResult.data.aData);
 		})
-		.fail(function()
+		.fail(function(oXHR, sStatus)
 		{
+			if(sStatus === 'abort') { return; }
 			showAnalyticsError(aTranslations.sLoadFailed);
 		})
-		.always(function()
+		.always(function(oData, sStatus)
 		{
-			setPanelBusy('.tpfw-panel--year', false);
+			if(sStatus !== 'abort') { setPanelBusy('.tpfw-panel--year', false); }
 		});
 	}
 
@@ -624,14 +641,14 @@ jQuery(document).ready(function()
 		let sYear = sAppliedYear;
 		if(sYear === '') { return; }
 
-		requestAnalyticsCSV(sYear+'-01-01', sYear+'-12-31', sYear+'-'+aTranslations.Checkin+'.csv');
+		requestAnalyticsCSV(sYear+'-01-01', sYear+'-12-31', sYear+'-'+aTranslations.Checkin+'.csv', aAppliedProductIds);
 	});
 
 	jQuery('[data-tpfw-export="day"]').on('click', function()
 	{
 		if(sSelectedDay === '') { return; }
 
-		requestAnalyticsCSV(sSelectedDay, sSelectedDay, sSelectedDay+'-'+aTranslations.Checkin+'.csv');
+		requestAnalyticsCSV(sSelectedDay, sSelectedDay, sSelectedDay+'-'+aTranslations.Checkin+'.csv', aAppliedProductIds);
 	});
 
 	// Load the current year straight away rather than showing an empty screen until the button is

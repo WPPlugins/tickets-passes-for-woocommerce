@@ -51,13 +51,21 @@ jQuery(document).ready(function($)
         $meter.css('width', iMax > 0 ? Math.min(100, (iVal / iMax) * 100) + '%' : 0);
     }
 
+    // The options are radio-role divs: Enter and Space pick one, as a click does.
+    $('.single-product-timeslot').on("keydown", function(e)
+    {
+        if(e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        $(this).trigger("click");
+    });
+
     $('.single-product-timeslot').on("click", function()
     {
         if($(this).hasClass("tpfw-timeslot-option--soldout")) return;
 
-        $(".single-product-timeslot").removeClass("selected");
+        $(".single-product-timeslot").removeClass("selected").attr("aria-checked", "false");
 
-        $(this).addClass("selected");
+        $(this).addClass("selected").attr("aria-checked", "true");
 
         const selectedTime    = $(this).attr("data-start-time");
         const selectedEndTime = $(this).attr("data-end-time");
@@ -107,7 +115,7 @@ jQuery(document).ready(function($)
      */
     function clearSelection()
     {
-        $(".single-product-timeslot").removeClass("selected");
+        $(".single-product-timeslot").removeClass("selected").attr("aria-checked", "false");
         $(".input-single-product-timeslot-id, .input-single-product-timeslot-start, .input-single-product-timeslot-end").val('');
         $summary.text(sSummaryEmpty);
         $(".single_add_to_cart_button").css("pointer-events", "none").fadeTo("fast", 0.2);
@@ -120,7 +128,12 @@ jQuery(document).ready(function($)
 
     // The datepicker's onSelect fires this on a day change: the slot chosen on the previous
     // day is hidden then, and Add to cart would otherwise still book it.
-    $(document).on('tpfw-timeslot-day-change', clearSelection);
+    // A date is chosen now, so the footer asks for the time instead of the date.
+    $(document).on('tpfw-timeslot-day-change', function()
+    {
+        clearSelection();
+        $summary.text($summary.attr('data-tpfw-pick-time') || sSummaryEmpty);
+    });
 
     // Only dim the controls when the date picker is actually on the page: without a picker
     // there are no slots to choose, and disabling add to cart would leave no way to buy.

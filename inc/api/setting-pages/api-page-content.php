@@ -25,10 +25,11 @@ if(isset($settingsOptions['bEnableScanner']) && !$settingsOptions['bEnableScanne
 // Reset-button values for the three colour rows. A blank field is stored as the shipped
 // default by TPFW_API_Settings::ajax_save_tpfw_api_settings_callback(), and the scanner
 // page falls back to its own tone when the option is missing altogether.
+$aSavedDefaults = $this->oFunctions->get_api_settings_options(true);
 $aColorDefaults = array(
-    '200' => '#2e7d32',
-    '202' => '#b8860b',
-    '406' => '#c0392b',
+    '200' => $aSavedDefaults['status_200'],
+    '202' => $aSavedDefaults['status_202'],
+    '406' => $aSavedDefaults['status_406'],
 );
 
 $sStatus200Hex = '';
@@ -55,6 +56,7 @@ $aEndpoints = array(
             '200' => __('Checked in. Body carries sMessage, valid_from, valid_to, max_uses, sHolderName and sPhotoURL (passes) and sHexColor. Never the database row.', 'tickets-passes-for-woocommerce'),
             '202' => __('Refused for a reason the door staff needs to read: outside its validity window, on cooldown after a previous scan (iCooldown, iCooldownOver), already at its maximum uses, or being scanned at another door at the same moment. Body carries sMessage and sHexColor.', 'tickets-passes-for-woocommerce'),
             '401' => __('No valid credentials, or no ticket, timeslot ticket or pass matches the id.', 'tickets-passes-for-woocommerce'),
+            '403' => __('Signed in, but the account has neither the Scanner role nor manage_woocommerce, or the API is switched off (only the built-in /check-in/ page works then).', 'tickets-passes-for-woocommerce'),
             '405' => __('Sent as GET. Nothing was checked in - resend as POST.', 'tickets-passes-for-woocommerce'),
             '400' => __('The nano id in the path is not shaped like one, so nothing was looked up.', 'tickets-passes-for-woocommerce'),
         ),
@@ -68,6 +70,7 @@ $aEndpoints = array(
             '200' => __('Checked in. Body carries sMessage, sHolderName, sPhotoURL and sHexColor.', 'tickets-passes-for-woocommerce'),
             '202' => __('Outside its validity window, on cooldown, at its maximum uses, or being scanned at another door at the same moment.', 'tickets-passes-for-woocommerce'),
             '401' => __('No valid credentials, or the guest pass (or its parent pass) could not be found.', 'tickets-passes-for-woocommerce'),
+            '403' => __('Signed in, but the account has neither the Scanner role nor manage_woocommerce, or the API is switched off (only the built-in /check-in/ page works then).', 'tickets-passes-for-woocommerce'),
             '405' => __('Sent as GET. Nothing was checked in - resend as POST.', 'tickets-passes-for-woocommerce'),
             '400' => __('The nano id in the path is not shaped like one, so nothing was looked up.', 'tickets-passes-for-woocommerce'),
         ),
@@ -80,6 +83,7 @@ $aEndpoints = array(
         'aResponses' => array(
             '200' => __('Body carries aHistory, an array of entries. An account that has scanned nothing gets an empty array.', 'tickets-passes-for-woocommerce'),
             '401' => __('No valid credentials.', 'tickets-passes-for-woocommerce'),
+            '403' => __('Signed in, but the account has neither the Scanner role nor manage_woocommerce, or the API is switched off (only the built-in /check-in/ page works then).', 'tickets-passes-for-woocommerce'),
         ),
     ),
     array(

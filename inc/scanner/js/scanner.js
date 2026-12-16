@@ -395,7 +395,10 @@
 			oVideoTrack       = oStream.getVideoTracks()[0] || null;
 			return elVideo.play();
 		}).then(function () {
-			toScanning();
+			bCameraBlocked = false;
+			// A resume while a check-in is in flight or its notice is up must not reopen decoding:
+			// a second scan would fire beside it, and the last answer shown might be the wrong person's.
+			if (sState === STATE_SCANNING) { toScanning(); }
 			offerTorch();
 			// start() runs again after a lock screen ended the stream; the loop from the first
 			// run is still going, and a second one would decode every frame twice.
@@ -638,7 +641,9 @@
 	 *
 	 * @returns {void}
 	 */
+	var iHistoryLoad = 0;  // only the newest load may fill the list; two at once listed everything twice
 	function loadHistory() {
+		var iLoad = ++iHistoryLoad;
 		elHistoryList.textContent = '';
 
 		fetch(cfg.sHistoryBase, {
@@ -652,6 +657,7 @@
 			if (!res.ok) { throw new Error(res.status); }
 			return res.json();
 		}).then(function (data) {
+			if (iLoad !== iHistoryLoad) { return; }
 			var aHistory = (data && data.aHistory) || [];
 			if (!aHistory.length) {
 				var elEmpty = document.createElement('li');
@@ -668,11 +674,17 @@
 				}
 				elHistoryList.appendChild(historyRow(oEntry));
 			});
-		}).catch(function () {
+		}).catch(function (oErr) {
+			if (iLoad !== iHistoryLoad) { return; }
 			var elError = document.createElement('li');
-			elError.textContent = S.sHistoryError;
-			elError.style.cursor = 'pointer';
-			elError.addEventListener('click', loadHistory);
+			// A 403 is a dead nonce: the same nonce can never succeed, so ask for a reload instead.
+			if (oErr && oErr.message === '403') {
+				elError.textContent = S.sSessionExpired;
+			} else {
+				elError.textContent = S.sHistoryError;
+				elError.style.cursor = 'pointer';
+				elError.addEventListener('click', loadHistory);
+			}
 			elHistoryList.appendChild(elError);
 		});
 	}

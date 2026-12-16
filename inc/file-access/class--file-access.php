@@ -58,9 +58,8 @@ class TPFW_File_Access
 	/**
 	 * File types whose stored file is rewritten behind an unchanged URL.
 	 *
-	 * A pdf file is named after the nano id it belongs to, written once when that row is created
-	 * and never touched again, so a year of immutable caching is exactly right for it. The others
-	 * are not: a preview is rewritten every time the shop owner saves new QR colours, a profile
+	 * A pdf is regenerated on every download (so a changed name,
+	 * date or check-in shows up), a preview is rewritten every time the shop owner saves new QR colours, a profile
 	 * photo every time the pass holder uploads a new one, and a qr or guest image every time the
 	 * owner redraws a product's issued codes - all under the same signed URL as before.
 	 * Advertising those as immutable means the browser never asks again, and the owner keeps
@@ -70,7 +69,7 @@ class TPFW_File_Access
 	 *
 	 * @var array<int,string> Keys of TPFW_Functions::FILE_TYPE_FOLDERS.
 	 */
-	const REWRITABLE_TYPES = array('preview', 'profile', 'qr', 'guest');
+	const REWRITABLE_TYPES = array('pdf', 'preview', 'profile', 'qr', 'guest');
 
 	/**
 	 * Serves one stored file, if the caller is allowed it.
@@ -118,23 +117,29 @@ class TPFW_File_Access
 			$this->file_not_found();
 		}
 
-		if(!$this->may_access_file($sType, $sName, $sExt, $iExp, $sTok))
+		if(!$this->may_access_file($sType, $sName, $iExp, $sTok))
 		{
 			$this->file_not_found();
 		}
 
 		$sDir  = $this->oFunctions->get_upload_dir_for_type($sType);
-		$sPath = $sDir.$sName.'.'.$sExt;
+		// Outlook desktop and other mail clients do not render WebP, so emails ask for .png: a QR
+		// is stored once as .webp and converted here, which keeps redraws and erasure on one file.
+		// Without GD's WebP support the stored WebP is sent as it is.
+		$bQRAsPng   = ($sExt === 'png' && ($sType === 'qr' || $sType === 'guest'));
+		$bWebpToPng = $bQRAsPng && function_exists('imagecreatefromwebp');
+		if($bQRAsPng && !$bWebpToPng) $sExt = 'webp';
+		$sPath = $sDir.$sName.'.'.($bQRAsPng ? 'webp' : $sExt);
 
 		// Belt and braces after the allowlist above: resolve the real path and confirm it did
 		// not land outside the folder it is supposed to be in.
 		$sReal = realpath($sPath);
-		if($sReal === false || strpos($sReal, realpath($sDir)) !== 0 || !is_file($sReal))
+		if($sReal === false || dirname($sReal) !== realpath($sDir) || !is_file($sReal))
 		{
 			$this->file_not_found();
 		}
 
-		$this->stream_file($sReal, $sName.'.'.$sExt, self::SERVABLE_MIMES[$sExt], $sType);
+		$this->stream_file($sReal, $sName.'.'.$sExt, self::SERVABLE_MIMES[$sExt], $sType, $bWebpToPng);
 	}
 
 	/**
@@ -142,12 +147,11 @@ class TPFW_File_Access
 	 *
 	 * @param string $sType File type key.
 	 * @param string $sName Base filename.
-	 * @param string $sExt  Extension.
 	 * @param int    $iExp  Expiry from the URL.
 	 * @param string $sTok  Token from the URL.
 	 * @return bool
 	 */
-	private function may_access_file($sType, $sName, $sExt, $iExp, $sTok)
+	private function may_access_file($sType, $sName, $iExp, $sTok)
 	{
 		if($sType === 'qr' || $sType === 'guest')
 		{
@@ -156,7 +160,7 @@ class TPFW_File_Access
 
 		if($sType === 'preview')
 		{
-			return current_user_can('edit_products') || current_user_can('manage_woocommerce');
+			return $this->oFunctions->user_can_manage();
 		}
 
 		// pdf and profile. A valid signature stands in for a session, which is what lets an
@@ -194,7 +198,7 @@ class TPFW_File_Access
 
 		foreach(self::OWNER_TABLES as $sTable)
 		{
-			$sSQL = $wpdb->prepare('SELECT user_id FROM %i WHERE nano_id = %s LIMIT 1', $wpdb->prefix.$sTable, $sNanoID);
+			$sSQL = $wpdb->prepare('SELECT user_id FROM %i WHERE nano_id = %s AND deleted IS NULL LIMIT 1', $wpdb->prefix.$sTable, $sNanoID);
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sSQL is the return value of $wpdb->prepare() above.
 			$iUserID = $wpdb->get_var($sSQL);
 			if($iUserID !== null)
@@ -220,11 +224,22 @@ class TPFW_File_Access
 	 * @param string $sFilename Filename to advertise.
 	 * @param string $sMime     Content type.
 	 * @param string $sType     File type key, to pick inline vs attachment.
+	 * @param bool   $bToPng    Send the WebP at $sPath converted to PNG.
 	 * @return void
 	 */
-	private function stream_file($sPath, $sFilename, $sMime, $sType)
+	private function stream_file($sPath, $sFilename, $sMime, $sType, $bToPng = false)
 	{
-		// ponytail: every file hit boots WordPress. A PDF is paid for once (immutable); QR images
+		$sBody = null;
+		if($bToPng)
+		{
+			$oImage = imagecreatefromwebp($sPath);
+			if($oImage === false) $this->file_not_found();
+			ob_start();
+			imagepng($oImage);
+			$sBody = (string)ob_get_clean();
+		}
+
+		// ponytail: every file hit boots WordPress. PDFs and QR images
 		// revalidate on each page view, a 304 with no body but still one boot per code shown, so
 		// it matters for My Account pages listing many codes. Move to a tiny front-controller that
 		// short-circuits before wp-load, or put a redraw revision in the URL, if it does.
@@ -234,7 +249,7 @@ class TPFW_File_Access
 			define('DONOTCACHEPAGE', true);
 		}
 
-		$iSize  = filesize($sPath);
+		$iSize  = ($sBody !== null) ? strlen($sBody) : filesize($sPath);
 		$iTime  = filemtime($sPath);
 		$sETag  = '"'.md5($sFilename.'|'.$iSize.'|'.$iTime).'"';
 
@@ -272,6 +287,11 @@ class TPFW_File_Access
 			ob_end_clean();
 		}
 
+		if($sBody !== null)
+		{
+			echo $sBody; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- binary PNG body converted from the verified file above.
+			exit;
+		}
 		readfile($sPath); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming a plugin-generated file to the browser; WP_Filesystem has no streaming equivalent and would load the whole PDF into memory.
 		exit;
 	}

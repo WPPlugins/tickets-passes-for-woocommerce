@@ -58,10 +58,35 @@ abstract class TPFW_Product_Type
 		add_action('tpfw_retry_revoke_' . $this->sType, array($this, 'retry_revoke'));
 		// A row sweep that found a code mid check-in is queued here - see revoke_order_rows().
 		add_action('tpfw_retry_revoke_rows_' . $this->sType, array($this, 'revoke_order_rows'), 10, 3);
+		// Trashing revokes the codes (revoke_order_rows()); restoring a paid order gives them back.
+		add_action('woocommerce_untrash_order', array($this, 'order_restored'), 10, 1);
+		add_action('untrashed_post', array($this, 'order_post_restored'), 10, 1);
+		// An admin quantity edit on a paid order issues or revokes the difference.
+		add_action('woocommerce_saved_order_items', array($this, 'order_items_saved'), 10, 1);
 		// The type's switch in the general settings stops new sales and new products only. The
 		// class itself is always loaded, so rows already sold keep checking in, a pending order
 		// still issues when it is paid, and a refund or cancel still revokes.
 		add_filter('woocommerce_is_purchasable', array($this, 'refuse_sale_while_disabled'), 10, 2);
+		add_filter('woocommerce_is_purchasable', array($this, 'refuse_sale_after_start_dates'), 10, 2);
+
+		// Issued when the gateway confirms payment, and again (a no-op for lines already issued)
+		// when the order is marked completed - the latter is how an unpaid checkout is issued.
+		add_action('woocommerce_payment_complete',                  array($this, 'order_completed'),   10, 1);
+		add_action('woocommerce_order_status_completed',            array($this, 'order_completed'),   1, 1);
+		// Cancelled / refunded / failed must all revoke, otherwise a refunded customer keeps a
+		// scannable QR code. Each type's cancel is idempotent.
+		add_action('woocommerce_order_status_cancelled',            array($this, 'order_cancelled'),   10, 1);
+		add_action('woocommerce_order_status_refunded',             array($this, 'order_cancelled'),   10, 1);
+		add_action('woocommerce_order_status_failed',               array($this, 'order_cancelled'),   10, 1);
+		// A partial refund of item quantity revokes that many codes; an amount-only refund none.
+		add_action('woocommerce_order_refunded',                    array($this, 'order_refunded'),    10, 2);
+		add_action('woocommerce_refund_deleted',                    array($this, 'refund_deleted'),    10, 2);
+		// A removed line or a trashed/deleted order revokes from the rows, before the items go.
+		add_action('woocommerce_before_delete_order_item',          array($this, 'order_item_removed'), 10, 1);
+		add_action('woocommerce_before_trash_order',                array($this, 'revoke_order_rows'), 10, 1);
+		add_action('woocommerce_before_delete_order',               array($this, 'revoke_order_rows'), 10, 1);
+		add_action('wp_trash_post',                                 array($this, 'order_post_removed'), 10, 1);
+		add_action('before_delete_post',                            array($this, 'order_post_removed'), 10, 1);
 
 		$this->load_settings_dependencies();
 	}
@@ -101,6 +126,27 @@ abstract class TPFW_Product_Type
 			return false;
 		}
 		return $bPurchasable;
+	}
+
+	/**
+	 * woocommerce_is_purchasable: a ticket or pass whose customer-picked start dates all lie in
+	 * the past cannot be bought - add to cart would refuse every date, so the form (stock line,
+	 * empty calendar and button) is not offered either.
+	 *
+	 * Untrusted: nothing from the request; product meta only, compared as Y-m-d strings the way
+	 * the add-to-cart check compares them.
+	 *
+	 * @param bool   $bPurchasable What WooCommerce or an earlier filter decided.
+	 * @param object $oProduct     Product being asked about.
+	 * @return bool
+	 */
+	public function refuse_sale_after_start_dates($bPurchasable, $oProduct)
+	{
+		if(!$bPurchasable || !is_a($oProduct, $this->sProductClass)) return $bPurchasable;
+		$iID = $oProduct->get_id();
+		if($this->meta($iID, 'user_start_date_enable') != 'yes') return true;
+		$sMax = (string) $this->meta($iID, 'user_start_date_max');
+		return $sMax === '' || $sMax >= gmdate('Y-m-d', current_time('timestamp'));
 	}
 
 	/**
@@ -290,7 +336,8 @@ abstract class TPFW_Product_Type
 			'sNewUses'        => $iUsed . ' / ' . $iMaxUses,
 			'bMaxUsesReached' => $iUsed >= $iMaxUses,
 		);
-		// A pass's max uses is a per-period allowance, so its status does not move on a check-in.
+		// A pass's status pill shows its validity window, not its use count (max uses is a lifetime
+		// total checked at scan time), so it does not move on a check-in.
 		if($this->sType !== 'pass')
 		{
 			$sLabel = $iUsed >= $iMaxUses ? __('Used', 'tickets-passes-for-woocommerce') : ($iUsed >= 1 ? __('Partial', 'tickets-passes-for-woocommerce') : __('Unused', 'tickets-passes-for-woocommerce'));
@@ -568,11 +615,19 @@ abstract class TPFW_Product_Type
 		$p = $this->sMetaPrefix;
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies woocommerce_meta_nonce in WC_Admin_Meta_Boxes::save_meta_boxes() before firing the woocommerce_process_product_meta_* hook this runs on.
 		// Not absint(): it would turn "-3" into 3 and let it past the check. An array becomes ''.
-		$sDuration = sanitize_text_field(wp_unslash($_POST[$p . 'valid_duration'] ?? ''));
-		if(!preg_match('/^[1-9][0-9]*$/', $sDuration))
+		// Issuance needs both, so blank or 0 is refused rather than deleting the meta; the caps are the field's max and the INT column.
+		$aRequired = array(
+			'valid_duration' => array(2147483647, __('Enter a positive validity duration.', 'tickets-passes-for-woocommerce')),
+			'max_uses'       => array(9999, __('Enter a whole number of max uses from 1 to 9999.', 'tickets-passes-for-woocommerce')),
+		);
+		foreach($aRequired as $sKey => list($iMax, $sError))
 		{
-			WC_Admin_Meta_Boxes::add_error(__('Enter a positive validity duration.', 'tickets-passes-for-woocommerce'));
-			return;
+			$sValue = sanitize_text_field(wp_unslash($_POST[$p . $sKey] ?? ''));
+			if(!preg_match('/^[1-9][0-9]{0,9}$/', $sValue) || (int)$sValue > $iMax)
+			{
+				WC_Admin_Meta_Boxes::add_error($sError);
+				return;
+			}
 		}
 
 		// Every check that refuses the save runs here, before anything is written: a refusal
@@ -583,6 +638,14 @@ abstract class TPFW_Product_Type
 		if($bPredefined && !$this->oFunctions->is_valid_ymd($sPredefinedDate))
 		{
 			WC_Admin_Meta_Boxes::add_error(__('Choose a valid predefined start date.', 'tickets-passes-for-woocommerce'));
+			return;
+		}
+		$sSalesStart = sanitize_text_field(wp_unslash($_POST[$p . 'sales_timespan_start'] ?? ''));
+		$sSalesEnd   = sanitize_text_field(wp_unslash($_POST[$p . 'sales_timespan_end'] ?? ''));
+		if(sanitize_text_field(wp_unslash($_POST[$p . 'sales_timespan_enable'] ?? '')) === 'yes'
+			&& (!$this->oFunctions->is_valid_ymd($sSalesStart) || !$this->oFunctions->is_valid_ymd($sSalesEnd) || $sSalesEnd < $sSalesStart))
+		{
+			WC_Admin_Meta_Boxes::add_error(__('Choose a valid sales window in ascending order.', 'tickets-passes-for-woocommerce'));
 			return;
 		}
 		// Validates before it writes the pair, so a refusal leaves the product untouched.
@@ -672,6 +735,13 @@ abstract class TPFW_Product_Type
 		{
 			return array(array('line_id' => 0, 'message' => __('Order could not be found.', 'tickets-passes-for-woocommerce')));
 		}
+		// Every caller runs this on a paid, completed or admin-forced order: remember that, for
+		// order_paid_for_codes(), on the order itself and so for every type of line on it.
+		if($oOrder->get_meta('_tpfw_codes_issued') !== 'yes')
+		{
+			$oOrder->update_meta_data('_tpfw_codes_issued', 'yes');
+			$oOrder->save();
+		}
 		$iOrderUserID = $oOrder->get_user_id();
 		$aFailures = array();
 
@@ -709,6 +779,8 @@ abstract class TPFW_Product_Type
 					// they are counted only when the line does not already match.
 					$iIssued = count($this->issued_nano_ids_on_line($oOrderItem));
 					$iTarget = $this->unrefunded_quantity($iOrderID, $oOrderItem);
+					// A pass line issues one pass whatever its quantity, so a quantity above 1 still matches.
+					if($this->sType === 'pass') $iTarget = min(1, $iTarget);
 					if(!$bForce && ($iIssued === $iTarget || $iIssued === max(0, $iTarget - $this->manually_cancelled_on_line($iOrderID, $oOrderItem))))
 					{
 						return null;
@@ -754,7 +826,7 @@ abstract class TPFW_Product_Type
 	public function refund_deleted($refund_id, $order_id)
 	{
 		$oOrder = wc_get_order((int)$order_id);
-		if(empty($oOrder) || !$oOrder->has_status(array('processing', 'completed'))) return;
+		if(empty($oOrder) || !$this->order_paid_for_codes($oOrder)) return;
 		$this->order_completed((int)$order_id);
 	}
 
@@ -850,6 +922,13 @@ abstract class TPFW_Product_Type
 				return array('sMessage' => sprintf(/* translators: %s: ticket or pass id. */ __('Refund could not revoke code %s; retry this line.', 'tickets-passes-for-woocommerce'), $oRow->nano_id), 'bStatus' => false, 'bRetry' => $sFailed === 'busy');
 			$aRevoked[] = $oRow->nano_id;
 		}
+
+		// Recorded even when nothing was revoked: the list existing is what tells reissue_target()
+		// that this refund landed on an already-cancelled seat.
+		$mRefundList = $oOrderItem->get_meta('_tpfw_refund_revoked', true);
+		$oOrderItem->update_meta_data('_tpfw_refund_revoked', array_values(array_unique(array_merge(is_array($mRefundList) ? $mRefundList : array(), $aRevoked))));
+		if(!$aRevoked && !is_array($mRefundList) && $oOrderItem->save() === false)
+			return array('sMessage' => __('Refund changed codes but line metadata could not be saved. Retry.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
 
 		// Rewrite the line meta from the survivors, numbered from 1.
 		$aLiveRemaining = array_map(function($oRow) { return $oRow->nano_id; }, array_slice($aLive, max(0, $iExcess)));
@@ -1091,6 +1170,56 @@ abstract class TPFW_Product_Type
 	}
 
 	/**
+	 * woocommerce_untrash_order: re-issues the codes trashing revoked, when the restored order is paid.
+	 *
+	 * The lines still list their old nano ids, so order_completed() would read them as issued and
+	 * skip; it is forced, and create_entry() revives the line's own rows. A revoke sweep still queued
+	 * from the trash would undo that a minute later, so it is unscheduled first.
+	 *
+	 * Untrusted: nothing from the request - the id comes from WooCommerce and is cast to int.
+	 *
+	 * @param int $order_id Order id that was just restored.
+	 * @return void
+	 */
+	public function order_restored($order_id)
+	{
+		$iOrderID = (int)$order_id;
+		if($iOrderID <= 0) return;
+		wp_clear_scheduled_hook('tpfw_retry_revoke_rows_' . $this->sType, array($iOrderID, 0, array()));
+		$oOrder = wc_get_order($iOrderID);
+		if(empty($oOrder) || !$this->order_paid_for_codes($oOrder)) return;
+		$this->order_completed($iOrderID, true);
+	}
+
+	/**
+	 * woocommerce_saved_order_items: after an admin edits a paid order's items, order_completed()
+	 * brings each line's codes to its new quantity - it issues the shortfall, and create_entry()
+	 * revokes a surplus. Lines that already match are skipped there.
+	 *
+	 * @param int $order_id Order id whose items were saved.
+	 * @return void
+	 */
+	public function order_items_saved($order_id)
+	{
+		$oOrder = wc_get_order((int)$order_id);
+		if(empty($oOrder) || !$this->order_paid_for_codes($oOrder)) return;
+		$this->order_completed((int)$order_id);
+	}
+
+	/**
+	 * untrashed_post: order_restored() for the posts-table order list, which untrashes through core.
+	 *
+	 * @param int $post_id Post that was just restored.
+	 * @return void
+	 */
+	public function order_post_restored($post_id)
+	{
+		$iPostID = (int)$post_id;
+		if($iPostID <= 0 || get_post_type($iPostID) !== 'shop_order') return;
+		$this->order_restored($iPostID);
+	}
+
+	/**
 	 * Whether an order line belongs to this type.
 	 *
 	 * Normally the product says so. A deleted product returns nothing, and one changed to another
@@ -1224,6 +1353,27 @@ abstract class TPFW_Product_Type
 	}
 
 	/**
+	 * Whether a paid-looking order may get codes outside the payment hooks. Completed always may.
+	 * Processing is also an unpaid cash-on-delivery order, so it may only once issuance has run:
+	 * order_completed() flagged the order, or - an order issued before that flag existed - some
+	 * line of this type already carries codes.
+	 *
+	 * @param WC_Order $oOrder Order to check.
+	 * @return bool
+	 */
+	protected function order_paid_for_codes($oOrder)
+	{
+		if($oOrder->has_status('completed')) return true;
+		if(!$oOrder->has_status('processing')) return false;
+		if($oOrder->get_meta('_tpfw_codes_issued') === 'yes') return true;
+		foreach($oOrder->get_items() as $oOrderItem)
+		{
+			if(!empty($this->issued_nano_ids_on_line($oOrderItem))) return true;
+		}
+		return false;
+	}
+
+	/**
 	 * Nano ids recorded on an order line by create_entry(), in meta order.
 	 *
 	 * @param WC_Order_Item $oOrderItem Line item.
@@ -1256,6 +1406,48 @@ abstract class TPFW_Product_Type
 		$oOrder    = wc_get_order($iOrderID);
 		$iRefunded = empty($oOrder) ? 0 : abs((int)$oOrder->get_qty_refunded_for_item($oOrderItem->get_id()));
 		return max(0, (int)$oOrderItem->get_quantity() - $iRefunded);
+	}
+
+	/**
+	 * Target for create_entry(): the unrefunded quantity less the dashboard cancellations that are
+	 * not themselves refunded units.
+	 *
+	 * A refund revokes live rows; when too few were live (a seat already cancelled) it lands on the
+	 * cancelled seat instead. shrink_entry() lists the rows a refund revoked in _tpfw_refund_revoked,
+	 * so rows an order cancel revoked are not taken for refunded units. A line refunded before that
+	 * list existed counts every revoked row, as before.
+	 *
+	 * @param WC_Order_Item $oOrderItem  Line item.
+	 * @param array         $aRows       Every row of the line, deleted ones included.
+	 * @param int           $iUnrefunded unrefunded_quantity() for the line.
+	 * @return int
+	 */
+	protected function reissue_target($oOrderItem, $aRows, $iUnrefunded)
+	{
+		$mList = $oOrderItem->get_meta('_tpfw_refund_revoked', true);
+		$iManualCancelled = 0;
+		$iRefundRevoked   = 0;
+		foreach((array)$aRows as $oRow)
+		{
+			if(!empty($oRow->manual_cancelled_at)) $iManualCancelled++;
+			elseif(!empty($oRow->deleted) && (!is_array($mList) || in_array($oRow->nano_id, $mList, true))) $iRefundRevoked++;
+		}
+		$iOverlap = max(0, min($iManualCancelled, ((int)$oOrderItem->get_quantity() - $iUnrefunded) - $iRefundRevoked));
+		return max(0, $iUnrefunded - ($iManualCancelled - $iOverlap));
+	}
+
+	/**
+	 * Drops ids that are live again from the line's refund-revoked list (see reissue_target()), so
+	 * an order cancel that later revokes them is not counted as a refund. Saved with the line.
+	 *
+	 * @param WC_Order_Item $oOrderItem Line item.
+	 * @param string[]      $aLiveIDs   Ids the line now lists.
+	 * @return void
+	 */
+	protected function forget_refund_revoked($oOrderItem, $aLiveIDs)
+	{
+		$mList = $oOrderItem->get_meta('_tpfw_refund_revoked', true);
+		if(is_array($mList)) $oOrderItem->update_meta_data('_tpfw_refund_revoked', array_values(array_diff($mList, (array)$aLiveIDs)));
 	}
 
 	/**

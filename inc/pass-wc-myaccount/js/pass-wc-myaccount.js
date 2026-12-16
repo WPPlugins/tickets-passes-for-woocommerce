@@ -50,7 +50,8 @@ jQuery(document).ready(function()
         }
         if(e.key === 'Tab')
         {
-            const aButtons = jQuery('.tpfw-modal-guest button');
+            // Tabbable buttons only: the roving tabindex parks every inactive guest tab at -1.
+            const aButtons = jQuery('.tpfw-modal-guest button').filter(function() { return this.tabIndex >= 0; });
             const oFirst   = aButtons.first()[0];
             const oLast    = aButtons.last()[0];
             if(e.shiftKey && (document.activeElement === oFirst || !jQuery(document.activeElement).closest('.tpfw-modal-guest').length))
@@ -71,11 +72,23 @@ jQuery(document).ready(function()
     {
         const tab = jQuery(this).attr('data-tab');
 
-        jQuery('.tpfw-modal-tab').removeClass('active').attr('aria-selected', 'false');
-        jQuery(this).addClass('active').attr('aria-selected', 'true');
+        jQuery('.tpfw-modal-tab').removeClass('active').attr({'aria-selected': 'false', tabindex: '-1'});
+        jQuery(this).addClass('active').attr({'aria-selected': 'true', tabindex: '0'});
 
         jQuery('.tpfw-modal-tab-content').hide();
         jQuery(`.tpfw-modal-tab-content[data-tab="${tab}"]`).fadeIn('fast');
+    });
+
+    // WAI-ARIA tabs: arrow keys, Home and End move between the guest tabs (roving tabindex).
+    jQuery(document).on('keydown', '.tpfw-modal-tab', function(e)
+    {
+        const aTabs = jQuery('.tpfw-modal-tab');
+        const i     = aTabs.index(this);
+        const n     = aTabs.length;
+        const iNext = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1 + n, ArrowUp: i - 1 + n, Home: 0, End: n - 1 }[e.key];
+        if(iNext === undefined) return;
+        e.preventDefault();
+        aTabs.eq(iNext % n).trigger('focus').trigger('click');
     });
 
     // Opens the guest pass modal for one pass. The guest QR codes are fetched on demand rather
@@ -83,8 +96,12 @@ jQuery(document).ready(function()
     // images they may never look at.
     if (jQuery('.guesspass-btn').length >= 1)
     {
+        // One fetch at a time: a second click (another pass, or Enter again) could fill the
+        // modal with the wrong pass's codes, or trip the server's lock with a misleading alert.
+        var bGuestFetching = false;
         jQuery(document).on('click', '.guesspass-btn', function ()
         {
+            if (bGuestFetching) { return; }
             // No nano id means no pass to ask about - the button is decoration on a broken row.
             if (jQuery(this).closest('.pass-container').attr('data-attr-nanoid') == undefined ||
                 jQuery(this).closest('.pass-container').attr('data-attr-nanoid') == "" ||
@@ -103,6 +120,7 @@ jQuery(document).ready(function()
                 row_id        : parseInt(jQuery(this).closest('.pass-container').attr('data-attr-rowid')),
             };
 
+            bGuestFetching = true;
             jQuery(oThis).css('pointer-events', 'none');
             jQuery(oThis).fadeTo('fast', 0.2);
 
@@ -131,7 +149,7 @@ jQuery(document).ready(function()
                                 let isActive = index === 0 ? 'active' : '';
                                 let sPassLabel = fnEscape(translations.sPassLabel.replace('%d', index + 1));
                                 tabsHtml += `
-                                    <button type="button" class="tpfw-modal-tab ${isActive}" data-tab="${index}" role="tab" id="tpfw-modal-tab-${index}" aria-controls="tpfw-modal-tab-panel-${index}" aria-selected="${index === 0 ? 'true' : 'false'}">
+                                    <button type="button" class="tpfw-modal-tab ${isActive}" data-tab="${index}" role="tab" id="tpfw-modal-tab-${index}" aria-controls="tpfw-modal-tab-panel-${index}" aria-selected="${index === 0 ? 'true' : 'false'}" tabindex="${index === 0 ? '0' : '-1'}">
                                         ${sPassLabel}
                                     </button>
                                 `;
@@ -146,6 +164,7 @@ jQuery(document).ready(function()
                                                 <img class="tpfw-modal-guest-qrcode" src="${fnEscape(url)}" alt="${fnEscape(translations.sGuestPassQRAlt.replace('%d', index + 1))}">
                                             </div>
                                             <div class="tpfw-modal-pass-card-id">${fnEscape(translations.sGuestPassID)}: ${fnEscape(oResult.data.aGuestPassID[index])}</div>
+                                            ${(oResult.data.aGuestPassStatus || [])[index] ? `<div class="tpfw-modal-pass-card-status">${fnEscape(oResult.data.aGuestPassStatus[index])}</div>` : ''}
                                         </div>
                                     </div>
                                 `;
@@ -166,6 +185,7 @@ jQuery(document).ready(function()
                 })
                 .always(function () 
                 {
+                    bGuestFetching = false;
                     jQuery(oThis).css('pointer-events', 'auto');
                     jQuery(oThis).fadeTo('450', 1);
                 });

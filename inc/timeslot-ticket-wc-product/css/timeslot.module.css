@@ -481,10 +481,6 @@
   margin-left: auto;
 }
 
-.tpfw-timeslot-row-divider {
-  display: none;
-}
-
 .tpfw-card-header input.tpfw-timeslot-action-add.button,
 .tpfw-card-header input.tpfw-timeslot-recurring-action-add.button {
   align-self: center;

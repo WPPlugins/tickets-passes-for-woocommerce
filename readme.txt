@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: woocommerce
-Stable tag: 2.1.2
+Stable tag: 2.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -269,6 +269,15 @@ prefix its selectors the same way.
 
 The three most recent releases are below. The full history is in `changelog.txt` in the plugin folder.
 
+= 2.1.3 =
+* Fix: timeslots save on MySQL 8.4+ (MANUAL is a reserved word).
+* Fix: orders keep their TPFW actions box after a product is deleted or changes type; uninstall removes the HPOS order flag; deactivating returns 404 for /check-in/ and My Account Tickets and Passes.
+* Fix: pass PDF "Valid to" shows the last valid day; guest pass resends carry the guest's name; used-up passes read Used on the Passes dashboard; codes are refused at the exact second validity ends.
+* Fix: products whose start dates have all passed are no longer purchasable; passes ignore a posted start date unless the customer picks one, and are re-checked at checkout.
+* Fix: timeslot footer prompt, analytics loading state, guest pass dialog focus trap, abandoned orders no longer release a later order's timeslot hold.
+* Fix: privacy export and erase cover check-ins on cancelled codes and customers whose account was deleted.
+* Tweak: email settings are no longer loaded on every request; API reference lists the scanner's 403 response.
+
 = 2.1.2 =
 * Fix: a pass with a customer-chosen start date showed its start date as "Valid to" in the order details. Display only: the pass was always valid for its full period. Orders placed before this update keep the old "Valid to" text.
 
@@ -278,20 +287,13 @@ The three most recent releases are below. The full history is in `changelog.txt`
 * Fix: a timeslot's start and end are locked while places are held, not only once sold; cancelling releases a saved hold even if reservations were switched off.
 * Fix: the cart's reservation countdown uses the hold's own duration; a failed check-in read no longer yields an incomplete privacy export.
 
-= 2.1.0 =
-* New: picking a timeslot's start or end time fills the empty other side an hour away (start + 1h, end - 1h) until you edit it yourself.
-* Security: cancel and refund revoke every code on a line under the issue and check-in locks, retry when locked, and fail on a failed read; timeslot seats can't be double-booked; slot and series cancels check database errors.
-* Security: scanner API returns correct 401/403 and accepts only a login cookie when off; dashboard PDF links checked per row; pass photos lose EXIF, GPS and XMP data.
-* Fix: recurring timeslots generate once per series, follow rule edits, keep cancelled slots cancelled, use ISO weeks; cancelling a series keeps slots that have started.
-* Fix: Reset refuses a ticket whose slot was cancelled; transfer emails greet the new holder and hide the buyer's order number.
-* Fix: guest passes, plain-text and failure emails, Add to Calendar, daylight-saving reservations, type-off behaviour, Privacy tools, My Account, scanner camera states, analytics year, gift accounts, #rgb colours and limit validation.
-* Fix: network activation and deactivation cover every site and require WooCommerce on each.
-* Accessibility: labelled guest pass dialog, labelled settings fields, text equivalents for analytics charts.
-* Performance: dashboard and CSV queries load orders per page in one read; assets are versioned by plugin version; datepicker CSS is scoped under `.tpfw-datepicker`.
 
 Older releases: see `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 2.1.3 =
+Fixes timeslot saving on MySQL 8.4+, plus pass dates, checkout, privacy and dashboard fixes. No action needed.
 
 = 2.1.2 =
 Fixes the "Valid to" date shown on orders for passes with a customer-chosen start date. No other action needed.

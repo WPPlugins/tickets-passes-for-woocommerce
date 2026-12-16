@@ -79,7 +79,7 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 		{
 			wp_send_json_error(array('sMessage' => __('No matching order item found for the provided Order Line ID', 'tickets-passes-for-woocommerce')));
 		}
-		return $this->oFunctions->resend_pass_email_replacement($oOrder, $oRow->nano_id, $sProductName, $oMatchedItem, !empty($oRow->parent_nano_id_fk));
+		return $this->oFunctions->resend_pass_email_replacement($oOrder, $oRow->nano_id, $sProductName, $oMatchedItem, !empty($oRow->parent_nano_id_fk), empty($oRow->parent_nano_id_fk) ? null : $oRow);
 	}
 
 	/**
@@ -104,10 +104,14 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 	 */
 	protected function augment_reset_response($aResult, $response)
 	{
+		$iNow = current_time('timestamp');
 		$response['sNewUses']   = '0 / ' . $aResult['iMaxUses'];
-		$response['aGuestUses'] = array_map(function($oGuest)
+		// Each row's own status: a reset pass can still be expired or not valid yet.
+		$response['sNewStatus'] = $this->oFunctions->get_status_pill_html(TPFW_Pass_Table_Dashboard::derive_pass_status($aResult['oPass'], $iNow)[1]);
+		$response['aGuestUses'] = array_map(function($oGuest) use ($iNow)
 		{
-			return array('sNanoId' => $oGuest->nano_id, 'sNewUses' => '0 / ' . $oGuest->max_uses);
+			list($sSlug, $sLabel) = TPFW_Pass_Table_Dashboard::derive_pass_status($oGuest, $iNow);
+			return array('sNanoId' => $oGuest->nano_id, 'sNewUses' => '0 / ' . $oGuest->max_uses, 'sNewStatus' => $this->oFunctions->get_status_pill_html($sLabel), 'bCancelled' => $sSlug === 'cancelled');
 		}, $aResult['aGuestUses']);
 		return $response;
 	}
@@ -207,7 +211,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	}
 
 	/**
-	 * A pass has no "used up" state - max_uses is the lifetime total of check-ins for one pass, not a per-period allowance.
+	 * No "used up" filter: the filters run in SQL on dates and cancellation; a used-up active pass is only labelled Used per row.
 	 *
 	 * @return array See TPFW_Dashboard_Table::get_status_filters().
 	 */
@@ -236,7 +240,10 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 		global $wpdb;
 		$sStatus = $this->get_status_filter();
 		$sNow    = $this->sQueryNow ??= current_time('mysql');
-		$aArgs   = array_merge(array($wpdb->prefix . $this->sTable), $this->search_args(), array(
+		$aSearch = $this->search_args();
+		// A guest pass id finds its parent row: guests are listed only under their parent.
+		$aArgs   = array_merge(array($wpdb->prefix . $this->sTable), $aSearch, array(
+			$wpdb->prefix . $this->sTable, $aSearch[2],
 			$sStatus,
 			$sStatus, $sNow, $sNow,
 			$sStatus, $sNow,
@@ -249,7 +256,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 			return (int) $wpdb->get_var($wpdb->prepare(
 				'SELECT COUNT(*) FROM %i t
 				WHERE t.parent_nano_id_fk IS NULL
-				AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
+				AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.nano_id IN (SELECT g.parent_nano_id_fk FROM %i g WHERE g.nano_id LIKE %s) )
 				AND ( %s = \'\'
 					OR ( %s = \'active\' AND t.deleted IS NULL AND t.valid_from <= %s AND t.valid_to >= %s )
 					OR ( %s = \'expired\' AND t.deleted IS NULL AND t.valid_to < %s )
@@ -266,7 +273,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 			return $wpdb->get_results($wpdb->prepare(
 				'SELECT t.* FROM %i t
 				WHERE t.parent_nano_id_fk IS NULL
-				AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
+				AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.nano_id IN (SELECT g.parent_nano_id_fk FROM %i g WHERE g.nano_id LIKE %s) )
 				AND ( %s = \'\'
 					OR ( %s = \'active\' AND t.deleted IS NULL AND t.valid_from <= %s AND t.valid_to >= %s )
 					OR ( %s = \'expired\' AND t.deleted IS NULL AND t.valid_to < %s )
@@ -279,7 +286,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 		return $wpdb->get_results($wpdb->prepare(
 			'SELECT t.* FROM %i t
 			WHERE t.parent_nano_id_fk IS NULL
-			AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
+			AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.nano_id IN (SELECT g.parent_nano_id_fk FROM %i g WHERE g.nano_id LIKE %s) )
 			AND ( %s = \'\'
 				OR ( %s = \'active\' AND t.deleted IS NULL AND t.valid_from <= %s AND t.valid_to >= %s )
 				OR ( %s = \'expired\' AND t.deleted IS NULL AND t.valid_to < %s )
@@ -297,7 +304,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	 * @param int    $iNow    Current site timestamp.
 	 * @return array slug and translated label.
 	 */
-	private function derive_pass_status($oResult, $iNow)
+	public static function derive_pass_status($oResult, $iNow)
 	{
 		if(!empty($oResult->deleted))               return array('cancelled', __('Cancelled', 'tickets-passes-for-woocommerce'));
 		// A guest pass has no window until its holder's first check-in opens one.
@@ -372,6 +379,10 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	{
 		$iUses = (int) ($aCtx['aStatisticCounts'][$oResult->nano_id] ?? 0);
 		list($sSlug, $sLabel) = $this->derive_pass_status($oResult, $aCtx['iNow']);
+		// A used-up pass is refused at the door, so it reads Used and offers no Checkin - as
+		// a ticket row does, and as the dashboard JS hides it after the last live check-in.
+		$bUsedUp = $sSlug === 'active' && $iUses >= (int) $oResult->max_uses;
+		if($bUsedUp) $sLabel = __('Used', 'tickets-passes-for-woocommerce');
 		$bCancelled = $sSlug === 'cancelled';
 		$sStatus    = $this->oFunctions->get_status_pill_html($sLabel, $bCancelled ? gmdate($aCtx['sDateTimeFormat'], strtotime($oResult->deleted)) : '');
 
@@ -386,7 +397,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 
 		$sActions  = '<div class="tpfw-actions">';
 		$sActions .= $this->action_button('delete-image', 'ajax_admin_delete_pass_image', __('Delete Image', 'tickets-passes-for-woocommerce'), array_merge($aIDs, array('rowid' => $oResult->id)), $bHideAll || empty($oResult->profile_image_type));
-		$sActions .= $this->action_button('checkin', 'ajax_checkin_pass', __('Checkin', 'tickets-passes-for-woocommerce'), $aIDs, $bHideAll || $bCancelled);
+		$sActions .= $this->action_button('checkin', 'ajax_checkin_pass', __('Checkin', 'tickets-passes-for-woocommerce'), $aIDs, $bHideAll || $bCancelled || $bUsedUp);
 		if(!$bIsGuestRow && $iGuestCount > 0)
 		{
 			$sActions .= '<button type="button" class="button button-secondary tpfw-btn tpfw-btn--guestpass btn-admin-toggle-guestpass" data-attr-nanoid="' . esc_attr($oResult->nano_id) . '">' . esc_html__('Guest Pass', 'tickets-passes-for-woocommerce') . '</button>';

@@ -144,19 +144,19 @@
   gap: 28px;
   margin: 0 0 14px;
 }
-.pass-container.tpfw-pass-card .tpfw-valid-dates .valid-from, .pass-container.tpfw-pass-card .tpfw-valid-dates .valid-to {
+.pass-container.tpfw-pass-card .tpfw-valid-dates .valid-from, .pass-container.tpfw-pass-card .tpfw-valid-dates .valid-to, .pass-container.tpfw-pass-card .tpfw-valid-dates .uses-left {
   display: flex;
   flex-direction: column;
   gap: 2px;
 }
-.pass-container.tpfw-pass-card .tpfw-valid-dates .valid-from dt, .pass-container.tpfw-pass-card .tpfw-valid-dates .valid-to dt {
+.pass-container.tpfw-pass-card .tpfw-valid-dates .valid-from dt, .pass-container.tpfw-pass-card .tpfw-valid-dates .valid-to dt, .pass-container.tpfw-pass-card .tpfw-valid-dates .uses-left dt {
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--tpfw-ink-soft);
 }
-.pass-container.tpfw-pass-card .tpfw-valid-dates .valid-from dd, .pass-container.tpfw-pass-card .tpfw-valid-dates .valid-to dd {
+.pass-container.tpfw-pass-card .tpfw-valid-dates .valid-from dd, .pass-container.tpfw-pass-card .tpfw-valid-dates .valid-to dd, .pass-container.tpfw-pass-card .tpfw-valid-dates .uses-left dd {
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
   color: var(--tpfw-ink);
@@ -227,6 +227,10 @@
   color: #1e7e34;
 }
 .tpfw-pass-page .tpfw-status-pill.tpfw-status-pill--expired {
+  background: var(--tpfw-sunken);
+  color: var(--tpfw-ink-soft);
+}
+.tpfw-pass-page .tpfw-status-pill.tpfw-status-pill--used {
   background: var(--tpfw-sunken);
   color: var(--tpfw-ink-soft);
 }
@@ -457,6 +461,15 @@
   background-color: #fff;
   border-top: 1px solid #dcdcde;
   overflow-wrap: break-word;
+}
+
+.tpfw-modal-pass-card-status {
+  padding: 6px 16px 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1d2327;
+  background-color: #fff;
 }
 
 @media (max-width: 500px) {

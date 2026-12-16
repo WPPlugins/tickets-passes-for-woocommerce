@@ -366,7 +366,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 					echo esc_html__('Firstname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($oQR['firstname']) . "\n";
 					echo esc_html__('Lastname', 'tickets-passes-for-woocommerce') . ': ' . esc_html($oQR['lastname']) . "\n";
 				}
-				echo esc_html__('Your QR Code', 'tickets-passes-for-woocommerce') . ': ' . esc_url($this->oFunctions->get_file_url('qr', $oQR['qr_id'], 'webp', true)) . "\n";
+				echo esc_html__('Your QR Code', 'tickets-passes-for-woocommerce') . ': ' . esc_url($this->oFunctions->get_file_url('qr', $oQR['qr_id'], 'png', true)) . "\n";
 				if ($oQR['type'] === 'timeslot_ticket')
 				{
 					echo esc_html__('Add to Calendar', 'tickets-passes-for-woocommerce') . ': ' . esc_url(rest_url('tpfw/v1/timeslot-ticket/ics/'.$oQR['qr_id'])) . "\n";
@@ -380,7 +380,8 @@ class TPFW_Emails extends TPFW_Settings_Tab
 		// The completed-order email is the first one that can actually carry the QR codes, so
 		// it gets its own template: the earlier emails have to promise the codes rather than
 		// show them, and one text cannot honestly do both.
-		$sTemplateKey = (is_a($email, 'WC_Email') && $email->id === 'customer_completed_order') ? 'wc_completed_email' : 'wc_confirmation_email';
+		// Any email that already carries the codes (a resent order-details email, say) gets the completed text too.
+		$sTemplateKey = ((is_a($email, 'WC_Email') && $email->id === 'customer_completed_order') || !empty($aQRCodes)) ? 'wc_completed_email' : 'wc_confirmation_email';
 		// A refunded, cancelled or failed order will not be sent its codes, so the confirmation
 		// text promising them would be false there; those emails get no message at all.
 		$bNoPromise = is_a($email, 'WC_Email') && in_array($email->id, array('customer_refunded_order', 'customer_partially_refunded_order', 'customer_pos_refunded_order', 'customer_cancelled_order', 'customer_failed_order'), true);
@@ -439,7 +440,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 								<?php endif; ?>
 							</td>
 							<td style="padding: 20px; border: 1px solid #e0e0e0; text-align: center;">
-								<img src="<?php echo esc_url($this->oFunctions->get_file_url('qr', $oQR['qr_id'], 'webp', true)); ?>" alt="QR Code" style="width: 150px; height: auto;">
+								<img src="<?php echo esc_url($this->oFunctions->get_file_url('qr', $oQR['qr_id'], 'png', true)); ?>" alt="<?php echo esc_attr__('QR code', 'tickets-passes-for-woocommerce'); ?>" style="width: 150px; height: auto;">
 							</td>
 						</tr>
 						<?php
@@ -464,13 +465,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	 */
 	public function ajax_save_tpfw_email_settings_callback()
 	{
-		$response = array();
-		check_ajax_referer('tpfw_ajax_save_tpfw_email_settings', 'security');
-		if(!$this->oFunctions->user_can_manage())
-		{
-			$response['sMessage'] = __('Current user does not have admin privileges', 'tickets-passes-for-woocommerce');
-			wp_send_json_error($response);
-		}
+		$response = $this->guard_ajax();
 
 		// Messages come from wp_editor and are meant to contain markup, so they go through
 		// wp_kses_post rather than being stored raw; subjects are plain text. Both were
@@ -501,7 +496,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 			$aTPFWEmailSettings[$sMessageKey] = isset($_POST[$sMessageKey]) ? wp_kses_post(wp_unslash($_POST[$sMessageKey] ?? '')) : '';
 		}
 
-		update_option('tpfw_email_settings_options', $aTPFWEmailSettings);
+		update_option('tpfw_email_settings_options', $aTPFWEmailSettings, false); // Six message bodies, read only when sending or in admin: kept out of every page load.
 
 		$response['sMessage']              = __('Email Settings have successfully been updated', 'tickets-passes-for-woocommerce');
 		wp_send_json_success($response);
