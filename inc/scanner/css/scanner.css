@@ -17,7 +17,7 @@
 		              padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;
 		              background:linear-gradient(rgba(0,0,0,.65), rgba(0,0,0,0)); }
 
-		#tpfw-menu-btn { appearance:none; border:0; background:none; padding:6px; width:34px; height:34px;
+		#tpfw-menu-btn { appearance:none; border:0; background:none; padding:11px; width:44px; height:44px;
 		                display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; cursor:pointer; }
 		#tpfw-menu-btn span { display:block; width:20px; height:2px; background:#fff; border-radius:1px; }
 
@@ -36,7 +36,7 @@
 
 		/* Flashlight toggle, opposite the burger; hidden until the camera says it has a torch. */
 		#tpfw-torch-btn { position:absolute; z-index:2; top:calc(env(safe-area-inset-top) + 10px); left:14px;
-		                 width:34px; height:34px; border:0; border-radius:50%; padding:7px; cursor:pointer;
+		                 width:44px; height:44px; border:0; border-radius:50%; padding:11px; cursor:pointer;
 		                 background:rgba(255,255,255,.14); color:#fff; }
 		#tpfw-torch-btn[hidden] { display:none; }
 		#tpfw-torch-btn[aria-pressed="true"] { background:#ffd166; color:#101418; }
@@ -74,7 +74,11 @@
 		            transform:translateX(100%); transition:transform .28s cubic-bezier(.32,.72,0,1), visibility .28s;
 		            visibility:hidden; /* closed drawer is off screen: keep it out of the tab order too */
 		            padding:calc(env(safe-area-inset-top) + 18px) 0 calc(env(safe-area-inset-bottom) + 14px); }
-		#tpfw-menu.is-open { transform:translateX(0); visibility:visible; }
+		/* Visible at once when opening, or the script could not focus an item inside it. */
+		#tpfw-menu.is-open { transform:translateX(0); visibility:visible; transition-duration:.28s, 0s; }
+		@media (prefers-reduced-motion: reduce) {
+			#tpfw-menu, #tpfw-menu-scrim { transition:none; }
+		}
 
 		/* Both subviews are full-height flex columns: it lets Log out sit at the bottom of the
 		   drawer, and lets the history list scroll on its own instead of the whole drawer. */
@@ -137,7 +141,7 @@
 		#tpfw-history-list { flex:1 1 auto; min-height:0; overflow-y:auto; list-style:none; margin:0; padding:4px 0 0; }
 		#tpfw-history-list li { display:flex; align-items:center; gap:12px; padding:11px 18px;
 		                        border-bottom:1px solid rgba(255,255,255,.06); }
-		.tpfw-history-date-header { padding:14px 18px 6px; font-size:11px; font-weight:700; letter-spacing:.04em;
+		#tpfw-history-list .tpfw-history-date-header { padding:14px 18px 6px; font-size:11px; font-weight:700; letter-spacing:.04em;
 		                            text-transform:uppercase; opacity:.5; border-bottom:0; }
 		.tpfw-history-badge { flex:0 0 auto; width:34px; height:34px; border-radius:12px;
 		                      display:flex; align-items:center; justify-content:center;

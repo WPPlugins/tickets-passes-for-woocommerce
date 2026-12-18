@@ -293,8 +293,8 @@ class TPFW_Cronjobs
 	{
 		global $wpdb;
 		$mIssued = $wpdb->get_var($wpdb->prepare(
-			'SELECT COUNT(*) FROM %i WHERE order_line_id = %d AND deleted IS NULL;',
-			$wpdb->prefix . 'tpfw_timeslot_tickets', $iLineID
+			'SELECT COUNT(*) FROM %i WHERE order_id = %d AND order_line_id = %d AND deleted IS NULL;',
+			$wpdb->prefix . 'tpfw_timeslot_tickets', $oOrder->get_id(), $iLineID
 		));
 		if($mIssued === false || $mIssued === null) return null;
 		$iIssued = (int)$mIssued;

@@ -24,7 +24,8 @@
   background: #fafafb;
   padding: 0;
 }
-.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row:not(.tpfw-guestpass-row--last) td {
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row:not(.tpfw-guestpass-row--last) td,
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-guestpass-row:not(.tpfw-guestpass-row--last) th {
   border-bottom: none;
 }
 .tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tr.tpfw-has-guestpass td {

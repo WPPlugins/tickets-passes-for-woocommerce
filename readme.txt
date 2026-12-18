@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: woocommerce
-Stable tag: 2.1.3
+Stable tag: 2.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -269,6 +269,15 @@ prefix its selectors the same way.
 
 The three most recent releases are below. The full history is in `changelog.txt` in the plugin folder.
 
+= 2.1.4 =
+* Fix: many translations read "pass" as "password" or "to pass"; these, the "Create" button and "Valid to" are corrected across the bundled languages, and 41 new texts are translated.
+* Fix: My Account says when a QR code is not ready instead of showing a broken image; a failed QR redraw start or cancel is reported.
+* Fix: Delete Image and data erasure clean up after a photo upload that crashed.
+* Fix: the passes CSV export reports a used-up pass as Used; the default ticket resend email no longer prints the ticket ID twice.
+* Fix: the dashboards keep the Actions column in view on laptop widths.
+* Fix: the scanner has larger touch targets, respects reduced motion, and its menu moves keyboard focus when it opens and closes.
+* Tweak: faster ticket counts per order line; deprecated jQuery calls on product pages replaced; pass cards match ticket cards in My Account.
+
 = 2.1.3 =
 * Fix: timeslots save on MySQL 8.4+ (MANUAL is a reserved word).
 * Fix: orders keep their TPFW actions box after a product is deleted or changes type; uninstall removes the HPOS order flag; deactivating returns 404 for /check-in/ and My Account Tickets and Passes.
@@ -281,16 +290,12 @@ The three most recent releases are below. The full history is in `changelog.txt`
 = 2.1.2 =
 * Fix: a pass with a customer-chosen start date showed its start date as "Valid to" in the order details. Display only: the pass was always valid for its full period. Orders placed before this update keep the old "Valid to" text.
 
-= 2.1.1 =
-* Security: refunds and revokes that fail on a database error are now retried; an order-screen Cancel that was locked still cancels on retry; deleting a refund restores the codes it had revoked.
-* Security: the legacy `scanner` role is only migrated or honoured when this plugin created it.
-* Fix: a timeslot's start and end are locked while places are held, not only once sold; cancelling releases a saved hold even if reservations were switched off.
-* Fix: the cart's reservation countdown uses the hold's own duration; a failed check-in read no longer yields an incomplete privacy export.
-
-
 Older releases: see `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 2.1.4 =
+Corrects wrong translations in the bundled languages, plus My Account, dashboard, scanner and privacy fixes. No action needed.
 
 = 2.1.3 =
 Fixes timeslot saving on MySQL 8.4+, plus pass dates, checkout, privacy and dashboard fixes. No action needed.

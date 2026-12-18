@@ -2,6 +2,15 @@
 
 Full release history for Tickets & Passes for WooCommerce. The three most recent releases are also listed in readme.txt.
 
+= 2.1.4 =
+* Fix: many translations read "pass" as "password" or "to pass"; these, the "Create" button and "Valid to" are corrected across the bundled languages, and 41 new texts are translated.
+* Fix: My Account says when a QR code is not ready instead of showing a broken image; a failed QR redraw start or cancel is reported.
+* Fix: Delete Image and data erasure clean up after a photo upload that crashed.
+* Fix: the passes CSV export reports a used-up pass as Used; the default ticket resend email no longer prints the ticket ID twice.
+* Fix: the dashboards keep the Actions column in view on laptop widths.
+* Fix: the scanner has larger touch targets, respects reduced motion, and its menu moves keyboard focus when it opens and closes.
+* Tweak: faster ticket counts per order line; deprecated jQuery calls on product pages replaced; pass cards match ticket cards in My Account.
+
 = 2.1.3 =
 * Fix: Saving timeslots failed on MySQL 8.4 and later, where MANUAL is a reserved word; manual timeslots and recurring refreshes now save.
 * Fix: The order screen's TPFW actions box disappeared once a sold ticket or pass product was deleted or changed type, so its codes could no longer be cancelled from the order.

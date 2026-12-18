@@ -105,14 +105,27 @@
         background: var(--tpfw-ticket-accent-soft);
     }
 
-    .tpfw-ticket-card-qr img {
-        display: block;
+    .tpfw-ticket-card-qr .tpfw-qr-missing {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        line-height: 1.3;
+        text-align: center;
+        color: #50575e;
+    }
+
+    .tpfw-ticket-card-qr img, .tpfw-ticket-card-qr .tpfw-qr-missing {
         width: 92px;
         height: 92px;
         padding: 6px;
         border-radius: 6px;
         background: var(--tpfw-surface);
         box-shadow: 0 1px 3px rgba(16, 21, 23, 0.12);
+    }
+
+    .tpfw-ticket-card-qr img {
+        display: block;
     }
 
     // The perforation: a physical ticket's tear line, not a coloured accent border.
@@ -269,7 +282,7 @@
             padding: 14px 16px;
         }
 
-        .tpfw-ticket-card-qr img {
+        .tpfw-ticket-card-qr img, .tpfw-ticket-card-qr .tpfw-qr-missing {
             width: 64px;
             height: 64px;
         }
@@ -302,7 +315,7 @@
             padding: 14px 16px;
         }
 
-        .tpfw-ticket-card-qr img {
+        .tpfw-ticket-card-qr img, .tpfw-ticket-card-qr .tpfw-qr-missing {
             width: 64px;
             height: 64px;
         }

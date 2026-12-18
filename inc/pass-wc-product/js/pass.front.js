@@ -65,8 +65,8 @@ jQuery(document).ready(function()
 		elRows.each(function(iPosition)
 		{
 			let elRow      = jQuery(this);
-			let sFirstname = jQuery.trim(elRow.find('.season-pass-person-firstname').val() || '');
-			let sLastname  = jQuery.trim(elRow.find('.season-pass-person-lastname').val() || '');
+			let sFirstname = (elRow.find('.season-pass-person-firstname').val() || '').trim();
+			let sLastname  = (elRow.find('.season-pass-person-lastname').val() || '').trim();
 			let bNamed     = sFirstname !== '' && sLastname !== '';
 			elRow.toggleClass('is-named', bNamed);
 			elRow.find('[data-tpfw-avatar]').text(bNamed
@@ -124,11 +124,11 @@ jQuery(document).ready(function()
 			let elFirstname = elRow.find('.season-pass-person-firstname');
 			let elLastname  = elRow.find('.season-pass-person-lastname');
 			let elEmail     = elRow.find('.season-pass-person-email');
-			let bNoName     = jQuery.trim(elFirstname.val() || '') === '' || jQuery.trim(elLastname.val() || '') === '';
-			let bBadEmail   = elRow.find('.season-pass-email-checkbox').is(':checked') && !validateEmail(jQuery.trim(elEmail.val() || ''));
+			let bNoName     = (elFirstname.val() || '').trim() === '' || (elLastname.val() || '').trim() === '';
+			let bBadEmail   = elRow.find('.season-pass-email-checkbox').is(':checked') && !validateEmail((elEmail.val() || '').trim());
 
 			elRow.toggleClass('is-invalid', bNoName).toggleClass('is-invalid-email', bBadEmail);
-			if(bNoName)   elFirstInvalid = elFirstInvalid || (jQuery.trim(elFirstname.val() || '') === '' ? elFirstname : elLastname);
+			if(bNoName)   elFirstInvalid = elFirstInvalid || ((elFirstname.val() || '').trim() === '' ? elFirstname : elLastname);
 			if(bBadEmail) elFirstInvalid = elFirstInvalid || elEmail;
 		})
 

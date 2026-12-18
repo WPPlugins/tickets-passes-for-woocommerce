@@ -1022,6 +1022,7 @@ class TPFW_Functions
 	        		'sFailed'    => __('%s could not be written', 'tickets-passes-for-woocommerce'),
 	        		'sDone'      => __('Redrawn just now', 'tickets-passes-for-woocommerce'),
 	        		'sStarting'  => __('Starting...', 'tickets-passes-for-woocommerce'),
+					'sActionFailed' => __('The action could not be completed. Please try again.', 'tickets-passes-for-woocommerce'),
 	        	));
 	        }
     	}
@@ -1279,7 +1280,6 @@ class TPFW_Functions
 						   . "<p>" . __('Here is your ticket again - show the QR code below at the door.', 'tickets-passes-for-woocommerce') . "</p>\n"
 						   . "{{qr_code_image}}\n"
 						   . "{{product_note}}\n"
-						   . "<p>" . __('Ticket ID: {{nano_id}}', 'tickets-passes-for-woocommerce') . "</p>\n"
 						   . "<p>" . __('You can also find it under <a href="{{myaccount_url}}">My Account</a>.', 'tickets-passes-for-woocommerce') . "</p>",
 			),
 			'resend_pass_email' => array(
@@ -4590,7 +4590,7 @@ class TPFW_Functions
 		if($iUnrefunded <= 0) return $aRefused;
 		if($sTable === null) return null;
 		global $wpdb;
-		$mLive = $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE order_line_id = %d AND deleted IS NULL', $sTable, (int) $oRow->order_line_id));
+		$mLive = $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE order_id = %d AND order_line_id = %d AND deleted IS NULL', $sTable, (int) $oRow->order_id, (int) $oRow->order_line_id));
 		// A failed count cannot show a free paid unit, so it refuses rather than guess.
 		if($mLive === null || (int) $mLive >= $iUnrefunded) return $aRefused;
 		return null;

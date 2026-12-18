@@ -269,6 +269,8 @@ jQuery(function()
             });
         }
 
+        function report_failure() { window.alert(tpfwQrRedraw.sActionFailed); }
+
         function format(sTemplate, aValues)
         {
             return sTemplate.replace(/%(\d+)\$s/g, function(sWhole, sIndex) { return aValues[parseInt(sIndex, 10) - 1]; })
@@ -322,7 +324,7 @@ jQuery(function()
 
             // Re-enabled whatever came back - an error answer or a failed request as well - unless
             // the settings were changed meanwhile, which keeps it disabled until they are saved.
-            post('ajax_qr_redraw_start', paint).always(function()
+            post('ajax_qr_redraw_start', paint).fail(report_failure).always(function()
             {
                 oButton.prop('disabled', bUnsaved);
             });
@@ -330,7 +332,7 @@ jQuery(function()
 
         oBlock.on('click', '.tpfw-qr-redraw-cancel', function()
         {
-            post('ajax_qr_redraw_cancel', paint);
+            post('ajax_qr_redraw_cancel', paint).fail(report_failure);
         });
 
         // A redraw paints with the settings the product has SAVED, so offering the button while

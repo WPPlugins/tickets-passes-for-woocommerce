@@ -144,8 +144,13 @@ if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); 
                         <li class="ticket-container tpfw-ticket-card" data-attr-nanoid="<?php echo esc_attr($oUserTicket->nano_id); ?>" data-attr-rowid="<?php echo esc_attr($oUserTicket->id); ?>" style="<?php echo esc_attr($sTicketCardStyle); ?>">
                             <div class="tpfw-ticket-card-stub">
                                 <div class="tpfw-ticket-card-qr">
+                                    <?php $bQRReady = file_exists($this->oFunctions->get_qr_upload_dir() . $oUserTicket->nano_id . '.webp'); // The PDF prints the QR, so no file means no Download either. ?>
+                                    <?php if($bQRReady) : ?>
                                     <?php /* translators: %s: name of the product the QR code belongs to. */ ?>
                                     <img src="<?php echo esc_url($this->oFunctions->get_file_url('qr', $oUserTicket->nano_id, 'webp', true)); ?>" alt="<?php echo esc_attr(sprintf(__('QR code for %s', 'tickets-passes-for-woocommerce'), $sProductName)); ?>" width="112" height="112">
+                                    <?php else : ?>
+                                    <span class="tpfw-qr-missing"><?php echo esc_html__('QR code not ready yet', 'tickets-passes-for-woocommerce'); ?></span>
+                                    <?php endif; ?>
                                 </div>
                                 <span class="tpfw-status-pill tpfw-status-pill--<?php echo esc_attr($sStatusModifier); ?>"><?php echo esc_html($sStatusText); ?></span>
                             </div>
@@ -185,9 +190,9 @@ if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); 
                                 <?php endif; ?>
 
                                 <?php // Only the PDF needs mbstring; the calendar link does not. ?>
-                                <?php if(extension_loaded('mbstring') || $bIsTimeslotTicket) : ?>
+                                <?php if(($bQRReady && extension_loaded('mbstring')) || $bIsTimeslotTicket) : ?>
                                     <div class="download-ticket-wrapper">
-                                        <?php if(extension_loaded('mbstring')) : ?>
+                                        <?php if($bQRReady && extension_loaded('mbstring')) : ?>
                                         <button type="button" class="download-ticket-pdf-btn">
                                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                 <path d="M12 4v11m0 0 4-4m-4 4-4-4M5 19h14"/>

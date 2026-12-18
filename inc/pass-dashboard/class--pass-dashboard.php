@@ -142,10 +142,12 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 
 		global $wpdb;
 		// The file extension comes from the row, never the request, so the file unlinked is the
-		// photo this pass actually has. Anything outside the allow-list (an upload's in-flight
-		// claim token included) is not a stored photo, and nothing is cleared.
+		// photo this pass actually has. An upload's claim token is accepted too: a server that died
+		// mid-upload leaves it behind, and it blocks every later upload. Clearing a live one
+		// makes that upload fail its own finalize and clean up.
 		$sType = (string)$wpdb->get_var($wpdb->prepare('SELECT profile_image_type FROM %i WHERE id = %d AND nano_id = %s AND user_id = %d', $wpdb->prefix . 'tpfw_pass', $iRowID, $sNanoID, $iUserID));
-		if(!in_array($sType, array('jpeg', 'jpg', 'png', 'webp'), true))
+		$bStuckClaim = preg_match('/^p[0-9a-f]{8}$/', $sType) === 1;
+		if(!$bStuckClaim && !in_array($sType, array('jpeg', 'jpg', 'png', 'webp'), true))
 		{
 			wp_send_json_error(array('sMessage' => __('No profile image was found on that pass', 'tickets-passes-for-woocommerce')));
 		}
@@ -156,10 +158,14 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 			wp_send_json_error(array('sMessage' => __('No profile image was found on that pass', 'tickets-passes-for-woocommerce')));
 		}
 
-		$sImagePath = $this->oFunctions->get_profile_image_upload_dir() . $sNanoID . '.' . $sType;
-		if(file_exists($sImagePath))
+		// A stuck claim may have died before or after its file was published under a real extension.
+		foreach($bStuckClaim ? array($sType . '.tmp', 'jpeg', 'png', 'webp') : array($sType) as $sExt)
 		{
-			wp_delete_file($sImagePath);
+			$sImagePath = $this->oFunctions->get_profile_image_upload_dir() . $sNanoID . '.' . $sExt;
+			if(file_exists($sImagePath))
+			{
+				wp_delete_file($sImagePath);
+			}
 		}
 
 		$response['sMessage'] = __('Pass Profile image have successfully been removed', 'tickets-passes-for-woocommerce');
@@ -466,17 +472,17 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	}
 
 	/**
-	 * A pass has no "used up" state, so the export reads its status the same way the screen does.
+	 * The export reads a pass's status the same way the screen does, a used-up pass included.
 	 *
 	 * @param object $oResult Row from the pass table.
-	 * @param int    $iUses   Live check-in count (unused; kept for the base signature).
+	 * @param int    $iUses   Live check-in count.
 	 * @param int    $iNow    Current site timestamp.
 	 * @return string Translated label.
 	 */
 	protected function export_status($oResult, $iUses, $iNow)
 	{
-		list(, $sLabel) = $this->derive_pass_status($oResult, $iNow);
-		return $sLabel;
+		list($sSlug, $sLabel) = $this->derive_pass_status($oResult, $iNow);
+		return ($sSlug === 'active' && $iUses >= (int) $oResult->max_uses) ? __('Used', 'tickets-passes-for-woocommerce') : $sLabel;
 	}
 
 	/**

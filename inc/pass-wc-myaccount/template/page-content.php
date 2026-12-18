@@ -100,8 +100,13 @@ if(!empty($aUserPass))
                     <li class="pass-container tpfw-pass-card" data-attr-rowid="<?php echo esc_attr($oUserUserPass->id);?>" data-attr-nanoid="<?php echo esc_attr($oUserUserPass->nano_id);?>">
                         <div class="tpfw-pass-card-stub">
                             <div class="tpfw-pass-card-qr">
+                                <?php $bQRReady = file_exists($this->oFunctions->get_qr_upload_dir() . $oUserUserPass->nano_id . '.webp'); // The PDF prints the QR, so no file means no Download either. ?>
+                                <?php if($bQRReady) : ?>
                                 <?php /* translators: %s: name of the product the QR code belongs to. */ ?>
                                 <img src="<?php echo esc_url($this->oFunctions->get_file_url('qr', $oUserUserPass->nano_id, 'webp', true)); ?>" alt="<?php echo esc_attr(sprintf(__('QR code for %s', 'tickets-passes-for-woocommerce'), $sProductName)); ?>" width="112" height="112">
+                                <?php else : ?>
+                                <span class="tpfw-qr-missing"><?php echo esc_html__('QR code not ready yet', 'tickets-passes-for-woocommerce'); ?></span>
+                                <?php endif; ?>
                             </div>
                             <span class="tpfw-status-pill tpfw-status-pill--<?php echo esc_attr($sStatusModifier); ?>"><?php echo esc_html($sStatusText); ?></span>
                         </div>
@@ -175,7 +180,7 @@ if(!empty($aUserPass))
                                     }
                                 ?>
                                 <?php
-                                    if(extension_loaded('mbstring'))
+                                    if($bQRReady && extension_loaded('mbstring'))
                                     {
                                         ?>
                                             <button type="button" class="download-pass-pdf-btn">

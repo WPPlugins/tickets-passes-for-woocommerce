@@ -137,7 +137,8 @@
 .tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody tr:hover {
   background: #f6f7f7 !important;
 }
-.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody tr:not(:last-child) td {
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody tr:not(:last-child) td,
+.tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody tr:not(:last-child) th {
   border-bottom: 1px solid #f0f0f1;
 }
 /* WP_List_Table renders the primary column as a <th>, not a <td>, so a "tbody td" selector
@@ -245,3 +246,27 @@
 .tpfw-dialog-form input[type="text"] { width: 100%; }
 .tpfw-dialog-error { margin: 10px 0 0 !important; color: #a92323; font-weight: 600; }
 .tpfw-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+
+/* Laptop widths: 16px side padding pushed the Actions column off the right edge. */
+@media screen and (max-width: 1720px) {
+  .tpfw-dashboard .tpfw-dashboard-table table.wp-list-table thead th:not(.check-column),
+  .tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tfoot th:not(.check-column),
+  .tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody td,
+  .tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody th:not(.check-column) {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+/* Actions stays in view while the rest of the table scrolls. Below 783px WordPress stacks the cells. */
+@media screen and (min-width: 783px) {
+  .tpfw-dashboard .tpfw-dashboard-table table.wp-list-table thead th.column-actions,
+  .tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tfoot th.column-actions,
+  .tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody td.column-actions {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    box-shadow: -1px 0 0 #dcdcde;
+  }
+  .tpfw-dashboard .tpfw-dashboard-table table.wp-list-table tbody td.column-actions { background: inherit; }
+}

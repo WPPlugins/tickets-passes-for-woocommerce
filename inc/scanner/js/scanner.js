@@ -486,6 +486,7 @@
 		elMenu.classList.add('is-open');
 		elMenuScrim.classList.add('is-visible');
 		elMenuBtn.setAttribute('aria-expanded', 'true');
+		elHistoryBtn.focus();
 	}
 
 	/**
@@ -498,6 +499,7 @@
 		elMenu.classList.remove('is-history');
 		elMenuScrim.classList.remove('is-visible');
 		elMenuBtn.setAttribute('aria-expanded', 'false');
+		elMenuBtn.focus();
 	}
 
 	/**
@@ -507,6 +509,7 @@
 	 */
 	function backToMenuMain() {
 		elMenu.classList.remove('is-history');
+		elHistoryBtn.focus();
 	}
 	/**
 	 * Steps back one menu level rather than closing outright: from the history subview this
@@ -698,6 +701,7 @@
 	 */
 	function openHistory() {
 		elMenu.classList.add('is-history');
+		elHistoryBack.focus();
 		loadHistory();
 	}
 

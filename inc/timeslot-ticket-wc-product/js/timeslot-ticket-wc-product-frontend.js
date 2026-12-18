@@ -145,7 +145,7 @@ jQuery(document).ready(function($)
         // a fixed 1 - showing a stepper for it would offer a choice that cannot be made.
         if($qty.length && $qty.attr('type') !== 'hidden')
         {
-            $stepper.removeAttr('hidden');
+            $stepper.prop('hidden', false);
             syncQuantity();
         }
     }

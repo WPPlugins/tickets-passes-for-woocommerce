@@ -434,8 +434,8 @@ class TPFW_Privacy
 	 * Deletes a pass photo, only from inside the profile image folder.
 	 *
 	 * Untrusted: both parts come from our own row, which is not trusted either - the nano id
-	 * must be alphanumeric, the extension must be one the upload accepts (an in-progress upload
-	 * claim like 'p1a2b3c4d' has no file and is skipped), and realpath() of the file must sit
+	 * must be alphanumeric, the extension must be one the upload accepts or an upload claim like
+	 * 'p1a2b3c4d' (a crashed upload can leave its .tmp or the published photo behind), and realpath() of the file must sit
 	 * directly under realpath() of the folder, which also rules out symlinks pointing out of it.
 	 *
 	 * @param string $sNanoID Pass nano id the file is named after.
@@ -444,12 +444,16 @@ class TPFW_Privacy
 	 */
 	private function delete_profile_photo($sNanoID, $sType)
 	{
-		if(!preg_match('/^[a-zA-Z0-9]+$/', $sNanoID) || !in_array($sType, array('jpeg', 'jpg', 'png', 'webp'), true))
+		$bClaim = preg_match('/^p[0-9a-f]{8}$/', $sType) === 1;
+		if(!preg_match('/^[a-zA-Z0-9]+$/', $sNanoID) || (!$bClaim && !in_array($sType, array('jpeg', 'jpg', 'png', 'webp'), true)))
 		{
 			return;
 		}
 
-		$this->delete_from_dir($this->oFunctions->get_profile_image_upload_dir(), $sNanoID . '.' . $sType);
+		foreach($bClaim ? array($sType . '.tmp', 'jpeg', 'png', 'webp') : array($sType) as $sExt)
+		{
+			$this->delete_from_dir($this->oFunctions->get_profile_image_upload_dir(), $sNanoID . '.' . $sExt);
+		}
 	}
 
 	/**
