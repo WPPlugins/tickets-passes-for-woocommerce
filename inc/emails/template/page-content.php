@@ -51,6 +51,25 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
     $aEmailTextDescriptions = $this->oFunctions->get_email_text_replacements_descriptions();
 
+    // Untouched templates prefill with the same default text the senders fall back to, so what the
+    // admin sees here is always what actually goes out - hence in the site's language, not theirs.
+    $aEmailValues = array();
+    $bSwitched    = switch_to_locale(get_locale());
+    try
+    {
+        foreach($aEmailSettings as $sKey => $aMeta)
+        {
+            $aEmailValues[$sKey] = array(
+                'subject' => $aMeta['has_subject'] ? $this->oFunctions->get_email_setting($sKey, 'subject') : '',
+                'message' => $this->oFunctions->get_email_setting($sKey, 'message'),
+            );
+        }
+    }
+    finally
+    {
+        if($bSwitched) { restore_previous_locale(); }
+    }
+
     // Every panel starts closed until an admin opens one - after that, WP's own postbox
     // mechanism persists exactly what they left open/closed per-user via the
     // 'closed-postboxes' ajax action core already handles.
@@ -79,11 +98,8 @@ if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
             foreach($aEmailSettings as $sKey => $aMeta):
                 $sBoxId  = 'tpfw-email-' . $aMeta['id_suffix'];
                 $bClosed = $bHasSavedPostboxState ? in_array($sBoxId, $aClosedPostboxes, true) : true;
-
-                // Untouched templates prefill with the same default text the senders fall back to,
-                // so what the admin sees here is always what actually goes out.
-                $sSubjectValue = $aMeta['has_subject'] ? $this->oFunctions->get_email_setting($sKey, 'subject') : '';
-                $sMessageValue = $this->oFunctions->get_email_setting($sKey, 'message');
+                $sSubjectValue = $aEmailValues[$sKey]['subject'];
+                $sMessageValue = $aEmailValues[$sKey]['message'];
             ?>
             <div id="<?php echo esc_attr($sBoxId); ?>" data-attr-key="<?php echo esc_attr($sKey); ?>" class="email-setting-form postbox<?php echo esc_attr($bClosed ? ' closed' : ''); ?>">
                 <div class="postbox-header">

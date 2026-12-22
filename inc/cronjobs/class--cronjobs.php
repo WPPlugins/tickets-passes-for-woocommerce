@@ -281,9 +281,9 @@ class TPFW_Cronjobs
 	}
 
 	/**
-	 * How many tickets a line has: live ticket rows (authoritative even if the line's metadata
-	 * was not saved) plus ticket ids on the line. Untrusted: nothing from a request - the line id
-	 * is bound as %d.
+	 * How many tickets a line has: its live ticket rows. The ids in the line meta do not count: on
+	 * a copied order they name the original's tickets. Untrusted: nothing from a request - the
+	 * order and line id are bound as %d.
 	 *
 	 * @param WC_Order $oOrder  Order holding the line.
 	 * @param int      $iLineID Order line id.
@@ -296,17 +296,7 @@ class TPFW_Cronjobs
 			'SELECT COUNT(*) FROM %i WHERE order_id = %d AND order_line_id = %d AND deleted IS NULL;',
 			$wpdb->prefix . 'tpfw_timeslot_tickets', $oOrder->get_id(), $iLineID
 		));
-		if($mIssued === false || $mIssued === null) return null;
-		$iIssued = (int)$mIssued;
-		foreach($oOrder->get_items() as $oExistingItem)
-		{
-			if($oExistingItem->get_id() != $iLineID || !method_exists($oExistingItem, 'get_meta_data')) continue;
-			foreach($oExistingItem->get_meta_data() as $oMeta)
-			{
-				if(str_starts_with($oMeta->key, 'tpfw_timeslot_ticket_id_') && !empty($oMeta->value)) $iIssued++;
-			}
-		}
-		return $iIssued;
+		return $mIssued === false || $mIssued === null ? null : (int)$mIssued;
 	}
 
 	/**

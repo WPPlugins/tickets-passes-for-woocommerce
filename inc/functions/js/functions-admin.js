@@ -349,3 +349,32 @@ jQuery(function()
         if (oBlock.find('.tpfw-qr-redraw-running').length && !oBlock.find('.tpfw-qr-redraw-running').prop('hidden')) { tick(); start_polling(); }
     });
 });
+
+// The browser validates a number field it is not showing and refuses Update without a message,
+// so one in a switched off section, or in another product type's panel, is disabled.
+jQuery(function()
+{
+    const oPanels = {
+        'tpfw-ticket': '#ticket_product_settings_general',
+        'tpfw-pass': '#pass_product_settings_general, #guest_product_settings_general',
+        'tpfw-timeslot-ticket': '#timeslot-ticket_product_settings_general'
+    };
+
+    function disable_unused_numbers()
+    {
+        const sType = jQuery('#product-type').val();
+
+        jQuery.each(oPanels, function(sPanelType, sPanels)
+        {
+            jQuery(sPanels).find('input[type="number"]').each(function()
+            {
+                // A slot row the list filter hides is still saved, so only its type counts.
+                this.disabled = sType !== sPanelType || (this.closest('.tpfw-timeslot-row-wrapper') === null && this.closest('.tpfw-hide') !== null);
+            });
+        });
+    }
+
+    // Delegated, so this runs after the panels' own toggle handlers.
+    jQuery(document).on('change', '#product-type, .woocommerce_options_panel input[type="checkbox"]', disable_unused_numbers);
+    disable_unused_numbers();
+});

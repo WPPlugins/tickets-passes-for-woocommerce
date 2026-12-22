@@ -50,11 +50,10 @@ jQuery(document).ready(function($)
          */
         function flashCopied()
         {
-            var sOriginalText = $tag.text();
             $tag.addClass('tpfw-merge-tag-copied').text(tpfwParamsEmailSettings.translations.sCopied);
             setTimeout(function()
             {
-                $tag.removeClass('tpfw-merge-tag-copied').text(sOriginalText);
+                $tag.removeClass('tpfw-merge-tag-copied').text(sTag);
             }, 1200);
         }
 
@@ -67,18 +66,24 @@ jQuery(document).ready(function($)
         {
             // navigator.clipboard needs a secure (https) context - WooCommerce sites still
             // commonly run on plain http (like this one), where it's simply undefined. Falls
-            // back to the older execCommand approach so copying still works there.
-            if(navigator.clipboard && navigator.clipboard.writeText)
-            {
-                navigator.clipboard.writeText(sTag).then(flashCopied);
-            }
-            else
+            // back to the older execCommand approach so copying still works there, and when the
+            // browser refuses the write.
+            function copyWithTextarea()
             {
                 var $tempInput = $('<textarea>').val(sTag).css({ position: 'fixed', top: 0, left: 0, opacity: 0 }).appendTo('body');
                 $tempInput[0].select();
-                document.execCommand('copy');
+                var bCopied = document.execCommand('copy');
                 $tempInput.remove();
-                flashCopied();
+                if(bCopied) flashCopied();
+            }
+
+            if(navigator.clipboard && navigator.clipboard.writeText)
+            {
+                navigator.clipboard.writeText(sTag).then(flashCopied, copyWithTextarea);
+            }
+            else
+            {
+                copyWithTextarea();
             }
         }
 

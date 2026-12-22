@@ -85,8 +85,10 @@ if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); 
                     $oOrderItem      = $oOrder ? $oOrder->get_item($oUserTicket->order_line_id) : false;
                     $sProductName    = $oProduct ? $oProduct->get_name() : ($oOrderItem ? $oOrderItem->get_name() : __('No Variation Found', 'tickets-passes-for-woocommerce'));
                     // What the line was paid per ticket (line total / quantity, tax as the shop
-                    // displays it), not today's catalogue price; no price at all when the line is gone.
-                    $sFormattedPrice = $oOrderItem && $oOrderItem->get_quantity() > 0 ? wc_price($oOrder->get_item_total($oOrderItem, get_option('woocommerce_tax_display_cart') === 'incl'), array('currency' => $oOrder->get_currency())) : '';
+                    // displays it), not today's catalogue price; no price at all when the line is gone,
+                    // or when the order is a guest's or another customer's: a transferred ticket is not the new holder's receipt.
+                    $bOwnOrder       = $oOrder && (int)$oOrder->get_customer_id() === get_current_user_id();
+                    $sFormattedPrice = $bOwnOrder && $oOrderItem && $oOrderItem->get_quantity() > 0 ? wc_price($oOrder->get_item_total($oOrderItem, get_option('woocommerce_tax_display_cart') === 'incl'), array('currency' => $oOrder->get_currency())) : '';
                     $sDateTimeFormat = $this->oFunctions->get_datetime_format('datetime');
                     // Only rows from the timeslot_tickets table carry a timeslot_id - a regular
                     // Ticket's dates are a purchase-based validity window ("Valid from/to"), while
@@ -94,7 +96,7 @@ if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); 
                     $bIsTimeslotTicket = isset($oUserTicket->timeslot_id);
                     // A timeslot's valid_from opens the door early by before_checkin_duration; the event starts that much later (as in the .ics).
                     $sValidFrom      = gmdate($sDateTimeFormat, strtotime($oUserTicket->valid_from) + ($bIsTimeslotTicket ? (int)($oUserTicket->before_checkin_duration ?? 0) : 0));
-                    $sValidTo        = gmdate($sDateTimeFormat, strtotime($oUserTicket->valid_to));
+                    $sValidTo        = $this->oFunctions->format_valid_to($oUserTicket, $sDateTimeFormat);
                     $sValidFromLabel = $bIsTimeslotTicket ? __('Start', 'tickets-passes-for-woocommerce') : __('Valid from', 'tickets-passes-for-woocommerce');
                     $sValidToLabel   = $bIsTimeslotTicket ? __('End', 'tickets-passes-for-woocommerce') : __('Valid to', 'tickets-passes-for-woocommerce');
                     // Counts this ticket's check-ins so a fully-used ticket can be told apart
@@ -116,6 +118,11 @@ if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); 
                     {
                         $sStatusText 		= __('Expired', 'tickets-passes-for-woocommerce');
                         $sStatusModifier	= 'expired';
+                    }
+                    else if($this->oFunctions->order_awaits_payment($oUserTicket->order_id))
+                    {
+                        $sStatusText 		= __('Awaiting payment', 'tickets-passes-for-woocommerce');
+                        $sStatusModifier	= 'pending';
                     }
                     else if(strtotime($oUserTicket->valid_from) > current_time('timestamp'))
                     {

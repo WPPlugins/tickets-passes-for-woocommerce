@@ -658,10 +658,22 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
 
             // Reinstates the guest passes along with the parent (cancel soft-deletes both), so the
             // guest QR codes the customer already handed out keep working instead of My Account
-            // minting a fresh set. The check-ins the revoke soft-deleted with the pass (same
+            // minting a fresh set. The check-ins the revoke soft-deleted with each row (same
             // timestamp) come back too, as for tickets, so a used pass is not handed its visits
-            // again; the guests therefore keep their windows. A live pass (forced Create) has
-            // nothing to restore.
+            // again; the guests therefore keep their windows. They come back before the rows do: a
+            // failure here leaves the pass cancelled, so the next Create still sees what to match.
+            // A live pass (forced Create) has nothing to restore.
+            // Untrusted: nothing from the request - ids and times come from the prepared read above
+            // and reach SQL only through prepare(). A guest cancelled on its own stays cancelled.
+            if(!empty($oExistsResult->deleted) && $wpdb->query($wpdb->prepare(
+                'UPDATE %i s INNER JOIN %i p ON p.nano_id = s.nano_id_fk AND p.deleted = s.deleted
+                SET s.deleted = NULL, s.updated = %s
+                WHERE ((p.nano_id = %s AND p.deleted = %s) OR p.parent_nano_id_fk = %s) AND p.manual_cancelled_at IS NULL',
+                $sPassStatisticTableName, $sPassTableName, $sCurrentDatetime, $oExistsResult->nano_id, $oExistsResult->deleted, $oExistsResult->nano_id
+            )) === false)
+            {
+                return array('sMessage' => __('Check-ins could not be restored; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
+            }
             $sUpdatePassSQL 		        = $wpdb->prepare('	UPDATE %i
                                                                     SET deleted = null, updated = %s
                                                                     WHERE (nano_id = %s OR parent_nano_id_fk = %s) AND manual_cancelled_at IS NULL', $sPassTableName, $sCurrentDatetime, $oExistsResult->nano_id, $oExistsResult->nano_id);
@@ -670,20 +682,6 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             if($wpdb->query($sUpdatePassSQL) === false)
             {
                 return array('sMessage' => __('Pass restoration failed; press Create to retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
-            }
-            // Read from the row loaded above, so a retry after the un-delete restores nothing twice.
-            if(!empty($oExistsResult->deleted))
-            {
-                $mRestored = $wpdb->query($wpdb->prepare(
-                    'UPDATE %i SET deleted = NULL, updated = %s
-                    WHERE deleted = %s AND (nano_id_fk = %s OR nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s AND manual_cancelled_at IS NULL))',
-                    $sPassStatisticTableName, $sCurrentDatetime, $oExistsResult->deleted, $oExistsResult->nano_id, $sPassTableName, $oExistsResult->nano_id
-                ));
-                if($mRestored === false)
-                {
-                    // The pass was already un-deleted above, so a retry no longer sees it as cancelled.
-                    return array('sMessage' => __('Pass check-ins could not be restored after the pass was restored; it is no longer cancelled, so pressing Create again will not repeat this step.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
-                }
             }
 
             $aLiveIDs = $wpdb->get_col($wpdb->prepare(
@@ -851,34 +849,44 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
         if($oBuyer && strcasecmp($sEmail, $oBuyer->user_email) === 0) return true;
 
         $bNewAccount = (int)$oOrderItem->get_meta('_tpfw_gift_new_account_id') === (int)$oRecipient->ID;
-        $sTemplate = $bNewAccount ? 'gifted_pass_email_new_user' : 'gifted_pass_email_existing_user';
-        $sSubject = $this->oFunctions->get_email_setting($sTemplate, 'subject');
-        $sMessage = $this->oFunctions->get_email_setting($sTemplate, 'message');
-        if(!$sSubject || !$sMessage) return true;
+        // In the site's language, whoever completed the order. Only a switch that happened is undone:
+        // restoring after a no-op would end a switch some other code made.
+        $bSwitched = switch_to_locale(get_locale());
+        try
+        {
+            $sTemplate = $bNewAccount ? 'gifted_pass_email_new_user' : 'gifted_pass_email_existing_user';
+            $sSubject = $this->oFunctions->get_email_setting($sTemplate, 'subject');
+            $sMessage = $this->oFunctions->get_email_setting($sTemplate, 'message');
+            if(!$sSubject || !$sMessage) return true;
 
-        if($bNewAccount)
-        {
-            $mResetKey = get_password_reset_key($oRecipient);
-            $sPasswordURL = is_string($mResetKey)
-                ? network_site_url('wp-login.php?action=rp&key=' . rawurlencode($mResetKey) . '&login=' . rawurlencode($oRecipient->user_login), 'login')
-                : wp_lostpassword_url();
-            $aReplacement = $this->oFunctions->gifted_pass_email_new_user_replacement($oOrder, $sNanoID, $oOrderItem->get_name(), $oOrderItem, $sEmail, $sPasswordURL);
+            if($bNewAccount)
+            {
+                $mResetKey = get_password_reset_key($oRecipient);
+                $sPasswordURL = is_string($mResetKey)
+                    ? network_site_url('wp-login.php?action=rp&key=' . rawurlencode($mResetKey) . '&login=' . rawurlencode($oRecipient->user_login), 'login')
+                    : wp_lostpassword_url();
+                $aReplacement = $this->oFunctions->gifted_pass_email_new_user_replacement($oOrder, $sNanoID, $oOrderItem->get_name(), $oOrderItem, $sEmail, $sPasswordURL);
+            }
+            else
+            {
+                $aReplacement = $this->oFunctions->gifted_pass_email_existing_user_replacement($oOrder, $sNanoID, $oOrderItem->get_name(), $oOrderItem);
+            }
+            // The message is HTML and keeps its escaped values; the subject is plain text, so its
+            // values are decoded back from entities such as &#039; that WooCommerce's own
+            // subject filter leaves untouched (it decodes without ENT_QUOTES).
+            foreach($aReplacement as $sKey => $sValue)
+            {
+                $sSubject = str_replace($sKey, wp_specialchars_decode($sValue, ENT_QUOTES), $sSubject);
+                $sMessage = str_replace($sKey, $sValue, $sMessage);
+            }
+            if(!$this->oFunctions->tpfw_custom_email($sEmail, $sSubject, wp_kses_post($sMessage), array('Content-Type: text/html; charset=UTF-8')))
+            {
+                return false;
+            }
         }
-        else
+        finally
         {
-            $aReplacement = $this->oFunctions->gifted_pass_email_existing_user_replacement($oOrder, $sNanoID, $oOrderItem->get_name(), $oOrderItem);
-        }
-        // The message is HTML and keeps its escaped values; the subject is plain text, so its
-        // values are decoded back from entities such as &#039; that WooCommerce's own
-        // subject filter leaves untouched (it decodes without ENT_QUOTES).
-        foreach($aReplacement as $sKey => $sValue)
-        {
-            $sSubject = str_replace($sKey, wp_specialchars_decode($sValue, ENT_QUOTES), $sSubject);
-            $sMessage = str_replace($sKey, $sValue, $sMessage);
-        }
-        if(!$this->oFunctions->tpfw_custom_email($sEmail, $sSubject, wp_kses_post($sMessage), array('Content-Type: text/html; charset=UTF-8')))
-        {
-            return false;
+            if($bSwitched) { restore_previous_locale(); }
         }
         $oOrderItem->update_meta_data('_tpfw_gift_notification_sent', $sNanoID);
         $oOrderItem->save();
@@ -906,7 +914,8 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
      *
      * Untrusted: nothing user-supplied - cron args are cast to int, the item must belong to the
      * order, and the pass row is re-checked via prepare(). After the fifth failed attempt the
-     * order gets a note and the WooCommerce log an entry, so staff can resend by hand.
+     * order gets a note and the WooCommerce log an entry, so staff can resend by hand. Neither holds
+     * the recipient's address: no privacy erasure reaches them.
      *
      * @param int $iOrderID Order id from the scheduled event.
      * @param int $iLineID  Order line id from the scheduled event.
@@ -952,9 +961,9 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             return;
         }
         $oOrder->add_order_note(sprintf(
-            /* translators: 1: pass id, 2: recipient email address. */
-            __('The gift email for pass %1$s could not be sent to %2$s after 5 retries. Resend it from the Passes screen.', 'tickets-passes-for-woocommerce'),
-            $sNanoID, $oItem->get_meta('tpfw_email')
+            /* translators: %s: pass id. */
+            __('The gift email for pass %s could not be sent after 5 retries. The recipient\'s address is on the order line. Resend it from the Passes screen.', 'tickets-passes-for-woocommerce'),
+            $sNanoID
         ));
         $oOrder->save();
         if(function_exists('wc_get_logger'))
@@ -1039,16 +1048,18 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                 return array('sMessage' => __('Pass cancellation could not be saved. Retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false, 'bRetry' => !$bRan);
             if($iChanged > 0) $bAnyChanged = true;
 
+            // The check-ins get the time stored on their own pass row, not this attempt's: on a retry
+            // that row was cancelled earlier, and create_pass() gives back only matching times.
             $sPassStatisticUpdateSQL 		= $wpdb->prepare('	UPDATE %i
-                                                SET deleted = %s, updated = %s
-                                                WHERE nano_id_fk = %s AND deleted IS NULL', $sPassStatisticTableName, $sCurrentDatetime, $sCurrentDatetime, $oExistResult->nano_id);
+                                                SET deleted = (SELECT p.deleted FROM %i p WHERE p.nano_id = nano_id_fk), updated = %s
+                                                WHERE nano_id_fk = %s AND deleted IS NULL', $sPassStatisticTableName, $sPassTableName, $sCurrentDatetime, $oExistResult->nano_id);
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sPassStatisticUpdateSQL is the return value of $wpdb->prepare() above.
             if($wpdb->query($sPassStatisticUpdateSQL) === false)
                 return array('sMessage' => __('Pass check-ins could not be cancelled. Retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
 
             $sGuestPassStatisticUpdateSQL 		= $wpdb->prepare('	UPDATE %i
-                                                SET deleted = %s, updated = %s
-                                                WHERE nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s) AND deleted IS NULL', $sGuestPassStatisticTableName, $sCurrentDatetime, $sCurrentDatetime, $sPassTableName, $oExistResult->nano_id);
+                                                SET deleted = (SELECT p.deleted FROM %i p WHERE p.nano_id = nano_id_fk), updated = %s
+                                                WHERE nano_id_fk IN (SELECT nano_id FROM %i WHERE parent_nano_id_fk = %s) AND deleted IS NULL', $sGuestPassStatisticTableName, $sPassTableName, $sCurrentDatetime, $sPassTableName, $oExistResult->nano_id);
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sGuestPassStatisticUpdateSQL is the return value of $wpdb->prepare() above.
             if($wpdb->query($sGuestPassStatisticUpdateSQL) === false)
                 return array('sMessage' => __('Guest pass check-ins could not be cancelled. Retry this line.', 'tickets-passes-for-woocommerce'), 'bStatus' => false);
@@ -1316,8 +1327,10 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             // pass notices through their own HTML filter on output.
             $sName      = $oProduct->get_name();
 
-            if(get_post_meta($iProductID, '_tpfw_pass_sales_timespan_enable', true) == 'yes'
+            // The second test: the shop-set date this line froze has run out, though the product may have been re-dated since.
+            if((get_post_meta($iProductID, '_tpfw_pass_sales_timespan_enable', true) == 'yes'
                 && !$this->oFunctions->is_within_sales_window(get_post_meta($iProductID, '_tpfw_pass_sales_timespan_start', true), get_post_meta($iProductID, '_tpfw_pass_sales_timespan_end', true)))
+                || (empty($aCartItem['tpfw_start_date']) && $this->window_has_passed($iProductID, $aCartItem['tpfw_predefined_date'] ?? '')))
             {
                 /* translators: %s: product name */
                 wc_add_notice(sprintf(__('%s is no longer on sale. Remove it from the cart to continue.', 'tickets-passes-for-woocommerce'), $sName), 'error');
@@ -1507,6 +1520,31 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
     }
 
     /**
+     * The people to print on the product page: one empty row, or everyone just posted when that
+     * post was refused, so a party of six is not typed again for one bad address.
+     *
+     * Untrusted: $_POST['persons'], any shape. Rows are renumbered, so a posted key is never
+     * printed; only strings are taken, through sanitize_text_field(); the page escapes them.
+     *
+     * @return array List of firstname, lastname, email (strings) and bEmail (bool).
+     */
+    private function roster_rows()
+    {
+        $aRows = array();
+        // Without a redirect the page also comes back in the POST that did add the pass; start afresh then.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- add-to-cart is a public storefront POST that WooCommerce does not nonce-protect; this only prints the posted roster back.
+        $aPersons = did_action('woocommerce_add_to_cart') ? array() : map_deep(wp_unslash($_POST['persons'] ?? array()), 'sanitize_text_field');
+        foreach(is_array($aPersons) ? $aPersons : array() as $aPerson)
+        {
+            if(!is_array($aPerson)) continue;
+            $aRow = array('bEmail' => is_string($aPerson['emailchecked'] ?? null));
+            foreach(array('firstname', 'lastname', 'email') as $sKey) $aRow[$sKey] = is_string($aPerson[$sKey] ?? null) ? $aPerson[$sKey] : '';
+            $aRows[] = $aRow;
+        }
+        return $aRows ? $aRows : array(array('firstname' => '', 'lastname' => '', 'email' => '', 'bEmail' => false));
+    }
+
+    /**
      * Renders the per-person fields above the add-to-cart button on a pass product page.
      *
      * The inline script keeps the number of person rows in sync with the quantity input and
@@ -1569,25 +1607,27 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
                         </div>
                     </div>
                     <ul class="value tpfw-roster-list">
-                        <li class="season-pass-person tpfw-roster-row">
+                        <?php foreach($this->roster_rows() as $iRow => $aRow) : ?>
+                        <li class="season-pass-person tpfw-roster-row<?php echo $aRow['bEmail'] ? ' is-open' : ''; ?>">
                             <?php /* Number while the row is empty, initials once it is named - the row's whole status readout. */ ?>
-                            <span class="tpfw-avatar" data-tpfw-avatar>1</span>
+                            <span class="tpfw-avatar" data-tpfw-avatar><?php echo (int)$iRow + 1; ?></span>
                             <div class="tpfw-namefield">
-                                <input class="season-pass-person-firstname" name="persons[1][firstname]" type="text" value="" placeholder="<?php echo esc_attr__('Firstname', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Firstname', 'tickets-passes-for-woocommerce'); ?>">
-                                <input class="season-pass-person-lastname" name="persons[1][lastname]" type="text" value="" placeholder="<?php echo esc_attr__('Lastname', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Lastname', 'tickets-passes-for-woocommerce'); ?>">
+                                <input class="season-pass-person-firstname" name="persons[<?php echo (int)$iRow + 1; ?>][firstname]" type="text" value="<?php echo esc_attr($aRow['firstname']); ?>" placeholder="<?php echo esc_attr__('Firstname', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Firstname', 'tickets-passes-for-woocommerce'); ?>">
+                                <input class="season-pass-person-lastname" name="persons[<?php echo (int)$iRow + 1; ?>][lastname]" type="text" value="<?php echo esc_attr($aRow['lastname']); ?>" placeholder="<?php echo esc_attr__('Lastname', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Lastname', 'tickets-passes-for-woocommerce'); ?>">
                             </div>
                             <div class="tpfw-rowtools">
                                 <?php /* The checkbox stays in the form so the posted shape is unchanged - the button is only its label. */ ?>
-                                <button type="button" class="tpfw-iconbtn season-pass-email-toggle" aria-pressed="false" title="<?php echo esc_attr__('Email this person their own pass', 'tickets-passes-for-woocommerce'); ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></button>
-                                <input class="season-pass-email-checkbox" type="checkbox" name="persons[1][emailchecked]" hidden />
+                                <button type="button" class="tpfw-iconbtn season-pass-email-toggle<?php echo $aRow['bEmail'] ? ' is-on' : ''; ?>" aria-pressed="<?php echo $aRow['bEmail'] ? 'true' : 'false'; ?>" title="<?php echo esc_attr__('Email this person their own pass', 'tickets-passes-for-woocommerce'); ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 6 10-6"/></svg></button>
+                                <input class="season-pass-email-checkbox" type="checkbox" name="persons[<?php echo (int)$iRow + 1; ?>][emailchecked]" <?php checked($aRow['bEmail']); ?> hidden />
                             </div>
                             <p class="field-error tpfw-error-name"><?php echo esc_html__('Enter a first and last name.', 'tickets-passes-for-woocommerce'); ?></p>
                             <div class="email-box tpfw-roster-email">
-                                <input class="season-pass-person-email" name="persons[1][email]" type="text" value="" placeholder="<?php echo esc_attr__('Email address', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Email address', 'tickets-passes-for-woocommerce'); ?>">
+                                <input class="season-pass-person-email" name="persons[<?php echo (int)$iRow + 1; ?>][email]" type="text" value="<?php echo esc_attr($aRow['email']); ?>" placeholder="<?php echo esc_attr__('Email address', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Email address', 'tickets-passes-for-woocommerce'); ?>">
                                 <p class="field-error tpfw-error-email"><?php echo esc_html__('Enter a valid email address.', 'tickets-passes-for-woocommerce'); ?></p>
                                 <p class="tpfw-roster-email-hint"><?php echo esc_html__('The pass is sent to this address and moves to their account, out of yours.', 'tickets-passes-for-woocommerce'); ?></p>
                             </div>
                         </li>
+                        <?php endforeach; ?>
                     </ul>
                     <button type="button" class="tpfw-roster-add" data-step="1"><?php echo esc_html__('+ Add another person', 'tickets-passes-for-woocommerce'); ?></button>
                     <div class="tpfw-roster-foot">
@@ -1661,7 +1701,7 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
          * WooCommerce product class backing the 'tpfw-pass' product type.
          *
          * Behaviourally a simple product - all the pass logic lives in TPFW_Pass_WC_Product and
-         * in the {prefix}pass table, so only the type slug needs overriding here.
+         * in the {prefix}pass table, so only the type slug and shipping need overriding here.
          */
         class TPFW_Product_Pass extends WC_Product
         {
@@ -1671,6 +1711,17 @@ class TPFW_Pass_WC_Product extends TPFW_Product_Type
             public function get_type()
             {
                 return 'tpfw-pass';
+            }
+
+            /**
+             * Nothing is shipped: the code is sent by email. WC_Product::needs_shipping() follows from
+             * this. Untrusted: nothing - the stored value is ignored.
+             *
+             * @return bool
+             */
+            public function is_virtual()
+            {
+                return true;
             }
         }
     }

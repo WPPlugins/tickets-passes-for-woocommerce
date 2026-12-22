@@ -56,22 +56,6 @@ class TPFW_File_Access
 	);
 
 	/**
-	 * File types whose stored file is rewritten behind an unchanged URL.
-	 *
-	 * A pdf is regenerated on every download (so a changed name,
-	 * date or check-in shows up), a preview is rewritten every time the shop owner saves new QR colours, a profile
-	 * photo every time the pass holder uploads a new one, and a qr or guest image every time the
-	 * owner redraws a product's issued codes - all under the same signed URL as before.
-	 * Advertising those as immutable means the browser never asks again, and the owner keeps
-	 * seeing last week's preview while the customer keeps seeing their old photo or code, with no
-	 * reload that can clear it. They still get an ETag, so a revalidation that finds nothing
-	 * changed is a 304 and costs no bandwidth.
-	 *
-	 * @var array<int,string> Keys of TPFW_Functions::FILE_TYPE_FOLDERS.
-	 */
-	const REWRITABLE_TYPES = array('pdf', 'preview', 'profile', 'qr', 'guest');
-
-	/**
 	 * Serves one stored file, if the caller is allowed it.
 	 *
 	 * Everything this plugin writes into wp_upload_dir() is served through here rather than as a
@@ -213,10 +197,9 @@ class TPFW_File_Access
 	/**
 	 * Writes the file to the client with caching that never crosses users.
 	 *
-	 * A ticket PDF named after a nano id never changes, so the browser is told to keep it for a
-	 * year and the request cost is paid once; the types that do get rewritten revalidate instead
-	 * (see REWRITABLE_TYPES). "private" bars shared caches by
-	 * spec, Vary: Cookie keys anything that ignores that, and DONOTCACHEPAGE is what the host
+	 * Every type is rewritten behind an unchanged URL (a pdf on each download, a preview on each
+	 * colour save, a photo on each upload, a code on a redraw), so the browser always asks again
+	 * and the ETag turns an unchanged file into a 304. "private" bars shared caches by spec, Vary: Cookie keys anything that ignores that, and DONOTCACHEPAGE is what the host
 	 * and plugin page caches (LiteSpeed, WP Rocket, W3TC, WP Super Cache) actually read. All
 	 * three are needed: one customer's pass must never be handed to the next visitor.
 	 *
@@ -229,16 +212,6 @@ class TPFW_File_Access
 	 */
 	private function stream_file($sPath, $sFilename, $sMime, $sType, $bToPng = false)
 	{
-		$sBody = null;
-		if($bToPng)
-		{
-			$oImage = imagecreatefromwebp($sPath);
-			if($oImage === false) $this->file_not_found();
-			ob_start();
-			imagepng($oImage);
-			$sBody = (string)ob_get_clean();
-		}
-
 		// ponytail: every file hit boots WordPress. PDFs and QR images
 		// revalidate on each page view, a 304 with no body but still one boot per code shown, so
 		// it matters for My Account pages listing many codes. Move to a tiny front-controller that
@@ -249,27 +222,38 @@ class TPFW_File_Access
 			define('DONOTCACHEPAGE', true);
 		}
 
-		$iSize  = ($sBody !== null) ? strlen($sBody) : filesize($sPath);
+		// Of the stored file, not of the PNG made from it, so a 304 needs no conversion.
+		$iSize  = filesize($sPath);
 		$iTime  = filemtime($sPath);
 		$sETag  = '"'.md5($sFilename.'|'.$iSize.'|'.$iTime).'"';
 
-		// "private" bars shared caches by spec; see the class docblock on REWRITABLE_TYPES for
-		// why only some of these may also claim to be immutable.
-		$sFreshness = in_array($sType, self::REWRITABLE_TYPES, true) ? 'no-cache, max-age=0' : 'max-age=31536000, immutable';
+		// wp_unslash() is not optional here: WordPress runs add_magic_quotes() over $_SERVER, so the
+		// quotes an ETag is wrapped in arrive as \" and no browser revalidation would ever match.
+		// sanitize_text_field() also trims and keeps the quotes, so a '"<md5>"' ETag survives intact.
+		$sNoneMatch   = isset($_SERVER['HTTP_IF_NONE_MATCH']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_IF_NONE_MATCH'])) : '';
+		$bNotModified = $sNoneMatch !== '' && $sNoneMatch === $sETag;
+
+		// Before any header, so a file that cannot be converted is a plain 404.
+		$sBody = null;
+		if($bToPng && !$bNotModified)
+		{
+			$oImage = imagecreatefromwebp($sPath);
+			if($oImage === false) $this->file_not_found();
+			ob_start();
+			imagepng($oImage);
+			$sBody = (string)ob_get_clean();
+			$iSize = strlen($sBody);
+		}
 
 		header('Content-Type: '.$sMime);
-		header('Cache-Control: private, '.$sFreshness);
+		header('Cache-Control: private, no-cache, max-age=0');
 		header('Vary: Cookie');
 		header('X-Content-Type-Options: nosniff');
 		header('X-Robots-Tag: noindex, nofollow');
 		header('ETag: '.$sETag);
 		header('Last-Modified: '.gmdate('D, d M Y H:i:s', $iTime).' GMT');
 
-		// wp_unslash() is not optional here: WordPress runs add_magic_quotes() over $_SERVER, so the
-		// quotes an ETag is wrapped in arrive as \" and no browser revalidation would ever match.
-		// sanitize_text_field() also trims and keeps the quotes, so a '"<md5>"' ETag survives intact.
-		$sNoneMatch = isset($_SERVER['HTTP_IF_NONE_MATCH']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_IF_NONE_MATCH'])) : '';
-		if($sNoneMatch !== '' && $sNoneMatch === $sETag)
+		if($bNotModified)
 		{
 			status_header(304);
 			exit;

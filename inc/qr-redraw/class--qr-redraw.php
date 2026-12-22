@@ -25,6 +25,8 @@ class TPFW_QR_Redraw
 	const HOOK_BATCH  = 'tpfw_qr_redraw_batch';
 	const GROUP       = 'tpfw-qr-redraw';
 	const BATCH_SIZE  = 25;
+	/** Seconds without progress before a run counts as stalled; also what Action Scheduler gives a batch. */
+	const STALLED_AFTER = 300;
 
 	/** @var object|null TPFW_Functions, set by register(); the writer and the capability check. */
 	private static $oFunctions = null;
@@ -255,6 +257,7 @@ class TPFW_QR_Redraw
 			$aJob['bookmark'] = max((int) $aJob['bookmark'], (int) $iLastID);
 			$aJob['done']     = (int) $aJob['done'] + (int) $iWritten;
 			$aJob['failed']   = (int) $aJob['failed'] + (int) $iFailed;
+			$aJob['touched']  = (int) current_time('timestamp', 1);
 
 			if($bComplete)
 			{
@@ -384,6 +387,47 @@ class TPFW_QR_Redraw
 
 		// WP-Cron also refuses an identical event already queued; that one is the batch.
 		return wp_schedule_single_event(time(), self::HOOK_BATCH, $aArgs) === true || wp_next_scheduled(self::HOOK_BATCH, $aArgs) !== false;
+	}
+
+	/**
+	 * Queues the next batch of a run whose last one died (a fatal error, a killed process) before
+	 * it could queue it. Without this the run stopped for good, and Start only reported it.
+	 *
+	 * Untrusted: nothing new; ajax_status() has checked the nonce, the capability and both arguments.
+	 * Double work: a batch pending or running in Action Scheduler, or waiting in WP-Cron, is left
+	 * alone. One running from WP-Cron is listed nowhere, so the run must also have made no progress
+	 * for STALLED_AFTER seconds, which keeps the poll to one attempt per that time as well.
+	 *
+	 * @param int    $iProductID
+	 * @param string $sType
+	 * @return void
+	 */
+	public static function resume_stalled($iProductID, $sType)
+	{
+		$fnStalled = function() use ($iProductID, $sType)
+		{
+			$aJob = self::get_job($iProductID, $sType);
+			return $aJob !== null && (int) current_time('timestamp', 1) - (int) ($aJob['touched'] ?? $aJob['started'] ?? 0) > self::STALLED_AFTER ? $aJob : null;
+		};
+		// The poll of a healthy run does not wait for the lock.
+		if($fnStalled() === null) { return; }
+
+		global $wpdb;
+		self::$oFunctions->with_named_lock($wpdb, self::OPTION_JOBS, function() use ($iProductID, $sType, $fnStalled)
+		{
+			$aArgs = array((int) $iProductID, (string) $sType);
+			$aJob  = $fnStalled();
+			if($aJob === null
+				|| (function_exists('as_has_scheduled_action') && as_has_scheduled_action(self::HOOK_BATCH, $aArgs, self::GROUP))
+				|| wp_next_scheduled(self::HOOK_BATCH, $aArgs) !== false) { return; }
+
+			// A new run id: if the old batch was alive after all, advance() turns it away.
+			$aJob['run']     = bin2hex(random_bytes(8));
+			$aJob['touched'] = (int) current_time('timestamp', 1);
+			self::put_job($iProductID, $sType, $aJob);
+			// A refusal is not acted on: the run keeps its bookmark and a later poll tries again.
+			self::schedule($iProductID, $sType);
+		}, false);
 	}
 
 	/**
@@ -538,7 +582,8 @@ class TPFW_QR_Redraw
 		list($iProductID, $sType) = self::guarded_request('ajax_qr_redraw_cancel');
 
 		self::cancel($iProductID, $sType);
-		wp_send_json_success(self::status($iProductID, $sType));
+		// The script reads a finish date or a failure count as this run's; status() still holds the last finished one's.
+		wp_send_json_success(array('finished' => 0, 'failed' => 0) + self::status($iProductID, $sType));
 	}
 
 	/**
@@ -548,6 +593,7 @@ class TPFW_QR_Redraw
 	{
 		list($iProductID, $sType) = self::guarded_request('ajax_qr_redraw_status');
 
+		self::resume_stalled($iProductID, $sType);
 		wp_send_json_success(self::status($iProductID, $sType));
 	}
 

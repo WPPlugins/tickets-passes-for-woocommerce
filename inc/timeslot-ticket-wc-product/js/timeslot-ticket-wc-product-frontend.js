@@ -51,12 +51,50 @@ jQuery(document).ready(function($)
         $meter.css('width', iMax > 0 ? Math.min(100, (iVal / iMax) * 100) + '%' : 0);
     }
 
-    // The options are radio-role divs: Enter and Space pick one, as a click does.
+    /**
+     * Leaves one tab stop among the times on screen: the chosen one, else the first with places.
+     *
+     * @returns {void}
+     */
+    function setTimeTabStop()
+    {
+        const $times  = $('.single-product-timeslot').attr("tabindex", "-1").filter(":visible");
+        const $chosen = $times.filter(".selected");
+        const $open   = $times.not(".tpfw-timeslot-option--soldout");
+
+        ($chosen.length ? $chosen : $open.length ? $open : $times).first().attr("tabindex", "0");
+    }
+
+    /**
+     * Switches Add to cart and its quantity field on or off, for the keyboard too.
+     *
+     * @param {boolean} bOn Whether a time is chosen.
+     * @returns {void}
+     */
+    function setBuyable(bOn)
+    {
+        $(".single_add_to_cart_button").add($qty).prop("disabled", !bOn).fadeTo("fast", bOn ? 1 : 0.2);
+    }
+
+    // The options are radio-role divs: Enter and Space pick one, as a click does, and the arrow
+    // keys move to the next one with places left and pick it, as in any group of radio buttons.
     $('.single-product-timeslot').on("keydown", function(e)
     {
-        if(e.key !== "Enter" && e.key !== " ") return;
+        const iStep = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+        if(!iStep && e.key !== "Enter" && e.key !== " ") return;
         e.preventDefault();
-        $(this).trigger("click");
+        if(!iStep)
+        {
+            $(this).trigger("click");
+            return;
+        }
+
+        const $times = $('.single-product-timeslot:visible');
+        const iStart = $times.index(this);
+        let iAt = iStart;
+        do { iAt = (iAt + iStep + $times.length) % $times.length; }
+        while(iAt !== iStart && $times.eq(iAt).hasClass("tpfw-timeslot-option--soldout"));
+        $times.eq(iAt).trigger("focus").trigger("click");
     });
 
     $('.single-product-timeslot').on("click", function()
@@ -90,8 +128,8 @@ jQuery(document).ready(function($)
 
         syncQuantity();
 
-        $(".single_add_to_cart_button").css("pointer-events", "auto").fadeTo("fast", 1);
-        $qty.css("pointer-events", "auto").fadeTo("fast", 1);
+        setBuyable(true);
+        setTimeTabStop();
     });
 
     $stepper.on('click', 'button', function()
@@ -118,8 +156,8 @@ jQuery(document).ready(function($)
         $(".single-product-timeslot").removeClass("selected").attr("aria-checked", "false");
         $(".input-single-product-timeslot-id, .input-single-product-timeslot-start, .input-single-product-timeslot-end").val('');
         $summary.text(sSummaryEmpty);
-        $(".single_add_to_cart_button").css("pointer-events", "none").fadeTo("fast", 0.2);
-        $qty.css("pointer-events", "none").fadeTo("fast", 0.2);
+        setBuyable(false);
+        setTimeTabStop();
         $qty.val(0);
         $qty.attr('max', 0);
         $qty.attr('min', 0);

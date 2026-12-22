@@ -340,6 +340,9 @@
     --adp-color-secondary: var(--tpfw-hint, #50575e);
     --adp-nav-arrow-color: var(--tpfw-hint, #50575e);
     --adp-nav-color-secondary: var(--tpfw-hint, #50575e);
+    // Days of the neighbouring month: the library's fixed grey is the brightest text on a dark card.
+    --adp-color-other-month: var(--tpfw-hint, #50575e);
+    --adp-color-other-month-hover: var(--tpfw-ink, #1d2327);
     // The library's hover is a fixed near-white, which flashes on a dark card.
     --adp-cell-background-color-hover: color-mix(in srgb, var(--tpfw-timeslot-accent, #3f7d4a) 18%, var(--tpfw-bg, #fff));
     --adp-day-name-color: var(--tpfw-timeslot-dayname, #b45309);
@@ -379,6 +382,13 @@
     i {
         color: var(--tpfw-timeslot-navtitle, #000);
     }
+}
+
+// Keyboard users get the affordance mouse users get on hover.
+.tpfw-timeslot-picker .air-datepicker-nav--action:focus-visible,
+.tpfw-timeslot-picker .air-datepicker-cell:focus-visible {
+    outline: 2px solid var(--tpfw-ink, #1d2327);
+    outline-offset: -2px;
 }
 
 // AirDatepicker's own disabled state already blocks the click - this adds the visible

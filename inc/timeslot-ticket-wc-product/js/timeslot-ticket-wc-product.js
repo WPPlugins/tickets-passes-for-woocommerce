@@ -38,6 +38,8 @@ jQuery(document).ready(function()
                 jQuery(this).find('.tpfw-timeslot-qty').attr("name", 'timeslots['+count+'][qty]')                        
                 jQuery(this).find('.tpfw-timeslot-id').attr("name", 'timeslots['+count+'][id]')                        
                 jQuery(this).find('.tpfw-timeslot-recurring-id').attr("name", 'timeslots['+count+'][recurring-id]')                        
+                jQuery(this).find('.tpfw-timeslot-orig').attr("name", 'timeslots['+count+'][orig]')
+                jQuery(this).find('.tpfw-timeslot-new-id').attr("name", 'timeslots['+count+'][new-id]')
             }
             else if(jQuery(this).hasClass('tpfw-timeslot-row-recurring'))
             {
@@ -48,10 +50,70 @@ jQuery(document).ready(function()
                 jQuery(this).find('.tpfw-timeslot-recurring-week-number-end').attr("name", 'timeslots['+count+'][week-number-end]')                        
                 jQuery(this).find('.tpfw-timeslot-recurring-qty').attr("name", 'timeslots['+count+'][qty]')                        
                 jQuery(this).find('.tpfw-timeslot-recurring-id').attr("name", 'timeslots['+count+'][id]')      
+                jQuery(this).find('.tpfw-timeslot-orig').attr("name", 'timeslots['+count+'][orig]')
+                jQuery(this).find('.tpfw-timeslot-new-id').attr("name", 'timeslots['+count+'][new-id]')
             }
             count++;
         })
     }
+
+    /**
+     * Gives a row cloned from a template an id of its own, in the format of generateNanoId().
+     *
+     * Preview on a draft saves the rows while this page stays open, so without it Publish would
+     * save them a second time. Added here rather than in the template, which must never carry one.
+     * Untrusted: nothing - the id is random, and the server checks its format and its owner.
+     *
+     * @param {Element|jQuery} elRow The row just cloned.
+     * @returns {void}
+     */
+    function tpfwAddNewRowID(elRow)
+    {
+        let sAlphabet = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        let sID       = '';
+        while(sID.length < 21)
+        {
+            // 248 is the last multiple of 62 a byte holds; anything above it would favour some letters.
+            let iByte = crypto.getRandomValues(new Uint8Array(1))[0];
+            if(iByte < 248) sID += sAlphabet[iByte % 62];
+        }
+        jQuery(elRow).append(jQuery('<input type="hidden" class="tpfw-timeslot-new-id"/>').val(sID));
+    }
+
+    /**
+     * Adds what each row is about to send to what the page knows the row to hold.
+     *
+     * Preview saves a draft while this page stays open. Without this the next save would take the
+     * admin's own Preview for a colleague's change, or a value changed back for no change at all.
+     * The order of the fields is the one the server joins them in.
+     * A saved row that was not touched is not posted: the server would skip it, and a long list of
+     * them can pass PHP's max_input_vars.
+     * Untrusted: nothing - the values are the form's own, and the server only compares them.
+     */
+    jQuery(document).on('submit', '#post', function()
+    {
+        let aUntouched = [];
+        jQuery('.tpfw-timeslot-row-wrapper .row').each(function()
+        {
+            let oRow    = jQuery(this);
+            let aFields = oRow.hasClass('tpfw-timeslot-row-recurring')
+                ? ['recurring-weekday', 'recurring-week-number-start', 'recurring-week-number-end', 'recurring-time-start', 'recurring-time-end', 'recurring-qty']
+                : ['start', 'end', 'qty'];
+            let sState  = aFields.map(function(sField) { return oRow.find('.tpfw-timeslot-' + sField).val(); }).join('|');
+            if(!oRow.children('.tpfw-timeslot-orig').length) oRow.append(jQuery('<input type="hidden" class="tpfw-timeslot-orig"/>'));
+            let elOrig  = oRow.children('.tpfw-timeslot-orig');
+            let aKnown  = elOrig.val() ? elOrig.val().split(';') : [];
+            if(aKnown.indexOf(sState) === -1) elOrig.val(aKnown.concat(sState).join(';'));
+            if(elOrig.val() === sState && !oRow.children('.tpfw-timeslot-new-id').length) aUntouched.push(oRow);
+        });
+        // Gives every name back first: the page stays open after Preview.
+        relabel_timeslot_rows();
+        // Only the row's own fields: an opened series holds its slots' rows inside its own.
+        aUntouched.forEach(function(oRow)
+        {
+            oRow.find('[name^="timeslots["]').filter(function() { return jQuery(this).closest('.row').is(oRow); }).removeAttr('name');
+        });
+    });
 
     /**
      * Fills in a %1$s-style translated string.
@@ -134,6 +196,8 @@ jQuery(document).ready(function()
         let elWrapper = jQuery('.tpfw-timeslot-row-wrapper');
         if(elWrapper.length < 1) return;
 
+        // Detaching a row drops the focus in it, and a picker whose field lost the focus closes.
+        let elFocused = document.activeElement;
         let aRows = elWrapper.find('.tpfw-timeslot-row').not('.tpfw-recurring-timeslot-row-child').detach().get();
         elWrapper.children('.tpfw-timeslot-day').remove();
         if(aRows.length < 1) return;
@@ -162,6 +226,8 @@ jQuery(document).ready(function()
             }
             elGroup.append(elRow);
         });
+
+        if(elFocused && elFocused !== document.activeElement) elFocused.focus({preventScroll: true});
     }
 
     /**
@@ -441,6 +507,105 @@ jQuery(document).ready(function()
     }
 
 
+    // Enter in a one-line field submits the form around it, losing the rows not yet saved.
+    jQuery(document).on('keydown', '.tpfw-timeslot-start-picker, .tpfw-timeslot-end-picker, .tpfw-timeslot-recurring-time-start, .tpfw-timeslot-recurring-time-end', function(oEvent)
+    {
+        if(oEvent.key === 'Enter') oEvent.preventDefault();
+    })
+
+    /**
+     * Makes one Start or End popup usable without a mouse: Tab goes into it, it stays open while
+     * the focus is inside, Escape closes it, and Tab past its last control moves on.
+     *
+     * @param {HTMLInputElement} elInput The visible picker field.
+     * @param {AirDatepicker}    oPicker Its picker.
+     * @returns {void}
+     */
+    function tpfwBindPickerKeys(elInput, oPicker)
+    {
+        const elPopup = oPicker.$datepicker;
+        window.tpfwCalendarKeys(oPicker, tpfwParamsTimeslotTicketWcProduct.oCalendarText);
+
+        // The library closes the popup as soon as the field loses focus, before Tab can get into it.
+        elInput.removeEventListener('blur', oPicker._onBlur);
+
+        function closeIfLeft()
+        {
+            // Deferred: a month change removes the focused day before the next one is focused.
+            setTimeout(function()
+            {
+                const elActive = document.activeElement;
+                if(oPicker.visible && !oPicker.inFocus && elActive !== elInput && !elPopup.contains(elActive)) oPicker.hide();
+            });
+        }
+
+        function focusField()
+        {
+            // Or the field's own focus handler opens what was just closed.
+            elInput.removeEventListener('focus', oPicker._onFocus);
+            elInput.focus();
+            elInput.addEventListener('focus', oPicker._onFocus);
+        }
+
+        function close()
+        {
+            if(oPicker.visible) oPicker.hide();
+            oPicker.inFocus = false;
+            focusField();
+        }
+
+        function controls()
+        {
+            return elPopup.querySelectorAll('.air-datepicker-nav--action:not(.-disabled-), .-day-[tabindex="0"], input[type="range"]');
+        }
+
+        elInput.addEventListener('blur', closeIfLeft);
+        elPopup.addEventListener('focusout', closeIfLeft);
+
+        // After Escape the field still has the focus, so no focus event reopens it.
+        elInput.addEventListener('click', function()
+        {
+            if(!oPicker.visible) oPicker.show();
+        });
+
+        elInput.addEventListener('keydown', function(oEvent)
+        {
+            if(oEvent.key === 'Escape') close();
+            else if(!oPicker.visible)
+            {
+                if(oEvent.key === 'Enter' || oEvent.key === 'ArrowDown') oPicker.show();
+            }
+            else if(oEvent.key === 'Tab' && !oEvent.shiftKey)
+            {
+                oEvent.preventDefault();
+                controls()[0].focus();
+            }
+        });
+
+        // The popup sits at the end of <body>, so both ends of its tab order lead back to the field.
+        elPopup.addEventListener('keydown', function(oEvent)
+        {
+            if(oEvent.key === 'Escape')
+            {
+                oEvent.preventDefault();
+                close();
+                return;
+            }
+            if(oEvent.key !== 'Tab') return;
+
+            const aControls = controls();
+            if(oEvent.target !== aControls[oEvent.shiftKey ? 0 : aControls.length - 1]) return;
+
+            if(oEvent.shiftKey)
+            {
+                oEvent.preventDefault();
+                focusField();
+            }
+            // Not prevented: the browser now moves on from the field.
+            else close();
+        });
+    }
+
     /**
      * Attaches the linked start/end AirDatepicker pair to one timeslot row.
      *
@@ -486,18 +651,16 @@ jQuery(document).ready(function()
         let oEndDate   = tpfwParseTimeslotStorageValue(elEndHidden.val());
 
         // Picking one side of an empty pair fills the other an hour away (Start + 1h, End - 1h). A
-        // filled side stays linked until the admin edits it themselves; bFilling marks our own
-        // selectDate() calls so they are not mistaken for that edit.
-        let bFilling   = false;
+        // filled side stays linked until the admin edits it themselves; iFilled marks our own
+        // selectDate() calls so they are not mistaken for that edit (onSelect runs after them).
         let bEndAuto   = false;
         let bStartAuto = false;
         let fnFill     = function(oPicker, oDate)
         {
-            // selectDate() on the date already chosen would toggle it off.
+            // Already chosen: nothing to do.
             if(oPicker.selectedDates.length && oPicker.selectedDates[0].getTime() === oDate.getTime()) return;
-            bFilling = true;
+            oPicker.iFilled = oDate.getTime();
             oPicker.selectDate(oDate);
-            bFilling = false;
         };
 
         let oEndPicker = new AirDatepicker(elEndPicker[0],
@@ -512,13 +675,14 @@ jQuery(document).ready(function()
             timepicker    : true,
             dateFormat    : fnLabel,
             timeFormat    : 'HH:mm',
+            toggleSelected: false,
             selectedDates : oEndDate ? [oEndDate] : undefined,
             minDate       : oStartDate || undefined,
             onSelect({date})
             {
                 if(!date) return;
                 elEndHidden.val(tpfwFormatTimeslotStorageValue(date)).trigger('change');
-                if(bFilling) return;
+                if(date.getTime() === oEndPicker.iFilled) return;
 
                 bEndAuto = false;
                 if(oStartPicker.selectedDates.length < 1 || bStartAuto)
@@ -534,6 +698,7 @@ jQuery(document).ready(function()
             }
         });
         elEndPicker.data('tpfwAirDatepicker', oEndPicker);
+        tpfwBindPickerKeys(elEndPicker[0], oEndPicker);
 
         let oStartPicker = new AirDatepicker(elStartPicker[0],
         {
@@ -547,6 +712,7 @@ jQuery(document).ready(function()
             timepicker    : true,
             dateFormat    : fnLabel,
             timeFormat    : 'HH:mm',
+            toggleSelected: false,
             selectedDates : oStartDate ? [oStartDate] : undefined,
             minDate       : bIsNewRow ? new Date(Date.now() + iSiteSkewMs) : undefined,
             onSelect({date})
@@ -556,7 +722,7 @@ jQuery(document).ready(function()
 
                 // Keep End at or after Start.
                 oEndPicker.update({minDate: date});
-                if(bFilling) return;
+                if(date.getTime() === oStartPicker.iFilled) return;
 
                 bStartAuto = false;
                 let aEndSelected = oEndPicker.selectedDates;
@@ -573,6 +739,7 @@ jQuery(document).ready(function()
             }
         });
         elStartPicker.data('tpfwAirDatepicker', oStartPicker);
+        tpfwBindPickerKeys(elStartPicker[0], oStartPicker);
     }
 
     // Existing rows, i.e. timeslots already saved on this product - false, so their pickers are
@@ -598,6 +765,7 @@ jQuery(document).ready(function()
         let elTemplate          = jQuery('.tpfw-timeslot-row-template').first();
         let elTemplateClonedRow = jQuery(elTemplate).clone();
         jQuery(elTemplateClonedRow).removeClass('tpfw-timeslot-row-template').removeClass('template').addClass('tpfw-timeslot-row')                                                                        
+        tpfwAddNewRowID(elTemplateClonedRow);
         jQuery(elTemplateClonedRow).find('.tpfw-timeslot-recurring-id').val(jQuery(this).attr('data-attr-reccuring-parent-id')).trigger('change');
         jQuery(elTemplateClonedRow).insertBefore(jQuery(elChildWrapper).find('.tpfw-timeslot-action-manual-add-timeslot-tickets'));
         jQuery(elChildWrapper).find('input').attr('disabled', false);
@@ -766,7 +934,8 @@ jQuery(document).ready(function()
     // Deletes a row. Two cases, hence the split: a recurring rule takes its generated timeslots
     // with it, a plain timeslot only takes itself. Either way the server also cancels the tickets
     // already sold against what is being deleted, which is what the confirmations are warning
-    // about. A row that has never been saved has no id, so it is just dropped from the DOM.
+    // about. A row added on this page has only its new-id, and Preview may have saved it since, so
+    // the server is asked too: with new_row it answers "nothing to cancel" as a success.
     jQuery(document).on('click', '.tpfw-timeslot-action-trash', function()
     {
         if(jQuery(this).closest('.row').hasClass('parent'))
@@ -779,12 +948,14 @@ jQuery(document).ready(function()
 
             let oThis                = jQuery(this);
             let oThisRow             = jQuery(oThis).closest('.row');
-            let sRecurringTimeslotID = jQuery(this).closest('.row').children('.tpfw-timeslot-recurring-id').val();
+            let sNewID               = jQuery(oThisRow).children('.tpfw-timeslot-new-id').val();
+            let sRecurringTimeslotID = jQuery(this).closest('.row').children('.tpfw-timeslot-recurring-id').val() || sNewID;
 
             if(sRecurringTimeslotID == "" || sRecurringTimeslotID == undefined || sRecurringTimeslotID == null)
             {
                 jQuery(oThisRow).remove();
-                relabel_timeslot_rows();  
+                relabel_timeslot_rows();
+                tpfwRefreshTimeslots();
                 return;
             }
             
@@ -794,6 +965,7 @@ jQuery(document).ready(function()
                 action               : 'tpfw_ajax_delete_recurring_timeslot_children',
                 security             : tpfwParamsTimeslotTicketWcProduct.aNonces.ajax_delete_recurring_timeslot_children,
                 recurring_timeslot_id: sRecurringTimeslotID,
+                new_row              : sRecurringTimeslotID === sNewID ? 1 : '',
             }
 
             jQuery(oThis).css('pointer-events', 'none');
@@ -846,12 +1018,14 @@ jQuery(document).ready(function()
 
             let oThis       = jQuery(this);
             let oThisRow    = jQuery(oThis).closest('.row');
-            let sTimeslotID = jQuery(this).closest('.row').children('.tpfw-timeslot-id').val();
+            let sNewID      = jQuery(oThisRow).children('.tpfw-timeslot-new-id').val();
+            let sTimeslotID = jQuery(this).closest('.row').children('.tpfw-timeslot-id').val() || sNewID;
             
             if(sTimeslotID == "" || sTimeslotID == undefined || sTimeslotID == null)
             {
                 jQuery(oThisRow).remove();
-                relabel_timeslot_rows();  
+                relabel_timeslot_rows();
+                tpfwRefreshTimeslots();
                 return;
             }
 
@@ -860,6 +1034,7 @@ jQuery(document).ready(function()
                 action     : 'tpfw_ajax_delete_timeslot',
                 security   : tpfwParamsTimeslotTicketWcProduct.aNonces.ajax_delete_timeslot,
                 timeslot_id: sTimeslotID,
+                new_row    : sTimeslotID === sNewID ? 1 : '',
             }
 
             jQuery(oThis).css('pointer-events', 'none');
@@ -907,6 +1082,7 @@ jQuery(document).ready(function()
         let elFirstRow        = jQuery('.tpfw-timeslot-row-recurring-template').first();
         let elClonedRow       = jQuery(elFirstRow).clone();
         jQuery(elClonedRow).removeClass('tpfw-timeslot-row-recurring-template').removeClass('template').addClass('tpfw-timeslot-row-recurring')
+        tpfwAddNewRowID(elClonedRow);
         let elTimeslotWrapper = jQuery('.tpfw-timeslot-row-wrapper');
         jQuery(elTimeslotWrapper).append(elClonedRow);                        
         jQuery('.tpfw-timeslot-row-recurring').last().find('input').attr('disabled', false);                        
@@ -929,6 +1105,7 @@ jQuery(document).ready(function()
         // top-level timeslot doesn't, or it renders with a near-invisible border instead of
         // the normal card look every other row has.
         jQuery(elClonedRow).removeClass('tpfw-timeslot-row-template').removeClass('template').removeClass('tpfw-recurring-timeslot-row-child').addClass('tpfw-timeslot-row')
+        tpfwAddNewRowID(elClonedRow);
         let elTimeslotWrapper = jQuery('.tpfw-timeslot-row-wrapper');
         jQuery(elTimeslotWrapper).append(elClonedRow);
         jQuery(elClonedRow).find('input').attr('disabled', false);

@@ -62,7 +62,8 @@ class TPFW_Admin
             // Both buttons reload the page on success and used to do nothing at all on
             // failure, so a refused issue/cancel looked identical to one that never fired.
             'translations' => array(
-                'sActionFailed' => __('The action could not be completed. Please try again.', 'tickets-passes-for-woocommerce'),
+                'sActionFailed'  => __('The action could not be completed. Please try again.', 'tickets-passes-for-woocommerce'),
+                'sConfirmCancel' => __('Cancel every ticket, timeslot ticket and pass on this order? Their QR codes will stop working until you press Create.', 'tickets-passes-for-woocommerce'),
             ),
         );
 
@@ -155,9 +156,11 @@ class TPFW_Admin
 
 	/**
 	 * AJAX: force-cancels every ticket, timeslot ticket and pass issued for an order,
-	 * without requiring an order status change.
+	 * without requiring an order status change. The order is marked first, so no later save,
+	 * completion or restore issues them again; only the Create button clears the mark.
 	 *
-	 * Requires the action's own nonce and manage_woocommerce.
+	 * Untrusted: the posted order id. The action's own nonce and manage_woocommerce come first; the
+	 * id is cast with absint() and only names an order through wc_get_order().
 	 *
 	 * @return void
 	 */
@@ -179,6 +182,14 @@ class TPFW_Admin
 
 		$iOrderID = absint(wp_unslash($_POST['order_id'] ?? ''));
 
+		// An order that never had codes is not marked: it must still be issued when it is paid.
+		$oOrder = wc_get_order($iOrderID);
+		if($oOrder && ($this->oPassWCProduct->order_has_codes($oOrder) || $this->oTicketWCProduct->order_has_codes($oOrder) || $this->oTimeslotTicketWCProduct->order_has_codes($oOrder)))
+		{
+			$oOrder->update_meta_data('_tpfw_codes_cancelled', 'yes');
+			$oOrder->save();
+		}
+
 		$aFailures = array_merge(
 			$this->oPassWCProduct->order_cancelled($iOrderID),
 			$this->oTicketWCProduct->order_cancelled($iOrderID),
@@ -196,9 +207,10 @@ class TPFW_Admin
 	}
 	/**
 	 * AJAX: force-creates every ticket, timeslot ticket and pass for an order, without
-	 * requiring an order status change.
+	 * requiring an order status change. Clears the mark the Cancel button left.
 	 *
-	 * Requires the action's own nonce and manage_woocommerce.
+	 * Untrusted: the posted order id. The action's own nonce and manage_woocommerce come first; the
+	 * id is cast with absint() and only names an order through wc_get_order().
 	 *
 	 * @return void
 	 */
@@ -220,12 +232,27 @@ class TPFW_Admin
 		
 		$iOrderID = absint(wp_unslash($_POST['order_id'] ?? ''));
 
+		$oOrder = wc_get_order($iOrderID);
+		if($oOrder && $oOrder->get_meta('_tpfw_codes_cancelled') !== '')
+		{
+			$oOrder->delete_meta_data('_tpfw_codes_cancelled');
+			$oOrder->delete_meta_data('_tpfw_cancel_noted');
+			$oOrder->save();
+		}
+		// A revoke still queued from before (see order_restored()) would take the codes made below.
+		foreach(array('pass', 'ticket', 'timeslot') as $sType) wp_clear_scheduled_hook('tpfw_retry_revoke_rows_' . $sType, array($iOrderID, 0, array()));
+
 		// Forced: a pressed button must act even on a line that already looks fully issued (regenerates its QR files).
 		$aFailures = array_merge(
 			$this->oPassWCProduct->order_completed($iOrderID, true),
 			$this->oTicketWCProduct->order_completed($iOrderID, true),
 			$this->oTimeslotTicketWCProduct->order_completed($iOrderID, true)
 		);
+		// checkin_fresh_row() refuses codes on an order in these two statuses.
+		if($oOrder && $oOrder->has_status(array('on-hold', 'pending')))
+		{
+			$oOrder->add_order_note(__('Create was pressed while this order is On hold or Pending payment. Its tickets and passes only work once the order is Processing or Completed.', 'tickets-passes-for-woocommerce'));
+		}
 		if($aFailures)
 		{
 			$response['sMessage'] = __('Some lines could not be issued. Review the order notes and retry.', 'tickets-passes-for-woocommerce');

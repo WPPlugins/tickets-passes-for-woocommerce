@@ -1,6 +1,6 @@
 /**
  * Passes dashboard extras on top of the shared dashboard.js: the guest pass expander, and
- * mirroring a parent's cancel/reset onto its guest rows so neither needs a page reload.
+ * mirroring a parent's cancel/reset/check-in onto its guest rows so none needs a page reload.
  *
  * The row actions themselves are handled by dashboard.js, which triggers 'tpfw:row-action'
  * on document after each success; this file only listens.
@@ -48,6 +48,22 @@ jQuery(document).ready(function()
                 oGuestRow.find('td.column-status .tpfw-row-inner').html(oGuestUse.sNewStatus);
                 oGuestRow.find('td.column-uses .tpfw-row-inner').text(oGuestUse.sNewUses);
                 oGuestRow.find('.tpfw-row-action, [data-kind="download"]').not('[data-kind="delete-image"]').show();
+                oGuestRow.find('[data-kind="checkin"]').toggle(oGuestUse.bCheckin);
+            });
+        }
+        else if(sKind === 'checkin')
+        {
+            // The door admits a guest once the holder has checked in: offer it on the guest rows that
+            // are neither cancelled (no Reset) nor used up. On an unpaid order the holder's own
+            // check-in is refused, so this is never reached.
+            oGuestRows.each(function()
+            {
+                var oGuestRow = jQuery(this);
+                var aUses     = oGuestRow.find('td.column-uses .tpfw-row-inner').text().split('/');
+                if(oGuestRow.find('[data-kind="reset"]').css('display') !== 'none' && parseInt(aUses[0], 10) < parseInt(aUses[1], 10))
+                {
+                    oGuestRow.find('[data-kind="checkin"]').show();
+                }
             });
         }
     });
@@ -60,5 +76,7 @@ jQuery(document).ready(function()
         jQuery('.tpfw-guestpass-row.is-open').not(oOwnRows).removeClass('is-open').find('.tpfw-row-inner').slideUp('fast');
         oOwnRows.toggleClass('is-open');
         oOwnRows.find('.tpfw-row-inner').slideToggle('fast');
+        jQuery('.btn-admin-toggle-guestpass').attr('aria-expanded', 'false');
+        jQuery(this).attr('aria-expanded', oOwnRows.hasClass('is-open') ? 'true' : 'false');
     });
 });

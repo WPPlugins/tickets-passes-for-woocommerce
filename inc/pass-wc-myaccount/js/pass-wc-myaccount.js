@@ -346,6 +346,10 @@ jQuery(document).ready(function()
                 jQuery(oThisWrapper).find('.select-btn').hide();
                 jQuery(oThisWrapper).find('.remove-btn').hide();
                 jQuery(oThisWrapper).find('.upload-btn').hide();
+
+                // Focused, not only shown: the button that had the focus has just gone.
+                jQuery('<p class="tpfw-pass-card-note" tabindex="-1"></p>').text(oResult.data.sMessage)
+                    .insertBefore(jQuery(oThisWrapper).find('.tpfw-pass-card-actions')).trigger('focus');
             }
             else
             {
@@ -360,7 +364,8 @@ jQuery(document).ready(function()
         {
             jQuery(oThis).css('pointer-events', 'auto');
             jQuery(oThisWrapper).css('pointer-events', 'auto');
-            jQuery(oThis).fadeTo('450', 1);
+            // Not fadeTo(): it shows a hidden element again, which brought Save Photo back after a saved photo.
+            jQuery(oThis).stop(true).css('opacity', 1);
             jQuery(oThisWrapper).fadeTo('450', 1);
         });
     });

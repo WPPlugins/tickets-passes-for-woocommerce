@@ -30,7 +30,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
             <p><?php esc_html_e('The new holder must already have an account on this site. They will be emailed the QR code, and a note is added to the original order.', 'tickets-passes-for-woocommerce'); ?></p>
             <label for="tpfw-transfer-recipient"><?php esc_html_e('Email address or user ID', 'tickets-passes-for-woocommerce'); ?></label>
             <input type="text" id="tpfw-transfer-recipient" name="recipient" autocomplete="off" required>
-            <p class="tpfw-dialog-error" hidden></p>
+            <p class="tpfw-dialog-error" role="alert" hidden></p>
             <div class="tpfw-dialog-actions">
                 <button type="button" class="button" value="cancel"><?php esc_html_e('Cancel', 'tickets-passes-for-woocommerce'); ?></button>
                 <button type="submit" class="button button-primary"><?php esc_html_e('Transfer', 'tickets-passes-for-woocommerce'); ?></button>

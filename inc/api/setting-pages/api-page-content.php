@@ -54,11 +54,12 @@ $aEndpoints = array(
         'sAuth'      => __('Scanner role or manage_woocommerce', 'tickets-passes-for-woocommerce'),
         'aResponses' => array(
             '200' => __('Checked in. Body carries sMessage, valid_from, valid_to, max_uses, sHolderName and sPhotoURL (passes) and sHexColor. Never the database row.', 'tickets-passes-for-woocommerce'),
-            '202' => __('Refused for a reason the door staff needs to read: outside its validity window, on cooldown after a previous scan (iCooldown, iCooldownOver), already at its maximum uses, or being scanned at another door at the same moment. Body carries sMessage and sHexColor.', 'tickets-passes-for-woocommerce'),
+            '202' => __('Refused for a reason the door staff needs to read: outside its validity window, on cooldown after a previous scan (iCooldown, iCooldownOver), already at its maximum uses, cancelled, on an order that is On hold or Pending payment, or being scanned at another door at the same moment. Body carries sMessage and sHexColor.', 'tickets-passes-for-woocommerce'),
             '401' => __('No valid credentials, or no ticket, timeslot ticket or pass matches the id.', 'tickets-passes-for-woocommerce'),
             '403' => __('Signed in, but the account has neither the Scanner role nor manage_woocommerce, or the API is switched off (only the built-in /check-in/ page works then).', 'tickets-passes-for-woocommerce'),
             '405' => __('Sent as GET. Nothing was checked in - resend as POST.', 'tickets-passes-for-woocommerce'),
             '400' => __('The nano id in the path is not shaped like one, so nothing was looked up.', 'tickets-passes-for-woocommerce'),
+            '500' => __('The database could not be read, or the check-in could not be saved. Nothing was checked in - send the request again.', 'tickets-passes-for-woocommerce'),
         ),
     ),
     array(
@@ -68,11 +69,12 @@ $aEndpoints = array(
         'sAuth'      => __('Scanner role or manage_woocommerce', 'tickets-passes-for-woocommerce'),
         'aResponses' => array(
             '200' => __('Checked in. Body carries sMessage, sHolderName, sPhotoURL and sHexColor.', 'tickets-passes-for-woocommerce'),
-            '202' => __('Outside its validity window, on cooldown, at its maximum uses, or being scanned at another door at the same moment.', 'tickets-passes-for-woocommerce'),
+            '202' => __('The pass holder has not checked in yet, or the guest pass is outside its validity window, on cooldown, at its maximum uses, cancelled, on an order that is On hold or Pending payment, or being scanned at another door at the same moment.', 'tickets-passes-for-woocommerce'),
             '401' => __('No valid credentials, or the guest pass (or its parent pass) could not be found.', 'tickets-passes-for-woocommerce'),
             '403' => __('Signed in, but the account has neither the Scanner role nor manage_woocommerce, or the API is switched off (only the built-in /check-in/ page works then).', 'tickets-passes-for-woocommerce'),
             '405' => __('Sent as GET. Nothing was checked in - resend as POST.', 'tickets-passes-for-woocommerce'),
             '400' => __('The nano id in the path is not shaped like one, so nothing was looked up.', 'tickets-passes-for-woocommerce'),
+            '500' => __('The database could not be read, or the check-in could not be saved. Nothing was checked in - send the request again.', 'tickets-passes-for-woocommerce'),
         ),
     ),
     array(
@@ -84,6 +86,7 @@ $aEndpoints = array(
             '200' => __('Body carries aHistory, an array of entries. An account that has scanned nothing gets an empty array.', 'tickets-passes-for-woocommerce'),
             '401' => __('No valid credentials.', 'tickets-passes-for-woocommerce'),
             '403' => __('Signed in, but the account has neither the Scanner role nor manage_woocommerce, or the API is switched off (only the built-in /check-in/ page works then).', 'tickets-passes-for-woocommerce'),
+            '500' => __('The database could not be read. Send the request again.', 'tickets-passes-for-woocommerce'),
         ),
     ),
     array(
@@ -94,6 +97,7 @@ $aEndpoints = array(
         'aResponses' => array(
             '200' => __('A text/calendar file, not JSON.', 'tickets-passes-for-woocommerce'),
             '404' => __('No timeslot ticket matches the id.', 'tickets-passes-for-woocommerce'),
+            '500' => __('The database could not be read. Send the request again.', 'tickets-passes-for-woocommerce'),
         ),
     ),
 );
@@ -127,7 +131,7 @@ $aEndpoints = array(
             <th scope="row"><?php echo esc_html__('Enable API', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('An API is how an external app - like a scanner app on your door staff\'s phones - talks to this site to check tickets in and out. Turn this on only if something outside this site needs to call the check-in endpoints; the built-in scanner below works without it.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <label class="tpfw-toggle">
-                    <input type="checkbox" class="tpfw-api-enable-api" <?php checked($bEnableAPI); ?>>
+                    <input type="checkbox" class="tpfw-api-enable-api" aria-label="<?php echo esc_attr__('Enable API', 'tickets-passes-for-woocommerce'); ?>" <?php checked($bEnableAPI); ?>>
                     <span class="tpfw-toggle-slider" aria-hidden="true"></span>
                 </label>
             </td>
@@ -161,7 +165,7 @@ $aEndpoints = array(
                         <?php endforeach; ?>
 
                         <h3><?php echo esc_html__('Result colors', 'tickets-passes-for-woocommerce'); ?></h3>
-                        <p><?php echo esc_html__('Every JSON response carries sHexColor, the color configured above for that outcome. Painting your result screen with it means the colors your staff learn to read are set here, in wp-admin, and not baked into the app.', 'tickets-passes-for-woocommerce'); ?></p>
+                        <p><?php echo esc_html__('Every check-in answer with status 200, 202, 401, 403 or 500 carries sHexColor, the color configured above for that outcome. When access is denied it is in the data part of the error. Painting your result screen with it means the colors your staff learn to read are set here, in wp-admin, and not baked into the app.', 'tickets-passes-for-woocommerce'); ?></p>
 
                         <h3><?php echo esc_html__('Example', 'tickets-passes-for-woocommerce'); ?></h3>
                         <pre><code>curl -X POST -u scanner:xxxx-xxxx-xxxx-xxxx <?php echo esc_html($sAPIBase); ?>/scanner/checkin/V1StGXR8Z5jdHi6BmyTxq</code></pre>
@@ -174,11 +178,11 @@ $aEndpoints = array(
             <th scope="row"><?php echo esc_html__('Enable built-in scanner', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Turns on the check-in page at /check-in/ - a full-screen camera scanner your door staff open on a phone, with no wp-admin around it. They sign in with a WordPress account that has the Scanner role, and a link to it appears in this plugin\'s menu. Leave it off if you check people in with a separate scanner app instead. This toggle is independent of the API above.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <label class="tpfw-toggle">
-                    <input type="checkbox" class="tpfw-api-enable-scanner" <?php checked($bEnableScanner); ?>>
+                    <input type="checkbox" class="tpfw-api-enable-scanner" aria-label="<?php echo esc_attr__('Enable built-in scanner', 'tickets-passes-for-woocommerce'); ?>" <?php checked($bEnableScanner); ?>>
                     <span class="tpfw-toggle-slider" aria-hidden="true"></span>
                 </label>
                 <p class="description tpfw-scanner-url<?php echo esc_attr($bEnableScanner ? '' : ' tpfw-hide'); ?>">
-                    <a href="<?php echo esc_url(home_url('/check-in/')); ?>"><?php echo esc_html(home_url('/check-in/')); ?></a>
+                    <a href="<?php echo esc_url($this->oFunctions->get_scanner_url()); ?>"><?php echo esc_html($this->oFunctions->get_scanner_url()); ?></a>
                 </p>
             </td>
         </tr>
@@ -186,8 +190,8 @@ $aEndpoints = array(
             <th scope="row"><?php echo esc_html__('Successful Check-in (200)', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Color the scanner app should show when a ticket, timeslot ticket or pass is successfully checked in.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <div class="tpfw-color-field">
-                    <input type="text" class="tpfw-status-200-hexcolor regular-text" value="<?php echo esc_attr($sStatus200Hex); ?>">
-                    <input type="color" class="tpfw-status-200-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sStatus200Hex); ?>">
+                    <input type="text" class="tpfw-status-200-hexcolor regular-text" aria-label="<?php echo esc_attr__('Successful Check-in (200)', 'tickets-passes-for-woocommerce'); ?>" value="<?php echo esc_attr($sStatus200Hex); ?>">
+                    <input type="color" class="tpfw-status-200-colorpicker colorpick-eyedropper-input-trigger" aria-label="<?php echo esc_attr__('Successful Check-in (200)', 'tickets-passes-for-woocommerce'); ?>" value="<?php echo esc_attr($sStatus200Hex); ?>">
                     <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['200']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
@@ -196,18 +200,18 @@ $aEndpoints = array(
             <th scope="row"><?php echo esc_html__('Not Valid or Already Used (202)', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Color shown when a scan happens outside its valid time window, on cooldown after a previous scan, or after it has already reached its maximum uses.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <div class="tpfw-color-field">
-                    <input type="text" class="tpfw-status-202-hexcolor regular-text" value="<?php echo esc_attr($sStatus202Hex); ?>">
-                    <input type="color" class="tpfw-status-202-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sStatus202Hex); ?>">
+                    <input type="text" class="tpfw-status-202-hexcolor regular-text" aria-label="<?php echo esc_attr__('Not Valid or Already Used (202)', 'tickets-passes-for-woocommerce'); ?>" value="<?php echo esc_attr($sStatus202Hex); ?>">
+                    <input type="color" class="tpfw-status-202-colorpicker colorpick-eyedropper-input-trigger" aria-label="<?php echo esc_attr__('Not Valid or Already Used (202)', 'tickets-passes-for-woocommerce'); ?>" value="<?php echo esc_attr($sStatus202Hex); ?>">
                     <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['202']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>
         </tr>
         <tr class="tpfw-status-row<?php echo esc_attr($bEnableAPI || $bEnableScanner ? '' : ' tpfw-hide'); ?>">
-            <th scope="row"><?php echo esc_html__('Invalid Request (406)', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Color shown when the request itself is invalid, e.g. the scanned code doesn\'t match any known ticket, timeslot ticket or pass.', 'tickets-passes-for-woocommerce'))); ?></th>
+            <th scope="row"><?php echo esc_html__('Not Found or Refused (401, 403, 500)', 'tickets-passes-for-woocommerce'); ?> <?php echo wp_kses_post(wc_help_tip(__('Color shown when the scanned code matches no ticket, timeslot ticket or pass, when access is denied, or when the check-in could not be read or saved.', 'tickets-passes-for-woocommerce'))); ?></th>
             <td>
                 <div class="tpfw-color-field">
-                    <input type="text" class="tpfw-status-406-hexcolor regular-text" value="<?php echo esc_attr($sStatus406Hex); ?>">
-                    <input type="color" class="tpfw-status-406-colorpicker colorpick-eyedropper-input-trigger" value="<?php echo esc_attr($sStatus406Hex); ?>">
+                    <input type="text" class="tpfw-status-406-hexcolor regular-text" aria-label="<?php echo esc_attr__('Not Found or Refused (401, 403, 500)', 'tickets-passes-for-woocommerce'); ?>" value="<?php echo esc_attr($sStatus406Hex); ?>">
+                    <input type="color" class="tpfw-status-406-colorpicker colorpick-eyedropper-input-trigger" aria-label="<?php echo esc_attr__('Not Found or Refused (401, 403, 500)', 'tickets-passes-for-woocommerce'); ?>" value="<?php echo esc_attr($sStatus406Hex); ?>">
                     <button type="button" class="button tpfw-color-reset" data-tpfw-default="<?php echo esc_attr($aColorDefaults['406']); ?>" title="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>" aria-label="<?php echo esc_attr__('Reset to the default color', 'tickets-passes-for-woocommerce'); ?>"><span class="dashicons dashicons-image-rotate" aria-hidden="true"></span></button>
                 </div>
             </td>

@@ -27,6 +27,9 @@ class TPFW_Privacy
 	/** @var int Rows per exporter/eraser page. */
 	const BATCH = 50;
 
+	/** @var int Orders per requeue_ended_order_passes() run. */
+	const REQUEUE_BATCH = 200;
+
 	/** @var array<string,bool> Table (without prefix) => whether it is the pass table. */
 	const TABLES = array('tpfw_tickets' => false, 'tpfw_timeslot_tickets' => false, 'tpfw_pass' => true);
 
@@ -44,6 +47,49 @@ class TPFW_Privacy
 		add_action('admin_init', array($this, 'add_privacy_policy_content'));
 		// Fired by WooCommerce's order eraser, its bulk action and its retention cleanup alike.
 		add_action('woocommerce_privacy_remove_order_personal_data', array($this, 'remove_order_line_holder_data'));
+		// Only the eraser asks this; the bulk action and the retention cleanup go straight to the
+		// removal hook above, which is why that one leaves the passes still ahead to the event.
+		add_filter('woocommerce_privacy_erase_order_personal_data', array($this, 'keep_order_while_ahead'), 10, 2);
+		add_action('tpfw_clear_ended_order_passes', array($this, 'clear_ended_order_passes'));
+		// Queued by tpfw_activate_site().
+		add_action('tpfw_requeue_ended_order_passes', array($this, 'requeue_ended_order_passes'));
+	}
+
+	/**
+	 * woocommerce_privacy_erase_order_personal_data: keeps an order while it has a ticket or pass
+	 * still ahead. A guest's rows are found by the order's billing email alone, so erasing that
+	 * first would leave them out of reach of the repeat that erase() asks for.
+	 *
+	 * Rows another account holds (a gift, or moved on by Transfer) do not count: they are not
+	 * found through this order. Only ever turns true into false.
+	 *
+	 * Untrusted: nothing from a request. The hook is public, so the order is only used when it is
+	 * one; ids are cast to int and passed as placeholders. A failed read keeps the order.
+	 *
+	 * @param bool     $bErase Whether WooCommerce is about to anonymise the order.
+	 * @param WC_Order $oOrder Order in question.
+	 * @return bool
+	 */
+	public function keep_order_while_ahead($bErase, $oOrder)
+	{
+		if(!$bErase || !is_a($oOrder, 'WC_Abstract_Order')) return $bErase;
+
+		global $wpdb;
+		foreach(self::TABLES as $sTable => $bIsPass)
+		{
+			// Same rule as is_ahead in get_rows(); only the pass table has a parent to go by.
+			$sEnds = $bIsPass ? 'r.valid_to, pr.valid_to' : 'r.valid_to';
+			$sJoin = $bIsPass ? 'LEFT JOIN %i pr ON pr.nano_id = r.parent_nano_id_fk' : '';
+			$sFull = $wpdb->prefix . $sTable;
+			$mAhead = $wpdb->get_var($wpdb->prepare(
+				// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $sEnds and $sJoin are the literals above.
+				"SELECT COUNT(*) FROM %i r {$sJoin} WHERE r.order_id = %d AND (r.user_id IN (0, %d) OR NOT EXISTS (SELECT 1 FROM %i u WHERE u.ID = r.user_id))
+					AND r.deleted IS NULL AND r.manual_cancelled_at IS NULL AND COALESCE({$sEnds}, '9999-12-31') > %s",
+				array_merge($bIsPass ? array($sFull, $sFull) : array($sFull), array((int)$oOrder->get_id(), (int)$oOrder->get_customer_id(), $wpdb->users, current_time('mysql')))
+			));
+			if($mAhead === null || (int)$mAhead > 0 || !empty($wpdb->last_error)) return false;
+		}
+		return $bErase;
 	}
 
 	/**
@@ -296,6 +342,7 @@ class TPFW_Privacy
 	/**
 	 * Blanks the holder name and email this plugin copies onto order lines, once WooCommerce has
 	 * anonymised the order - so they go when the shop's own settings say the billing data goes.
+	 * The name and photo on the order's guest passes go too, see clear_ended_order_passes().
 	 *
 	 * Untrusted: nothing from a request. The hook is public, so the argument is only used when it
 	 * is a WooCommerce order; the keys written are the fixed list below, the value always ''.
@@ -310,6 +357,103 @@ class TPFW_Privacy
 		{
 			$this->blank_line_holder_data($oItem);
 		}
+		$this->clear_ended_order_passes($oOrder->get_id());
+	}
+
+	/**
+	 * Clears the holder name, photo and cached PDF on an anonymised order's passes that no account
+	 * holds and that are no longer ahead. Once the order is anonymised nothing links those rows to
+	 * a person's email, so no later erasure would find them. While any are still ahead it
+	 * schedules itself for when the first of them ends; it is the handler of that event too.
+	 *
+	 * Untrusted: the order id (public hook, cron arguments), cast to int and passed as a
+	 * placeholder. The no-holder test (no account, or one deleted since) is repeated in the UPDATE, so a pass that has moved to an account
+	 * since the read is left alone. File names are validated by the two delete helpers.
+	 *
+	 * @param int $iOrderID Order already anonymised.
+	 * @return void
+	 */
+	public function clear_ended_order_passes($iOrderID)
+	{
+		global $wpdb;
+
+		$iOrderID = (int)$iOrderID;
+		if($iOrderID <= 0) return;
+
+		$sNow   = current_time('mysql');
+		$sTable = $wpdb->prefix . 'tpfw_pass';
+		$aRows  = $wpdb->get_results($wpdb->prepare(
+			"SELECT r.id, r.nano_id, r.profile_image_type, COALESCE(r.valid_to, pr.valid_to) AS ends,
+				(r.deleted IS NULL AND r.manual_cancelled_at IS NULL AND COALESCE(r.valid_to, pr.valid_to, '9999-12-31') > %s) AS is_ahead
+				FROM %i r LEFT JOIN %i pr ON pr.nano_id = r.parent_nano_id_fk
+				WHERE (COALESCE(r.firstname, '') <> '' OR COALESCE(r.lastname, '') <> '' OR r.profile_image_type IS NOT NULL)
+					AND (r.user_id = 0 OR NOT EXISTS (SELECT 1 FROM %i u WHERE u.ID = r.user_id)) AND r.order_id = %d",
+			$sNow, $sTable, $sTable, $wpdb->users, $iOrderID
+		));
+		$bFailed = !is_array($aRows) || !empty($wpdb->last_error);
+		$aNext   = array();
+		foreach($bFailed ? array() : $aRows as $oRow)
+		{
+			if((int)$oRow->is_ahead === 1)
+			{
+				// A pass or guest pass without dates starts on first use: look again in a month.
+				$aNext[] = empty($oRow->ends) ? time() + MONTH_IN_SECONDS : (int)get_gmt_from_date($oRow->ends, 'U') + 60;
+				continue;
+			}
+			$mResult = $wpdb->query($wpdb->prepare(
+				"UPDATE %i SET firstname = '', lastname = '', profile_image_type = NULL, updated = %s WHERE (user_id = 0 OR NOT EXISTS (SELECT 1 FROM %i u WHERE u.ID = user_id)) AND id = %d",
+				$sTable, $sNow, $wpdb->users, (int)$oRow->id
+			));
+			if($mResult === false) $bFailed = true;
+			if(!$mResult) continue;
+			$this->delete_pdf((string)$oRow->nano_id);
+			if(!empty($oRow->profile_image_type)) $this->delete_profile_photo((string)$oRow->nano_id, (string)$oRow->profile_image_type);
+		}
+		if($bFailed) $aNext[] = time() + DAY_IN_SECONDS;
+		if(!empty($aNext)) wp_schedule_single_event(min($aNext), 'tpfw_clear_ended_order_passes', array($iOrderID));
+	}
+
+	/**
+	 * Queues clear_ended_order_passes() again for anonymised orders that have lost it: WP-Cron drops
+	 * an event that falls due while the plugin is off. Erases nothing itself. Reads one page of
+	 * order ids from the pass table per run and leaves the next page to an event of its own.
+	 *
+	 * Anonymised means WooCommerce's own mark on the order, read through wc_get_order() so it holds
+	 * for both order storages. Only its order eraser writes that mark; a guest order that merely
+	 * lacks an email or an account does not have it.
+	 *
+	 * Untrusted: the cursor (public hook, cron arguments), cast to int and passed as a placeholder.
+	 * An order that is gone or cannot be read counts as not anonymised.
+	 *
+	 * @param int $iAfterOrderID Last order id of the page before.
+	 * @return void
+	 */
+	public function requeue_ended_order_passes($iAfterOrderID = 0)
+	{
+		global $wpdb;
+
+		$iAfterOrderID = (int)$iAfterOrderID;
+		$aOrderIDs     = $wpdb->get_col($wpdb->prepare(
+			"SELECT DISTINCT r.order_id FROM %i r
+				WHERE (COALESCE(r.firstname, '') <> '' OR COALESCE(r.lastname, '') <> '' OR r.profile_image_type IS NOT NULL)
+					AND (r.user_id = 0 OR NOT EXISTS (SELECT 1 FROM %i u WHERE u.ID = r.user_id)) AND r.order_id > %d ORDER BY r.order_id LIMIT %d",
+			$wpdb->prefix . 'tpfw_pass', $wpdb->users, $iAfterOrderID, self::REQUEUE_BATCH
+		));
+		if(!is_array($aOrderIDs) || !empty($wpdb->last_error))
+		{
+			wp_schedule_single_event(time() + DAY_IN_SECONDS, 'tpfw_requeue_ended_order_passes', array($iAfterOrderID));
+			return;
+		}
+
+		foreach($aOrderIDs as $mOrderID)
+		{
+			// Cast: the event's arguments must match those clear_ended_order_passes() schedules with.
+			$aArgs  = array((int)$mOrderID);
+			$oOrder = wc_get_order($aArgs[0]);
+			if(!$oOrder || $oOrder->get_meta('_anonymized') !== 'yes') continue;
+			if(!wp_next_scheduled('tpfw_clear_ended_order_passes', $aArgs)) wp_schedule_single_event(time(), 'tpfw_clear_ended_order_passes', $aArgs);
+		}
+		if(count($aOrderIDs) >= self::REQUEUE_BATCH) wp_schedule_single_event(time(), 'tpfw_requeue_ended_order_passes', array((int)end($aOrderIDs)));
 	}
 
 	/**

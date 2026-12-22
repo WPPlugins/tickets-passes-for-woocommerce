@@ -26,6 +26,7 @@
 	var elCheckin    = document.getElementById('tpfw-checkin-btn');
 	var elNotice     = document.getElementById('tpfw-notice');
 	var elNoticeIcon = document.getElementById('tpfw-notice-icon');
+	var elNoticeName = document.getElementById('tpfw-notice-name');
 	var elNoticeMsg  = document.getElementById('tpfw-notice-message');
 	var elMenuBtn      = document.getElementById('tpfw-menu-btn');
 	var elMenu         = document.getElementById('tpfw-menu');
@@ -58,6 +59,7 @@
 
 	var sState       = STATE_SCANNING;
 	var bDummyMode   = false;
+	var bCameraRunning = false;  // the video plays; until then the status line says it is starting
 	var bCameraBlocked = false;  // a camera exists but was denied or is busy - no fake results then
 	var iDummyIndex  = 0;
 	var oPending     = null;  // { sNanoID, bGuest } while LOCKED
@@ -118,14 +120,16 @@
 	 * @param {string} sMessage    Message to display.
 	 * @param {string} sHexColor   Background colour from the server, or the error colour.
 	 * @param {string} [sPhotoURL] Pass holder photo, shown instead of the icon when present.
+	 * @param {string} [sHolderName] Pass holder's name. Typed by a customer: written as text only.
 	 * @returns {void}
 	 */
-	function showNotice(iStatusCode, sMessage, sHexColor, sPhotoURL) {
+	function showNotice(iStatusCode, sMessage, sHexColor, sPhotoURL, sHolderName) {
 		// Freeze the state machine while a result is on screen. Without this a QR code that is
 		// not a ticket from this site re-entered handleDecoded() on every decode frame, so the
 		// phone buzzed ~10x a second and the notice never cleared while the code stayed in view.
 		sState = STATE_RESULT;
 		setButtonEnabled(false);
+		status('\u00a0');  // "Checking in..." is over; a space keeps the line's height, so the button stays put
 
 		var sColor = /^#?[0-9a-f]{6}$/i.test(String(sHexColor || '')) ? sHexColor : cfg.sErrorColor;
 		if (sColor.charAt(0) !== '#') { sColor = '#' + sColor; }
@@ -146,6 +150,7 @@
 			elNoticeIcon.innerHTML = (iStatusCode === 200) ? SVG_CHECK : SVG_ALERT;
 		}
 
+		elNoticeName.textContent  = typeof sHolderName === 'string' ? sHolderName : '';
 		elNoticeMsg.textContent   = sMessage;
 		elNotice.classList.add('is-visible');
 
@@ -183,7 +188,7 @@
 		var sText = String(elManualInput.value || '').trim();
 		if (!sText) { return; }
 
-		var oTarget = window.TPFW_parseCheckinURL(cfg.sCheckinBase, sText);
+		var oTarget = window.TPFW_parseCheckinURL(cfg.aCheckinBases, sText);
 		if (!oTarget && /^[A-Za-z0-9]{1,32}$/.test(sText)) {
 			oTarget = { sNanoID: sText, bGuest: false };
 		}
@@ -212,7 +217,7 @@
 		elReticle.style.display = (bDummyMode || bCameraBlocked) ? 'none' : '';
 		setButtonEnabled(bDummyMode);
 		elCancel.hidden = true;
-		status(bCameraBlocked ? S.sCameraBlocked : (bDummyMode ? S.sDummyReady : S.sReady), bCameraBlocked);
+		status(bCameraBlocked ? S.sCameraBlocked : (bDummyMode ? S.sDummyReady : (bCameraRunning ? S.sReady : S.sStarting)), bCameraBlocked);
 	}
 
 	/**
@@ -239,7 +244,7 @@
 	function handleDecoded(sText) {
 		if (sState !== STATE_SCANNING) { return; }
 
-		var oTarget = window.TPFW_parseCheckinURL(cfg.sCheckinBase, sText);
+		var oTarget = window.TPFW_parseCheckinURL(cfg.aCheckinBases, sText);
 		if (!oTarget) {
 			showNotice(0, S.sForeignCode, cfg.sErrorColor);
 			return;
@@ -301,7 +306,13 @@
 				// A refusal from the route's permission callback comes back in WP_Error shape,
 				// which nests the payload one level down, so read through both.
 				var oBody = data.sMessage ? data : (data.data || data);
-				showNotice(res.status, oBody.sMessage || data.message || String(res.status), oBody.sHexColor, oBody.sPhotoURL);
+				// Untrusted: the body. A login page, a cached page or a PHP notice in front of the JSON
+				// answers 200 as well; only the route's own text message counts as let through.
+				if (res.status === 200 && (typeof oBody.sMessage !== 'string' || !oBody.sMessage)) {
+					showNotice(0, S.sNetworkError, cfg.sErrorColor);
+					return;
+				}
+				showNotice(res.status, oBody.sMessage || data.message || String(res.status), oBody.sHexColor, oBody.sPhotoURL, oBody.sHolderName);
 			});
 		}).catch(function () {
 			clearTimeout(iAbortTimer);
@@ -396,6 +407,7 @@
 			return elVideo.play();
 		}).then(function () {
 			bCameraBlocked = false;
+			bCameraRunning = true;
 			// A resume while a check-in is in flight or its notice is up must not reopen decoding:
 			// a second scan would fire beside it, and the last answer shown might be the wrong person's.
 			if (sState === STATE_SCANNING) { toScanning(); }
@@ -438,6 +450,8 @@
 				elTorch.setAttribute('aria-pressed', 'false');
 				elTorch.hidden = true;
 			}
+			bCameraRunning = false;
+			if (sState === STATE_SCANNING) { toScanning(); }
 			start();
 		} else if (elVideo.paused) {
 			elVideo.play().catch(function () { /* the next visibility change tries again */ });
@@ -530,10 +544,10 @@
 	// prints it (the colour says it at a glance), but it is what a screen reader announces and
 	// what a long-press tooltip shows, so the letters are not the only clue to what a row is.
 	var TYPE_BADGES = {
-		ticket:     { sLetters: 'T',  sColor: '#2f7dfb', sLabel: S.sTypeTicket },
-		timeslot:   { sLetters: 'TS', sColor: '#8e5cf0', sLabel: S.sTypeTimeslot },
+		ticket:     { sLetters: 'T',  sColor: '#1668e8', sLabel: S.sTypeTicket },
+		timeslot:   { sLetters: 'TS', sColor: '#7c46e6', sLabel: S.sTypeTimeslot },
 		pass: { sLetters: 'P', sColor: '#2e7d32', sLabel: S.sTypePass },
-		guestpass:  { sLetters: 'GP', sColor: '#b8860b', sLabel: S.sTypeGuestpass }
+		guestpass:  { sLetters: 'GP', sColor: '#8f6a06', sLabel: S.sTypeGuestpass }
 	};
 	/**
 	 * Parses a check-in timestamp from the history endpoint.
@@ -622,6 +636,8 @@
 		elBadge.style.background = oBadge.sColor;
 		elBadge.textContent = oBadge.sLetters;
 		elBadge.title = oBadge.sLabel;
+		// A plain span may not carry a name of its own.
+		elBadge.setAttribute('role', 'img');
 		elBadge.setAttribute('aria-label', oBadge.sLabel);
 
 		elInfo.className = 'tpfw-history-info';

@@ -7,7 +7,8 @@
  *
  * The scheme is deliberately ignored on both sides. QR codes carry whatever get_rest_url()
  * returned when the ticket was issued, so a site that later moved to https still has http
- * codes in circulation. Host and path must still match exactly.
+ * codes in circulation. Host and path must still match one of the bases exactly; the page
+ * passes every form WordPress writes for this site (TPFW_Scanner::get_checkin_bases()).
  */
 (function (root, factory) {
 	if (typeof module === 'object' && module.exports) { module.exports = factory(); }
@@ -16,17 +17,26 @@
 	'use strict';
 
 	/**
-	 * @param {string} sCheckinBase Check-in endpoint URL the QR codes are built from.
-	 * @param {string} sText        Raw text decoded from the QR code.
+	 * Untrusted: sText - anything can be printed as a QR code. It is compared as raw text, never
+	 * decoded, with the server's own bases, and only a \w+ id is taken out of it.
+	 *
+	 * @param {string|string[]} mCheckinBases Check-in endpoint URLs the QR codes may be built from.
+	 * @param {string}          sText         Raw text decoded from the QR code.
 	 * @returns {{sNanoID: string, bGuest: boolean}|null} Null when the code is not ours.
 	 */
-	return function parseCheckinURL(sCheckinBase, sText) {
-		if (!sCheckinBase || !sText) { return null; }
+	return function parseCheckinURL(mCheckinBases, sText) {
+		if (!sText) { return null; }
 
-		var sBase = String(sCheckinBase).replace(/^https?:\/\//, '');
-		var rx    = new RegExp('^' + sBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\w+)(/guest)?/?$');
-		var m     = rx.exec(String(sText).trim().replace(/^https?:\/\//, ''));
+		var sCode  = String(sText).trim().replace(/^https?:\/\//, '');
+		var aBases = [].concat(mCheckinBases);
+		for (var i = 0; i < aBases.length; i++) {
+			var sBase = String(aBases[i] || '').replace(/^https?:\/\//, '');
+			if (!sBase) { continue; }   // an empty base would accept any bare word
 
-		return m ? { sNanoID: m[1], bGuest: !!m[2] } : null;
+			var rx = new RegExp('^' + sBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(\\w+)(/guest)?/?$');
+			var m  = rx.exec(sCode);
+			if (m) { return { sNanoID: m[1], bGuest: !!m[2] }; }
+		}
+		return null;
 	};
 }));

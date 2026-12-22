@@ -24,8 +24,7 @@ class TPFW_Analytics_Dashboard
 	);
 
 	/**
-	 * Most products one chart or export request may cover: each product is its own query that
-	 * loads all its check-in rows, so the page also pre-selects no more than this.
+	 * Most products one chart or export request may cover: each product is its own query, so the page also pre-selects no more than this.
 	 */
 	const MAX_PRODUCTS = 100;
 
@@ -148,25 +147,29 @@ class TPFW_Analytics_Dashboard
 	}
 
 	/**
-	 * Loads the orders of one export page's guest rows (user_id 0) in one read, so csv_customer()
-	 * finds them cached instead of reading each order on its own (about 3 queries a row).
+	 * The products the filter lists for one product type: every live one, scheduled ones included,
+	 * and the trashed ones somebody has checked in with, whose history the charts still hold.
 	 *
-	 * @param object[] $aRows Rows from get_checkin_rows().
-	 * @return void
+	 * @param string $sProductType WooCommerce product type.
+	 * @return WC_Product[]
 	 */
-	private function prime_guest_orders($aRows)
+	private function filter_products($sProductType)
 	{
-		$aOrderIDs = array();
-		foreach($aRows as $oRow)
-		{
-			if((int)$oRow->user_id === 0 && (int)$oRow->order_id > 0) $aOrderIDs[(int)$oRow->order_id] = true;
-		}
-		if($aOrderIDs) wc_get_orders(array('limit' => -1, 'post__in' => array_keys($aOrderIDs)));
-	}
-		
-		
+		global $wpdb;
+		// limit -1: the default is posts_per_page (10), which silently hid
+		// every product past the tenth from the filter.
+		$aProducts = wc_get_products(array('type' => $sProductType, 'limit' => -1, 'status' => array('publish', 'private', 'draft', 'pending', 'future')));
+		$aTrashed  = wc_get_products(array('type' => $sProductType, 'limit' => -1, 'status' => 'trash'));
+		if(!$aTrashed) return $aProducts;
 
-	
+		$aSource = self::CHECKIN_SOURCES[get_class($aTrashed[0])];
+		$sIDs    = implode(',', array_map(function($oProduct) { return (int)$oProduct->get_id(); }, $aTrashed));
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- $sIDs holds integers only.
+		$aUsed   = $wpdb->get_col($wpdb->prepare("SELECT DISTINCT r.product_id FROM %i r INNER JOIN %i s ON s.nano_id_fk = r.nano_id WHERE s.deleted IS NULL AND r.product_id IN ($sIDs)", $wpdb->prefix . $aSource['sRowTable'], $wpdb->prefix . $aSource['sStatsTable']));
+		// Unknown which were used: better one too many in the filter than history that cannot be picked.
+		if($wpdb->last_error !== '') return array_merge($aProducts, $aTrashed);
+		return array_merge($aProducts, array_filter($aTrashed, function($oProduct) use ($aUsed) { return in_array((string)$oProduct->get_id(), $aUsed, true); }));
+	}
 
 	/**
 	 * Adds the Analytics entry to the plugin menu.
@@ -307,7 +310,9 @@ class TPFW_Analytics_Dashboard
 		$bHasRows = false;
 		foreach($aSources as $aSource)
 		{
-			if($this->get_checkin_rows($aSource[0], $sStartDate, $sEndDate, $aSource[1], null, 1, 0)) { $bHasRows = true; break; }
+			$aFirstRow = $this->get_checkin_rows($aSource[0], $sStartDate, $sEndDate, $aSource[1], null, 1, 0);
+			if($aFirstRow === null) wp_die(esc_html__('The statistics could not be loaded. Please try again.', 'tickets-passes-for-woocommerce'), '', array('response' => 500));
+			if($aFirstRow) { $bHasRows = true; break; }
 		}
 		if(!$bHasRows) wp_die(esc_html__('There are no check-ins in the selected range to export', 'tickets-passes-for-woocommerce'), '', array('response' => 400));
 		nocache_headers();
@@ -325,15 +330,21 @@ class TPFW_Analytics_Dashboard
 			for($iOffset = 0; ; $iOffset += 100)
 			{
 				$aRows = $this->get_checkin_rows($aSource[0], $sStartDate, $sEndDate, $aSource[1], null, 100, $iOffset);
+				if($aRows === null)
+				{
+					$this->oFunctions->write_csv_error_row($fh);
+					break 2;
+				}
 				if(!$aRows) break;
 				cache_users(array_unique(array_column($aRows, 'user_id')));
-				$this->prime_guest_orders($aRows);
+				$this->oFunctions->prime_guest_orders($aRows);
 				foreach($aRows as $oRow)
 				{
 					list($sEmail, $sName) = $this->csv_customer($oRow);
 					$this->oFunctions->write_csv_row($fh, array($oRow->user_id, $sEmail, $sName, $oRow->product_id, $aSource[2], gmdate($this->oFunctions->get_datetime_format('datetime'), strtotime($oRow->created))));
 				}
 				if(count($aRows) < 100) break;
+				$this->oFunctions->free_export_batch();
 			}
 		}
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- closes the php://output download stream opened above; WP_Filesystem has no stream API.
@@ -407,6 +418,9 @@ class TPFW_Analytics_Dashboard
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
 			$sProductType     = get_class($oProduct);
 			$aCheckingResults = $this->get_checkin_rows($sProductType, $sStartDate, $sStartDate, (int)$iProductID, null);
+			// A failed read is not a day without check-ins.
+			if($aCheckingResults === null)
+				wp_send_json_error(array('sMessage' => __('The statistics could not be loaded. Please try again.', 'tickets-passes-for-woocommerce')));
 			$aData            = array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,);
 			if(!empty($aCheckingResults))
 			{
@@ -498,6 +512,9 @@ class TPFW_Analytics_Dashboard
 			if(empty($oProduct) || $oProduct == null || $oProduct == false) { continue; }
 			$sProductType     = get_class($oProduct);
 			$aDayCounts = $this->get_checkin_rows($sProductType, $sStartDate, $sEndDate, (int)$iProductID, null, 0, 0, true);
+			// A failed read is not a day without check-ins.
+			if($aDayCounts === null)
+				wp_send_json_error(array('sMessage' => __('The statistics could not be loaded. Please try again.', 'tickets-passes-for-woocommerce')));
 			if(!empty($aDayCounts))
 			{
 				foreach($aDayCounts as $oDayCount)
@@ -539,7 +556,8 @@ class TPFW_Analytics_Dashboard
 	 * @param int    $iOffset      Rows to skip before $iLimit applies; negative values count as 0.
 	 * @param bool   $bPerDay      Return one row per day (day, checkins) instead of each check-in;
 	 *                             $iLimit and $iOffset are then ignored.
-	 * @return array Rows of product_id, user_id, nano_id, created, nano_id_fk - or day, checkins.
+	 * @return array|null Rows of product_id, user_id, nano_id, created, nano_id_fk - or day, checkins.
+	 *                    Null when the read failed, so it is not taken for "no check-ins".
 	 */
 	public function get_checkin_rows($sProductType, $sStartDate, $sEndDate, $iProductID = 0, $iUserID = NULL, $iLimit = 0, $iOffset = 0, $bPerDay = false)
 	{
@@ -576,14 +594,18 @@ class TPFW_Analytics_Dashboard
 		// The yearly chart only counts per day: grouped in SQL, a busy year is ~365 rows, not every check-in.
 		if($bPerDay)
 		{
-			return $wpdb->get_results($wpdb->prepare('SELECT DATE(s.created) AS day, COUNT(*) AS checkins FROM %i s INNER JOIN %i r ON r.nano_id = s.nano_id_fk WHERE s.deleted IS NULL AND s.created >= %s AND s.created < %s AND ( %d = 0 OR r.product_id = %d ) AND ( %d = 0 OR r.user_id = %d ) GROUP BY DATE(s.created);', $aSQLData));
+			$aRows = $wpdb->get_results($wpdb->prepare('SELECT DATE(s.created) AS day, COUNT(*) AS checkins FROM %i s INNER JOIN %i r ON r.nano_id = s.nano_id_fk WHERE s.deleted IS NULL AND s.created >= %s AND s.created < %s AND ( %d = 0 OR r.product_id = %d ) AND ( %d = 0 OR r.user_id = %d ) GROUP BY DATE(s.created);', $aSQLData));
 		}
-		if($iLimit > 0)
+		elseif($iLimit > 0)
 		{
 			$aSQLData[] = $iLimit;
 			$aSQLData[] = max(0, $iOffset);
-			return $wpdb->get_results($wpdb->prepare('SELECT r.product_id, r.user_id, r.order_id, r.nano_id, s.created, s.nano_id_fk FROM %i s INNER JOIN %i r ON r.nano_id = s.nano_id_fk WHERE s.deleted IS NULL AND s.created >= %s AND s.created < %s AND ( %d = 0 OR r.product_id = %d ) AND ( %d = 0 OR r.user_id = %d ) ORDER BY s.created ASC, s.id ASC LIMIT %d OFFSET %d;', $aSQLData));
+			$aRows = $wpdb->get_results($wpdb->prepare('SELECT r.product_id, r.user_id, r.order_id, r.nano_id, s.created, s.nano_id_fk FROM %i s INNER JOIN %i r ON r.nano_id = s.nano_id_fk WHERE s.deleted IS NULL AND s.created >= %s AND s.created < %s AND ( %d = 0 OR r.product_id = %d ) AND ( %d = 0 OR r.user_id = %d ) ORDER BY s.created ASC, s.id ASC LIMIT %d OFFSET %d;', $aSQLData));
 		}
-		return $wpdb->get_results($wpdb->prepare('SELECT r.product_id, r.user_id, r.order_id, r.nano_id, s.created, s.nano_id_fk FROM %i s INNER JOIN %i r ON r.nano_id = s.nano_id_fk WHERE s.deleted IS NULL AND s.created >= %s AND s.created < %s AND ( %d = 0 OR r.product_id = %d ) AND ( %d = 0 OR r.user_id = %d );', $aSQLData));
+		else
+		{
+			$aRows = $wpdb->get_results($wpdb->prepare('SELECT r.product_id, r.user_id, r.order_id, r.nano_id, s.created, s.nano_id_fk FROM %i s INNER JOIN %i r ON r.nano_id = s.nano_id_fk WHERE s.deleted IS NULL AND s.created >= %s AND s.created < %s AND ( %d = 0 OR r.product_id = %d ) AND ( %d = 0 OR r.user_id = %d );', $aSQLData));
+		}
+		return is_array($aRows) && $wpdb->last_error === '' ? $aRows : null;
 	}
 }

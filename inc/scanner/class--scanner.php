@@ -113,7 +113,36 @@ class TPFW_Scanner
 	 */
 	public function get_scanner_url()
 	{
-		return home_url('/check-in/');
+		return $this->oFunctions->get_scanner_url();
+	}
+
+
+
+	/**
+	 * Every address a code from this site may carry, the current one first.
+	 *
+	 * A code holds what get_rest_url() returned on the day it was sent, and that changes with the
+	 * permalink structure. These are the three forms core writes, for the prefix in use and for the
+	 * default one. A URL a plugin rewrites, such as a language folder, is covered only while it is
+	 * the current address.
+	 *
+	 * Untrusted: nothing from the request, so no Host header - only the site's own home option
+	 * and core's REST prefix. The caller escapes the list with wp_json_encode().
+	 *
+	 * @return string[] Absolute URLs, each ending where the nano id starts.
+	 */
+	public function get_checkin_bases()
+	{
+		$sHome  = trailingslashit((string)get_option('home'));
+		$sRoute = 'tpfw/v1/scanner/checkin/';
+		$aBases = array(get_rest_url(null, $sRoute), $sHome . 'index.php?rest_route=/' . $sRoute);
+		foreach(array(rest_get_url_prefix(), 'wp-json') as $sPrefix)
+		{
+			$aBases[] = $sHome . $sPrefix . '/' . $sRoute;
+			$aBases[] = $sHome . 'index.php/' . $sPrefix . '/' . $sRoute;
+		}
+		// array_values(): a list with gaps would reach the script as an object.
+		return array_values(array_unique($aBases));
 	}
 
 
@@ -219,14 +248,15 @@ class TPFW_Scanner
 
 		// The scanner page always calls the endpoint on the site's *current* scheme and host.
 		// QR codes carry whatever get_rest_url() returned when the ticket was issued, so a
-		// site that later moved to https still has old codes pointing at the old URL. A domain
-		// change is not covered the same way: parse-checkin-url.js requires the scanned host to
-		// match this base exactly, so an old code survives a scheme change but not a moved domain.
-		// scanner.js therefore only reads the nano id out of the scanned text and rebuilds the
-		// request from this base - which also keeps an https page from being blocked for
-		// fetching an http URL.
+		// site that later moved to https, or changed its permalink structure, still has old codes
+		// pointing at the old URL. A domain change is not covered the same way: parse-checkin-url.js
+		// requires the scanned host to match one of aCheckinBases exactly, so an old code survives
+		// those two but not a moved domain. scanner.js therefore only reads the nano id out of the
+		// scanned text and rebuilds the request from sCheckinBase - which also keeps an https page
+		// from being blocked for fetching an http URL.
 		$aConfig = array(
 			'sCheckinBase'          => $sCheckinBase,
+			'aCheckinBases'         => $this->get_checkin_bases(),
 			'sHistoryBase'          => get_rest_url(null, 'tpfw/v1/scanner/history'),
 			'sNonce'                => wp_create_nonce('wp_rest'),
 			'sErrorColor'           => !empty($aSettingsOptions['status_406']) ? $aSettingsOptions['status_406'] : $aColorDefaults['status_406'],
@@ -321,6 +351,7 @@ class TPFW_Scanner
 		<div id="tpfw-notice" role="alert" aria-live="assertive">
 			<div id="tpfw-notice-icon"></div>
 			<div id="tpfw-notice-body">
+				<span id="tpfw-notice-name"></span>
 				<span id="tpfw-notice-message"></span>
 			</div>
 		</div>

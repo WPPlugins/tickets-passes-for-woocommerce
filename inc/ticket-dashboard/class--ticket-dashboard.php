@@ -32,7 +32,6 @@ class TPFW_Ticket_Dashboard extends TPFW_Dashboard
 		$this->sMenuLabel        = __('Tickets', 'tickets-passes-for-woocommerce');
 		$this->sRowLabel         = __('Ticket', 'tickets-passes-for-woocommerce');
 		$this->sPageTitle        = __('Tickets', 'tickets-passes-for-woocommerce');
-		$this->sResetStatusLabel = __('Unused', 'tickets-passes-for-woocommerce');
 		parent::__construct($sPrefix, $oFunctions);
 	}
 }
@@ -93,7 +92,7 @@ class TPFW_Tickets_Table_Dashboard extends TPFW_Dashboard_Table
 		$sStatus = $this->oFunctions->get_status_pill_html($sLabel, $sSlug === 'cancelled' ? gmdate($aCtx['sDateTimeFormat'], strtotime($oResult->deleted)) : '');
 
 		$aRow            = $this->common_cells($oResult, $aCtx, $sStatus, $iUses);
-		$aRow['actions'] = $this->standard_actions($oResult, $sSlug);
+		$aRow['actions'] = $this->standard_actions($oResult, $sSlug, $iUses);
 		return $aRow;
 	}
 }

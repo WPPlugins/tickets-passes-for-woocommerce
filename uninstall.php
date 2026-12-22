@@ -64,6 +64,8 @@ function tpfw_uninstall_site()
 	// them. These two forms match the hook whatever the args. Same for queued gift emails and revoke retries.
 	wp_unschedule_hook('tpfw_qr_redraw_batch');
 	wp_unschedule_hook('tpfw_retry_gift_pass_email');
+	wp_unschedule_hook('tpfw_clear_ended_order_passes');
+	wp_unschedule_hook('tpfw_requeue_ended_order_passes');
 	foreach(array('pass', 'ticket', 'timeslot') as $sType)
 	{
 		wp_unschedule_hook('tpfw_retry_revoke_' . $sType);

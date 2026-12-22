@@ -2,6 +2,22 @@
 
 Full release history for Tickets & Passes for WooCommerce. The three most recent releases are also listed in readme.txt.
 
+= 2.1.5 =
+* Change: codes on an On hold or Pending payment order are refused at check-in until the order is Processing or Completed; My Account shows them as "Awaiting payment".
+* Change: Cancel on the order screen now sticks. The codes come back only when you press Create, not when the order is updated or completed.
+* Fix: Preview followed by Publish on a new product saved every new timeslot twice; an edited date of a recurring timeslot keeps its own values, and a finished series is not restarted by saving the product.
+* Fix: tickets and passes are virtual products, so checkout no longer asks for shipping because of them.
+* Fix: tickets and passes whose dates have passed can no longer be bought or paid for, and editing a product no longer moves an expired start date range forward.
+* Fix: a cart checked out again after a cancelled order gets its seats back on hold; an order that is trashed and restored gets its codes back; a paid line that gets no codes leaves an order note saying why.
+* Fix: Reset checks again, under a lock, that the code may be restored, and respects the guest pass limit and removed order lines.
+* Fix: order emails go out in the site's language, promise QR codes only when there are some, and one cancelled pass no longer blocks the whole Completed email. The Greek emails greet by name again.
+* Fix: the scanner reads codes sent before a change of permalink structure, works on Plain permalinks, and reports a database error as an error instead of an unknown code.
+* Fix: CSV exports list each row once, are not cut off by the PHP time limit, and say so in the file if a read fails.
+* Fix: privacy erasure also covers holders on anonymised orders, guest pass holders once their pass has ended, and addresses in order notes.
+* Fix: the product screen says so when the server's max_input_vars would cut off a long timeslot list, and no longer overwrites a colleague's change.
+* Accessibility: calendars and timeslot times work from the keyboard and with screen readers; dashboard actions keep focus and announce their result.
+* Tweak: saving products with many timeslots is much faster; 39 new or changed texts are translated in all bundled languages.
+
 = 2.1.4 =
 * Fix: many translations read "pass" as "password" or "to pass"; these, the "Create" button and "Valid to" are corrected across the bundled languages, and 41 new texts are translated.
 * Fix: My Account says when a QR code is not ready instead of showing a broken image; a failed QR redraw start or cancel is reported.

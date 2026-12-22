@@ -332,8 +332,10 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
             // pass notices through their own HTML filter on output.
             $sName      = $oProduct->get_name();
 
-            if(get_post_meta($iProductID, '_tpfw_ticket_sales_timespan_enable', true) == 'yes'
+            // The second test: the shop-set date this line froze has run out, though the product may have been re-dated since.
+            if((get_post_meta($iProductID, '_tpfw_ticket_sales_timespan_enable', true) == 'yes'
                 && !$this->oFunctions->is_within_sales_window(get_post_meta($iProductID, '_tpfw_ticket_sales_timespan_start', true), get_post_meta($iProductID, '_tpfw_ticket_sales_timespan_end', true)))
+                || (empty($aCartItem['tpfw_start_date']) && $this->window_has_passed($iProductID, $aCartItem['tpfw_predefined_date'] ?? '')))
             {
                 /* translators: %s: product name */
                 wc_add_notice(sprintf(__('%s is no longer on sale. Remove it from the cart to continue.', 'tickets-passes-for-woocommerce'), $sName), 'error');
@@ -956,7 +958,7 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
          * WooCommerce product class backing the 'tpfw-ticket' product type.
          *
          * Behaviourally a simple product - all the ticket logic lives in TPFW_Ticket_WC_Product
-         * and in the {prefix}tickets table, so only the type slug needs overriding here.
+         * and in the {prefix}tickets table, so only the type slug and shipping need overriding here.
          */
         class TPFW_Product_Ticket extends WC_Product
         {
@@ -966,6 +968,17 @@ class TPFW_Ticket_WC_Product extends TPFW_Product_Type
             public function get_type()
             {
                 return 'tpfw-ticket';
+            }
+
+            /**
+             * Nothing is shipped: the code is sent by email. WC_Product::needs_shipping() follows from
+             * this. Untrusted: nothing - the stored value is ignored.
+             *
+             * @return bool
+             */
+            public function is_virtual()
+            {
+                return true;
             }
         }
     }

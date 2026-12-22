@@ -3,7 +3,7 @@ defined('ABSPATH') or die('No script kiddies please!');
     /*
      *  Plugin Name: Tickets & Passes for WooCommerce – QR Code Tickets & Check-in
      *  Description: Sell tickets, timeslot bookings and passes with WooCommerce, and check visitors in at the door with a built-in QR scanner.
-     *  Version: 2.1.4
+     *  Version: 2.1.5
      *  Requires at least: 6.5
      *  Requires PHP: 8.0
      *  Requires Plugins: woocommerce
@@ -23,7 +23,7 @@ defined('ABSPATH') or die('No script kiddies please!');
     define('TPFW_PLUGIN_URL',  plugin_dir_url(__FILE__));
 
     // Keep in step with the Version: header above - asset cache-busting keys off it.
-    define('TPFW_VERSION', '2.1.4');
+    define('TPFW_VERSION', '2.1.5');
 
     // Bump to force a one-time rewrite flush on existing sites. See tpfw_maybe_flush_rewrites().
     // 4: the My Account endpoints gained the plugin prefix (/pass -> /tpfw-pass).
@@ -255,6 +255,11 @@ defined('ABSPATH') or die('No script kiddies please!');
         // Defers the rewrite flush to the next request - see the note above.
         delete_option('tpfw_rewrite_version');
 
+        // WP-Cron dropped any delayed erasure that fell due while the plugin was off. The search for
+        // those runs in cron, not here: see TPFW_Privacy::requeue_ended_order_passes(). An hour from
+        // now, because the plugin only counts as active once every site has been through here.
+        wp_schedule_single_event(time() + 3600, 'tpfw_requeue_ended_order_passes');
+
         // Creates the randomised upload base and its guard files up front, so the first customer
         // order is not the thing that discovers the folder cannot be written.
         require_once dirname(__FILE__).'/inc/functions/class--functions.php';
@@ -263,7 +268,7 @@ defined('ABSPATH') or die('No script kiddies please!');
         {
         	$sDir = $oFunctions->get_upload_dir_for_type($sFileType);
         	// Tickets cannot be issued without a writable QR folder; the others are made again on demand.
-        	if($sFileType === 'qr' && !is_writable($sDir)) return false;
+        	if($sFileType === 'qr' && !wp_is_writable($sDir)) return false;
         }
         return true;
     }

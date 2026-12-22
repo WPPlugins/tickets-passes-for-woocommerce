@@ -540,10 +540,12 @@ class TPFW_Pass_WC_MyAccount
 			array_merge(array($wpdb->prefix . 'tpfw_pass_stats', $wpdb->prefix . 'tpfw_pass'), $aTempNanoID)
 		), OBJECT_K);
 		$aGuestPassStatus = array();
+		// Guests are on their parent's order.
+		$bAwaitsPayment = $this->oFunctions->order_awaits_payment($oPassResult->order_id);
 		foreach($aTempNanoID as $sGuestPassNanoID)
 		{
 			$oGuest = is_array($aGuestRows) && isset($aGuestRows[$sGuestPassNanoID]) ? $aGuestRows[$sGuestPassNanoID] : null;
-			$aGuestPassStatus[] = $this->guest_status_text($oGuest);
+			$aGuestPassStatus[] = $this->guest_status_text($oGuest, $bAwaitsPayment);
 		}
 
 		$response['aGuestPassURL']    = $aGuestPassURL;
@@ -555,14 +557,16 @@ class TPFW_Pass_WC_MyAccount
     /**
      * The status line a guest pass card shows: unknown (row unreadable) is an empty string.
      *
-     * @param object|null $oGuest Row with valid_from, valid_to, max_uses and uses.
+     * @param object|null $oGuest         Row with valid_from, valid_to, max_uses and uses.
+     * @param bool        $bAwaitsPayment TPFW_Functions::order_awaits_payment() for the guest's order.
      * @return string
      */
-    public function guest_status_text($oGuest)
+    public function guest_status_text($oGuest, $bAwaitsPayment = false)
     {
         if(!$oGuest) return '';
         $iNow = current_time('timestamp');
         if((int)$oGuest->uses >= (int)$oGuest->max_uses) return __('Used', 'tickets-passes-for-woocommerce');
+        if($bAwaitsPayment && (empty($oGuest->valid_to) || strtotime($oGuest->valid_to) >= $iNow)) return __('Awaiting payment', 'tickets-passes-for-woocommerce');
         if(empty($oGuest->valid_from)) return __("Starts at the holder's first check-in", 'tickets-passes-for-woocommerce');
         if(!empty($oGuest->valid_to) && strtotime($oGuest->valid_to) < $iNow) return __('Expired', 'tickets-passes-for-woocommerce');
         if(strtotime($oGuest->valid_from) > $iNow) return __('Not valid yet', 'tickets-passes-for-woocommerce');
@@ -705,7 +709,7 @@ class TPFW_Pass_WC_MyAccount
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is the path PHP generated for the upload, not user-supplied data; the file itself is validated by wp_check_filetype/finfo/getimagesize before use.
 		$sSniffedMime = $oFinfo ? finfo_file($oFinfo, $_FILES['profile_image']['tmp_name']) : false;
 		// The handle holds an open magic database for the rest of the request otherwise.
-		if($oFinfo) { finfo_close($oFinfo); }
+		unset($oFinfo);
 		if(!$sSniffedMime || !in_array($sSniffedMime, $aAllowedMimeTypes, true))
 		{
 			$response['sMessage'] = __('Not image or invalid image uploaded', 'tickets-passes-for-woocommerce');
@@ -814,13 +818,11 @@ class TPFW_Pass_WC_MyAccount
 			$oGDscaled   = imagescale($oGDimage, max(1, (int)round(imagesx($oGDimage) * $fScale)), max(1, (int)round(imagesy($oGDimage) * $fScale)));
 			if($oGDscaled)
 			{
-				imagedestroy($oGDimage);
 				$oGDimage = $oGDscaled;
 			}
 
 			if(isset(self::EXIF_TURN[$iOrientation]) && ($oGDturned = imagerotate($oGDimage, self::EXIF_TURN[$iOrientation], 0)))
 			{
-				imagedestroy($oGDimage);
 				$oGDimage = $oGDturned;
 			}
 			if(isset(self::EXIF_MIRROR[$iOrientation]))
@@ -840,9 +842,9 @@ class TPFW_Pass_WC_MyAccount
 			elseif($sUploadedFileType == 'webp') { $bWritten = imagewebp($oGDimage, $sTempPath, 85); }
 			else                                 { $bWritten = imagepng($oGDimage, $sTempPath, 8);   }
 
-			// Without this the GD resource stayed allocated for the rest of the request - on a
-			// large upload that is tens of megabytes held past the point it is needed.
-			imagedestroy($oGDimage);
+			// Without this the images stay allocated for the rest of the request; every variable
+			// still holding one has to let go.
+			unset($oGDimage, $oGDscaled, $oGDturned);
 		}
 		else if($_pass_profile_image_upload_compression_algo == 'imagick')
 		{

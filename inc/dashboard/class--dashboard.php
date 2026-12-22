@@ -44,8 +44,6 @@ abstract class TPFW_Dashboard
 	protected $sResetMethod;
 	/** @var string TPFW_Functions method that cancels one row by nano id. */
 	protected $sCancelMethod;
-	/** @var string Translated status label a reset row returns to ('Unused' / 'Active'). */
-	protected $sResetStatusLabel;
 	/** @var string Email template key used by Resend. */
 	protected $sResendTemplateKey;
 	/** @var string TPFW_Functions method building the Resend placeholder map. */
@@ -306,6 +304,7 @@ abstract class TPFW_Dashboard
 			'aNonces'      => $this->oFunctions->get_ajax_nonces($this->get_nonce_keys()),
 			'translations' => array(
 				'sActionFailed'       => __('The action could not be completed. Please try again.', 'tickets-passes-for-woocommerce'),
+				'sSessionExpired'     => __('Session expired - reload this page', 'tickets-passes-for-woocommerce'),
 				'sResent'             => __('Sent', 'tickets-passes-for-woocommerce'),
 				'sConfirmCancel'      => __('Cancel this item? Its QR code will stop working until it is reset.', 'tickets-passes-for-woocommerce'),
 				'sConfirmReset'       => __('Reset this item? Its recorded check-ins will be cleared.', 'tickets-passes-for-woocommerce'),
@@ -316,7 +315,7 @@ abstract class TPFW_Dashboard
 		);
 
 		$sBaseURL = plugins_url('', __FILE__);
-		wp_register_script($this->sPrefix.'dashboard', $sBaseURL.'/js/dashboard.js', array('jquery'), TPFW_VERSION, true);
+		wp_register_script($this->sPrefix.'dashboard', $sBaseURL.'/js/dashboard.js', array('jquery', 'wp-a11y'), TPFW_VERSION, true);
 		wp_enqueue_script($this->sPrefix.'dashboard');
 		wp_localize_script($this->sPrefix.'dashboard', 'tpfwParamsDashboard', $aParams);
 		wp_enqueue_style($this->sPrefix.'dashboard', $sBaseURL.'/css/dashboard.css', array(), TPFW_VERSION);
@@ -439,47 +438,64 @@ abstract class TPFW_Dashboard
 			return __('Order not found', 'tickets-passes-for-woocommerce');
 		}
 
-		// The product behind the row can be gone (deleted since the sale); the order line keeps
-		// the name it was sold under, and the row is still valid.
-		$oProduct = wc_get_product($oRow->product_id);
-		$sProductName = $oProduct ? $oProduct->get_name() : '';
-		if($sProductName === '')
+		// The holder reads this in the site's language, not in that of the admin who pressed the
+		// button. Only a switch that happened is undone: restoring after a no-op would end a switch
+		// some other code made. The returned reasons are for the admin, so they are read after it.
+		$bSwitched = switch_to_locale(get_locale());
+		try
 		{
-			foreach($oOrder->get_items() as $oItem)
+			// The product behind the row can be gone (deleted since the sale); the order line keeps
+			// the name it was sold under, and the row is still valid.
+			$oProduct = wc_get_product($oRow->product_id);
+			$sProductName = $oProduct ? $oProduct->get_name() : '';
+			if($sProductName === '')
 			{
-				if((int)$oItem->get_id() === (int)$oRow->order_line_id) { $sProductName = $oItem->get_name(); break; }
+				foreach($oOrder->get_items() as $oItem)
+				{
+					if((int)$oItem->get_id() === (int)$oRow->order_line_id) { $sProductName = $oItem->get_name(); break; }
+				}
+			}
+
+			$sSubject = $this->oFunctions->get_email_setting($this->sResendTemplateKey, 'subject');
+			$sBody    = $this->oFunctions->get_email_setting($this->sResendTemplateKey, 'message');
+			$bHasText = $sBody !== '' && $sSubject !== '';
+			$bSent    = false;
+			if($bHasText)
+			{
+				// The body is HTML and keeps its escaped values; the subject is plain text, so its
+				// values are decoded back from entities such as &#039; that WooCommerce's own
+				// subject filter leaves untouched (it decodes without ENT_QUOTES).
+				$aReplacements = $this->build_resend_replacements($oOrder, $oRow, $sProductName);
+				// No order number for a transferred row's holder: an aside such as the default
+				// "(order #{{order_id}})" goes whole rather than reading "(order #)". Full-width brackets
+				// too: the zh_CN, zh_TW and ja subjects use them. Text that is not valid UTF-8 is left as it was.
+				if(($aReplacements['{{order_id}}'] ?? null) === '')
+				{
+					$sAside   = '/\s*[(（][^()（）]*\{\{order_id\}\}[^()（）]*[)）]/u';
+					$sSubject = preg_replace($sAside, '', $sSubject) ?? $sSubject;
+					$sBody    = preg_replace($sAside, '', $sBody) ?? $sBody;
+				}
+				foreach($aReplacements as $sKey => $sValue)
+				{
+					$sBody    = str_replace($sKey, $sValue, $sBody);
+					$sSubject = str_replace($sKey, wp_specialchars_decode($sValue, ENT_QUOTES), $sSubject);
+				}
+
+				// The mailer's answer is the result: ignoring it reported "Successfully resent" (and
+				// "Transferred and emailed") for mail that never left.
+				$bSent = $this->oFunctions->tpfw_custom_email($sEmail, $sSubject, wp_kses_post($sBody), array('Content-Type: text/html; charset=UTF-8'));
 			}
 		}
+		finally
+		{
+			if($bSwitched) { restore_previous_locale(); }
+		}
 
-		$sSubject = $this->oFunctions->get_email_setting($this->sResendTemplateKey, 'subject');
-		$sBody    = $this->oFunctions->get_email_setting($this->sResendTemplateKey, 'message');
-		if($sBody === '' || $sSubject === '')
+		if(!$bHasText)
 		{
 			return __('Email Message was empty, so no email was send', 'tickets-passes-for-woocommerce');
 		}
-
-		// The body is HTML and keeps its escaped values; the subject is plain text, so its
-		// values are decoded back from entities such as &#039; that WooCommerce's own
-		// subject filter leaves untouched (it decodes without ENT_QUOTES).
-		$aReplacements = $this->build_resend_replacements($oOrder, $oRow, $sProductName);
-		// No order number for a transferred row's holder: an aside such as the default
-		// "(order #{{order_id}})" goes whole rather than reading "(order #)". Full-width brackets
-		// too: the zh_CN, zh_TW and ja subjects use them. Text that is not valid UTF-8 is left as it was.
-		if(($aReplacements['{{order_id}}'] ?? null) === '')
-		{
-			$sAside   = '/\s*[(（][^()（）]*\{\{order_id\}\}[^()（）]*[)）]/u';
-			$sSubject = preg_replace($sAside, '', $sSubject) ?? $sSubject;
-			$sBody    = preg_replace($sAside, '', $sBody) ?? $sBody;
-		}
-		foreach($aReplacements as $sKey => $sValue)
-		{
-			$sBody    = str_replace($sKey, $sValue, $sBody);
-			$sSubject = str_replace($sKey, wp_specialchars_decode($sValue, ENT_QUOTES), $sSubject);
-		}
-
-		// The mailer's answer is the result: ignoring it reported "Successfully resent" (and
-		// "Transferred and emailed") for mail that never left.
-		if(!$this->oFunctions->tpfw_custom_email($sEmail, $sSubject, wp_kses_post($sBody), array('Content-Type: text/html; charset=UTF-8')))
+		if(!$bSent)
 		{
 			return __('The mailer did not accept the message - check the site\'s email settings.', 'tickets-passes-for-woocommerce');
 		}
@@ -491,7 +507,7 @@ abstract class TPFW_Dashboard
 	 *
 	 * Admin only. The recipient is named by email address or user id and must already have an
 	 * account; nothing is created here. The row's user_id is rewritten, the order the row was
-	 * bought on gets a note naming both parties and the admin, and the new holder is emailed the
+	 * bought on gets a note naming both parties and the admin by user id, and the new holder is emailed the
 	 * row's QR code with the resend template so they have it without asking. The buyer's order
 	 * itself is not changed: it remains the record of who paid.
 	 *
@@ -524,7 +540,6 @@ abstract class TPFW_Dashboard
 			wp_send_json_error(array('sMessage' => __('That account already holds this item.', 'tickets-passes-for-woocommerce')));
 		}
 
-		$oOldUser = get_user_by('ID', (int) $oRow->user_id);
 		$iChanged = $wpdb->query($wpdb->prepare(
 			'UPDATE %i SET user_id = %d, updated = %s WHERE nano_id = %s AND user_id = %d AND deleted IS NULL',
 			$sTable, $oNewUser->ID, current_time('mysql'), $sNanoID, (int)$oRow->user_id
@@ -536,16 +551,18 @@ abstract class TPFW_Dashboard
 				: __('This item changed while you were transferring it. Refresh and try again.', 'tickets-passes-for-woocommerce')));
 		}
 
-		$sOld   = $oOldUser ? sprintf('%s (#%d)', $oOldUser->user_email, $oOldUser->ID) : sprintf('#%d', (int) $oRow->user_id);
-		$sNew   = sprintf('%s (#%d)', $oNewUser->user_email, $oNewUser->ID);
-		$oAdmin = wp_get_current_user();
 		$oOrder = wc_get_order((int) $oRow->order_id);
 		if($oOrder)
 		{
+			// User ids only: no privacy erasure reaches an order note, so a name or address would stay.
+			/* translators: %d: user id. Stands in for the person in "Ticket ABC transferred from user #12 to user #34 by user #1." */
+			$sUser = __('user #%d', 'tickets-passes-for-woocommerce');
 			$oOrder->add_order_note(sprintf(
-				/* translators: 1: row type ("Ticket"), 2: nano id, 3: previous holder, 4: new holder, 5: admin who did it */
+				/* translators: 1: row type ("Ticket"), 2: nano id, 3: previous holder ("user #12", or "Guest"), 4: new holder, 5: admin who did it */
 				__('%1$s %2$s transferred from %3$s to %4$s by %5$s.', 'tickets-passes-for-woocommerce'),
-				$this->sRowLabel, $sNanoID, $sOld, $sNew, $oAdmin->display_name
+				$this->sRowLabel, $sNanoID,
+				(int) $oRow->user_id === 0 ? __('Guest', 'tickets-passes-for-woocommerce') : sprintf($sUser, (int) $oRow->user_id),
+				sprintf($sUser, (int) $oNewUser->ID), sprintf($sUser, get_current_user_id())
 			));
 			$oOrder->save();
 		}
@@ -558,6 +575,8 @@ abstract class TPFW_Dashboard
 			? sprintf(__('Transferred and emailed to %s', 'tickets-passes-for-woocommerce'), $oNewUser->user_email)
 			/* translators: 1: new holder's email address, 2: why the email was not sent */
 			: sprintf(__('Transferred to %1$s, but the email could not be sent: %2$s', 'tickets-passes-for-woocommerce'), $oNewUser->user_email, $mMail);
+		// The transfer stands whatever the mailer said; the script shows sMessage when this is false.
+		$response['bEmailed']     = $mMail === true;
 		$response['iNewUserID']   = (int) $oNewUser->ID;
 		$response['sNewUserHtml'] = '<a target="_blank" href="' . esc_url(get_edit_user_link($oNewUser->ID)) . '">' . esc_html($oNewUser->ID) . '</a>';
 		wp_send_json_success($response);
@@ -609,14 +628,14 @@ abstract class TPFW_Dashboard
 			wp_send_json_error(array('sMessage' => $aResult['sMessage']));
 		}
 
-		$response['sNewStatus'] = $this->oFunctions->get_status_pill_html($this->sResetStatusLabel);
 		$response['sMessage']   = __('Successfully reset', 'tickets-passes-for-woocommerce');
 		$response                = $this->augment_reset_response($aResult, $response);
 		wp_send_json_success($response);
 	}
 
 	/**
-	 * Hook for a subclass to add keys to the reset response (the pass screen reports guest uses).
+	 * What the reset row now reads as, from the functions the list is built with: its status pill and
+	 * whether Checkin is offered. The pass screen overrides it and reports its guest passes too.
 	 *
 	 * @param array $aResult  Return value of the reset method.
 	 * @param array $response Response so far.
@@ -624,6 +643,9 @@ abstract class TPFW_Dashboard
 	 */
 	protected function augment_reset_response($aResult, $response)
 	{
+		$oRow = $aResult['oRow'];
+		$response['sNewStatus'] = $this->oFunctions->get_status_pill_html(TPFW_Dashboard_Table::derive_ticket_status($oRow, 0, current_time('timestamp'))[1]);
+		$response['bCheckin']   = TPFW_Dashboard_Table::can_checkin($oRow, 0, $this->oFunctions->order_awaits_payment($oRow->order_id));
 		return $response;
 	}
 
@@ -689,6 +711,10 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	protected $aSortable = array('user_id' => 'user_id', 'valid' => 'valid_from', 'product_id' => 'product_id', 'order_id' => 'order_id', 'created' => 'created');
 	/** @var string|null Site time the status filters compare against, fixed for the request so the count and every export batch agree. */
 	protected $sQueryNow = null;
+	/** @var bool A related read (check-in counts, guest passes) of the current page failed. */
+	protected $bContextFailed = false;
+	/** @var array<string,object[]> Guest pass rows of the current page by parent nano id; only the passes table fills it. */
+	protected $aGuestPassesByParent = array();
 
 
 	/**
@@ -827,7 +853,8 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	 */
 	public function column_cb($item)
 	{
-		return '<input type="checkbox" name="nano_ids[]" value="' . esc_attr($item['nano_id_raw']) . '" />';
+		/* translators: %s: the code of a ticket or pass. */
+		return '<input type="checkbox" name="nano_ids[]" value="' . esc_attr($item['nano_id_raw']) . '" aria-label="' . esc_attr(sprintf(__('Select %s', 'tickets-passes-for-woocommerce'), $item['nano_id_raw'])) . '" />';
 	}
 
 	/**
@@ -852,11 +879,21 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 		if(empty($aNanoIDs)) return array($sAction, 0, 0);
 
 		$sMethod = $sAction === 'cancel' ? $this->oDashboard->get_cancel_method() : $this->oDashboard->get_reset_method();
-		$iDone   = 0;
+		$iDone    = 0;
+		$aReasons = array();
 		foreach($aNanoIDs as $sNanoID)
 		{
 			$aResult = $this->oFunctions->{$sMethod}($sNanoID);
 			if(!empty($aResult['bSuccess'])) $iDone++;
+			elseif(!empty($aResult['sMessage'])) $aReasons[$aResult['sMessage']] = ($aReasons[$aResult['sMessage']] ?? 0) + 1;
+		}
+
+		// For print_bulk_notice() after the redirect, one more than it lists. Kept here and not in the
+		// URL, which anyone can write; the texts may hold names customers typed and are escaped there.
+		if($aReasons)
+		{
+			arsort($aReasons);
+			set_transient('tpfw_bulk_reasons_' . get_current_user_id(), array_slice($aReasons, 0, 6, true), MINUTE_IN_SECONDS);
 		}
 
 		return array($sAction, $iDone, count($aNanoIDs));
@@ -864,6 +901,10 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 
 	/**
 	 * Prints the outcome of the bulk action the redirect reported in the URL, when there is one.
+	 * When rows failed it is a warning that lists the five most common reasons.
+	 *
+	 * Untrusted: the URL token (action from a safelist, counts cast to int) and the stored reasons
+	 * (read for this user only, checked to be a list, escaped as they are printed).
 	 *
 	 * @return void
 	 */
@@ -881,7 +922,26 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 			? sprintf(__('%1$d of %2$d selected rows cancelled.', 'tickets-passes-for-woocommerce'), (int) $aParts[1], (int) $aParts[2])
 			/* translators: 1: rows reset, 2: rows selected */
 			: sprintf(__('%1$d of %2$d selected rows reset.', 'tickets-passes-for-woocommerce'), (int) $aParts[1], (int) $aParts[2]);
-		echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($sNotice) . '</p></div>';
+		if((int) $aParts[1] >= (int) $aParts[2])
+		{
+			echo '<div class="notice notice-success is-dismissible"><p>' . esc_html($sNotice) . '</p></div>';
+			return;
+		}
+
+		echo '<div class="notice notice-warning is-dismissible"><p>' . esc_html($sNotice) . '</p>';
+		$sKey     = 'tpfw_bulk_reasons_' . get_current_user_id();
+		$aReasons = get_transient($sKey);
+		delete_transient($sKey);
+		if(is_array($aReasons) && $aReasons)
+		{
+			echo '<p>' . esc_html__('Reasons for the rows that failed:', 'tickets-passes-for-woocommerce') . '</p><ul class="ul-disc">';
+			foreach(array_slice($aReasons, 0, 5, true) as $sReason => $iRows)
+			{
+				echo '<li>' . esc_html($sReason . ' (' . (int) $iRows . ')') . '</li>';
+			}
+			echo (count($aReasons) > 5 ? '<li>&hellip;</li>' : '') . '</ul>';
+		}
+		echo '</div>';
 	}
 
 	/**
@@ -936,9 +996,10 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	 * @param bool $bCount  True for the row count, false for one page of rows.
 	 * @param int  $iOffset First row of the page.
 	 * @param int  $iLimit  Rows in the page.
+	 * @param bool $bIds    True for the page's ids only.
 	 * @return int|array
 	 */
-	protected function query_rows($bCount, $iOffset = 0, $iLimit = 0)
+	protected function query_rows($bCount, $iOffset = 0, $iLimit = 0, $bIds = false)
 	{
 		global $wpdb;
 		$sStatus = $this->get_status_filter();
@@ -974,7 +1035,7 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 		array_push($aArgs, $sColumn, $iOffset, $iLimit);
 		if($bAsc)
 		{
-			return $wpdb->get_results($wpdb->prepare(
+			return $this->read_list($bIds, $wpdb->prepare(
 				'SELECT t.* FROM %i t
 				WHERE ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
 				AND ( %s = \'\'
@@ -988,7 +1049,7 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 				$aArgs
 			));
 		}
-		return $wpdb->get_results($wpdb->prepare(
+		return $this->read_list($bIds, $wpdb->prepare(
 			'SELECT t.* FROM %i t
 			WHERE ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s )
 			AND ( %s = \'\'
@@ -1001,6 +1062,52 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 			ORDER BY t.%i DESC, t.id DESC LIMIT %d, %d',
 			$aArgs
 		));
+	}
+
+	/**
+	 * Runs a list query for its rows, or for their ids alone: the same literal, so the ids the
+	 * export reads cannot drift from the screen's filter and order.
+	 *
+	 * @param bool   $bIds True for ids.
+	 * @param string $sSQL Prepared by query_rows(), opening with "SELECT t.*".
+	 * @return array|null
+	 */
+	protected function read_list($bIds, $sSQL)
+	{
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $sSQL is the return value of $wpdb->prepare() in query_rows().
+		if(!$bIds) return $wpdb->get_results($sSQL);
+		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- as above; only the literal column list changes.
+		return $wpdb->get_col('SELECT t.id' . substr($sSQL, strlen('SELECT t.*')));
+	}
+
+	/**
+	 * The export's rows for some ids, in the order given. A row deleted since is left out.
+	 *
+	 * @param array $aIDs Row ids.
+	 * @return array|null Null when a read failed.
+	 */
+	protected function load_rows_by_id($aIDs)
+	{
+		global $wpdb;
+		$aByID = array();
+		// One literal IN of twenty %d per chunk, the last chunk padded with its own last id.
+		foreach(array_chunk($aIDs, 20) as $aChunk)
+		{
+			$aChunk = array_pad($aChunk, 20, end($aChunk));
+			$aRows  = $wpdb->get_results($wpdb->prepare(
+				'SELECT * FROM %i WHERE id IN (%d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d, %d)',
+				$wpdb->prefix . $this->sTable, ...$aChunk
+			));
+			if(!is_array($aRows) || $wpdb->last_error !== '') return null;
+			foreach($aRows as $oRow) { $aByID[(int) $oRow->id] = $oRow; }
+		}
+		$aOrdered = array();
+		foreach($aIDs as $iID)
+		{
+			if(isset($aByID[$iID])) { $aOrdered[] = $aByID[$iID]; }
+		}
+		return $aOrdered;
 	}
 
 	/**
@@ -1034,6 +1141,7 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 				);
 				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
 				$aCtx['aStatisticCounts'] += wp_list_pluck($wpdb->get_results($oPrepared), 'used_count', 'nano_id_fk');
+				if($wpdb->last_error !== '') { $this->bContextFailed = true; }
 			}
 		}
 
@@ -1075,6 +1183,9 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 		$aResults = $this->query_rows(false, $iStart, $this->perPage);
 
 		$aCtx  = $this->get_row_context((array) $aResults);
+		// build_row() asks each row's order whether the door would refuse it: one read for the page.
+		$aOrderIDs = array_values(array_unique(array_filter(array_map('intval', wp_list_pluck((array) $aResults, 'order_id')))));
+		if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); }
 		$aData = array();
 		foreach((array) $aResults as $oResult)
 		{
@@ -1086,17 +1197,37 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	/**
 	 * Streams the filtered rows in fixed batches, including their bounded related context.
 	 *
+	 * Untrusted: our own database. A failed read looks like the end of the rows, or like tickets
+	 * never used, so it ends the file with an error row; the batch it hit is not written.
+	 *
 	 * @param resource $fh Open file handle to write the CSV to.
 	 * @return void
 	 */
 	public function stream_export_csv($fh)
 	{
-		$bHeaderWritten = false;
-		for($iOffset = 0; ; $iOffset += 100)
+		global $wpdb;
+		$bHeaderWritten       = false;
+		$this->bContextFailed = false;
+		if(function_exists('wc_set_time_limit')) wc_set_time_limit(0);
+		// The ids once, in list order: paging the live list by offset repeated or skipped rows
+		// when one was added or removed while the file was being written.
+		$aIDs = array_map('intval', (array) $this->query_rows(false, 0, PHP_INT_MAX, true));
+		if($wpdb->last_error !== '')
 		{
-			$aResults = $this->query_rows(false, $iOffset, 100);
-			if(!is_array($aResults) || !$aResults) break;
-			$aCtx = $this->get_row_context($aResults);
+			$this->oFunctions->write_csv_error_row($fh);
+			return;
+		}
+		foreach(array_chunk($aIDs, 100) as $aBatch)
+		{
+			$aResults = $this->load_rows_by_id($aBatch);
+			$bFailed  = $aResults === null;
+			$aCtx     = $bFailed ? array() : $this->get_row_context($aResults);
+			if($bFailed || $this->bContextFailed)
+			{
+				$this->oFunctions->write_csv_error_row($fh);
+				break;
+			}
+			$this->oFunctions->prime_guest_orders(array_merge($aResults, ...array_values($this->aGuestPassesByParent)));
 			foreach($aResults as $oResult)
 			{
 				foreach($this->export_rows_for($oResult, $aCtx) as $aRow)
@@ -1109,7 +1240,7 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 					$this->oFunctions->write_csv_row($fh, $aRow);
 				}
 			}
-			if(count($aResults) < 100) break;
+			$this->oFunctions->free_export_batch();
 		}
 	}
 
@@ -1139,6 +1270,9 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	{
 		$iUses    = (int) ($aCtx['aStatisticCounts'][$oResult->nano_id] ?? 0);
 		$oHolder  = get_user_by('ID', (int) $oResult->user_id);
+		// A guest-checkout row has no account: its order's billing address, as Resend uses.
+		$oOrder   = (int) $oResult->user_id === 0 ? wc_get_order((int) $oResult->order_id) : false;
+		$sEmail   = $oHolder ? $oHolder->user_email : ($oOrder ? (string) $oOrder->get_billing_email() : '');
 		$oProduct = wc_get_product($oResult->product_id);
 		$sFormat  = $aCtx['sDateTimeFormat'];
 
@@ -1146,13 +1280,13 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 			__('ID', 'tickets-passes-for-woocommerce')             => $oResult->nano_id,
 			__('Status', 'tickets-passes-for-woocommerce')         => $this->export_status($oResult, $iUses, $aCtx['iNow']),
 			__('Holder user ID', 'tickets-passes-for-woocommerce') => (int) $oResult->user_id,
-			__('Holder email', 'tickets-passes-for-woocommerce')   => $oHolder ? $oHolder->user_email : '',
+			__('Holder email', 'tickets-passes-for-woocommerce')   => $sEmail,
 			__('Product ID', 'tickets-passes-for-woocommerce')     => (int) $oResult->product_id,
 			__('Product', 'tickets-passes-for-woocommerce')        => $oProduct ? wp_strip_all_tags($oProduct->get_name()) : '',
 			__('Order ID', 'tickets-passes-for-woocommerce')       => (int) $oResult->order_id,
 			// Empty for a guest pass whose holder has not checked in yet.
 			__('Valid from', 'tickets-passes-for-woocommerce')     => empty($oResult->valid_from) ? '' : gmdate($sFormat, strtotime($oResult->valid_from)),
-			__('Valid to', 'tickets-passes-for-woocommerce')       => empty($oResult->valid_to) ? '' : gmdate($sFormat, strtotime($oResult->valid_to)),
+			__('Valid to', 'tickets-passes-for-woocommerce')       => empty($oResult->valid_to) ? '' : $this->oFunctions->format_valid_to($oResult, $sFormat),
 			__('Check-ins', 'tickets-passes-for-woocommerce')      => $iUses,
 			__('Max uses', 'tickets-passes-for-woocommerce')       => (int) $oResult->max_uses,
 			__('Created', 'tickets-passes-for-woocommerce')        => gmdate($sFormat, strtotime($oResult->created)),
@@ -1182,7 +1316,7 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	 * @param int    $iNow    Current site timestamp.
 	 * @return array slug and translated label.
 	 */
-	protected function derive_ticket_status($oResult, $iUses, $iNow)
+	public static function derive_ticket_status($oResult, $iUses, $iNow)
 	{
 		if(!empty($oResult->deleted))                       return array('cancelled', __('Cancelled', 'tickets-passes-for-woocommerce'));
 		if($iUses >= (int) $oResult->max_uses)              return array('used', __('Used', 'tickets-passes-for-woocommerce'));
@@ -1190,6 +1324,22 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 		if(strtotime($oResult->valid_from) > $iNow)         return array('not_valid_yet', __('Not valid yet', 'tickets-passes-for-woocommerce'));
 		if($iUses >= 1)                                     return array('partial', __('Partial', 'tickets-passes-for-woocommerce'));
 		return array('unused', __('Unused', 'tickets-passes-for-woocommerce'));
+	}
+
+	/**
+	 * Whether the manual Checkin button can work. It mirrors what the door refuses a manager, who may
+	 * check in outside the validity window, so expired and not yet valid rows keep it. A cooldown
+	 * passes by itself, so it does not hide the button.
+	 *
+	 * @param object $oResult        Database row.
+	 * @param int    $iUses          Live check-in count.
+	 * @param bool   $bAwaitsPayment TPFW_Functions::order_awaits_payment() for the row's order.
+	 * @param bool   $bHolderIn      False for a guest pass whose holder has not checked in.
+	 * @return bool
+	 */
+	public static function can_checkin($oResult, $iUses, $bAwaitsPayment, $bHolderIn = true)
+	{
+		return empty($oResult->deleted) && $iUses < (int) $oResult->max_uses && !$bAwaitsPayment && $bHolderIn;
 	}
 
 	/**
@@ -1264,9 +1414,10 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 	 *
 	 * @param object $oResult     Database row.
 	 * @param string $sStatusSlug From derive_ticket_status().
+	 * @param int    $iUses       Live check-in count.
 	 * @return string
 	 */
-	protected function standard_actions($oResult, $sStatusSlug)
+	protected function standard_actions($oResult, $sStatusSlug, $iUses)
 	{
 		$sKey        = $this->oDashboard->get_action_key();
 		$bCancelled  = $sStatusSlug === 'cancelled';
@@ -1277,7 +1428,7 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 			: '';
 
 		return '<div class="tpfw-actions">'
-			. $this->action_button('checkin', 'ajax_checkin_' . $this->oDashboard->get_checkin_key(), __('Checkin', 'tickets-passes-for-woocommerce'), $aIDs, in_array($sStatusSlug, array('cancelled', 'used'), true))
+			. $this->action_button('checkin', 'ajax_checkin_' . $this->oDashboard->get_checkin_key(), __('Checkin', 'tickets-passes-for-woocommerce'), $aIDs, !self::can_checkin($oResult, $iUses, $this->oFunctions->order_awaits_payment($oResult->order_id)))
 			. $this->action_button('resend',  'ajax_admin_resend_' . $sKey, __('Resend', 'tickets-passes-for-woocommerce'), $aIDs, $bCancelled)
 			. $this->download_button($oResult, 'qr', $bCancelled)
 			. $this->action_button('reset',   'ajax_admin_reset_'  . $sKey, __('Reset', 'tickets-passes-for-woocommerce'),  $aIDs)
@@ -1310,7 +1461,7 @@ abstract class TPFW_Dashboard_Table extends WP_List_Table
 			'user_id'     => (int) $oResult->user_id === 0 ? esc_html($oResult->user_id) : '<a target="_blank" href="' . esc_url(get_edit_user_link($oResult->user_id)) . '">' . esc_html($oResult->user_id) . '</a>',
 			'nano_id'     => $this->oFunctions->get_truncated_id_html($oResult->nano_id),
 			'status'      => $sStatus,
-			'valid'       => empty($oResult->valid_from) ? '&mdash;' : $this->oFunctions->get_stacked_datetime_html($aCtx['sDateOnlyFormat'], $aCtx['sTimeOnlyFormat'], $oResult->valid_from, /* translators: %s: date and time */ sprintf(__('Valid to: %s', 'tickets-passes-for-woocommerce'), gmdate($aCtx['sDateTimeFormat'], strtotime($oResult->valid_to)))),
+			'valid'       => empty($oResult->valid_from) ? '&mdash;' : $this->oFunctions->get_stacked_datetime_html($aCtx['sDateOnlyFormat'], $aCtx['sTimeOnlyFormat'], $oResult->valid_from, /* translators: %s: date and time */ sprintf(__('Valid to: %s', 'tickets-passes-for-woocommerce'), $this->oFunctions->format_valid_to($oResult, $aCtx['sDateTimeFormat']))),
 			'checkins'    => esc_html($iUses . ' / ' . $oResult->max_uses),
 			'product_id'  => '<a target="_blank" class="tpfw-product-link" title="' . esc_attr($sProductName) . '" href="' . esc_url(admin_url('post.php?post=' . (int) $oResult->product_id . '&action=edit')) . '">' . esc_html($sProductName) . '</a>',
 			'order_id'    => '<a target="_blank" href="' . esc_url($this->oFunctions->get_order_edit_url($oResult->order_id)) . '">#' . esc_html($oResult->order_id) . '</a>',

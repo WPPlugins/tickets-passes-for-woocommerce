@@ -22,6 +22,9 @@ if(!empty($aUserPass))
         'SELECT nano_id_fk, COUNT(*) AS used_count FROM %i WHERE deleted IS NULL AND nano_id_fk IN (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) GROUP BY nano_id_fk',
         $wpdb->prefix . 'tpfw_pass_stats', ...array_slice($aPassIDs, 0, 20)
     )), 'used_count', 'nano_id_fk');
+    // The page's orders in one read, for the payment check in the card loop below.
+    $aOrderIDs = array_values(array_unique(array_filter(array_map('intval', wp_list_pluck($aUserPass, 'order_id')))));
+    if($aOrderIDs) { wc_get_orders(array('limit' => -1, 'post__in' => $aOrderIDs)); }
 }
 ?>
 <div class="tpfw-pass-myaccount-wrap" style="<?php echo esc_attr($sMyAccountColorStyle); ?>">
@@ -66,7 +69,7 @@ if(!empty($aUserPass))
                     $sProductName     = $oProduct ? $oProduct->get_name() : ($oPassOrderItem ? $oPassOrderItem->get_name() : __('Product Not Found', 'tickets-passes-for-woocommerce'));
                     $sDateTimeFormat   = $this->oFunctions->get_datetime_format('datetime');
                     $sValidFrom        = gmdate($sDateTimeFormat, strtotime($oUserUserPass->valid_from));
-                    $sValidTo          = gmdate($sDateTimeFormat, strtotime($oUserUserPass->valid_to));
+                    $sValidTo          = $this->oFunctions->format_valid_to($oUserUserPass, $sDateTimeFormat);
                     $sPlaceholderImage = TPFW_PLUGIN_URL . 'images/avatar-placeholder.webp';
 
                     $sStatusText 		= "";
@@ -82,6 +85,11 @@ if(!empty($aUserPass))
                     {
                         $sStatusText 		= __('Expired', 'tickets-passes-for-woocommerce');
                         $sStatusModifier	= 'expired';
+                    }
+                    else if($this->oFunctions->order_awaits_payment($oUserUserPass->order_id))
+                    {
+                        $sStatusText 		= __('Awaiting payment', 'tickets-passes-for-woocommerce');
+                        $sStatusModifier	= 'pending';
                     }
                     else if(strtotime($oUserUserPass->valid_from) > current_time('timestamp'))
                     {

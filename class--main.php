@@ -76,7 +76,7 @@ class TPFW_Main
 		// admin-ajax included) or on a request that has a started run to advance. A shop that
 		// never presses it never loads this. The option name is written out rather than read
 		// from the class constant, which would mean loading the file to decide not to load it;
-		// an absent option is answered from the notoptions cache, so this costs no query.
+		// on a site that never started a run this costs one small query per request.
 		if(is_admin() || get_option('tpfw_qr_redraw_jobs'))
 		{
 			require_once dirname( __FILE__ ) . '/inc/qr-redraw/class--qr-redraw.php';

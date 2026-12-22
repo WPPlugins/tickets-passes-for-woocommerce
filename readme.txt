@@ -5,7 +5,7 @@ Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 8.0
 Requires Plugins: woocommerce
-Stable tag: 2.1.4
+Stable tag: 2.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,8 +29,8 @@ Built for venues, attractions, museums, escape rooms, festivals, clubs and anyon
 
 * **A scanner page on your own domain**, at `/check-in/`. Full screen, no admin bar, nothing for door staff to get lost in.
 * **No app to install.** Any modern mobile browser works. Where the phone has a native barcode detector the scanner uses it, otherwise it decodes in the page.
-* **Colour-coded results** you choose: valid, already used, expired, on cooldown, or not found.
-* **Photo check on passes.** Staff see the cardholder photo beside the scan result and can compare it with the person in front of them.
+* **Colour-coded results**: you choose three colours - checked in, not valid right now or already used, and not found or refused - and the text on screen gives the reason.
+* **Photo check on passes.** Staff see the holder's name and photo beside the scan result and can compare it with the person in front of them.
 * **A Scanner user role** that grants check-in and nothing else in wp-admin.
 * **Every decision is made on your server**, never on the phone, so a cancelled ticket cannot be waved through by putting the phone in airplane mode.
 * **A REST check-in API** underneath, so a third-party or native scanner app can use the same endpoints.
@@ -56,7 +56,7 @@ Built for venues, attractions, museums, escape rooms, festivals, clubs and anyon
 * The WooCommerce **order confirmation** and **completed order** emails are extended with ticket, timeslot ticket and pass details.
 * **Resend Ticket** and **Resend Pass** templates for a re-sent QR code.
 * **Gifted pass** emails: when a buyer enters someone else's email for a pass, that person receives it. If the address has no account, one is created and they get a link to choose a password.
-* Every subject and body is edited in wp-admin and supports merge tags for order and ticket details.
+* The subjects and texts of these emails are edited in wp-admin and support merge tags for order and ticket details.
 
 = Customer files stay private =
 
@@ -64,7 +64,7 @@ QR codes, ticket PDFs and pass photos are not reachable at a guessable public UR
 
 = Privacy =
 
-Tickets, timeslot tickets and passes store the holder's name, and a pass can also store a
+Passes store the holder's name, and a pass can also store a
 cardholder photo and an email used to gift it. Check-in history records the scanning staff member
 and when a code was used, not the holder. Gifting a pass to someone else's email creates them a
 customer account if they do not already have one.
@@ -98,7 +98,7 @@ In wp-admin go to **Plugins > Add New > Upload Plugin**, choose the zip and clic
 
 **2. Turn on the product types you need**
 
-Go to **Ticket & Passes > Settings**. Tick **Enable** on the **Ticket**, **Timeslot Ticket** and **Pass** tabs. Anything you leave off stays out of your way.
+Go to **Tickets & Passes > Settings**. Tick **Enable** on the **Ticket**, **Timeslot Ticket** and **Pass** tabs. Anything you leave off stays out of your way.
 
 **3. Turn on the scanner**
 
@@ -114,7 +114,7 @@ Edit the user under **Users** and set their role to **Scanner**. They can then o
 
 = Settings at a glance =
 
-Settings live under **Ticket & Passes > Settings** in six tabs. Only the tabs for the product types you sell need touching.
+Settings live under **Tickets & Passes > Settings** in six tabs. Only the tabs for the product types you sell need touching.
 
 * **General** - the date and time format used across the plugin, and the switch for the Analytics screen.
 * **Ticket** - enable the product type, its accent colour and its date picker styling.
@@ -145,6 +145,14 @@ Yes. The **Pass** product type is valid across a period rather than a single vis
 
 Yes. A **Timeslot Ticket** has a capacity per slot. Capacity is checked when the item is added to the cart, and unpaid reservations are released automatically, so an abandoned checkout never holds a seat.
 
+= What happens to a reserved seat when an order is paid later? =
+
+The seat is held for the cart reservation time plus the "Order Created, Reservation Duration Added" time on the product. When that runs out the seat is released, even if the order is On hold or Processing. If someone else then buys the seat, the first customer gets no ticket when the order is completed. If you take bank transfer or cash on delivery, set a long time, such as several days.
+
+= Why is Cash on delivery missing at checkout? =
+
+Tickets, timeslot tickets and passes are virtual products: nothing is shipped, so the customer is not asked for a shipping method. WooCommerce offers Cash on delivery for such an order only when **Accept COD if the order is virtual** is ticked under WooCommerce > Settings > Payments > Cash on delivery.
+
 = Do door staff have to install an app? =
 
 No. The scanner is a web page that uses the phone camera. It needs a browser and HTTPS, which is what the camera API requires.
@@ -163,7 +171,7 @@ Users with the Scanner role, and users with the `manage_woocommerce` capability,
 2. On their phone, open `/check-in/` on your site (for example `https://example.com/check-in/`) and log in. Add the page to the home screen for one-tap access.
 3. Allow camera access when the browser asks. The camera only works over HTTPS.
 4. Point the camera at the QR code on the ticket or pass. The scanner locks onto the code and shows who it belongs to. Tap **Check In** to confirm, or **Cancel** to scan again.
-5. The result is shown in the colour you chose on the **Scanner / API** tab: valid, already used, expired, on cooldown or not found.
+5. The result is shown in one of the three colours you chose on the **Scanner / API** tab - checked in, not valid right now or already used, not found or refused - with the reason in words.
 6. If a code will not scan, open the menu and type it in by hand. The menu also lists recent check-ins and has **Log out**.
 
 = Can I check people in without a phone? =
@@ -180,7 +188,7 @@ That is up to the product. Each ticket and pass has a maximum number of uses, an
 
 = Is the QR code on its own enough to let someone in? =
 
-The QR code identifies the ticket. On passes that carry a photo, staff also see the cardholder photo at check-in and can compare it with the person in front of them.
+The QR code identifies the ticket. On passes, staff also see the holder's name and photo at check-in and can compare them with the person in front of them.
 
 = I run nginx (or IIS). Is anything needed for the private files? =
 
@@ -269,6 +277,22 @@ prefix its selectors the same way.
 
 The three most recent releases are below. The full history is in `changelog.txt` in the plugin folder.
 
+= 2.1.5 =
+* Change: codes on an On hold or Pending payment order are refused at check-in until the order is Processing or Completed; My Account shows them as "Awaiting payment".
+* Change: Cancel on the order screen now sticks. The codes come back only when you press Create, not when the order is updated or completed.
+* Fix: Preview followed by Publish on a new product saved every new timeslot twice; an edited date of a recurring timeslot keeps its own values, and a finished series is not restarted by saving the product.
+* Fix: tickets and passes are virtual products, so checkout no longer asks for shipping because of them.
+* Fix: tickets and passes whose dates have passed can no longer be bought or paid for, and editing a product no longer moves an expired start date range forward.
+* Fix: a cart checked out again after a cancelled order gets its seats back on hold; an order that is trashed and restored gets its codes back; a paid line that gets no codes leaves an order note saying why.
+* Fix: Reset checks again, under a lock, that the code may be restored, and respects the guest pass limit and removed order lines.
+* Fix: order emails go out in the site's language, promise QR codes only when there are some, and one cancelled pass no longer blocks the whole Completed email. The Greek emails greet by name again.
+* Fix: the scanner reads codes sent before a change of permalink structure, works on Plain permalinks, and reports a database error as an error instead of an unknown code.
+* Fix: CSV exports list each row once, are not cut off by the PHP time limit, and say so in the file if a read fails.
+* Fix: privacy erasure also covers holders on anonymised orders, guest pass holders once their pass has ended, and addresses in order notes.
+* Fix: the product screen says so when the server's max_input_vars would cut off a long timeslot list, and no longer overwrites a colleague's change.
+* Accessibility: calendars and timeslot times work from the keyboard and with screen readers; dashboard actions keep focus and announce their result.
+* Tweak: saving products with many timeslots is much faster; 39 new or changed texts are translated in all bundled languages.
+
 = 2.1.4 =
 * Fix: many translations read "pass" as "password" or "to pass"; these, the "Create" button and "Valid to" are corrected across the bundled languages, and 41 new texts are translated.
 * Fix: My Account says when a QR code is not ready instead of showing a broken image; a failed QR redraw start or cancel is reported.
@@ -287,12 +311,12 @@ The three most recent releases are below. The full history is in `changelog.txt`
 * Fix: privacy export and erase cover check-ins on cancelled codes and customers whose account was deleted.
 * Tweak: email settings are no longer loaded on every request; API reference lists the scanner's 403 response.
 
-= 2.1.2 =
-* Fix: a pass with a customer-chosen start date showed its start date as "Valid to" in the order details. Display only: the pass was always valid for its full period. Orders placed before this update keep the old "Valid to" text.
-
 Older releases: see `changelog.txt`.
 
 == Upgrade Notice ==
+
+= 2.1.5 =
+Codes on On hold or Pending orders are now refused at check-in, and Cancel on an order sticks until you press Create. If you take bank transfer, set a longer "Order Created, Reservation Duration Added" time so seats are kept. Many order, timeslot, email and privacy fixes.
 
 = 2.1.4 =
 Corrects wrong translations in the bundled languages, plus My Account, dashboard, scanner and privacy fixes. No action needed.

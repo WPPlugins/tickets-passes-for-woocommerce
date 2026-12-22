@@ -17,7 +17,16 @@ $settingsOptions = get_option('tpfw_general_settings_options');
 if(isset($settingsOptions['bEnableTicketProduct']) && $settingsOptions['bEnableTicketProduct'] != "") { $aProductTypes[] = 'tpfw-ticket'; }
 if(isset($settingsOptions['bEnableTimeslotProduct']) && $settingsOptions['bEnableTimeslotProduct'] != "") { $aProductTypes[] = 'tpfw-timeslot-ticket'; }
 if(isset($settingsOptions['bEnablePassProduct']) && $settingsOptions['bEnablePassProduct'] != "") { $aProductTypes[] = 'tpfw-pass'; }
-if(empty($aProductTypes)) return;
+if(empty($aProductTypes))
+{
+    ?>
+    <div class="wrap tpfw-analytics">
+        <h1><?php esc_html_e('Analytics', 'tickets-passes-for-woocommerce'); ?></h1>
+        <p><?php esc_html_e('Tickets, timeslot tickets and passes are all switched off. Switch one on in the settings to see its check-ins here.', 'tickets-passes-for-woocommerce'); ?></p>
+    </div>
+    <?php
+    return;
+}
 
 $aProductTypeLabels = array(
     'tpfw-ticket'          => __("Tickets", 'tickets-passes-for-woocommerce'),
@@ -77,14 +86,7 @@ $sSelectedProduct = isset($_GET['productid']) ? sanitize_text_field(wp_unslash($
                         $iProductsSeen = 0;
                         foreach($aProductTypes as $iProductTypeKey => $sProductType)
                         {
-                            // limit -1: the default is posts_per_page (10), which silently hid
-                            // every product past the tenth from the filter.
-                            $aProducts = wc_get_products(
-                                array(
-                                    'type'  => strtolower($sProductType),
-                                    'limit' => -1,
-                                )
-                            );
+                            $aProducts = $this->filter_products($sProductType);
                             if(empty($aProducts)) continue;
 
                             ?>
@@ -98,7 +100,7 @@ $sSelectedProduct = isset($_GET['productid']) ? sanitize_text_field(wp_unslash($
                                     ?>
                                         <label class="tpfw-products__row">
                                             <input type="checkbox" class="tpfw-product-checkbox" <?php checked($bChecked); ?> value="<?php echo esc_attr($oProduct->get_id()); ?>">
-                                            <span class="tpfw-products__name"><?php echo esc_html($oProduct->get_name()); ?></span>
+                                            <span class="tpfw-products__name"><?php echo esc_html($oProduct->get_status() === 'trash' ? sprintf(/* translators: %s: product name */ __('%s (in the trash)', 'tickets-passes-for-woocommerce'), $oProduct->get_name()) : $oProduct->get_name()); ?></span>
                                             <span class="tpfw-products__id">#<?php echo esc_html($oProduct->get_id()); ?></span>
                                         </label>
                                     <?php

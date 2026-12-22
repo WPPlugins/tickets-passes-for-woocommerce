@@ -139,12 +139,17 @@ class TPFW_API
 	 * server would otherwise JSON-encode it.
 	 *
 	 * @param WP_REST_Request $request Carries the validated nano_id.
-	 * @return WP_REST_Response|void 404 response when the ticket does not exist, otherwise exits.
+	 * @return WP_REST_Response|void 404 response when the ticket does not exist, 500 when it could
+	 *                               not be read, otherwise exits.
 	 */
 	public function timeslot_ticket_ics(WP_REST_Request $request)
 	{
 		$sNanoID = $request->get_param('nano_id');
 		$sICS    = $this->oFunctions->generate_timeslot_ticket_ics($sNanoID);
+		if($sICS === null)
+		{
+			return new WP_REST_Response(array('sMessage' => __('Something went wrong', 'tickets-passes-for-woocommerce')), 500);
+		}
 		if($sICS === false)
 		{
 			return new WP_REST_Response(array('sMessage' => __('Timeslot ticket could not be found', 'tickets-passes-for-woocommerce')), 404);
@@ -221,10 +226,12 @@ class TPFW_API
 	 */
 	public function scanner_history(WP_REST_Request $request)
 	{
-		$aData = array(
-			'aHistory' => $this->oFunctions->get_scanner_checkin_history(get_current_user_id(), 50),
-		);
-		return new WP_REST_Response($aData, 200);
+		$aHistory = $this->oFunctions->get_scanner_checkin_history(get_current_user_id(), 50);
+		if($aHistory === null)
+		{
+			return new WP_REST_Response(array('sMessage' => __('Something went wrong', 'tickets-passes-for-woocommerce')), 500);
+		}
+		return new WP_REST_Response(array('aHistory' => $aHistory), 200);
 	}
 
 
@@ -236,7 +243,8 @@ class TPFW_API
 	 * @param wpdb   $wpdb    Database handle.
 	 * @param string $sTable  Table name without the site's table prefix.
 	 * @param string $sNanoID Validated nano id from the route.
-	 * @return object|null The row, or null when this table does not have it.
+	 * @return object|null|false The row, null when this table does not have it, false when the
+	 *                           table could not be read.
 	 */
 	private function get_row_by_nano_id($wpdb, $sTable, $sNanoID)
 	{
@@ -249,7 +257,27 @@ class TPFW_API
 		);
 
 		// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- $oPrepared is the return value of $wpdb->prepare() above.
-		return $wpdb->get_row($oPrepared);
+		$oRow = $wpdb->get_row($oPrepared);
+		return ($oRow === null && !empty($wpdb->last_error)) ? false : $oRow;
+	}
+
+
+
+	/**
+	 * The answer when a scanned code could not be looked up: 500, so nobody turns a valid ticket
+	 * away as unknown.
+	 *
+	 * Untrusted: the database's own error text, which is never part of the answer.
+	 *
+	 * @return WP_REST_Response
+	 */
+	private function read_failed_response()
+	{
+		$aSettingsOptions = $this->oFunctions->get_api_settings_options();
+		return new WP_REST_Response(array(
+			'sMessage'  => __('The check-in could not be recorded - nobody was let through, try again', 'tickets-passes-for-woocommerce'),
+			'sHexColor' => $aSettingsOptions['status_406'],
+		), 500);
 	}
 
 
@@ -258,7 +286,7 @@ class TPFW_API
 	 * Wraps whatever TPFW_Functions::checkin() returned into a response.
 	 *
 	 * Refusals already carry their own status (202 for something staff must read, 401 for a code
-	 * that does not add up), so only the success array needs wrapping - doing it unconditionally
+	 * that does not add up, 500 for a read or write that failed), so only the success array needs wrapping - doing it unconditionally
 	 * is what used to bury a refusal inside a hardcoded 200.
 	 *
 	 * @param WP_REST_Response|array $mResult Return value of TPFW_Functions::checkin().
@@ -311,6 +339,7 @@ class TPFW_API
 		$aSettingsOptions = $this->oFunctions->get_api_settings_options();
 
 		$oGuestPass = $this->get_row_by_nano_id($wpdb, 'tpfw_pass', $sNanoID);
+		if($oGuestPass === false) return $this->read_failed_response();
 		if(!$oGuestPass || empty($oGuestPass->parent_nano_id_fk))
 		{
 			return new WP_REST_Response(array(
@@ -344,6 +373,7 @@ class TPFW_API
 		foreach(self::CHECKIN_TABLES as $sType => $sTable)
 		{
 			$oRow = $this->get_row_by_nano_id($wpdb, $sTable, $sNanoID);
+			if($oRow === false) return $this->read_failed_response();
 			if(!$oRow) continue;
 
 			// The pass table holds guest passes too, and they have their own cooldown setting -

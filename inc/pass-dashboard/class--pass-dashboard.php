@@ -34,7 +34,6 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 		$this->sMenuLabel        = __('Passes', 'tickets-passes-for-woocommerce');
 		$this->sRowLabel         = __('Pass', 'tickets-passes-for-woocommerce');
 		$this->sPageTitle        = __('Passes', 'tickets-passes-for-woocommerce');
-		$this->sResetStatusLabel = __('Active', 'tickets-passes-for-woocommerce');
 		parent::__construct($sPrefix, $oFunctions);
 	}
 
@@ -104,14 +103,20 @@ class TPFW_Pass_Dashboard extends TPFW_Dashboard
 	 */
 	protected function augment_reset_response($aResult, $response)
 	{
-		$iNow = current_time('timestamp');
+		global $wpdb;
+		$iNow  = current_time('timestamp');
+		$oPass = $aResult['oPass'];
+		// The reset row has no check-ins left; a reset guest pass still needs its holder's.
+		$bHolderIn = empty($oPass->parent_nano_id_fk) || $this->oFunctions->get_holder_uses($wpdb, $oPass->parent_nano_id_fk) > 0;
+		$response['bCheckin']   = TPFW_Dashboard_Table::can_checkin($oPass, 0, $this->oFunctions->order_awaits_payment($oPass->order_id), $bHolderIn);
 		$response['sNewUses']   = '0 / ' . $aResult['iMaxUses'];
 		// Each row's own status: a reset pass can still be expired or not valid yet.
-		$response['sNewStatus'] = $this->oFunctions->get_status_pill_html(TPFW_Pass_Table_Dashboard::derive_pass_status($aResult['oPass'], $iNow)[1]);
+		$response['sNewStatus'] = $this->oFunctions->get_status_pill_html(TPFW_Pass_Table_Dashboard::derive_pass_status($oPass, $iNow)[1]);
 		$response['aGuestUses'] = array_map(function($oGuest) use ($iNow)
 		{
 			list($sSlug, $sLabel) = TPFW_Pass_Table_Dashboard::derive_pass_status($oGuest, $iNow);
-			return array('sNanoId' => $oGuest->nano_id, 'sNewUses' => '0 / ' . $oGuest->max_uses, 'sNewStatus' => $this->oFunctions->get_status_pill_html($sLabel), 'bCancelled' => $sSlug === 'cancelled');
+			// bCheckin: the reset wiped the holder's check-ins, and the door admits no guest without one.
+			return array('sNanoId' => $oGuest->nano_id, 'sNewUses' => '0 / ' . $oGuest->max_uses, 'sNewStatus' => $this->oFunctions->get_status_pill_html($sLabel), 'bCancelled' => $sSlug === 'cancelled', 'bCheckin' => false);
 		}, $aResult['aGuestUses']);
 		return $response;
 	}
@@ -183,9 +188,6 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	protected $aSearchColumns = array('nano_id', 'user_id', 'order_id', 'id', 'firstname', 'lastname');
 	protected $aSortable      = array('buyer_user' => 'user_payer_id', 'pass_holder_name' => 'lastname', 'valid' => 'valid_from', 'product_id' => 'product_id', 'order_id' => 'order_id', 'created' => 'created');
 
-	/** @var array Guest passes for the current page, keyed by parent nano id. */
-	private $aGuestPassesByParent = array();
-
 	/**
 	 * @param TPFW_Functions $oFunctions Shared helper instance.
 	 * @param TPFW_Dashboard $oDashboard Screen this table belongs to.
@@ -239,9 +241,10 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	 * @param bool $bCount  True for the row count, false for one page of rows.
 	 * @param int  $iOffset First row of the page.
 	 * @param int  $iLimit  Rows in the page.
+	 * @param bool $bIds    True for the page's ids only.
 	 * @return int|array
 	 */
-	protected function query_rows($bCount, $iOffset = 0, $iLimit = 0)
+	protected function query_rows($bCount, $iOffset = 0, $iLimit = 0, $bIds = false)
 	{
 		global $wpdb;
 		$sStatus = $this->get_status_filter();
@@ -276,7 +279,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 		array_push($aArgs, $sColumn, $iOffset, $iLimit);
 		if($bAsc)
 		{
-			return $wpdb->get_results($wpdb->prepare(
+			return $this->read_list($bIds, $wpdb->prepare(
 				'SELECT t.* FROM %i t
 				WHERE t.parent_nano_id_fk IS NULL
 				AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.nano_id IN (SELECT g.parent_nano_id_fk FROM %i g WHERE g.nano_id LIKE %s) )
@@ -289,7 +292,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 				$aArgs
 			));
 		}
-		return $wpdb->get_results($wpdb->prepare(
+		return $this->read_list($bIds, $wpdb->prepare(
 			'SELECT t.* FROM %i t
 			WHERE t.parent_nano_id_fk IS NULL
 			AND ( %s = \'\' OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.%i LIKE %s OR t.nano_id IN (SELECT g.parent_nano_id_fk FROM %i g WHERE g.nano_id LIKE %s) )
@@ -304,20 +307,22 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	}
 
 	/**
-	 * Derives a pass's status: cancelled beats expired beats not-yet-valid beats active.
+	 * Derives a pass's status: cancelled beats expired beats not-yet-valid beats active. A used-up
+	 * pass is refused at the door, so an active one reads Used - the slug stays 'active'.
 	 *
 	 * @param object $oResult Row from the pass table.
 	 * @param int    $iNow    Current site timestamp.
+	 * @param int    $iUses   Live check-in count.
 	 * @return array slug and translated label.
 	 */
-	public static function derive_pass_status($oResult, $iNow)
+	public static function derive_pass_status($oResult, $iNow, $iUses = 0)
 	{
 		if(!empty($oResult->deleted))               return array('cancelled', __('Cancelled', 'tickets-passes-for-woocommerce'));
 		// A guest pass has no window until its holder's first check-in opens one.
 		if(empty($oResult->valid_to))               return array('not_valid_yet', __('Not valid yet', 'tickets-passes-for-woocommerce'));
 		if(strtotime($oResult->valid_to) < $iNow)   return array('expired', __('Expired', 'tickets-passes-for-woocommerce'));
 		if(strtotime($oResult->valid_from) > $iNow) return array('not_valid_yet', __('Not valid yet', 'tickets-passes-for-woocommerce'));
-		return array('active', __('Active', 'tickets-passes-for-woocommerce'));
+		return array('active', $iUses >= (int) $oResult->max_uses ? __('Used', 'tickets-passes-for-woocommerce') : __('Active', 'tickets-passes-for-woocommerce'));
 	}
 
 	/**
@@ -350,6 +355,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 					$this->aGuestPassesByParent[$oGuest->parent_nano_id_fk][] = $oGuest;
 					$aParentIDs[] = $oGuest->nano_id;
 				}
+				if($wpdb->last_error !== '') { $this->bContextFailed = true; }
 			}
 		}
 		return $aParentIDs;
@@ -384,29 +390,28 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	private function build_pass_row($oResult, $aCtx, $bIsGuestRow, $iGuestCount)
 	{
 		$iUses = (int) ($aCtx['aStatisticCounts'][$oResult->nano_id] ?? 0);
-		list($sSlug, $sLabel) = $this->derive_pass_status($oResult, $aCtx['iNow']);
-		// A used-up pass is refused at the door, so it reads Used and offers no Checkin - as
-		// a ticket row does, and as the dashboard JS hides it after the last live check-in.
-		$bUsedUp = $sSlug === 'active' && $iUses >= (int) $oResult->max_uses;
-		if($bUsedUp) $sLabel = __('Used', 'tickets-passes-for-woocommerce');
+		list($sSlug, $sLabel) = $this->derive_pass_status($oResult, $aCtx['iNow'], $iUses);
+		$bHolderIn  = !$bIsGuestRow || !empty($aCtx['aStatisticCounts'][$oResult->parent_nano_id_fk]);
+		$bCheckin   = self::can_checkin($oResult, $iUses, $this->oFunctions->order_awaits_payment($oResult->order_id), $bHolderIn);
 		$bCancelled = $sSlug === 'cancelled';
 		$sStatus    = $this->oFunctions->get_status_pill_html($sLabel, $bCancelled ? gmdate($aCtx['sDateTimeFormat'], strtotime($oResult->deleted)) : '');
 
 		$oBuyer     = get_user_by('ID', (int) $oResult->user_payer_id);
 		$sBuyerName = $oBuyer ? $oBuyer->display_name : __('(deleted user)', 'tickets-passes-for-woocommerce');
 
-		// A cancelled guest row can only be revived by resetting its parent, so it shows no
-		// actions at all rather than a misleading lone Reset.
+		// A guest cancelled together with its parent comes back when the parent is reset. One
+		// cancelled on its own does not: the holder replaces it in My Account. So a cancelled guest
+		// row shows no actions at all.
 		$bHideAll = $bIsGuestRow && $bCancelled;
 		$sKey     = $this->oDashboard->get_action_key();
 		$aIDs     = array('nanoid' => $oResult->nano_id, 'orderid' => $oResult->order_id, 'orderlineid' => $oResult->order_line_id, 'userid' => $oResult->user_id, 'maxuses' => $oResult->max_uses);
 
 		$sActions  = '<div class="tpfw-actions">';
 		$sActions .= $this->action_button('delete-image', 'ajax_admin_delete_pass_image', __('Delete Image', 'tickets-passes-for-woocommerce'), array_merge($aIDs, array('rowid' => $oResult->id)), $bHideAll || empty($oResult->profile_image_type));
-		$sActions .= $this->action_button('checkin', 'ajax_checkin_pass', __('Checkin', 'tickets-passes-for-woocommerce'), $aIDs, $bHideAll || $bCancelled || $bUsedUp);
+		$sActions .= $this->action_button('checkin', 'ajax_checkin_pass', __('Checkin', 'tickets-passes-for-woocommerce'), $aIDs, !$bCheckin);
 		if(!$bIsGuestRow && $iGuestCount > 0)
 		{
-			$sActions .= '<button type="button" class="button button-secondary tpfw-btn tpfw-btn--guestpass btn-admin-toggle-guestpass" data-attr-nanoid="' . esc_attr($oResult->nano_id) . '">' . esc_html__('Guest Pass', 'tickets-passes-for-woocommerce') . '</button>';
+			$sActions .= '<button type="button" class="button button-secondary tpfw-btn tpfw-btn--guestpass btn-admin-toggle-guestpass" aria-expanded="false" data-attr-nanoid="' . esc_attr($oResult->nano_id) . '">' . esc_html__('Guest Pass', 'tickets-passes-for-woocommerce') . '</button>';
 		}
 		$sActions .= $this->action_button('reset',  'ajax_admin_reset_'  . $sKey, __('Reset', 'tickets-passes-for-woocommerce'),  $aIDs, $bHideAll);
 		$sActions .= $this->action_button('resend', 'ajax_admin_resend_' . $sKey, __('Resend', 'tickets-passes-for-woocommerce'), $aIDs, $bHideAll || $bCancelled);
@@ -481,8 +486,7 @@ class TPFW_Pass_Table_Dashboard extends TPFW_Dashboard_Table
 	 */
 	protected function export_status($oResult, $iUses, $iNow)
 	{
-		list($sSlug, $sLabel) = $this->derive_pass_status($oResult, $iNow);
-		return ($sSlug === 'active' && $iUses >= (int) $oResult->max_uses) ? __('Used', 'tickets-passes-for-woocommerce') : $sLabel;
+		return $this->derive_pass_status($oResult, $iNow, $iUses)[1];
 	}
 
 	/**

@@ -32,7 +32,6 @@ class TPFW_Timeslot_Ticket_Dashboard extends TPFW_Dashboard
 		$this->sMenuLabel        = __('Timeslot Tickets', 'tickets-passes-for-woocommerce');
 		$this->sRowLabel         = __('Timeslot Ticket', 'tickets-passes-for-woocommerce');
 		$this->sPageTitle        = __('Timeslot Tickets', 'tickets-passes-for-woocommerce');
-		$this->sResetStatusLabel = __('Unused', 'tickets-passes-for-woocommerce');
 		parent::__construct($sPrefix, $oFunctions);
 	}
 }
@@ -96,7 +95,7 @@ class TPFW_Timeslot_Tickets_Table_Dashboard extends TPFW_Dashboard_Table
 
 		$aRow                = $this->common_cells($oResult, $aCtx, $sStatus, $iUses);
 		$aRow['timeslot_id'] = $this->oFunctions->get_truncated_id_html($oResult->timeslot_id);
-		$aRow['actions']     = $this->standard_actions($oResult, $sSlug);
+		$aRow['actions']     = $this->standard_actions($oResult, $sSlug, $iUses);
 		return $aRow;
 	}
 

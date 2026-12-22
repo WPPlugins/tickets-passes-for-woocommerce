@@ -345,6 +345,12 @@
         background: var(--tpfw-sunk);
         color: var(--tpfw-ink);
     }
+
+    &:disabled {
+        opacity: .3;
+        cursor: not-allowed;
+        background: transparent;
+    }
 }
 
 /* Answers "am I done here" without counting rows by eye. */

@@ -71,8 +71,8 @@ jQuery(document).ready(function()
 
     jQuery('.tpfw-preview-theme button').on('click', function()
     {
-        jQuery('.tpfw-preview-theme button').removeClass('is-on');
-        jQuery(this).addClass('is-on');
+        jQuery('.tpfw-preview-theme button').removeClass('is-on').attr('aria-pressed', 'false');
+        jQuery(this).addClass('is-on').attr('aria-pressed', 'true');
         oStage.attr('data-theme', jQuery(this).attr('data-tpfw-theme'));
     });
 

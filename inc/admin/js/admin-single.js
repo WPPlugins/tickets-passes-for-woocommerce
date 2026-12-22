@@ -15,12 +15,15 @@ jQuery(document).ready(function()
 	 *
 	 * @param {string} sSelector Button class, including the leading dot.
 	 * @param {string} sAction   admin-ajax action name.
+	 * @param {string} [sConfirm] Question to answer first; without it the button acts at once.
 	 * @returns {void}
 	 */
-	function bindOrderAction(sSelector, sAction)
+	function bindOrderAction(sSelector, sAction, sConfirm)
 	{
 		jQuery(sSelector).on('click', function()
 		{
+			if(sConfirm && !confirm(sConfirm)) return;
+
 			var oThis        = jQuery(this);
 			var oThisMetaBox = jQuery(oThis).closest('.order-tpfw-attribution-metabox');
 
@@ -73,5 +76,5 @@ jQuery(document).ready(function()
 	}
 
 	bindOrderAction('.create-admin-order-tpfw', 'ajax_admin_create_tpfw_order');
-	bindOrderAction('.cancel-admin-order-tpfw', 'ajax_admin_cancel_tpfw_order');
+	bindOrderAction('.cancel-admin-order-tpfw', 'ajax_admin_cancel_tpfw_order', tpfwParamsAdminSingle.translations.sConfirmCancel);
 });

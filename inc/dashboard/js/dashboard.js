@@ -29,19 +29,15 @@ jQuery(document).ready(function()
     }
 
     /**
-     * Dims or restores a button and its row while a request is in flight.
+     * Why a request got no usable answer: WordPress answers a dead nonce with a bare 403, and only
+     * a reload helps then.
      *
-     * @param {jQuery}  oButton
-     * @param {jQuery}  oRow
-     * @param {boolean} bBusy
-     * @returns {void}
+     * @param {object} oXHR Failed request.
+     * @returns {string}
      */
-    function setBusy(oButton, oRow, bBusy)
+    function failText(oXHR)
     {
-        oButton.css('pointer-events', bBusy ? 'none' : 'auto');
-        oRow.css('pointer-events', bBusy ? 'none' : 'auto');
-        if(bBusy) { oButton.fadeTo('fast', 0.2); oRow.fadeTo('fast', 0.2); }
-        else      { oRow.fadeTo('450', 1); }
+        return oXHR && oXHR.status === 403 ? T.sSessionExpired : T.sActionFailed;
     }
 
     /**
@@ -71,7 +67,9 @@ jQuery(document).ready(function()
         else if(sKind === 'reset')
         {
             setCellHtml(oRow, 'column-status', oData.sNewStatus);
-            oActions.find('[data-kind="cancel"], [data-kind="resend"], [data-kind="checkin"], [data-kind="reset"], [data-kind="download"], [data-kind="transfer"]').show();
+            oActions.find('[data-kind="cancel"], [data-kind="resend"], [data-kind="reset"], [data-kind="download"], [data-kind="transfer"]').show();
+            // Offered only when the door would accept a check-in now.
+            oActions.find('[data-kind="checkin"]').toggle(oData.bCheckin);
             var sUses = oData.sNewUses || ('0 / ' + oActions.find('[data-kind="checkin"]').attr('data-attr-maxuses'));
             setCellHtml(oRow, 'column-checkins', sUses);
             setCellHtml(oRow, 'column-uses', sUses);
@@ -83,6 +81,8 @@ jQuery(document).ready(function()
             var sTransferLabel = oButton.text();
             oButton.text(T.sTransferred);
             setTimeout(function() { oButton.text(sTransferLabel); }, 2500);
+            // The row has moved even so; the server's sentence says that and why the email failed.
+            if(oData.bEmailed === false) { alert(oData.sMessage); }
         }
         else if(sKind === 'checkin')
         {
@@ -122,14 +122,20 @@ jQuery(document).ready(function()
             data[aMap[sKey] || sKey] = oAttr.value;
         });
 
-        setBusy(oButton, oRow, true);
+        // aria-disabled rather than disabled: a disabled button drops the keyboard focus. The click
+        // handler refuses both marks.
+        oRow.attr('aria-busy', 'true').fadeTo('fast', 0.2);
+        oButton.attr('aria-disabled', 'true').fadeTo('fast', 0.2);
 
         jQuery.ajax({ url: ajaxurl, data: data, dataType: 'JSON', method: 'POST' })
         .done(function(oResult)
         {
             if(oResult.success == true)
             {
+                var bHadFocus = document.activeElement === oButton[0];
                 applyResult(sKind, oButton, oRow, oResult.data || {});
+                if(bHadFocus && !oButton.is(':visible')) { oRow.find('.tpfw-row-action:visible').first().trigger('focus'); }
+                if(window.wp && wp.a11y && oResult.data && oResult.data.sMessage) { wp.a11y.speak(oResult.data.sMessage); }
             }
             else if(!fnDone)
             {
@@ -137,14 +143,14 @@ jQuery(document).ready(function()
             }
             if(fnDone) { fnDone(oResult.success == true, oResult); }
         })
-        .fail(function()
+        .fail(function(oXHR)
         {
-            if(fnDone) { fnDone(false, null); }
-            else       { alert(T.sActionFailed); }
+            if(fnDone) { fnDone(false, { data: { sMessage: failText(oXHR) } }); }
+            else       { alert(failText(oXHR)); }
         })
-        .always(function(oResult)
+        .always(function()
         {
-            setBusy(oButton, oRow, false);
+            oRow.removeAttr('aria-busy').fadeTo('450', 1);
             // A button hidden by a successful cancel/check-in must not be faded back in; and a
             // check-in writes to a stats row that briefly locks, so its button stays disabled a
             // moment longer.
@@ -153,7 +159,9 @@ jQuery(document).ready(function()
             var iDelay  = sKind === 'checkin' ? 2000 : 0;
             setTimeout(function()
             {
-                if(!bHidden && oButton.css('display') !== 'none') { oButton.css('pointer-events', 'auto').fadeTo('450', 1); }
+                oButton.removeAttr('aria-disabled');
+                if(!bHidden && oButton.css('display') !== 'none') { oButton.fadeTo('450', 1); }
+                else                                              { oButton.stop(true).css('opacity', ''); }
             }, iDelay);
         });
     }
@@ -164,6 +172,7 @@ jQuery(document).ready(function()
     {
         var oButton = jQuery(this);
         var sKind   = oButton.attr('data-kind');
+        if(oButton.attr('aria-disabled') === 'true' || oButton.closest('tr').attr('aria-busy') === 'true') return;
 
         // Transfer needs a recipient first: open the dialog and let its submit run the action.
         if(sKind === 'transfer')
@@ -211,8 +220,11 @@ jQuery(document).ready(function()
     });
 
     // Bulk actions run server side on submit; only the confirmation lives here.
-    jQuery(document).on('submit', '.tpfw-dashboard-table', function()
+    jQuery(document).on('submit', '.tpfw-dashboard-table', function(e)
     {
+        // Filter and search submit the same form; the server ignores the bulk selects for them.
+        var elSubmitter = e.originalEvent && e.originalEvent.submitter;
+        if(elSubmitter && !/^doaction2?$/.test(elSubmitter.id)) return true;
         // WP_List_Table falls back to the bottom bar's action2 when the top select is -1.
         var oForm   = jQuery(this);
         var sAction = oForm.find('select[name="action"]').val();

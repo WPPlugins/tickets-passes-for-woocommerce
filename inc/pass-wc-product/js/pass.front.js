@@ -13,11 +13,22 @@ jQuery(document).ready(function()
 	let elList     = elRoster.find('.tpfw-roster-list');
 	let elQuantity = jQuery('div.quantity > input.qty[name="quantity"]').first();
 
-	// Sold individually, or a theme without a quantity field: one person, and no controls
-	// that would promise otherwise.
-	if(elQuantity.length === 0)
+	// Sold individually, a fixed quantity (WooCommerce prints it hidden or read-only), or a theme
+	// without a quantity field: no controls that would promise otherwise.
+	if(elQuantity.length === 0 || elQuantity.attr('type') === 'hidden' || elQuantity.prop('readonly'))
 	{
 		elRoster.find('.tpfw-stepper, .tpfw-roster-add').hide();
+	}
+
+	/**
+	 * The most people the quantity field accepts. Only a convenience: the server checks it again.
+	 *
+	 * @returns {number} Infinity when the field has no limit.
+	 */
+	function maxPeople()
+	{
+		let iMax = parseInt(elQuantity.attr('max'), 10);
+		return iMax > 0 ? iMax : Infinity;
 	}
 
 	/**
@@ -82,6 +93,7 @@ jQuery(document).ready(function()
 		elRoster.find('[data-tpfw-total]').text(iTotal);
 		elRoster.find('[data-tpfw-bar]').css('width', (iTotal ? (iNamed / iTotal) * 100 : 0) + '%');
 		elRoster.find('[data-step="-1"]').prop('disabled', iTotal <= 1);
+		elRoster.find('[data-step="1"]').prop('disabled', iTotal >= maxPeople());
 	}
 
 	// The stepper and the "add another person" button only move the quantity field; the
@@ -89,7 +101,7 @@ jQuery(document).ready(function()
 	elRoster.on('click', '[data-step]', function()
 	{
 		let iStep = parseInt(jQuery(this).attr('data-step'), 10);
-		elQuantity.val(Math.max(1, (parseInt(elQuantity.val(), 10) || 1) + iStep)).trigger('change');
+		elQuantity.val(Math.min(maxPeople(), Math.max(1, (parseInt(elQuantity.val(), 10) || 1) + iStep))).trigger('change');
 	})
 
 	elQuantity.on('change', render);

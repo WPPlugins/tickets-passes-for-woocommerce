@@ -409,8 +409,8 @@ abstract class TPFW_Type_Settings_Tab extends TPFW_Settings_Tab
 			<div class="tpfw-preview-head">
 				<h3><?php echo esc_html__('Preview', 'tickets-passes-for-woocommerce'); ?></h3>
 				<div class="tpfw-preview-theme">
-					<button type="button" data-tpfw-theme="light" class="is-on"><?php echo esc_html__('Light theme', 'tickets-passes-for-woocommerce'); ?></button>
-					<button type="button" data-tpfw-theme="dark"><?php echo esc_html__('Dark theme', 'tickets-passes-for-woocommerce'); ?></button>
+					<button type="button" data-tpfw-theme="light" class="is-on" aria-pressed="true"><?php echo esc_html__('Light theme', 'tickets-passes-for-woocommerce'); ?></button>
+					<button type="button" data-tpfw-theme="dark" aria-pressed="false"><?php echo esc_html__('Dark theme', 'tickets-passes-for-woocommerce'); ?></button>
 				</div>
 			</div>
 

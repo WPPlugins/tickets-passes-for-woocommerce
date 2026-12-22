@@ -24,6 +24,8 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	protected $sSaveAction     = 'ajax_save_tpfw_email_settings';
 	protected $sOptionName     = 'tpfw_email_settings_options';
 	protected $sSanitizeMethod = 'sanitize_email_settings';
+	/** @var array Per order id, the order's codes as own_codes() returned them. */
+	private $aOwnCodes         = array();
 
 	/**
 	 * @param string         $sPrefix    Option/handle prefix for the plugin ('tpfw').
@@ -56,7 +58,12 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	 * gets a completed email with codes missing from it. The order note says which line, and how
 	 * to recover: Create in the order's product-actions box, then resend from Order actions.
 	 *
-	 * Refunded quantity is not expected: order_refunded() has already revoked those codes.
+	 * Refunded quantity is not expected: order_refunded() has already revoked those codes. Codes
+	 * cancelled from the order screen are not expected either: the email goes out for the other goods
+	 * on the order, and is held back when there are none.
+	 *
+	 * Untrusted: nothing from the request - the order comes from WooCommerce, and its own meta is
+	 * compared strictly.
 	 *
 	 * @param bool          $bEnabled Whether the email is switched on.
 	 * @param WC_Order|null $oOrder   The order; null when WooCommerce asks from a settings screen.
@@ -69,6 +76,44 @@ class TPFW_Emails extends TPFW_Settings_Tab
 		// (legacy order storage, mail sent in the same request), so validate a fresh read.
 		$oFresh = wc_get_order($oOrder->get_id());
 		if(is_a($oFresh, 'WC_Order')) $oOrder = $oFresh;
+		if($oOrder->get_meta('_tpfw_codes_cancelled') === 'yes')
+		{
+			foreach($oOrder->get_items() as $oItem)
+			{
+				if($this->line_class($oItem) === '') return $bEnabled;
+			}
+			$oOrder->add_order_note(__('The completed order email was not sent: the tickets and passes on this order were cancelled on the order screen, and the order holds nothing else.', 'tickets-passes-for-woocommerce'));
+			return false;
+		}
+		$iCancelled = 0;
+		$oItem = $this->first_unissued_line($oOrder, $iCancelled);
+		if(!$oItem) return $bEnabled;
+		// Create refuses a pass cancelled on the Passes screen, so only Reset helps there.
+		if($iCancelled > 0 && $this->line_class($oItem) === 'TPFW_Product_Pass')
+		{
+			/* translators: %d: order line id. */
+			$sNote = __('The completed order email was not sent: the pass on line #%d was cancelled on the Passes screen. Press Reset there, then resend the email from Order actions.', 'tickets-passes-for-woocommerce');
+		}
+		else
+		{
+			/* translators: %d: order line id. */
+			$sNote = __('The completed order email was not sent: line #%d is not fully issued. Press Create under TPFW Product Actions, then resend the email from Order actions.', 'tickets-passes-for-woocommerce');
+		}
+		$oOrder->add_order_note(sprintf($sNote, (int)$oItem->get_id()));
+		return false;
+	}
+
+	/**
+	 * The first ticket or pass line still short of codes, see line_fully_issued().
+	 *
+	 * Untrusted: nothing from the request - the order's own lines and rows.
+	 *
+	 * @param WC_Order $oOrder     The order.
+	 * @param int      $iCancelled Set to that line's dashboard-cancelled codes.
+	 * @return WC_Order_Item|null Null when no code is missing from any line.
+	 */
+	private function first_unissued_line($oOrder, &$iCancelled = 0)
+	{
 		$aTypes = array(
 			'TPFW_Product_Ticket' => array('tpfw_tickets', 'tpfw_ticket_id_'),
 			'TPFW_Product_Timeslot_Ticket' => array('tpfw_timeslot_tickets', 'tpfw_timeslot_ticket_id_'),
@@ -76,41 +121,82 @@ class TPFW_Emails extends TPFW_Settings_Tab
 		);
 		foreach($oOrder->get_items() as $oItem)
 		{
-			$sItemClass = $this->line_class($oItem);
-			foreach($aTypes as $sClass => $aType)
-			{
-				if($sItemClass !== $sClass) continue;
-				if(!$this->line_fully_issued($oOrder, $oItem, $aType[0], $aType[1], $sClass === 'TPFW_Product_Pass'))
-				{
-					/* translators: %d: order line id. */
-					$oOrder->add_order_note(sprintf(__('The completed order email was not sent: line #%d is not fully issued. Press Create under TPFW Product Actions, then resend the email from Order actions.', 'tickets-passes-for-woocommerce'), (int)$oItem->get_id()));
-					return false;
-				}
-				break;
-			}
+			$sClass = $this->line_class($oItem);
+			if(isset($aTypes[$sClass]) && !$this->line_fully_issued($oOrder, $oItem, $aTypes[$sClass][0], $aTypes[$sClass][1], $sClass === 'TPFW_Product_Pass', $iCancelled)) return $oItem;
 		}
-		return $bEnabled;
+		return null;
 	}
 
 	/**
 	 * Which admission class an order line belongs to: its product's class, or, when the product
-	 * is deleted or retyped, the id meta issuance saved on the line.
+	 * is deleted or retyped, the class of the ids issuance saved on the line. A line that has codes
+	 * of another admission type only keeps those, so that type is the line's.
+	 *
+	 * Untrusted: nothing from the request - the line's own meta, only tested for being there.
 	 *
 	 * @param WC_Order_Item $oItem The line.
 	 * @return string One of the three product class names, or '' for any other line.
 	 */
 	private function line_class($oItem)
 	{
-		$oProduct = wc_get_product($oItem->get_product_id());
-		foreach(array('TPFW_Product_Ticket', 'TPFW_Product_Timeslot_Ticket', 'TPFW_Product_Pass') as $sClass)
-		{
-			if(is_a($oProduct, $sClass)) return $sClass;
-		}
+		$oProduct      = wc_get_product($oItem->get_product_id());
+		$sProductClass = '';
+		$sIssuedClass  = '';
 		foreach(array('TPFW_Product_Ticket' => 'tpfw_ticket_id_1', 'TPFW_Product_Timeslot_Ticket' => 'tpfw_timeslot_ticket_id_1', 'TPFW_Product_Pass' => 'tpfw_pass_id_1') as $sClass => $sKey)
 		{
-			if((string)$oItem->get_meta($sKey) !== '') return $sClass;
+			$bHasIDs = (string)$oItem->get_meta($sKey) !== '';
+			if(is_a($oProduct, $sClass))
+			{
+				if($bHasIDs) return $sClass;
+				$sProductClass = $sClass;
+			}
+			elseif($bHasIDs && $sIssuedClass === '') $sIssuedClass = $sClass;
 		}
-		return '';
+		return $sIssuedClass !== '' ? $sIssuedClass : $sProductClass;
+	}
+
+	/**
+	 * Every code this order itself has, over the three types, in one query. The ids in the line meta
+	 * alone do not say whose codes they are: an order copied with its line meta names the original's.
+	 *
+	 * Untrusted: nothing from the request - the order id is bound as %d, the table names are fixed.
+	 *
+	 * @param int $iOrderID Order id.
+	 * @return array<string, bool>|null "<line id>:<nano id>" => whether the code is live; null when the read failed.
+	 */
+	private function own_codes($iOrderID)
+	{
+		global $wpdb;
+		$aRows = $wpdb->get_results($wpdb->prepare(
+			'SELECT nano_id, order_line_id, deleted FROM %i WHERE order_id = %d UNION ALL SELECT nano_id, order_line_id, deleted FROM %i WHERE order_id = %d UNION ALL SELECT nano_id, order_line_id, deleted FROM %i WHERE order_id = %d;',
+			$wpdb->prefix . 'tpfw_tickets', (int)$iOrderID, $wpdb->prefix . 'tpfw_timeslot_tickets', (int)$iOrderID, $wpdb->prefix . 'tpfw_pass', (int)$iOrderID
+		));
+		if(!is_array($aRows) || !empty($wpdb->last_error)) return null;
+		$aOwn = array();
+		foreach($aRows as $oRow) $aOwn[(int)$oRow->order_line_id . ':' . $oRow->nano_id] = empty($oRow->deleted);
+		return $aOwn;
+	}
+
+	/**
+	 * Whether an id shown on a line is one of this order's own codes there. The order's codes are
+	 * read once; an id that is not among them is looked up again, as it may be issued since.
+	 *
+	 * shortcut: a line that names another order's code costs one read each time it is shown, cache
+	 * the misses if copied orders with many lines get slow.
+	 *
+	 * Untrusted: the id, from line meta - only compared with this order's own codes. A failed read
+	 * says no, so another customer's code is never shown.
+	 *
+	 * @param WC_Order_Item $oItem   The line.
+	 * @param string        $sNanoID Id named in its meta.
+	 * @return bool
+	 */
+	private function is_own_code($oItem, $sNanoID)
+	{
+		$iOrderID = (int)$oItem->get_order_id();
+		$sKey     = (int)$oItem->get_id() . ':' . $sNanoID;
+		if(!isset($this->aOwnCodes[$iOrderID][$sKey])) $this->aOwnCodes[$iOrderID] = $this->own_codes($iOrderID);
+		return isset($this->aOwnCodes[$iOrderID][$sKey]);
 	}
 
 	/**
@@ -122,9 +208,10 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	 * @param string        $sTable      Row table without prefix.
 	 * @param string        $sMetaPrefix Line meta key prefix, e.g. tpfw_ticket_id_.
 	 * @param bool          $bPass       Passes are one per line and keep guest rows in the same table.
+	 * @param int           $iCancelled  Set to the line's dashboard-cancelled codes; guest passes not counted.
 	 * @return bool
 	 */
-	private function line_fully_issued($oOrder, $oItem, $sTable, $sMetaPrefix, $bPass)
+	private function line_fully_issued($oOrder, $oItem, $sTable, $sMetaPrefix, $bPass, &$iCancelled)
 	{
 		global $wpdb;
 		$aIDs = array();
@@ -137,10 +224,16 @@ class TPFW_Emails extends TPFW_Settings_Tab
 		// An admin-cancelled code is never reissued, so the line may carry that many fewer. The
 		// refund path does not subtract it (4 bought, 1 cancelled, 1 refunded keeps 3), so both
 		// counts are a fully issued line.
-		$iCancelled = $bPass ? 0 : (int)$wpdb->get_var($wpdb->prepare(
-			'SELECT COUNT(*) FROM %i WHERE order_id = %d AND order_line_id = %d AND manual_cancelled_at IS NOT NULL;',
-			$wpdb->prefix . $sTable, $oOrder->get_id(), $oItem->get_id()
-		));
+		// A failed count reads as 0, which holds the email back rather than passing a short line.
+		$iCancelled = (int)$wpdb->get_var($bPass
+			? $wpdb->prepare(
+				'SELECT COUNT(*) FROM %i WHERE order_id = %d AND order_line_id = %d AND manual_cancelled_at IS NOT NULL AND parent_nano_id_fk IS NULL;',
+				$wpdb->prefix . $sTable, $oOrder->get_id(), $oItem->get_id()
+			)
+			: $wpdb->prepare(
+				'SELECT COUNT(*) FROM %i WHERE order_id = %d AND order_line_id = %d AND manual_cancelled_at IS NOT NULL;',
+				$wpdb->prefix . $sTable, $oOrder->get_id(), $oItem->get_id()
+			));
 		if(count($aIDs) === max(0, $iExpected - $iCancelled)) $iExpected = count($aIDs);
 		if(count($aIDs) !== $iExpected || count(array_unique($aIDs)) !== $iExpected) return false;
 		if($iExpected === 0) return true;
@@ -199,9 +292,12 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	 *
 	 * Admin screens keep the meta so staff can still look a code up, and so do the customer's own
 	 * My Account / order-received pages (is_wc_endpoint_url()), where the order is theirs anyway.
+	 * An id that belongs to another order, on a line copied with its meta, is left out there too.
 	 * The exception is any email: it is sent from wp-admin and admin-ajax too (a status change, a
 	 * resend), where is_admin() is true, so an email render is detected by WooCommerce's own
 	 * order-details actions being on the stack instead, and the meta is stripped as usual.
+	 *
+	 * Untrusted: the ids in the line meta - see is_own_code().
 	 *
 	 * @param array         $formatted_meta Meta ready for display.
 	 * @param WC_Order_Item $item           Line the meta belongs to.
@@ -213,6 +309,14 @@ class TPFW_Emails extends TPFW_Settings_Tab
 
 		if(!$bInEmail && (is_admin() || is_wc_endpoint_url()))
 		{
+			foreach($formatted_meta as $key => $meta)
+			{
+				if(isset($meta->key, $meta->value) && preg_match('/^tpfw_(?:ticket|timeslot_ticket|pass)_id_\d+$/', $meta->key)
+					&& is_callable(array($item, 'get_order_id')) && !$this->is_own_code($item, (string)$meta->value))
+				{
+					unset($formatted_meta[$key]);
+				}
+			}
 			return $formatted_meta;
 		}
 
@@ -246,6 +350,9 @@ class TPFW_Emails extends TPFW_Settings_Tab
 	 * instead - product, holder name, the signed QR URL and the calendar URL - since a guest has
 	 * no My Account to fall back on. The admin's copy of an email is left untouched.
 	 *
+	 * Untrusted: the ids in the line meta, which a copied order carries over from the original. Only
+	 * those that are live codes of this order and line are shown; a failed read shows none.
+	 *
 	 * @param WC_Order $order         Order the email is about.
 	 * @param bool     $sent_to_admin Whether this copy goes to an admin.
 	 * @param bool     $plain_text    Whether the email is plain text.
@@ -276,6 +383,13 @@ class TPFW_Emails extends TPFW_Settings_Tab
 		{ 
 			return; 
 		}
+
+		// Cancelled from the order screen: no codes to promise, and one a busy line still carries is
+		// about to be revoked.
+		if ($oOrder->get_meta('_tpfw_codes_cancelled') === 'yes')
+		{
+			return;
+		}
 	
 		$aQRCodes           = array();
 		// Tracked separately from $aQRCodes: the codes are only issued once the order is
@@ -297,6 +411,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 					if ($oOrderItem->get_meta('tpfw_ticket_id_' . $iLoopValue) !== null && $oOrderItem->get_meta('tpfw_ticket_id_' . $iLoopValue) != "") 
 					{
 						$aQRCodes[] = array(
+							'line_id' 		=> $oOrderItem->get_id(),
 							'qr_id' 		=> $oOrderItem->get_meta('tpfw_ticket_id_' . $iLoopValue),							
 							'product_id' 	=> $oOrderItem->get_product_id(),
 							'product_name' 	=> $oOrderItem->get_name(),
@@ -314,6 +429,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 					if ($oOrderItem->get_meta('tpfw_timeslot_ticket_id_' . $iLoopValue) !== null && $oOrderItem->get_meta('tpfw_timeslot_ticket_id_' . $iLoopValue) != "") 
 					{
 						$aQRCodes[] = array(
+							'line_id' 		=> $oOrderItem->get_id(),
 							'qr_id' 		=> $oOrderItem->get_meta('tpfw_timeslot_ticket_id_' . $iLoopValue),							
 							'product_id' 	=> $oOrderItem->get_product_id(),
 							'product_name' 	=> $oOrderItem->get_name(),
@@ -331,6 +447,7 @@ class TPFW_Emails extends TPFW_Settings_Tab
 					if ($oOrderItem->get_meta('tpfw_pass_id_' . $iLoopValue) !== null && $oOrderItem->get_meta('tpfw_pass_id_' . $iLoopValue) != "") 
 					{
 						$aQRCodes[] = array(
+							'line_id' 		=> $oOrderItem->get_id(),
 							'qr_id' 		=> $oOrderItem->get_meta('tpfw_pass_id_' . $iLoopValue),							
 							'product_id' 	=> $oOrderItem->get_product_id(),
 							'product_name' 	=> $oOrderItem->get_name(),
@@ -346,6 +463,13 @@ class TPFW_Emails extends TPFW_Settings_Tab
 		if (!$bHasAdmissionItem)
 		{
 			return;
+		}
+
+		$aOwnCodes = array();
+		if ($aQRCodes)
+		{
+			$aOwnCodes = $this->own_codes($oOrder->get_id());
+			$aQRCodes  = array_filter($aQRCodes, function($aQR) use ($aOwnCodes) { return !empty($aOwnCodes[$aQR['line_id'] . ':' . $aQR['qr_id']]); });
 		}
 
 		// WooCommerce fires this hook from its plain-text templates too, where a <table> of <img>
@@ -385,7 +509,11 @@ class TPFW_Emails extends TPFW_Settings_Tab
 		// A refunded, cancelled or failed order will not be sent its codes, so the confirmation
 		// text promising them would be false there; those emails get no message at all.
 		$bNoPromise = is_a($email, 'WC_Email') && in_array($email->id, array('customer_refunded_order', 'customer_partially_refunded_order', 'customer_pos_refunded_order', 'customer_cancelled_order', 'customer_failed_order'), true);
-		if ($bNoPromise && empty($aQRCodes))
+		// Nor may any other email promise them when none is shown and none is to come: the order's
+		// status says so, or every line's codes are cancelled or refunded. A failed read of the
+		// order's codes says nothing about that.
+		if (empty($aQRCodes) && ($bNoPromise || $oOrder->has_status(array('cancelled', 'refunded', 'failed'))
+			|| ($aOwnCodes !== null && !$this->first_unissued_line($oOrder))))
 		{
 			return;
 		}

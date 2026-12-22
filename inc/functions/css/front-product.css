@@ -173,6 +173,9 @@
     --adp-color-secondary: var(--tpfw-hint, #5f6b62);
     --adp-nav-arrow-color: var(--tpfw-hint, #5f6b62);
     --adp-nav-color-secondary: var(--tpfw-hint, #5f6b62);
+    /* Days of the neighbouring month: the library's fixed grey is the brightest text on a dark card. */
+    --adp-color-other-month: var(--tpfw-hint, #5f6b62);
+    --adp-color-other-month-hover: var(--tpfw-ink, #1f2421);
     --adp-border-color-inline: var(--tpfw-border, #e3e7e3);
     /* The library's hover is a fixed near-white, which flashes on a dark card. */
     --adp-cell-background-color-hover: color-mix(in srgb, var(--tpfw-accent, #3f7d4a) 18%, var(--tpfw-bg, #fff));
@@ -206,7 +209,13 @@
     font-weight: 600;
 }
 
+/* One colour for every day that cannot be chosen, in this month or the next. */
+.tpfw-startdate-picker .air-datepicker-cell.-day-.-disabled-.-other-month- {
+    color: var(--adp-color-disabled);
+}
+
 /* Keyboard users get the affordance mouse users get on hover. */
+.tpfw-startdate-picker .air-datepicker-nav--action:focus-visible,
 .tpfw-startdate-picker .air-datepicker-cell:focus-visible {
     outline: 2px solid var(--tpfw-ink, #1f2421);
     outline-offset: -2px;
